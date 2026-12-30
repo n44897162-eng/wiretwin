@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites name="WireTwin Analysis" tests="5" failures="0" errors="0">
-  <testsuite name="analysis sess_71d55a4cc2cccbab" tests="5" failures="0" errors="0">
+  <testsuite name="analysis sess_34da5170a140876c" tests="5" failures="0" errors="0">
     <testcase classname="analysis" name="session integrity"><system-out>15 exchanges loaded</system-out></testcase>
     <testcase classname="analysis" name="endpoint clustering"><system-out>6 endpoints inferred</system-out></testcase>
     <testcase classname="analysis" name="causal graph"><system-out>61 causal edges inferred</system-out></testcase>

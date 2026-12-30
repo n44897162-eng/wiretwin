@@ -1,10 +1,10 @@
 # WireTwin Semantic Regression Report
 
-- **Session**: `orders` (sess_71d55a4cc2cccbab)
+- **Session**: `orders` (sess_34da5170a140876c)
 - **Target A (baseline)**: `http://127.0.0.1:19123`
 - **Target B (candidate)**: `http://127.0.0.1:19123`
 - **Rounds**: 2 · **Latency threshold**: 5000.0 ms · **TTFT threshold**: 5000.0 ms · **p < 0.05**
-- **Generated**: 2026-12-30T13:02:32Z
+- **Generated**: 2026-12-30T13:33:08Z
 
 ## Regression Summary
 
@@ -37,9 +37,9 @@ No noise-classified differences were observed.
 
 | Kind | Scope | Endpoint | nA/nB | P50 A→B (ms) | P95 A→B (ms) | ΔP95 | U | p-value | Significant |
 | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| latency | template | `GET /api/v1/orders/{id_1}` | 4/4 | 0.00 → 0.00 | 0.00 → 0.48 | +0.48 | 6.0 | 0.45325 | no |
-| latency | template | `GET /api/v1/products/prod_tail` | 8/8 | 0.00 → 0.00 | 2.59 → 1.00 | -1.59 | 27.0 | 0.56556 | no |
-| latency | template | `POST /api/v1/orders` | 10/10 | 0.00 → 0.00 | 0.71 → 0.29 | -0.43 | 36.0 | 0.17985 | no |
+| latency | template | `GET /api/v1/orders/{id_1}` | 4/4 | 0.00 → 0.00 | 0.44 → 0.44 | -0.00 | 7.5 | 1.00000 | no |
+| latency | template | `GET /api/v1/products/prod_tail` | 8/8 | 0.26 → 0.26 | 2.95 → 0.57 | -2.38 | 28.0 | 0.69460 | no |
+| latency | template | `POST /api/v1/orders` | 10/10 | 0.00 → 0.00 | 0.51 → 0.28 | -0.23 | 45.0 | 0.58425 | no |
 
 ## Classified Noise Fields
 

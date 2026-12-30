@@ -114,9 +114,10 @@ type Studio struct {
 	trendDB    string
 	trend      *trendState
 
-	mocksMu   sync.RWMutex
-	mocks     []model.MockRule
-	mockFile  string
+	mocksMu     sync.RWMutex
+	mocksSaveMu sync.Mutex
+	mocks       []model.MockRule
+	mockFile    string
 
 	recordMu  sync.Mutex
 	record    *recordState

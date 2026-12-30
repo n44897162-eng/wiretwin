@@ -131,6 +131,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   }, [exchanges, prefillId]);
 
   const openSession = async (path: string) => {
+    if (opening) return;
     if (record.running) {
       notify('录制进行中，请先停止录制再切换会话', 'error');
       return;
@@ -426,7 +427,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                   <div className="session-row-meta mono tiny muted">{fmtBytes(s.size)} · {fmtClock(s.updated_at)}</div>
                   <button
                     className="btn btn-sm btn-ghost"
-                    disabled={s.current || opening === s.path || record.running}
+                    disabled={s.current || !!opening || record.running}
                     onClick={() => { void openSession(s.path); }}
                   >
                     {opening === s.path ? '打开中…' : s.current ? '已打开' : '打开'}
@@ -567,8 +568,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                     <div className="mono muted tiny mock-row-body">{m.body ? m.body.replace(/\s+/g, ' ').slice(0, 120) : '（空响应体）'}</div>
                   </div>
                   <div className="mock-row-actions">
-                    <button className="btn btn-sm btn-ghost" onClick={() => editMock(m)}>编辑</button>
-                    <button className="btn btn-sm btn-ghost danger" onClick={() => { void deleteMock(m.id); }}>删除</button>
+                    <button className="btn btn-sm btn-ghost" disabled={mockBusy} onClick={() => editMock(m)}>编辑</button>
+                    <button className="btn btn-sm btn-ghost danger" disabled={mockBusy} onClick={() => { void deleteMock(m.id); }}>删除</button>
                   </div>
                 </div>
               ))

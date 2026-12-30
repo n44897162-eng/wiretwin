@@ -5,29 +5,29 @@
       "properties": {
         "exit_code": 1,
         "health_score": 0,
-        "noise_masked": 112,
+        "noise_masked": 137,
         "regressions": 32,
-        "session_id": "sess_71d55a4cc2cccbab"
+        "session_id": "sess_34da5170a140876c"
       },
       "results": [
         {
           "ruleId": "LATENCY_INCREASE",
           "level": "error",
           "message": {
-            "text": "[LATENCY ↑] latency:p95:GET /api/v1/products/prod_tail: P95 latency increased by +45.4ms (A 3.3ms → B 48.6ms, p=0.0000, n=40/40)"
+            "text": "[LATENCY ↑] latency:p95:GET /api/v1/products/prod_tail: P95 latency increased by +45.2ms (A 3.2ms → B 48.4ms, p=0.0000, n=40/40)"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/products/prod_tail"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/products/prod_tail"
                 }
               }
             }
           ],
           "properties": {
-            "a": 3.29,
-            "b": 48.64,
+            "a": 3.16,
+            "b": 48.38,
             "breaking": false,
             "exchange_seq": 0,
             "latency": true,
@@ -44,7 +44,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders/ord_1001"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders/ord_1001"
                 }
               }
             }
@@ -116,7 +116,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders/ord_1001"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders/ord_1001"
                 }
               }
             }
@@ -140,7 +140,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1001/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1001/pay"
                 }
               }
             }
@@ -164,7 +164,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1001/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1001/pay"
                 }
               }
             }
@@ -188,7 +188,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -212,7 +212,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders/ord_1002"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders/ord_1002"
                 }
               }
             }
@@ -236,7 +236,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/cancel"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/cancel"
                 }
               }
             }
@@ -260,7 +260,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -284,14 +284,14 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
           ],
           "properties": {
             "a": null,
-            "b": "__wt_id_hm_90bc6c29aa5577bd78b13899c6de9739__",
+            "b": "__wt_id_hm_a5af148529df02777644afdbb98e4eba__",
             "breaking": false,
             "exchange_seq": 11,
             "latency": false,
@@ -308,7 +308,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -332,7 +332,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -356,7 +356,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -388,7 +388,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -412,7 +412,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -436,7 +436,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -466,7 +466,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -490,7 +490,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders/ord_1002/pay"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders/ord_1002/pay"
                 }
               }
             }
@@ -514,7 +514,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -538,7 +538,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -562,7 +562,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -586,7 +586,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/POST%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/POST%20/api/v1/orders"
                 }
               }
             }
@@ -610,16 +610,16 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
           ],
           "properties": {
             "a": {
-              "created_at": "2026-12-30T13:02:15.8126324Z",
+              "created_at": "2026-12-30T13:32:52.0713243Z",
               "currency": "CNY",
-              "customer_id": "__wt_id_hm_90bc6c29aa5577bd78b13899c6de9739__",
+              "customer_id": "__wt_id_hm_a5af148529df02777644afdbb98e4eba__",
               "id": "__wt_id_ord_1001__",
               "items": [
                 {
@@ -631,9 +631,9 @@
                 }
               ],
               "meta": {
-                "created_at": "2026-12-30T13:02:15.8126324Z"
+                "created_at": "2026-12-30T13:32:52.0713243Z"
               },
-              "paid_at": "2026-12-30T13:02:15.8141933Z",
+              "paid_at": "2026-12-30T13:32:52.073566Z",
               "price": 129.5,
               "shipping": {
                 "address": "100 Causality Road",
@@ -643,7 +643,7 @@
                 "zip": "200000"
               },
               "status": "paid",
-              "updated_at": "2026-12-30T13:02:15.8141933Z"
+              "updated_at": "2026-12-30T13:32:52.073566Z"
             },
             "b": null,
             "breaking": true,
@@ -662,7 +662,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
@@ -686,7 +686,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
@@ -710,7 +710,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
@@ -734,7 +734,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
@@ -758,7 +758,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
@@ -782,7 +782,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }
@@ -806,7 +806,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_71d55a4cc2cccbab/GET%20/api/v1/orders"
+                  "uri": "wiretwin://sess_34da5170a140876c/GET%20/api/v1/orders"
                 }
               }
             }

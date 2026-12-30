@@ -349,3 +349,15 @@ export const IconExternal = (p: IconProps) =>
       </>
     ),
   });
+
+export const IconHelp = (p: IconProps) =>
+  base({
+    ...p,
+    children: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.4 9.2a2.7 2.7 0 1 1 4.4 2c-.9.7-1.8 1.3-1.8 2.3" />
+        <path d="M12 17.4v.2" />
+      </>
+    ),
+  });

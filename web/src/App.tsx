@@ -3,8 +3,9 @@ import { ApiError, apiGet, apiPost, apiPutText } from './api';
 import { CommandPalette, type PaletteItem } from './CommandPalette';
 import { Badge, EmptyState, ErrorBoundary, ErrorPanel, MethodBadge, StatusBadge } from './components';
 import { ExportModal } from './ExportModal';
+import { GuideModal } from './GuideModal';
 import {
-  IconActivity, IconChaos, IconCheck, IconCommand, IconDiff, IconEndpoints, IconExport, IconGraph, IconMenu,
+  IconActivity, IconChaos, IconCheck, IconCommand, IconDiff, IconEndpoints, IconExport, IconGraph, IconHelp, IconMenu,
   IconMoon, IconOverview, IconPanelLeft, IconPanelRight, IconRefresh, IconSearch, IconSun, IconTerminal, IconTraffic,
 } from './icons';
 import { Inspector } from './Inspector';
@@ -90,6 +91,7 @@ export default function App() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [dockTab, setDockTab] = useState<'logs' | 'traffic'>('logs');
   const [toast, setToast] = useState<{ text: string; kind: 'info' | 'error' | 'ok' } | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -419,13 +421,19 @@ export default function App() {
       if (e.key === 'Escape') {
         if (paletteOpen) { setPaletteOpen(false); return; }
         if (exportOpen) { setExportOpen(false); return; }
+        if (guideOpen) { setGuideOpen(false); return; }
         if (isNarrow && mobileSidebarOpen) { setMobileSidebarOpen(false); return; }
         if (layout.rightOpen) { setLayout((l) => ({ ...l, rightOpen: false })); return; }
         if (layout.leftOpen && window.innerWidth < 1024) { setLayout((l) => ({ ...l, leftOpen: false })); return; }
         if (graphSelection) { setGraphSelection(null); return; }
         return;
       }
-      if (typing || paletteOpen || exportOpen) return;
+      if (typing || paletteOpen || exportOpen || guideOpen) return;
+      if (e.key === '?') {
+        e.preventDefault();
+        setGuideOpen(true);
+        return;
+      }
       if (e.key === '/') {
         e.preventDefault();
         if (window.innerWidth < 1024) setMobileSidebarOpen(true);
@@ -450,7 +458,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [paletteOpen, exportOpen, layout.rightOpen, layout.leftOpen, graphSelection, isNarrow, mobileSidebarOpen]);
+  }, [paletteOpen, exportOpen, guideOpen, layout.rightOpen, layout.leftOpen, graphSelection, isNarrow, mobileSidebarOpen]);
 
   const paletteItems: PaletteItem[] = useMemo(() => {
     const items: PaletteItem[] = VIEWS.map((v) => {
@@ -468,6 +476,7 @@ export default function App() {
       });
     });
     items.push(
+      { id: 'guide', section: '操作', label: '打开功能指南 / 快速上手', hint: 'Guide · ?', icon: <IconHelp size={15} />, run: () => setGuideOpen(true) },
       { id: 'theme', section: '操作', label: theme === 'dark' ? '切换到浅色主题' : '切换到暗色主题', hint: 'Theme', icon: theme === 'dark' ? <IconSun size={15} /> : <IconMoon size={15} />, run: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) },
       { id: 'export-openapi', section: '操作', label: '导出 OpenAPI 3.1 契约', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('openapi') },
       { id: 'export-pytest', section: '操作', label: '导出 pytest 回归脚本', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('pytest') },
@@ -499,6 +508,7 @@ export default function App() {
             onNavigate={(v) => setView(v)}
             onSelectFinding={(f) => { handleSelectFinding(f); setView('diff'); }}
             onExport={() => openExport('openapi')}
+            onOpenGuide={() => setGuideOpen(true)}
             onReplayStart={() => { void replayAction('start'); }}
             onReplayStop={() => { void replayAction('stop'); }}
             onRunDiff={() => { setView('diff'); void runDiff(); }}
@@ -631,6 +641,10 @@ export default function App() {
           })}
         </nav>
         <div className="rail-bottom">
+          <button className="rail-btn" onClick={() => setGuideOpen(true)} title="功能指南 (?)" aria-label="功能指南">
+            <IconHelp size={18} />
+            <span>指南</span>
+          </button>
           <button className="rail-btn" onClick={() => setPaletteOpen(true)} title="命令面板 (Ctrl/⌘+K)" aria-label="命令面板">
             <IconCommand size={18} />
             <span>命令</span>
@@ -760,6 +774,12 @@ export default function App() {
           error={exportError}
           onReload={() => { void loadExport(exportFormat); }}
           onClose={() => setExportOpen(false)}
+        />
+      )}
+      {guideOpen && (
+        <GuideModal
+          onClose={() => setGuideOpen(false)}
+          onNavigate={(v) => { setGuideOpen(false); setView(v); }}
         />
       )}
       {toast && (

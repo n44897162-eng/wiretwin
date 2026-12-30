@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_84d66bd5dabd817c",
-  "generated_at": "2026-12-30T13:02:35Z",
+  "session_id": "sess_510d51c04f14212b",
+  "generated_at": "2026-12-30T13:33:11Z",
   "endpoints": [
     {
       "key": "POST /mcp#mcp:initialize",
@@ -86,8 +86,8 @@
       "content_types": [
         "text/event-stream"
       ],
-      "avg_duration_ms": 0.5166,
-      "p95_duration_ms": 0.5166,
+      "avg_duration_ms": 0.5147,
+      "p95_duration_ms": 0.5147,
       "error_count": 0
     },
     {
@@ -110,8 +110,8 @@
         "application/json",
         "text/event-stream"
       ],
-      "avg_duration_ms": 0.7707505,
-      "p95_duration_ms": 1.46442505,
+      "avg_duration_ms": 0.6384005,
+      "p95_duration_ms": 1.2129600499999997,
       "error_count": 0
     },
     {
@@ -132,8 +132,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.000001,
-      "p95_duration_ms": 0.000001,
+      "avg_duration_ms": 0.5198,
+      "p95_duration_ms": 0.5198,
       "error_count": 0
     }
   ],
@@ -450,7 +450,7 @@
     "transition_count": 5,
     "cycle_count": 0,
     "noise_field_count": 0,
-    "avg_latency_ms": 0.294015,
-    "p95_latency_ms": 1.2340299999999993
+    "avg_latency_ms": 0.33018628571428577,
+    "p95_latency_ms": 1.0496999999999994
   }
 }

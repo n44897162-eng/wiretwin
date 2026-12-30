@@ -1,10 +1,10 @@
 # WireTwin Semantic Regression Report
 
-- **Session**: `grpc` (sess_7ac83c71f11ecb66)
+- **Session**: `grpc` (sess_f995eca22ec9142a)
 - **Target A (baseline)**: `http://127.0.0.1:19128`
 - **Target B (candidate)**: `http://127.0.0.1:19129`
 - **Rounds**: 3 · **Latency threshold**: 20.0 ms · **TTFT threshold**: 20.0 ms · **p < 0.05**
-- **Generated**: 2026-12-30T13:02:33Z
+- **Generated**: 2026-12-30T13:33:09Z
 
 ## Regression Summary
 
@@ -22,7 +22,7 @@
 | Tool call schema drifts | 0 |
 | Finish reason changes | 0 |
 | Token inflations | 0 |
-| Noise-classified differences masked | 8 |
+| Noise-classified differences masked | 11 |
 | CI exit code | `1` |
 
 ## Active Regressions
@@ -48,25 +48,28 @@
 
 | Badge | Exchange | Field / Scope | A | B |
 | :--- | :--- | :--- | :--- | :--- |
-| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"5b6d4705-c338-4078-a098-b9b3a670913b"` | `"1a1d17ac-51ab-468f-9139-58a77f942bd2"` |
-| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T13:02:33.7013106Z"` | `"2026-12-30T13:02:33.7018334Z"` |
-| `[NOISE MASKED]` | #2 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"442dfd10-a195-4964-93eb-bc6821f6a51f"` | `"4e187d9a-19f0-4597-aba4-c7da39e00851"` |
-| `[NOISE MASKED]` | #3 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"c54e41a4-9d12-4925-971f-cc219c1ee11e"` | `"d03ca7a1-57f1-4fc8-a55f-fe5aa059cc6e"` |
-| `[NOISE MASKED]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"f2358af3-1027-40c0-949a-525ece876fea"` | `"111c760e-f8b6-44d1-9c5f-f9e4706942aa"` |
-| `[NOISE MASKED]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.trace_id` | `"844e3872-e4a0-4610-9756-396cb272045e"` | `"c0e72dbc-1fe0-42f6-a6d6-50af2a41a140"` |
-| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[0].trace_id` | `"b8eb146c-1319-468f-8a6d-2ede26d77df6"` | `"a888507a-1ddb-44fb-9323-e53a574bedf6"` |
-| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[1].trace_id` | `"969072ec-78cc-4275-9f1e-87e01f4de91d"` | `"201780da-a611-4724-9e64-f7276fe4d852"` |
+| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"4181e363-c32c-402e-8f22-99f9ce83017a"` | `"fd5467bd-759b-4957-838e-64932740537d"` |
+| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T13:33:09.8817903Z"` | `"2026-12-30T13:33:09.8828255Z"` |
+| `[NOISE MASKED]` | #2 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"eb7cc15e-acf5-405d-b6b3-be05ff03a885"` | `"8393de6f-e13e-4a0d-865d-6e0d6ebb12a8"` |
+| `[NOISE MASKED]` | #3 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"6f8cd975-b30b-42d7-9da5-233d352a0f80"` | `"a2e36180-d74f-4d06-8cac-9d50ec4341cb"` |
+| `[NOISE MASKED]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"25df0b93-6e07-4480-9ec2-65e782c082f9"` | `"ab84213d-6696-4e4b-bebc-640a3391f586"` |
+| `[NOISE MASKED]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T13:33:09.8838611Z"` | `"2026-12-30T13:33:09.8843773Z"` |
+| `[NOISE MASKED]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.trace_id` | `"e61dd8c5-47ec-4e8c-9913-f3b85b425b2b"` | `"53361d85-110c-4484-8353-5b8b8690fafa"` |
+| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[0].trace_id` | `"29c3904b-6af6-4adc-8bcc-f8553c4e4ec7"` | `"eaf2d534-4c9d-4e9f-aff3-1b0329858fad"` |
+| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[0].updated_at` | `"2026-12-30T13:33:09.8843773Z"` | `"2026-12-30T13:33:09.8848877Z"` |
+| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[1].trace_id` | `"f93fb5ed-0bca-405a-8e5c-406d296da30e"` | `"9e7099db-0dfd-4c67-ab2c-adfbe6dd319c"` |
+| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[1].updated_at` | `"2026-12-30T13:33:09.8843773Z"` | `"2026-12-30T13:33:09.8848877Z"` |
 
 ## Latency Significance (Mann-Whitney U)
 
 | Kind | Scope | Endpoint | nA/nB | P50 A→B (ms) | P95 A→B (ms) | ΔP95 | U | p-value | Significant |
 | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| latency | template | `POST /approval.ApprovalService/GetApproval` | 12/12 | 0.00 → 0.00 | 1.91 → 0.56 | -1.35 | 70.0 | 0.91781 | no |
+| latency | template | `POST /approval.ApprovalService/GetApproval` | 12/12 | 0.00 → 0.00 | 1.90 → 0.76 | -1.14 | 54.0 | 0.20845 | no |
 
 ## Classified Noise Fields
 
 - `$.trace_id` — volatile key name (regex/keyword, confidence 0.95, samples=21, distinct=21)
-- `$.updated_at` — volatile key name (regex/keyword, confidence 0.95, samples=21, distinct=11)
+- `$.updated_at` — volatile key name (regex/keyword, confidence 0.95, samples=21, distinct=10)
 
 Dynamic headers: `date`
 

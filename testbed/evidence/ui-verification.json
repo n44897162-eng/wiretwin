@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T13:02:55.005Z",
+  "generated_at": "2026-12-30T13:33:31.116Z",
   "bases": {
     "orders": "http://127.0.0.1:19158",
     "ai": "http://127.0.0.1:19159",
@@ -49,7 +49,7 @@
       "rows": 1,
       "sparkline": 1,
       "verdict": "baseline OK: consecutive degrading runs 0 < window 5",
-      "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6NZae7\\ui-trend.wtdb基线稳定 · 连续退化 0/5 刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5baseline OK: consecutive degrading runs 0 < window 5#时间健"
+      "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-L7kpaa\\ui-trend.wtdb基线稳定 · 连续退化 0/5 刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5baseline OK: consecutive degrading runs 0 < window 5#时间健"
     },
     "endpoint_rows": 6,
     "traffic_exchange_items": 15,
@@ -72,7 +72,7 @@
         "copy_button": "复制代码"
       },
       "replay": {
-        "head": "录制 200 → 实际 2001.06 ms · 646 B12 条差异",
+        "head": "录制 200 → 实际 2001.03 ms · 645 B12 条差异",
         "sbs_panes": 2,
         "findings": 12
       }
@@ -100,7 +100,7 @@
           "action": "ignore",
           "reason": "Web Studio override",
           "source": "studio",
-          "created_at": 1798635788286
+          "created_at": 1798637624428
         }
       ],
       "after_strong": {
@@ -111,7 +111,7 @@
             "action": "strong",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798635789551
+            "created_at": 1798637625714
           }
         ]
       },
@@ -135,7 +135,7 @@
     "theme_light_attr": "light",
     "embedded_replay": {
       "running": true,
-      "url": "http://127.0.0.1:2548"
+      "url": "http://127.0.0.1:22257"
     },
     "chaos": {
       "layout": 1,
@@ -174,11 +174,11 @@
     },
     "ai_stream": {
       "llm_head": "LLM 语义分轨gpt-wiretwinopenaichat_completionsstreamingfinish: stop",
-      "llm_metrics": "TTFT8.0 msTPOT—总耗时29.2 ms输入 Token0输出 Token0总 Token0SSE 事件7",
+      "llm_metrics": "TTFT8.3 msTPOT—总耗时28.9 ms输入 Token0输出 Token0总 Token0SSE 事件7",
       "content": "你好，世界！WireTwin 流式网关工作正常。",
       "sse_events": 0,
       "play_label": "暂停",
-      "hex_bytes": 206
+      "hex_bytes": 216
     },
     "ws_stream": {
       "bubbles": 13,
@@ -206,7 +206,7 @@
       "exchange_items": 7,
       "chat": {
         "head": "LLM 语义分轨gpt-4o-miniopenaichat_completionsstreamingfinish: tool_calls",
-        "metrics": "TTFT1.5 msTPOT0.06 ms/tok总耗时1.5 ms输入 Token120输出 Token24总 Token144SSE 事件7",
+        "metrics": "TTFT1.3 msTPOT0.05 ms/tok总耗时1.3 ms输入 Token120输出 Token24总 Token144SSE 事件7",
         "thinking": "展开 / 折叠思考链内容The user asks about weather; call the weather tool.",
         "content": "I will check the weather.",
         "tool_cards": 1,

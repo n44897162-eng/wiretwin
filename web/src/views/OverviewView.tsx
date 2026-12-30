@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiGet } from '../api';
 import { Badge, Donut, EmptyState, ErrorPanel, Sparkline, ViewSkeleton } from '../components';
-import { IconActivity, IconChaos, IconCheck, IconDiff, IconExport, IconGraph, IconPause, IconPlay, IconRefresh, IconTraffic } from '../icons';
+import { IconActivity, IconChaos, IconCheck, IconDiff, IconExport, IconGraph, IconHelp, IconPause, IconPlay, IconRefresh, IconTraffic } from '../icons';
 import type { DiffFinding, Overview, ReplayInfo, SessionInfo, TrendsPayload, ViewKey } from '../types';
 import { badgeTone, fmtMs, fmtNumber, shortId } from '../util';
 
@@ -16,6 +16,7 @@ interface Props {
   onNavigate: (v: ViewKey) => void;
   onSelectFinding: (f: DiffFinding) => void;
   onExport: () => void;
+  onOpenGuide: () => void;
   onReplayStart: () => void;
   onReplayStop: () => void;
   onRunDiff: () => void;
@@ -23,8 +24,23 @@ interface Props {
 }
 
 export function OverviewView(props: Props) {
-  const { overview, sessionInfo, replay, loading, error, busy, onRetry, onNavigate, onSelectFinding, onExport, onReplayStart, onReplayStop, onRunDiff, onRefresh } = props;
+  const { overview, sessionInfo, replay, loading, error, busy, onRetry, onNavigate, onSelectFinding, onExport, onOpenGuide, onReplayStart, onReplayStop, onRunDiff, onRefresh } = props;
   const [trends, setTrends] = useState<TrendsPayload | null>(null);
+  const [guideDismissed, setGuideDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('wt.guideDismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const dismissGuide = () => {
+    setGuideDismissed(true);
+    try {
+      localStorage.setItem('wt.guideDismissed', '1');
+    } catch {
+      /* ignore */
+    }
+  };
   const [trendsErr, setTrendsErr] = useState<string | null>(null);
   const [trendNonce, setTrendNonce] = useState(0);
   const loadTrends = useCallback(async () => {
@@ -76,6 +92,22 @@ export function OverviewView(props: Props) {
       </div>
 
       {error && <div className="inline-error">刷新失败：{error}</div>}
+
+      {!guideDismissed && (
+        <section className="overview-guide" aria-label="快速上手">
+          <div className="overview-guide-copy">
+            <span className="kpi-ico tone-blue"><IconHelp size={16} /></span>
+            <div>
+              <b>第一次使用 WireTwin Studio？</b>
+              <p className="muted small">按「采集会话 → 看懂流量 → 语义差分 → 复现与导出」四步完成一次回归验证；功能指南会解释每个视图的用途与推荐操作。</p>
+            </div>
+          </div>
+          <div className="overview-guide-actions">
+            <button className="btn btn-sm btn-primary" onClick={onOpenGuide}><IconHelp size={14} /> 查看功能指南</button>
+            <button className="btn btn-sm btn-ghost" onClick={dismissGuide}>不再显示</button>
+          </div>
+        </section>
+      )}
 
       <section className="bento-grid" aria-label="核心指标">
         <div className="kpi-card span-3">

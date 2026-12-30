@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T13:02:44.721Z",
+  "generated_at": "2026-12-30T13:33:21.022Z",
   "replay_url": "http://127.0.0.1:19153",
   "checks": [
     {
@@ -49,7 +49,7 @@
       "pass": true,
       "detail": {
         "status": 409,
-        "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798635729847,\"request_id\":\"6d7e8aa2-76b0-4aac-884d-408571e0aa0d\",\"timestamp\":\"2026-12-30T13:02:09.8479614Z\",\""
+        "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798637566106,\"request_id\":\"7cbc66b9-12d7-40fd-ab91-3e352992c822\",\"timestamp\":\"2026-12-30T13:32:46.1066436Z\",\""
       }
     }
   ],

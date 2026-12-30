@@ -57,8 +57,10 @@ export function useStudioData(): StudioDataState {
   const [diffErr, setDiffErr] = useState<string | null>(null);
   const [exchangesErr, setExchangesErr] = useState<string | null>(null);
   const wsConnectedRef = useRef(false);
+  const loadSeqRef = useRef(0);
 
   const loadAll = useCallback(async () => {
+    const seq = ++loadSeqRef.current;
     setBootLoading(true);
     setFatalError(null);
     const [s, o, e, g, ex, d, r, c, l, t] = await Promise.allSettled([
@@ -73,6 +75,7 @@ export function useStudioData(): StudioDataState {
       apiGet<{ logs: LogEntry[] }>('/api/logs'),
       apiGet<TelemetryEnvelope>('/api/telemetry'),
     ]);
+    if (seq !== loadSeqRef.current) return;
     if (s.status === 'fulfilled') setSessionInfo(s.value);
     else setFatalError(s.reason instanceof Error ? s.reason.message : String(s.reason));
     if (o.status === 'fulfilled') { setOverview(o.value); setOverviewErr(null); } else setOverviewErr(o.reason instanceof Error ? o.reason.message : String(o.reason));

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T13:02:36Z",
-  "session_id": "sess_84d66bd5dabd817c",
+  "generated_at": "2026-12-30T13:33:12Z",
+  "session_id": "sess_510d51c04f14212b",
   "session_name": "llm",
   "target_a": "http://127.0.0.1:19135",
   "target_b": "http://127.0.0.1:19136",
@@ -104,29 +104,29 @@
       "has_stream": true,
       "stream_done_a": true,
       "stream_done_b": true,
-      "median_duration_a_ms": 0.516,
-      "median_duration_b_ms": 0.507,
-      "median_ttft_a_ms": 0.516,
-      "median_ttft_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.514,
+      "median_ttft_a_ms": 0.001,
+      "median_ttft_b_ms": 0.514,
       "samples_duration_a_ms": [
-        3.62,
-        0.511,
-        0.516
-      ],
-      "samples_duration_b_ms": [
-        1.067,
-        0.001,
-        0.507
-      ],
-      "samples_ttft_a_ms": [
-        3.09,
-        0.511,
-        0.516
-      ],
-      "samples_ttft_b_ms": [
-        1.067,
+        3.583,
         0.001,
         0.001
+      ],
+      "samples_duration_b_ms": [
+        1.034,
+        0.514,
+        0.514
+      ],
+      "samples_ttft_a_ms": [
+        3.583,
+        0.001,
+        0.001
+      ],
+      "samples_ttft_b_ms": [
+        1.034,
+        0.001,
+        0.514
       ]
     },
     {
@@ -205,7 +205,7 @@
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
         0.001,
-        0.512,
+        0.513,
         0.001
       ],
       "samples_duration_b_ms": [
@@ -293,7 +293,7 @@
       "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.513,
+        0.001,
         0.001,
         0.001
       ],
@@ -305,7 +305,6 @@
       "noise_paths": [
         "header:Etag",
         "header:X-Request-Id",
-        "header:X-Runtime",
         "header:X-Trace-Id"
       ]
     },
@@ -352,20 +351,21 @@
         }
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.513,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
         0.001,
-        0.001,
+        0.519,
         0.001
       ],
       "samples_duration_b_ms": [
+        0.512,
         0.001,
-        0.513,
-        0.514
+        0.001
       ],
       "noise_paths": [
         "header:Etag",
         "header:X-Request-Id",
+        "header:X-Runtime",
         "header:X-Trace-Id"
       ]
     },
@@ -474,27 +474,27 @@
         }
       },
       "has_stream": true,
-      "median_duration_a_ms": 0.001,
+      "median_duration_a_ms": 0.515,
       "median_duration_b_ms": 0.001,
-      "median_ttft_a_ms": 0.001,
+      "median_ttft_a_ms": 0.515,
       "median_ttft_b_ms": 0.001,
       "samples_duration_a_ms": [
         0.001,
-        0.001,
-        0.001
+        0.517,
+        0.515
       ],
       "samples_duration_b_ms": [
-        0.511,
+        0.001,
         0.001,
         0.001
       ],
       "samples_ttft_a_ms": [
         0.001,
-        0.001,
-        0.001
+        0.517,
+        0.515
       ],
       "samples_ttft_b_ms": [
-        0.511,
+        0.001,
         0.001,
         0.001
       ]
@@ -533,17 +533,17 @@
           ]
         }
       },
-      "median_duration_a_ms": 0.001,
+      "median_duration_a_ms": 0.514,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
+        0.632,
         0.001,
-        0.001,
-        0.001
+        0.514
       ],
       "samples_duration_b_ms": [
         0.001,
         0.001,
-        0.512
+        0.001
       ],
       "noise_paths": [
         "header:Etag",
@@ -586,7 +586,7 @@
         }
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.001,
+      "median_duration_b_ms": 0.513,
       "samples_duration_a_ms": [
         0.001,
         0.001,
@@ -594,8 +594,8 @@
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.573,
-        0.001
+        0.513,
+        0.516
       ],
       "noise_paths": [
         "header:Etag",
@@ -767,10 +767,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"9a09__wt_id_4__e26-b__wt_id_3__c__wt_id_3__-__wt_id_4__e52-9f5__wt_id_4__-5c__wt_id_3__fd828eccd\""
+        "\"f7a__wt_id_1__9bd__wt_id_1__-d__wt_id_4__e__wt_id_3__-__wt_id_4__c9__wt_id_3__-8c__wt_id_3__8-deb__wt_id_3__9d8d__wt_id_3__db__wt_id_4__\""
       ],
       "b": [
-        "\"ef076dd7-2b9e-__wt_id_4__df7-b__wt_id_4__99-e98c__wt_id_4____wt_id_1__86ff__wt_id_4__9\""
+        "\"8__wt_id_1__6767d9-__wt_id_4__6fd-__wt_id_4__b25-87b2-6__wt_id_1____wt_id_4__80__wt_id_3__c67e5__wt_id_3__\""
       ],
       "breaking": true,
       "latency": false,
@@ -792,10 +792,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "6aaa__wt_id_4__ca0-e28c-__wt_id_4__db__wt_id_3__-bb50-b8e86e__wt_id_4__0db97"
+        "ddb7bcfd-ec8f-__wt_id_4__089-88d__wt_id_3__-de5aad0206__wt_id_3__d"
       ],
       "b": [
-        "8f__wt_id_3__9a__wt_id_3__cd-7__wt_id_1____wt_id_1__2-__wt_id_4__ee6-9e96-e82__wt_id_1__c0f2fc__wt_id_1____wt_id_4__"
+        "b5c00__wt_id_4__0c-2057-__wt_id_4____wt_id_1__c9-8208-f9__wt_id_4__bfab__wt_id_4__7bd__wt_id_3__"
       ],
       "breaking": true,
       "latency": false,
@@ -820,7 +820,7 @@
         "0.25"
       ],
       "b": [
-        "0.__wt_id_1__5"
+        "0.__wt_id_4__5"
       ],
       "breaking": true,
       "latency": false,
@@ -842,10 +842,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "ec652dc__wt_id_3__-b__wt_id_3__0e-__wt_id_4__526-806e-7926b7__wt_id_4__5cc0d"
+        "d06d7a5__wt_id_1__-__wt_id_4__edd-__wt_id_4__ae0-88e2-8220__wt_id_1__67728bf"
       ],
       "b": [
-        "__wt_id_4__a22__wt_id_4____wt_id_4____wt_id_3__c-d205-__wt_id_4__b__wt_id_3____wt_id_1__-be__wt_id_4__0-__wt_id_1__6f__wt_id_4__df92bdba"
+        "6__wt_id_1__96ccc5-__wt_id_4__7fb-__wt_id_4__6__wt_id_3__a-92cb-bf8ff87d2fef"
       ],
       "breaking": true,
       "latency": false,
@@ -1077,10 +1077,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"c__wt_id_1__267f60-a82e-__wt_id_4__dce-8785-972f__wt_id_4____wt_id_4__8e6c__wt_id_1__d\""
+        "\"6c06__wt_id_1__28__wt_id_3__-b5b__wt_id_3__-__wt_id_4____wt_id_4__5f-88d2-bffd75__wt_id_4__9a709\""
       ],
       "b": [
-        "\"af88a9a8-62ee-__wt_id_4__90c-b6c__wt_id_1__-d29e2ab05de__wt_id_4__\""
+        "\"7b__wt_id_4____wt_id_1__95__wt_id_4__9-2766-__wt_id_4__c8__wt_id_3__-ae__wt_id_1____wt_id_1__-6__wt_id_4__b8b50f9258\""
       ],
       "breaking": true,
       "latency": false,
@@ -1102,35 +1102,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "d52__wt_id_1____wt_id_4__20d-e7bc-__wt_id_4__c__wt_id_1__5-b__wt_id_4__b5-7__wt_id_4____wt_id_4__6e__wt_id_3__cf78d0"
+        "25ad0c__wt_id_4__9-__wt_id_4__7__wt_id_3__7-__wt_id_4__2ad-8e6e-6a9c00__wt_id_1__fa9__wt_id_3__7"
       ],
       "b": [
-        "6d__wt_id_3__580f5-02c2-__wt_id_4____wt_id_3__e__wt_id_1__-9e99-8fd5__wt_id_1__b95b8d8"
-      ],
-      "breaking": true,
-      "latency": false,
-      "noise_classified": true,
-      "severity": "high",
-      "source": "semantic"
-    },
-    {
-      "id": "f_fa27b82c7176335c",
-      "exchange_seq": 3,
-      "exchange_id": 3,
-      "method": "POST",
-      "request_path": "/v1/messages",
-      "template": "/v1/messages",
-      "protocol": "http",
-      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
-      "category": "HEADER_CHANGE",
-      "badge": "[HEADER CHANGE]",
-      "path": "header:X-Runtime",
-      "message": "header X-Runtime changed (noise-classified)",
-      "a": [
-        "0.__wt_id_1__5"
-      ],
-      "b": [
-        "0.25"
+        "0d__wt_id_3____wt_id_4____wt_id_3__0a5-__wt_id_1__ba0-__wt_id_4____wt_id_4____wt_id_4__0-9092-52__wt_id_4____wt_id_1____wt_id_1____wt_id_4____wt_id_4__e__wt_id_1____wt_id_3____wt_id_3__6"
       ],
       "breaking": true,
       "latency": false,
@@ -1152,10 +1127,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "e5fd__wt_id_1__7ef-f558-__wt_id_4__b__wt_id_1__6-97a__wt_id_4__-e0__wt_id_1__570bc9b__wt_id_3__2"
+        "__wt_id_4__50acab8-2__wt_id_4__ce-__wt_id_4__05e-af__wt_id_4__2-efd7fc__wt_id_1____wt_id_4__b5e0"
       ],
       "b": [
-        "0__wt_id_4__70b__wt_id_4__d__wt_id_1__-__wt_id_4__80e-__wt_id_4__cf7-9__wt_id_3__ba-6a__wt_id_1__b98b68__wt_id_3__bd"
+        "a0a__wt_id_4__f9d2-a727-__wt_id_4__bb__wt_id_4__-bad7-b__wt_id_1__07bce92256"
       ],
       "breaking": true,
       "latency": false,
@@ -1324,10 +1299,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"5__wt_id_4__5__wt_id_4__8__wt_id_3__9b-__wt_id_4__966-__wt_id_4____wt_id_3__ec-99c__wt_id_4__-d05__wt_id_3__2__wt_id_3__7cad8d\""
+        "\"da8__wt_id_4__b__wt_id_1__99-8__wt_id_3__6__wt_id_1__-__wt_id_4__f08-b8b9-6__wt_id_1__220a6__wt_id_4__6__wt_id_3__97\""
       ],
       "b": [
-        "\"ad95aef7-db67-__wt_id_4__a__wt_id_1__5-82c__wt_id_1__-9e2c__wt_id_4__70dfc__wt_id_1__5\""
+        "\"__wt_id_1__e8__wt_id_1____wt_id_3__892-e5c0-__wt_id_4__c08-a__wt_id_4__c7-__wt_id_4__6__wt_id_3__5f__wt_id_1__0d8__wt_id_3__9b\""
       ],
       "breaking": true,
       "latency": false,
@@ -1349,10 +1324,35 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "__wt_id_4__8__wt_id_3__500a__wt_id_1__-6d76-__wt_id_4__ae8-b2ae-0870__wt_id_3__ba87__wt_id_3__5__wt_id_4__"
+        "__wt_id_1__808969b-b6__wt_id_3__a-__wt_id_4__772-90de-__wt_id_1__de778__wt_id_1__8__wt_id_1__8__wt_id_3__a"
       ],
       "b": [
-        "9__wt_id_3__68222__wt_id_1__-92__wt_id_3__a-__wt_id_4__65c-bf__wt_id_3____wt_id_3__-ba__wt_id_4__bcacc0ae__wt_id_1__"
+        "a__wt_id_3__dc__wt_id_3__8c5-50__wt_id_1__e-__wt_id_4__56__wt_id_4__-ac__wt_id_3__7-22c__wt_id_1__6c__wt_id_4__96__wt_id_3__5f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9d0b10896305bf7b",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.__wt_id_4__5"
+      ],
+      "b": [
+        "0.__wt_id_1__5"
       ],
       "breaking": true,
       "latency": false,
@@ -1374,10 +1374,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "__wt_id_3__08__wt_id_3__f0e5-25__wt_id_3__c-__wt_id_4__cf0-8__wt_id_3__d5-7__wt_id_4__d56__wt_id_3__6099ec"
+        "e7a9cca6-9de__wt_id_3__-__wt_id_4__669-8f55-__wt_id_1__bc7bb__wt_id_3__2edf0"
       ],
       "b": [
-        "07c2eb__wt_id_3__a-0__wt_id_1__7b-__wt_id_4__785-9c62-a92dc9c085ff"
+        "db00__wt_id_4__66a-08b8-__wt_id_4__dc0-a__wt_id_1__9b-6af59b99__wt_id_3__7d__wt_id_3__"
       ],
       "breaking": true,
       "latency": false,
@@ -1399,10 +1399,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"__wt_id_3____wt_id_4____wt_id_4__788c0-c0ad-__wt_id_4__95__wt_id_3__-bca6-60e86daa005b\""
+        "\"__wt_id_3__acc9cd7-__wt_id_4__2f5-__wt_id_4__b5a-abf2-b9ececd6b__wt_id_4__20\""
       ],
       "b": [
-        "\"950c__wt_id_4__a9a-__wt_id_1__fbd-__wt_id_4__8__wt_id_4__6-8abb-6cd72aae__wt_id_3__f0f\""
+        "\"6a7__wt_id_3__6a8a-b676-__wt_id_4__bf__wt_id_4__-ae__wt_id_1__b-9__wt_id_3____wt_id_3__6ab56__wt_id_3__fc__wt_id_3__\""
       ],
       "breaking": true,
       "latency": false,
@@ -1424,10 +1424,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "a__wt_id_4__2__wt_id_1____wt_id_3____wt_id_3__a__wt_id_3__-__wt_id_1____wt_id_3__6__wt_id_1__-__wt_id_4__888-a__wt_id_4__ec-aa6__wt_id_1__79fef6__wt_id_4____wt_id_1__"
+        "__wt_id_4__69__wt_id_1____wt_id_3__e50-2__wt_id_1____wt_id_4__d-__wt_id_4__0d6-b2cc-__wt_id_3__8c8765eaca__wt_id_4__"
       ],
       "b": [
-        "d9b7fe5__wt_id_1__-2eed-__wt_id_4__e7f-9b__wt_id_4__5-57__wt_id_1____wt_id_4____wt_id_4__8fdfd8e"
+        "__wt_id_4__daa0__wt_id_4__df-cf5__wt_id_3__-__wt_id_4____wt_id_3__09-bcef-5__wt_id_4__c__wt_id_4__ba__wt_id_3__99680"
       ],
       "breaking": true,
       "latency": false,
@@ -1449,10 +1449,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "5ed__wt_id_4__26b6-be50-__wt_id_4__9a__wt_id_1__-bf6__wt_id_1__-b505226725a8"
+        "debb__wt_id_1__a8e-c__wt_id_4__82-__wt_id_4__ece-9e02-0a__wt_id_1__aa82d207c"
       ],
       "b": [
-        "0__wt_id_3__9__wt_id_4__ac76-7b90-__wt_id_4__0c6-9f20-__wt_id_1____wt_id_1__67beaf9__wt_id_4__6c"
+        "dbbadcb__wt_id_4__-d__wt_id_1__b6-__wt_id_4____wt_id_4____wt_id_3__8-90c__wt_id_4__-6e77__wt_id_3____wt_id_1__7__wt_id_1__907b"
       ],
       "breaking": true,
       "latency": false,
@@ -1474,10 +1474,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"fbc7896b-0__wt_id_4__50-__wt_id_4__a8__wt_id_1__-b__wt_id_4__d7-c__wt_id_3__09f__wt_id_3__20d__wt_id_4__9__wt_id_1__\""
+        "\"f__wt_id_4__990976-c660-__wt_id_4____wt_id_4____wt_id_1__8-b8d8-9__wt_id_3__fb222bd567\""
       ],
       "b": [
-        "\"02d2b0__wt_id_1__7-fca5-__wt_id_4__af0-8925-0e__wt_id_3__cbe__wt_id_3__0__wt_id_4__bf0\""
+        "\"96bfe09e-e8ed-__wt_id_4__ed8-a__wt_id_1__75-a5d20f5ed022\""
       ],
       "breaking": true,
       "latency": false,
@@ -1499,10 +1499,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "a2e7a686-5b__wt_id_3__d-__wt_id_4____wt_id_4__6a-9db8-6c088be8e__wt_id_3__89"
+        "0dd__wt_id_3__eb8e-8028-__wt_id_4____wt_id_4____wt_id_1__5-9862-__wt_id_3__96__wt_id_4____wt_id_4__88ad__wt_id_3__c2"
       ],
       "b": [
-        "ceac77aa-f2__wt_id_3__5-__wt_id_4__7c5-9aaf-7a__wt_id_3__8fc__wt_id_4__0a__wt_id_3__a0"
+        "e7a275__wt_id_3__8-279__wt_id_3__-__wt_id_4__c__wt_id_3__5-9__wt_id_1__fd-88__wt_id_3____wt_id_4__bce69d7__wt_id_4__"
       ],
       "breaking": true,
       "latency": false,
@@ -1524,10 +1524,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.__wt_id_3__5"
+        "0.__wt_id_1__5"
       ],
       "b": [
-        "0.__wt_id_1__5"
+        "0.__wt_id_4__5"
       ],
       "breaking": true,
       "latency": false,
@@ -1549,10 +1549,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "e__wt_id_3__e__wt_id_4__722__wt_id_3__-bbd__wt_id_1__-__wt_id_4__2__wt_id_4____wt_id_1__-85e__wt_id_3__-77f676a0f66__wt_id_3__"
+        "7b2e88bf-5629-__wt_id_4__2db-bf__wt_id_3__b-6__wt_id_4__6cb__wt_id_4__eef9__wt_id_3__6"
       ],
       "b": [
-        "f8e8__wt_id_4____wt_id_4__a7-86bb-__wt_id_4__f__wt_id_1__6-b8d9-6ba9__wt_id_3__a9a8c6__wt_id_1__"
+        "9f__wt_id_4__0ac7b-8__wt_id_1__6e-__wt_id_4__25b-aed7-096e96e97e6__wt_id_1__"
       ],
       "breaking": true,
       "latency": false,
@@ -2082,10 +2082,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"9a09__wt_id_4__e26-b__wt_id_3__c__wt_id_3__-__wt_id_4__e52-9f5__wt_id_4__-5c__wt_id_3__fd828eccd\""
+        "\"f7a__wt_id_1__9bd__wt_id_1__-d__wt_id_4__e__wt_id_3__-__wt_id_4__c9__wt_id_3__-8c__wt_id_3__8-deb__wt_id_3__9d8d__wt_id_3__db__wt_id_4__\""
       ],
       "b": [
-        "\"ef076dd7-2b9e-__wt_id_4__df7-b__wt_id_4__99-e98c__wt_id_4____wt_id_1__86ff__wt_id_4__9\""
+        "\"8__wt_id_1__6767d9-__wt_id_4__6fd-__wt_id_4__b25-87b2-6__wt_id_1____wt_id_4__80__wt_id_3__c67e5__wt_id_3__\""
       ],
       "breaking": true,
       "latency": false,
@@ -2107,10 +2107,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "6aaa__wt_id_4__ca0-e28c-__wt_id_4__db__wt_id_3__-bb50-b8e86e__wt_id_4__0db97"
+        "ddb7bcfd-ec8f-__wt_id_4__089-88d__wt_id_3__-de5aad0206__wt_id_3__d"
       ],
       "b": [
-        "8f__wt_id_3__9a__wt_id_3__cd-7__wt_id_1____wt_id_1__2-__wt_id_4__ee6-9e96-e82__wt_id_1__c0f2fc__wt_id_1____wt_id_4__"
+        "b5c00__wt_id_4__0c-2057-__wt_id_4____wt_id_1__c9-8208-f9__wt_id_4__bfab__wt_id_4__7bd__wt_id_3__"
       ],
       "breaking": true,
       "latency": false,
@@ -2135,7 +2135,7 @@
         "0.25"
       ],
       "b": [
-        "0.__wt_id_1__5"
+        "0.__wt_id_4__5"
       ],
       "breaking": true,
       "latency": false,
@@ -2157,10 +2157,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "ec652dc__wt_id_3__-b__wt_id_3__0e-__wt_id_4__526-806e-7926b7__wt_id_4__5cc0d"
+        "d06d7a5__wt_id_1__-__wt_id_4__edd-__wt_id_4__ae0-88e2-8220__wt_id_1__67728bf"
       ],
       "b": [
-        "__wt_id_4__a22__wt_id_4____wt_id_4____wt_id_3__c-d205-__wt_id_4__b__wt_id_3____wt_id_1__-be__wt_id_4__0-__wt_id_1__6f__wt_id_4__df92bdba"
+        "6__wt_id_1__96ccc5-__wt_id_4__7fb-__wt_id_4__6__wt_id_3__a-92cb-bf8ff87d2fef"
       ],
       "breaking": true,
       "latency": false,
@@ -2182,10 +2182,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"c__wt_id_1__267f60-a82e-__wt_id_4__dce-8785-972f__wt_id_4____wt_id_4__8e6c__wt_id_1__d\""
+        "\"6c06__wt_id_1__28__wt_id_3__-b5b__wt_id_3__-__wt_id_4____wt_id_4__5f-88d2-bffd75__wt_id_4__9a709\""
       ],
       "b": [
-        "\"af88a9a8-62ee-__wt_id_4__90c-b6c__wt_id_1__-d29e2ab05de__wt_id_4__\""
+        "\"7b__wt_id_4____wt_id_1__95__wt_id_4__9-2766-__wt_id_4__c8__wt_id_3__-ae__wt_id_1____wt_id_1__-6__wt_id_4__b8b50f9258\""
       ],
       "breaking": true,
       "latency": false,
@@ -2207,35 +2207,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "d52__wt_id_1____wt_id_4__20d-e7bc-__wt_id_4__c__wt_id_1__5-b__wt_id_4__b5-7__wt_id_4____wt_id_4__6e__wt_id_3__cf78d0"
+        "25ad0c__wt_id_4__9-__wt_id_4__7__wt_id_3__7-__wt_id_4__2ad-8e6e-6a9c00__wt_id_1__fa9__wt_id_3__7"
       ],
       "b": [
-        "6d__wt_id_3__580f5-02c2-__wt_id_4____wt_id_3__e__wt_id_1__-9e99-8fd5__wt_id_1__b95b8d8"
-      ],
-      "breaking": true,
-      "latency": false,
-      "noise_classified": true,
-      "severity": "high",
-      "source": "semantic"
-    },
-    {
-      "id": "f_fa27b82c7176335c",
-      "exchange_seq": 3,
-      "exchange_id": 3,
-      "method": "POST",
-      "request_path": "/v1/messages",
-      "template": "/v1/messages",
-      "protocol": "http",
-      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
-      "category": "HEADER_CHANGE",
-      "badge": "[NOISE MASKED]",
-      "path": "header:X-Runtime",
-      "message": "header X-Runtime changed (noise-classified)",
-      "a": [
-        "0.__wt_id_1__5"
-      ],
-      "b": [
-        "0.25"
+        "0d__wt_id_3____wt_id_4____wt_id_3__0a5-__wt_id_1__ba0-__wt_id_4____wt_id_4____wt_id_4__0-9092-52__wt_id_4____wt_id_1____wt_id_1____wt_id_4____wt_id_4__e__wt_id_1____wt_id_3____wt_id_3__6"
       ],
       "breaking": true,
       "latency": false,
@@ -2257,10 +2232,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "e5fd__wt_id_1__7ef-f558-__wt_id_4__b__wt_id_1__6-97a__wt_id_4__-e0__wt_id_1__570bc9b__wt_id_3__2"
+        "__wt_id_4__50acab8-2__wt_id_4__ce-__wt_id_4__05e-af__wt_id_4__2-efd7fc__wt_id_1____wt_id_4__b5e0"
       ],
       "b": [
-        "0__wt_id_4__70b__wt_id_4__d__wt_id_1__-__wt_id_4__80e-__wt_id_4__cf7-9__wt_id_3__ba-6a__wt_id_1__b98b68__wt_id_3__bd"
+        "a0a__wt_id_4__f9d2-a727-__wt_id_4__bb__wt_id_4__-bad7-b__wt_id_1__07bce92256"
       ],
       "breaking": true,
       "latency": false,
@@ -2282,10 +2257,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"5__wt_id_4__5__wt_id_4__8__wt_id_3__9b-__wt_id_4__966-__wt_id_4____wt_id_3__ec-99c__wt_id_4__-d05__wt_id_3__2__wt_id_3__7cad8d\""
+        "\"da8__wt_id_4__b__wt_id_1__99-8__wt_id_3__6__wt_id_1__-__wt_id_4__f08-b8b9-6__wt_id_1__220a6__wt_id_4__6__wt_id_3__97\""
       ],
       "b": [
-        "\"ad95aef7-db67-__wt_id_4__a__wt_id_1__5-82c__wt_id_1__-9e2c__wt_id_4__70dfc__wt_id_1__5\""
+        "\"__wt_id_1__e8__wt_id_1____wt_id_3__892-e5c0-__wt_id_4__c08-a__wt_id_4__c7-__wt_id_4__6__wt_id_3__5f__wt_id_1__0d8__wt_id_3__9b\""
       ],
       "breaking": true,
       "latency": false,
@@ -2307,10 +2282,35 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "__wt_id_4__8__wt_id_3__500a__wt_id_1__-6d76-__wt_id_4__ae8-b2ae-0870__wt_id_3__ba87__wt_id_3__5__wt_id_4__"
+        "__wt_id_1__808969b-b6__wt_id_3__a-__wt_id_4__772-90de-__wt_id_1__de778__wt_id_1__8__wt_id_1__8__wt_id_3__a"
       ],
       "b": [
-        "9__wt_id_3__68222__wt_id_1__-92__wt_id_3__a-__wt_id_4__65c-bf__wt_id_3____wt_id_3__-ba__wt_id_4__bcacc0ae__wt_id_1__"
+        "a__wt_id_3__dc__wt_id_3__8c5-50__wt_id_1__e-__wt_id_4__56__wt_id_4__-ac__wt_id_3__7-22c__wt_id_1__6c__wt_id_4__96__wt_id_3__5f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9d0b10896305bf7b",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.__wt_id_4__5"
+      ],
+      "b": [
+        "0.__wt_id_1__5"
       ],
       "breaking": true,
       "latency": false,
@@ -2332,10 +2332,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "__wt_id_3__08__wt_id_3__f0e5-25__wt_id_3__c-__wt_id_4__cf0-8__wt_id_3__d5-7__wt_id_4__d56__wt_id_3__6099ec"
+        "e7a9cca6-9de__wt_id_3__-__wt_id_4__669-8f55-__wt_id_1__bc7bb__wt_id_3__2edf0"
       ],
       "b": [
-        "07c2eb__wt_id_3__a-0__wt_id_1__7b-__wt_id_4__785-9c62-a92dc9c085ff"
+        "db00__wt_id_4__66a-08b8-__wt_id_4__dc0-a__wt_id_1__9b-6af59b99__wt_id_3__7d__wt_id_3__"
       ],
       "breaking": true,
       "latency": false,
@@ -2357,10 +2357,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"__wt_id_3____wt_id_4____wt_id_4__788c0-c0ad-__wt_id_4__95__wt_id_3__-bca6-60e86daa005b\""
+        "\"__wt_id_3__acc9cd7-__wt_id_4__2f5-__wt_id_4__b5a-abf2-b9ececd6b__wt_id_4__20\""
       ],
       "b": [
-        "\"950c__wt_id_4__a9a-__wt_id_1__fbd-__wt_id_4__8__wt_id_4__6-8abb-6cd72aae__wt_id_3__f0f\""
+        "\"6a7__wt_id_3__6a8a-b676-__wt_id_4__bf__wt_id_4__-ae__wt_id_1__b-9__wt_id_3____wt_id_3__6ab56__wt_id_3__fc__wt_id_3__\""
       ],
       "breaking": true,
       "latency": false,
@@ -2382,10 +2382,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "a__wt_id_4__2__wt_id_1____wt_id_3____wt_id_3__a__wt_id_3__-__wt_id_1____wt_id_3__6__wt_id_1__-__wt_id_4__888-a__wt_id_4__ec-aa6__wt_id_1__79fef6__wt_id_4____wt_id_1__"
+        "__wt_id_4__69__wt_id_1____wt_id_3__e50-2__wt_id_1____wt_id_4__d-__wt_id_4__0d6-b2cc-__wt_id_3__8c8765eaca__wt_id_4__"
       ],
       "b": [
-        "d9b7fe5__wt_id_1__-2eed-__wt_id_4__e7f-9b__wt_id_4__5-57__wt_id_1____wt_id_4____wt_id_4__8fdfd8e"
+        "__wt_id_4__daa0__wt_id_4__df-cf5__wt_id_3__-__wt_id_4____wt_id_3__09-bcef-5__wt_id_4__c__wt_id_4__ba__wt_id_3__99680"
       ],
       "breaking": true,
       "latency": false,
@@ -2407,10 +2407,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "5ed__wt_id_4__26b6-be50-__wt_id_4__9a__wt_id_1__-bf6__wt_id_1__-b505226725a8"
+        "debb__wt_id_1__a8e-c__wt_id_4__82-__wt_id_4__ece-9e02-0a__wt_id_1__aa82d207c"
       ],
       "b": [
-        "0__wt_id_3__9__wt_id_4__ac76-7b90-__wt_id_4__0c6-9f20-__wt_id_1____wt_id_1__67beaf9__wt_id_4__6c"
+        "dbbadcb__wt_id_4__-d__wt_id_1__b6-__wt_id_4____wt_id_4____wt_id_3__8-90c__wt_id_4__-6e77__wt_id_3____wt_id_1__7__wt_id_1__907b"
       ],
       "breaking": true,
       "latency": false,
@@ -2432,10 +2432,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"fbc7896b-0__wt_id_4__50-__wt_id_4__a8__wt_id_1__-b__wt_id_4__d7-c__wt_id_3__09f__wt_id_3__20d__wt_id_4__9__wt_id_1__\""
+        "\"f__wt_id_4__990976-c660-__wt_id_4____wt_id_4____wt_id_1__8-b8d8-9__wt_id_3__fb222bd567\""
       ],
       "b": [
-        "\"02d2b0__wt_id_1__7-fca5-__wt_id_4__af0-8925-0e__wt_id_3__cbe__wt_id_3__0__wt_id_4__bf0\""
+        "\"96bfe09e-e8ed-__wt_id_4__ed8-a__wt_id_1__75-a5d20f5ed022\""
       ],
       "breaking": true,
       "latency": false,
@@ -2457,10 +2457,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "a2e7a686-5b__wt_id_3__d-__wt_id_4____wt_id_4__6a-9db8-6c088be8e__wt_id_3__89"
+        "0dd__wt_id_3__eb8e-8028-__wt_id_4____wt_id_4____wt_id_1__5-9862-__wt_id_3__96__wt_id_4____wt_id_4__88ad__wt_id_3__c2"
       ],
       "b": [
-        "ceac77aa-f2__wt_id_3__5-__wt_id_4__7c5-9aaf-7a__wt_id_3__8fc__wt_id_4__0a__wt_id_3__a0"
+        "e7a275__wt_id_3__8-279__wt_id_3__-__wt_id_4__c__wt_id_3__5-9__wt_id_1__fd-88__wt_id_3____wt_id_4__bce69d7__wt_id_4__"
       ],
       "breaking": true,
       "latency": false,
@@ -2482,10 +2482,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.__wt_id_3__5"
+        "0.__wt_id_1__5"
       ],
       "b": [
-        "0.__wt_id_1__5"
+        "0.__wt_id_4__5"
       ],
       "breaking": true,
       "latency": false,
@@ -2507,10 +2507,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "e__wt_id_3__e__wt_id_4__722__wt_id_3__-bbd__wt_id_1__-__wt_id_4__2__wt_id_4____wt_id_1__-85e__wt_id_3__-77f676a0f66__wt_id_3__"
+        "7b2e88bf-5629-__wt_id_4__2db-bf__wt_id_3__b-6__wt_id_4__6cb__wt_id_4__eef9__wt_id_3__6"
       ],
       "b": [
-        "f8e8__wt_id_4____wt_id_4__a7-86bb-__wt_id_4__f__wt_id_1__6-b8d9-6ba9__wt_id_3__a9a8c6__wt_id_1__"
+        "9f__wt_id_4__0ac7b-8__wt_id_1__6e-__wt_id_4__25b-aed7-096e96e97e6__wt_id_1__"
       ],
       "breaking": true,
       "latency": false,
@@ -2531,11 +2531,11 @@
       "n_b": 12,
       "p50_a_ms": 0.001,
       "p50_b_ms": 0.001,
-      "p95_a_ms": 0.001,
-      "p95_b_ms": 0.54,
-      "delta_p95_ms": 0.539,
-      "u": 42,
-      "p_value": 0.016473155805582677,
+      "p95_a_ms": 0.57,
+      "p95_b_ms": 0.514,
+      "delta_p95_ms": -0.056,
+      "u": 54.5,
+      "p_value": 0.2422082282048914,
       "significant": false,
       "threshold_ms": 20
     },
@@ -2548,13 +2548,13 @@
       "path": "/v1/chat/completions",
       "n_a": 6,
       "n_b": 6,
-      "p50_a_ms": 0.511,
-      "p50_b_ms": 0.001,
-      "p95_a_ms": 2.844,
-      "p95_b_ms": 0.927,
-      "delta_p95_ms": -1.917,
-      "u": 11,
-      "p_value": 0.26655386942115555,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.257,
+      "p95_a_ms": 2.816,
+      "p95_b_ms": 0.904,
+      "delta_p95_ms": -1.911,
+      "u": 15,
+      "p_value": 0.6553063895051376,
       "significant": false,
       "threshold_ms": 20
     }

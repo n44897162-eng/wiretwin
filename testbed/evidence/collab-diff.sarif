@@ -7,7 +7,7 @@
         "health_score": 50,
         "noise_masked": 9,
         "regressions": 5,
-        "session_id": "sess_6ab48f1123438410"
+        "session_id": "sess_cf7a7675b00bf00e"
       },
       "results": [
         {
@@ -20,7 +20,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_6ab48f1123438410/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_cf7a7675b00bf00e/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -44,7 +44,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_6ab48f1123438410/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_cf7a7675b00bf00e/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_6ab48f1123438410/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_cf7a7675b00bf00e/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_6ab48f1123438410/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_cf7a7675b00bf00e/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -124,7 +124,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_6ab48f1123438410/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_cf7a7675b00bf00e/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -133,17 +133,17 @@
             "a": {
               "json": {
                 "from": "alice",
-                "nonce": "9e919628-643e-41ae-a420-1311c36e50e7",
+                "nonce": "0b14e507-61f3-4cd9-9e9b-c95f8897bedf",
                 "room": "room-1",
                 "seq": 3,
-                "server_time": "2026-12-30T13:02:22.7144012Z",
+                "server_time": "2026-12-30T13:32:59.0052319Z",
                 "text": "after-explode",
-                "ts": 1798635742714,
+                "ts": 1798637579005,
                 "type": "chat"
               },
-              "sha256": "960377028ad762bd5ca490b6278837684f8591d49a3fdeb6679bdd3aa2074926",
+              "sha256": "1f03c5714289eceaabeb5ab98bbcf838e878c21b7fd474e343a433fea69bbec2",
               "size": 188,
-              "text": "{\"from\":\"alice\",\"nonce\":\"9e919628-643e-41ae-a420-1311c36e50e7\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T13:02:22.7144012Z\",\"text\":\"after-explode\",\"ts\":1798635742714,\"type\":\"chat\"}",
+              "text": "{\"from\":\"alice\",\"nonce\":\"0b14e507-61f3-4cd9-9e9b-c95f8897bedf\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T13:32:59.0052319Z\",\"text\":\"after-explode\",\"ts\":1798637579005,\"type\":\"chat\"}",
               "type": "text"
             },
             "b": null,

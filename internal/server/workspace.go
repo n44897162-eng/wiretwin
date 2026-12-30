@@ -685,6 +685,8 @@ func (s *Studio) handleMocksGet(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Studio) handleMocksSave(w http.ResponseWriter, r *http.Request) {
+	s.mocksSaveMu.Lock()
+	defer s.mocksSaveMu.Unlock()
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 8<<20))
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, "read body failed")

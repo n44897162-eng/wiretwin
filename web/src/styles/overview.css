@@ -458,3 +458,36 @@
 .trend-table th { color: var(--muted); font-weight: 600; background: var(--panel-2); }
 .trend-table tr:last-child td { border-bottom: 0; }
 .trend-table td.ellipsis { max-width: 280px; }
+
+.overview-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 72%), var(--panel);
+}
+.overview-guide-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 340px;
+}
+.overview-guide-copy b {
+  font-size: 12.5px;
+}
+.overview-guide-copy p {
+  margin: 2px 0 0;
+  line-height: 1.45;
+}
+.overview-guide-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}

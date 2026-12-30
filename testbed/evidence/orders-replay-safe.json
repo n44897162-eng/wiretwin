@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T13:02:32.281Z",
+  "generated_at": "2026-12-30T13:33:08.462Z",
   "replay_url": "http://127.0.0.1:19124",
   "health": {
     "chaos": {
@@ -29,7 +29,7 @@
     },
     "request_overrides": 2,
     "safe_only": true,
-    "session_id": "sess_71d55a4cc2cccbab",
+    "session_id": "sess_34da5170a140876c",
     "status": "ok"
   },
   "checks": [
