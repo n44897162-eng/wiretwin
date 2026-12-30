@@ -16,6 +16,7 @@ import (
 	"net"
 	"net/http"
 	"path"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
@@ -209,12 +210,18 @@ func New(store *storage.Store, opts Options) (*Studio, error) {
 	if mockErr != nil {
 		mocks = []model.MockRule{}
 	}
+	sessionPath := strings.TrimSpace(opts.SessionPath)
+	if sessionPath != "" {
+		if abs, aerr := filepath.Abs(sessionPath); aerr == nil {
+			sessionPath = abs
+		}
+	}
 	s := &Studio{
 		store: store, sessionID: sess.ID, session: sess, started: time.Now(),
 		analysis: analysis, rules: mergeRules(dbRules, opts.Rules), protoSchema: opts.ProtoSchema,
 		diffStatus: "idle", targetA: strings.TrimSpace(opts.TargetA), targetB: strings.TrimSpace(opts.TargetB),
 		rounds: opts.Rounds, latencyMs: opts.LatencyThresholdMs, ttftMs: opts.TTFTThresholdMs,
-		logs: newLogRing(500), sessionPath: opts.SessionPath, noReplay: opts.NoReplay,
+		logs: newLogRing(500), sessionPath: sessionPath, noReplay: opts.NoReplay,
 		explicitRules: append([]model.NoiseRule(nil), opts.Rules...),
 		protoFiles: append([]string(nil), opts.ProtoFiles...), protoDirs: append([]string(nil), opts.ProtoDirs...),
 		reflectURL: opts.ReflectURL, mockFileOption: opts.MockFile,
@@ -271,7 +278,11 @@ func (s *Studio) Close() {
 	s.trend = nil
 }
 
-func (s *Studio) SessionID() string { return s.sessionID }
+func (s *Studio) SessionID() string {
+	s.stateMu.RLock()
+	defer s.stateMu.RUnlock()
+	return s.sessionID
+}
 
 func (s *Studio) Handler() http.Handler {
 	return http.HandlerFunc(s.serveHTTP)

@@ -208,6 +208,11 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   };
 
   const uploadFile = async (file: File) => {
+    if (record.running) {
+      notify('录制进行中，请先停止录制再导入会话', 'error');
+      if (fileRef.current) fileRef.current.value = '';
+      return;
+    }
     if (/\.wt$/i.test(file.name)) {
       await uploadWT(file);
     } else if (/\.(har|json)$/i.test(file.name)) {
@@ -481,8 +486,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
             </div>
           </div>
           <div
-            className={`har-drop ${dragOver ? 'drag-over' : ''} ${harBusy ? 'busy' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            className={`har-drop ${dragOver ? 'drag-over' : ''} ${harBusy ? 'busy' : ''} ${record.running ? 'disabled' : ''}`}
+            onDragOver={(e) => { e.preventDefault(); if (!record.running) setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => {
               e.preventDefault();
@@ -490,14 +495,21 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
               const f = e.dataTransfer.files?.[0];
               if (f) void uploadFile(f);
             }}
-            onClick={() => fileRef.current?.click()}
+            onClick={() => {
+              if (record.running) { notify('录制进行中，请先停止录制再导入会话', 'error'); return; }
+              fileRef.current?.click();
+            }}
             role="button"
             tabIndex={0}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') fileRef.current?.click(); }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              if (record.running) { notify('录制进行中，请先停止录制再导入会话', 'error'); return; }
+              fileRef.current?.click();
+            }}
           >
             <IconTraffic size={22} />
             <div>
-              <b>{harBusy ? '正在上传 / 导入…' : '拖入 HAR 或 .wt 会话文件到这里，或点击选择'}</b>
+              <b>{record.running ? '录制进行中，停止录制后可导入 HAR / .wt' : harBusy ? '正在上传 / 导入…' : '拖入 HAR 或 .wt 会话文件到这里，或点击选择'}</b>
               <div className="muted small">支持 HAR 1.2（最大 64MB）与 WireTwin .wt 会话（最大 256MB）；导入后自动分析并切换会话。</div>
             </div>
             <input ref={fileRef} type="file" accept=".har,.wt,.json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); }} />

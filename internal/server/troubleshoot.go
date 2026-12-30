@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -431,6 +432,10 @@ func replayMocksYAML(mocks []model.MockRule) ([]byte, error) {
 }
 
 func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
+	if s.recordingActive() {
+		writeErr(w, http.StatusConflict, errRecordingActive.Error())
+		return
+	}
 	ct := strings.ToLower(r.Header.Get("Content-Type"))
 	if !strings.HasPrefix(ct, "multipart/form-data") {
 		writeErr(w, http.StatusBadRequest, "multipart field 'file' is required")
@@ -490,11 +495,13 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, "save upload: "+err.Error())
 		return
 	}
-	s.stateMu.Lock()
-	opened, oerr := s.openSessionLocked(outPath)
-	s.stateMu.Unlock()
+	opened, oerr := s.switchSession(outPath)
 	if oerr != nil {
-		writeErr(w, http.StatusInternalServerError, oerr.Error())
+		status := http.StatusInternalServerError
+		if errors.Is(oerr, errRecordingActive) {
+			status = http.StatusConflict
+		}
+		writeErr(w, status, oerr.Error())
 		return
 	}
 	s.log("info", "import", fmt.Sprintf("uploaded .wt session %q to %s", name, outPath))

@@ -382,3 +382,120 @@ func TestStudioRecordRejectsNonLoopbackListen(t *testing.T) {
 		t.Fatalf("rejected recording must not create a session file: %v", err)
 	}
 }
+
+func TestStudioSessionOpenRejectsOutsideDirectories(t *testing.T) {
+	root := t.TempDir()
+	dirA := filepath.Join(root, "sessions")
+	dirB := filepath.Join(root, "elsewhere")
+	if err := os.MkdirAll(dirA, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(dirB, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a := makeSessionFile(t, dirA, "alpha.wt", "Alpha", []struct{ method, path, resp string }{
+		{"GET", "/api/alpha", `{"service":"alpha"}`},
+	})
+	b := makeSessionFile(t, dirB, "beta.wt", "Beta", []struct{ method, path, resp string }{
+		{"GET", "/api/beta", `{"service":"beta"}`},
+	})
+	_, ts := openStudioHTTP(t, a, true)
+	code, out := apiJSON(t, "POST", ts.URL+"/api/session/open", map[string]any{"path": b})
+	if code != http.StatusForbidden {
+		t.Fatalf("outside session dir should be 403, got %d %v", code, out)
+	}
+	msg, _ := out["error"].(string)
+	if !strings.Contains(msg, "outside configured session directories") {
+		t.Fatalf("unexpected error: %q", msg)
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	so, _ := sess["session"].(map[string]any)
+	if so["name"] != "Alpha" {
+		t.Fatalf("session should remain Alpha, got %v", sess)
+	}
+}
+
+func TestStudioImportBlockedWhileRecording(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "record-guard-base.wt", "Base", []struct{ method, path, resp string }{
+		{"GET", "/api/base", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"ok":true}`)
+	}))
+	defer upstream.Close()
+	code, out := apiJSON(t, "POST", ts.URL+"/api/record/start", map[string]any{
+		"name": "guard-import", "upstream": upstream.URL, "listen": "127.0.0.1:0", "redact": "mask",
+	})
+	if code != http.StatusOK || out["running"] != true {
+		t.Fatalf("record start code=%d %v", code, out)
+	}
+	code, out = apiJSON(t, "POST", ts.URL+"/api/import/har", map[string]any{"path": "ignored.har", "name": "blocked"})
+	if code != http.StatusConflict {
+		t.Fatalf("HAR import during recording should be 409, got %d %v", code, out)
+	}
+	req, _ := http.NewRequest("POST", ts.URL+"/api/import/wt", strings.NewReader(""))
+	req.Header.Set("Content-Type", "multipart/form-data; boundary=blocked")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf(".wt upload during recording should be 409, got %d", resp.StatusCode)
+	}
+	code, out = apiJSON(t, "POST", ts.URL+"/api/session/open", map[string]any{"path": cur})
+	if code != http.StatusConflict {
+		t.Fatalf("session switch during recording should be 409, got %d %v", code, out)
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	so, _ := sess["session"].(map[string]any)
+	if so["name"] != "Base" {
+		t.Fatalf("session should remain Base, got %v", sess)
+	}
+}
+
+func TestStudioNormalizesRelativeSessionPath(t *testing.T) {
+	dir := t.TempDir()
+	makeSessionFile(t, dir, "relative.wt", "Relative", []struct{ method, path, resp string }{
+		{"GET", "/api/rel", `{"ok":true}`},
+	})
+	t.Chdir(dir)
+	st, err := storage.Open("relative.wt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	studio, err := New(st, Options{SessionPath: "relative.wt", NoReplay: true})
+	if err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(studio.Handler())
+	defer func() {
+		ts.Close()
+		studio.Close()
+		_ = st.Close()
+	}()
+	if !filepath.IsAbs(studio.sessionPath) {
+		t.Fatalf("sessionPath should be absolute, got %q", studio.sessionPath)
+	}
+	code, out := apiJSON(t, "GET", ts.URL+"/api/sessions", nil)
+	if code != http.StatusOK {
+		t.Fatalf("sessions code=%d %v", code, out)
+	}
+	list, _ := out["sessions"].([]any)
+	found := false
+	for _, item := range list {
+		m, _ := item.(map[string]any)
+		if m["name"] == "relative.wt" {
+			found = true
+			if m["current"] != true {
+				t.Fatalf("relative session should be marked current: %v", m)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("relative session missing from list: %v", out)
+	}
+}

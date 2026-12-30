@@ -150,6 +150,10 @@
   opacity: 0.65;
   pointer-events: none;
 }
+.har-drop.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .sessions-view .input {
   width: 100%;
   background: var(--panel-2);

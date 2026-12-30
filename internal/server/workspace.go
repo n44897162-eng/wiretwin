@@ -53,6 +53,11 @@ type sessionEntry struct {
 	Current   bool   `json:"current"`
 }
 
+var (
+	errRecordingActive    = errors.New("stop the active recording before switching sessions")
+	errSessionOutsideDirs = errors.New("session path is outside configured session directories")
+)
+
 func sanitizeFileStem(s string) string {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -148,22 +153,82 @@ func (s *Studio) handleSessionOpen(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "path is required")
 		return
 	}
-	s.recordMu.Lock()
-	recording := s.record != nil && s.record.Running
-	s.recordMu.Unlock()
-	if recording {
-		writeErr(w, http.StatusConflict, "stop the active recording before switching sessions")
-		return
-	}
-	s.stateMu.Lock()
-	sess, err := s.openSessionLocked(body.Path)
-	s.stateMu.Unlock()
+	sess, err := s.switchSession(body.Path)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, err.Error())
+		switch {
+		case errors.Is(err, errRecordingActive):
+			writeErr(w, http.StatusConflict, err.Error())
+		case errors.Is(err, errSessionOutsideDirs):
+			writeErr(w, http.StatusForbidden, err.Error())
+		default:
+			writeErr(w, http.StatusBadRequest, err.Error())
+		}
 		return
 	}
 	s.log("info", "session", fmt.Sprintf("switched session to %q (%s)", sess.Name, sess.ID))
 	writeJSON(w, http.StatusOK, map[string]any{"status": "opened", "session": sess, "session_path": s.sessionPathSnapshot(), "replay": s.replayInfo()})
+}
+
+func (s *Studio) recordingActive() bool {
+	s.recordMu.Lock()
+	defer s.recordMu.Unlock()
+	return s.record != nil && s.record.Running
+}
+
+func (s *Studio) switchSession(newPath string) (*model.Session, error) {
+	s.recordMu.Lock()
+	defer s.recordMu.Unlock()
+	if s.record != nil && s.record.Running {
+		return nil, errRecordingActive
+	}
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
+	return s.openSessionLocked(newPath)
+}
+
+func resolveSessionPath(p string) string {
+	if resolved, err := filepath.EvalSymlinks(p); err == nil {
+		return resolved
+	}
+	if abs, err := filepath.Abs(p); err == nil {
+		return abs
+	}
+	return filepath.Clean(p)
+}
+
+func (s *Studio) sessionSearchDirsLocked() []string {
+	dirs := map[string]bool{}
+	for _, d := range s.sessionDirs {
+		if strings.TrimSpace(d) != "" {
+			dirs[d] = true
+		}
+	}
+	if s.sessionPath != "" {
+		dirs[filepath.Dir(s.sessionPath)] = true
+	}
+	if len(dirs) == 0 {
+		if cwd, err := os.Getwd(); err == nil {
+			dirs[cwd] = true
+		}
+	}
+	out := make([]string, 0, len(dirs))
+	for d := range dirs {
+		out = append(out, d)
+	}
+	return out
+}
+
+func sessionPathAllowedDirs(abs string, dirs []string) bool {
+	target := resolveSessionPath(abs)
+	for _, dir := range dirs {
+		base := resolveSessionPath(dir)
+		rel, err := filepath.Rel(base, target)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) || filepath.IsAbs(rel) {
+			continue
+		}
+		return true
+	}
+	return false
 }
 
 func (s *Studio) sessionPathSnapshot() string {
@@ -183,6 +248,9 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 	}
 	if !strings.EqualFold(filepath.Ext(abs), ".wt") {
 		return nil, errors.New("only .wt session files can be opened")
+	}
+	if !sessionPathAllowedDirs(abs, s.sessionSearchDirsLocked()) {
+		return nil, errSessionOutsideDirs
 	}
 	st, err := os.Stat(abs)
 	if err != nil {
@@ -268,6 +336,10 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 }
 
 func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
+	if s.recordingActive() {
+		writeErr(w, http.StatusConflict, errRecordingActive.Error())
+		return
+	}
 	ct := strings.ToLower(r.Header.Get("Content-Type"))
 	var harPath string
 	var name string
@@ -343,11 +415,13 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "import HAR: "+err.Error())
 		return
 	}
-	s.stateMu.Lock()
-	opened, oerr := s.openSessionLocked(outPath)
-	s.stateMu.Unlock()
+	opened, oerr := s.switchSession(outPath)
 	if oerr != nil {
-		writeErr(w, http.StatusInternalServerError, oerr.Error())
+		status := http.StatusInternalServerError
+		if errors.Is(oerr, errRecordingActive) {
+			status = http.StatusConflict
+		}
+		writeErr(w, status, oerr.Error())
 		return
 	}
 	s.log("info", "import", fmt.Sprintf("imported HAR %q into %s", name, outPath))
@@ -431,15 +505,15 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "studio-rec-" + time.Now().Format("20060102-150405")
 	}
-	baseDir := filepath.Dir(s.sessionPathSnapshot())
-	if baseDir == "" || baseDir == "." {
-		baseDir, _ = os.Getwd()
-	}
 	s.recordMu.Lock()
 	if s.record != nil && s.record.Running {
 		s.recordMu.Unlock()
 		writeErr(w, http.StatusConflict, "a recording is already running")
 		return
+	}
+	baseDir := filepath.Dir(s.sessionPathSnapshot())
+	if baseDir == "" || baseDir == "." {
+		baseDir, _ = os.Getwd()
 	}
 	outPath := filepath.Join(baseDir, sanitizeFileStem(name)+".wt")
 	if _, err := os.Stat(outPath); err == nil {
@@ -502,9 +576,7 @@ func (s *Studio) handleRecordStop(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"stopped": true, "running": false})
 		return
 	}
-	s.stateMu.Lock()
-	sess, oerr := s.openSessionLocked(path)
-	s.stateMu.Unlock()
+	sess, oerr := s.switchSession(path)
 	if oerr != nil {
 		writeErr(w, http.StatusInternalServerError, "recording saved but open session failed: "+oerr.Error())
 		return
