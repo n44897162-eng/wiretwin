@@ -14,6 +14,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
+	"wiretwin/internal/diff"
 	"wiretwin/internal/model"
 	"wiretwin/internal/storage"
 )
@@ -239,6 +240,29 @@ func TestValidateOpenAPIEmptyPathsWithWebSockets(t *testing.T) {
 	noWS := "openapi: 3.1.0\ninfo:\n  title: x\n  version: '1'\npaths: {}\n"
 	if err := ValidateOpenAPI(noWS); err == nil {
 		t.Fatal("empty paths without WebSocket metadata should still be rejected")
+	}
+}
+
+func TestExportRulesYAML(t *testing.T) {
+	f := newExportFixture(t)
+	rules := []model.NoiseRule{
+		{Path: "$.meta.request_id", Action: model.RuleIgnore, Reason: "trace noise"},
+		{Path: "$.price", Action: model.RuleStrong, Reason: "type drift must fail"},
+	}
+	files, err := GenerateFiles(f.store, f.session.ID, nil, rules, "rules")
+	if err != nil {
+		t.Fatalf("GenerateFiles rules: %v", err)
+	}
+	text, ok := files[".wiretwin-rules.yaml"]
+	if !ok || !strings.Contains(text, "path: $.price") || !strings.Contains(text, "action: strong") {
+		t.Fatalf("rules YAML missing: %v", files)
+	}
+	parsed, err := diff.ParseRules([]byte(text))
+	if err != nil || len(parsed) != 2 || parsed[0].Action != model.RuleIgnore || parsed[1].Action != model.RuleStrong {
+		t.Fatalf("rules YAML round-trip failed: %+v err=%v", parsed, err)
+	}
+	if _, err := GenerateFiles(f.store, f.session.ID, nil, nil, "bogus"); err == nil {
+		t.Fatal("unsupported format should still error")
 	}
 }
 

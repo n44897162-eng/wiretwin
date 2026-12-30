@@ -1,0 +1,160 @@
+{
+  "session_id": "sess_ecfdc684dd79fd5e",
+  "generated_at": "2026-12-30T11:27:53Z",
+  "endpoints": [
+    {
+      "key": "POST /approval.ApprovalService/CreateApproval",
+      "method": "POST",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "count": 1,
+      "exchange_ids": [
+        5
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/grpc"
+      ],
+      "content_types": [
+        "application/grpc"
+      ],
+      "avg_duration_ms": 0,
+      "p95_duration_ms": 0,
+      "error_count": 0
+    },
+    {
+      "key": "POST /approval.ApprovalService/GetApproval",
+      "method": "POST",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "count": 4,
+      "exchange_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/grpc"
+      ],
+      "content_types": [
+        "application/grpc"
+      ],
+      "avg_duration_ms": 1.5595,
+      "p95_duration_ms": 2.49577,
+      "error_count": 0
+    },
+    {
+      "key": "POST /approval.ApprovalService/WatchApprovals",
+      "method": "POST",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "count": 1,
+      "exchange_ids": [
+        6
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/grpc"
+      ],
+      "content_types": [
+        "application/grpc"
+      ],
+      "avg_duration_ms": 0,
+      "p95_duration_ms": 0,
+      "error_count": 0
+    }
+  ],
+  "edges": [],
+  "fsm": {
+    "states": [
+      {
+        "id": "POST /approval.ApprovalService/CreateApproval",
+        "method": "POST",
+        "template": "/approval.ApprovalService/CreateApproval",
+        "protocol": "grpc",
+        "name": "POST /approval.ApprovalService/CreateApproval",
+        "count": 1,
+        "in_degree": 0,
+        "out_degree": 0,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /approval.ApprovalService/GetApproval",
+        "method": "POST",
+        "template": "/approval.ApprovalService/GetApproval",
+        "protocol": "grpc",
+        "name": "POST /approval.ApprovalService/GetApproval",
+        "count": 4,
+        "in_degree": 0,
+        "out_degree": 0,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /approval.ApprovalService/WatchApprovals",
+        "method": "POST",
+        "template": "/approval.ApprovalService/WatchApprovals",
+        "protocol": "grpc",
+        "name": "POST /approval.ApprovalService/WatchApprovals",
+        "count": 1,
+        "in_degree": 0,
+        "out_degree": 0,
+        "status_codes": [
+          200
+        ]
+      }
+    ],
+    "transitions": [],
+    "cycles": [],
+    "guards": []
+  },
+  "noise": {
+    "fields": [
+      {
+        "path": "$.trace_id",
+        "key": "trace_id",
+        "kind": "regex/keyword",
+        "reason": "volatile key name",
+        "source": "auto",
+        "confidence": 0.95,
+        "samples": 7,
+        "distinct": 7
+      },
+      {
+        "path": "$.updated_at",
+        "key": "updated_at",
+        "kind": "regex/keyword",
+        "reason": "volatile key name",
+        "source": "auto",
+        "confidence": 0.95,
+        "samples": 7,
+        "distinct": 6
+      }
+    ],
+    "headers": [
+      "date"
+    ]
+  },
+  "stats": {
+    "exchange_count": 6,
+    "endpoint_count": 3,
+    "edge_count": 0,
+    "state_count": 3,
+    "transition_count": 0,
+    "cycle_count": 0,
+    "noise_field_count": 2,
+    "avg_latency_ms": 1.5595,
+    "p95_latency_ms": 2.49577
+  }
+}

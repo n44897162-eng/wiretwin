@@ -199,13 +199,27 @@ type CausalEdge struct {
 }
 
 type NoiseRule struct {
-	ID        string `json:"id,omitempty"`
-	SessionID string `json:"session_id,omitempty"`
-	Path      string `json:"path"`
-	Action    string `json:"action"`
-	Reason    string `json:"reason,omitempty"`
-	Source    string `json:"source,omitempty"`
-	CreatedAt int64  `json:"created_at,omitempty"`
+	ID        string `json:"id,omitempty" yaml:"id,omitempty"`
+	SessionID string `json:"session_id,omitempty" yaml:"session_id,omitempty"`
+	Path      string `json:"path" yaml:"path"`
+	Action    string `json:"action" yaml:"action"`
+	Reason    string `json:"reason,omitempty" yaml:"reason,omitempty"`
+	Source    string `json:"source,omitempty" yaml:"source,omitempty"`
+	CreatedAt int64  `json:"created_at,omitempty" yaml:"created_at,omitempty"`
+}
+
+type MockRule struct {
+	ID         string            `json:"id,omitempty" yaml:"id,omitempty"`
+	SessionID  string            `json:"session_id,omitempty" yaml:"session_id,omitempty"`
+	Method     string            `json:"method" yaml:"method"`
+	Path       string            `json:"path" yaml:"path"`
+	Status     int               `json:"status" yaml:"status"`
+	Headers    map[string]string `json:"headers,omitempty" yaml:"headers,omitempty"`
+	Body       string            `json:"body,omitempty" yaml:"body,omitempty"`
+	BodyBase64 string            `json:"body_base64,omitempty" yaml:"body_base64,omitempty"`
+	DelayMs    int               `json:"delay_ms,omitempty" yaml:"delay_ms,omitempty"`
+	Enabled    bool              `json:"enabled" yaml:"enabled"`
+	UpdatedAt  int64             `json:"updated_at,omitempty" yaml:"updated_at,omitempty"`
 }
 
 type NoiseField struct {

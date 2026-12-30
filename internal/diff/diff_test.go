@@ -84,6 +84,170 @@ func writeJSON(w http.ResponseWriter, status int, body string) {
 	_, _ = io.WriteString(w, body)
 }
 
+func TestDiffHookHelper(t *testing.T) {
+	mode, file := "", ""
+	for i, a := range os.Args {
+		if a == "--" {
+			for _, kv := range os.Args[i+1:] {
+				if strings.HasPrefix(kv, "mode=") {
+					mode = strings.TrimPrefix(kv, "mode=")
+				} else if strings.HasPrefix(kv, "file=") {
+					file = strings.TrimPrefix(kv, "file=")
+				}
+			}
+		}
+	}
+	if mode == "" {
+		return
+	}
+	switch mode {
+	case "fail":
+		fmt.Fprintln(os.Stderr, "diff hook boom")
+		os.Exit(5)
+	case "record":
+		f, err := os.OpenFile(file, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+		if err != nil {
+			os.Exit(6)
+		}
+		_, _ = fmt.Fprintf(f, "%s|%s|%s\n", os.Getenv("WIRETWIN_ROUND"), os.Getenv("WIRETWIN_TARGET_A"), os.Getenv("WIRETWIN_TARGET_B"))
+		_ = f.Close()
+		os.Exit(0)
+	}
+	os.Exit(2)
+}
+
+func diffHookCmd(mode, file string) string {
+	if file == "" {
+		return fmt.Sprintf("%q -test.run=TestDiffHookHelper -- mode=%s", os.Args[0], mode)
+	}
+	return fmt.Sprintf("%q -test.run=TestDiffHookHelper -- mode=%s file=%q", os.Args[0], mode, file)
+}
+
+func TestDiffHeadersAuthHooksSafeOnlyAndRoundHooks(t *testing.T) {
+	st, err := storage.Open(filepath.Join(t.TempDir(), "diff-features.wt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	sess, err := st.CreateSession("diff-features", "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	add := func(seq int, method, reqPath, respBody string) {
+		t.Helper()
+		reqHash, _ := st.PutBlobBytes([]byte(`{"title":"x"}`))
+		respHash, _ := st.PutBlobBytes([]byte(respBody))
+		ex := &model.Exchange{
+			SessionID: sess.ID, Seq: seq, Method: method, Scheme: "http", Host: "127.0.0.1",
+			Path: reqPath, URL: "http://127.0.0.1" + reqPath, Protocol: model.ProtoHTTP, Status: map[bool]int{true: 201, false: 200}[method == http.MethodPost],
+			RequestHeaders:  model.Headers{"Content-Type": {"application/json"}, "X-Mode": {"old"}},
+			ResponseHeaders: model.Headers{"Content-Type": {"application/json"}},
+			RequestBodyHash: reqHash, ResponseBodyHash: respHash,
+			RequestBodySize: int64(len(`{"title":"x"}`)), ResponseBodySize: int64(len(respBody)),
+			RequestContentType: "application/json", ResponseContentType: "application/json",
+			StartedAtNs: int64(seq) * 1_000_000, DurationNs: 1_000_000,
+		}
+		if err := st.CreateExchange(ex); err != nil {
+			t.Fatal(err)
+		}
+	}
+	add(1, http.MethodGet, "/api/items", `{"items":[]}`)
+	add(2, http.MethodPost, "/api/items", `{"id":"item_1"}`)
+
+	var hitsA, hitsB, postsA, postsB atomic.Int64
+	mkTarget := func(hits, posts *atomic.Int64) *httptest.Server {
+		return newJSONServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.Header.Get("Authorization") != "Bearer fresh-token" || r.Header.Get("X-Mode") != "new" {
+				w.WriteHeader(http.StatusUnauthorized)
+				_, _ = io.WriteString(w, `{"error":"bad_auth"}`)
+				return
+			}
+			hits.Add(1)
+			if r.Method == http.MethodPost {
+				posts.Add(1)
+				writeJSON(w, 201, `{"id":"item_1"}`)
+				return
+			}
+			writeJSON(w, 200, `{"items":[]}`)
+		})
+	}
+	srvA, srvB := mkTarget(&hitsA, &postsA), mkTarget(&hitsB, &postsB)
+	headers := model.Headers{"Authorization": {"Bearer fresh-token"}, "X-Mode": {"new"}}
+	beforeFile := filepath.Join(t.TempDir(), "before.log")
+	afterFile := filepath.Join(t.TempDir(), "after.log")
+	opts := Options{
+		SessionID: sess.ID, TargetA: srvA.URL, TargetB: srvB.URL, Rounds: 2, Rules: nil,
+		ExtraHeaders: headers,
+		BeforeRound:  diffHookCmd("record", beforeFile),
+		AfterRound:   diffHookCmd("record", afterFile),
+	}
+	res, err := Run(st, sess.ID, opts)
+	if err != nil {
+		t.Fatalf("Run headers/hooks: %v", err)
+	}
+	if res.Summary.Regressions != 0 || res.Summary.ExitCode != 0 {
+		t.Fatalf("unexpected regressions with overridden headers: %+v", res.Summary)
+	}
+	if hitsA.Load() != 4 || hitsB.Load() != 4 || postsA.Load() != 2 || postsB.Load() != 2 {
+		t.Fatalf("target hits wrong: A=%d/%d B=%d/%d", hitsA.Load(), postsA.Load(), hitsB.Load(), postsB.Load())
+	}
+	for _, tc := range []struct {
+		name string
+		file string
+	}{{"before", beforeFile}, {"after", afterFile}} {
+		b, err := os.ReadFile(tc.file)
+		if err != nil {
+			t.Fatalf("%s hook log: %v", tc.name, err)
+		}
+		lines := strings.Split(strings.TrimSpace(string(b)), "\n")
+		if len(lines) != 2 || !strings.HasPrefix(lines[0], "1|"+srvA.URL+"|"+srvB.URL) || !strings.HasPrefix(lines[1], "2|"+srvA.URL+"|"+srvB.URL) {
+			t.Fatalf("%s hook lines: %q", tc.name, string(b))
+		}
+	}
+
+	// Safe-only skips POST; allow-path whitelists it.
+	hitsA.Store(0)
+	hitsB.Store(0)
+	postsA.Store(0)
+	postsB.Store(0)
+	res, err = Run(st, sess.ID, Options{
+		SessionID: sess.ID, TargetA: srvA.URL, TargetB: srvB.URL, Rounds: 1, ExtraHeaders: headers, SafeOnly: true,
+	})
+	if err != nil {
+		t.Fatalf("Run safe-only: %v", err)
+	}
+	if !res.SafeOnly || res.SkippedUnsafe != 1 || len(res.Comparisons) != 1 || res.Summary.ExitCode != 0 {
+		t.Fatalf("safe-only result: safe=%v skipped=%d comparisons=%d exit=%d", res.SafeOnly, res.SkippedUnsafe, len(res.Comparisons), res.Summary.ExitCode)
+	}
+	if hitsA.Load() != 1 || hitsB.Load() != 1 || postsA.Load() != 0 || postsB.Load() != 0 {
+		t.Fatalf("safe-only target hits: A=%d/%d B=%d/%d", hitsA.Load(), postsA.Load(), hitsB.Load(), postsB.Load())
+	}
+	res, err = Run(st, sess.ID, Options{
+		SessionID: sess.ID, TargetA: srvA.URL, TargetB: srvB.URL, Rounds: 1, ExtraHeaders: headers, SafeOnly: true,
+		AllowPaths: []string{"POST /api/items"},
+	})
+	if err != nil {
+		t.Fatalf("Run safe-only allow-path: %v", err)
+	}
+	if res.SkippedUnsafe != 0 || len(res.Comparisons) != 2 || postsA.Load() != 1 || postsB.Load() != 1 {
+		t.Fatalf("safe-only allow-path result: skipped=%d comparisons=%d postsA=%d postsB=%d", res.SkippedUnsafe, len(res.Comparisons), postsA.Load(), postsB.Load())
+	}
+
+	// Hook failures surface as errors and stop the run.
+	if _, err := Run(st, sess.ID, Options{
+		SessionID: sess.ID, TargetA: srvA.URL, TargetB: srvB.URL, Rounds: 1, ExtraHeaders: headers,
+		BeforeRound: diffHookCmd("fail", ""),
+	}); err == nil || !strings.Contains(err.Error(), "before-round hook") || !strings.Contains(err.Error(), "diff hook boom") {
+		t.Fatalf("expected before-round hook error, got %v", err)
+	}
+	if _, err := Run(st, sess.ID, Options{
+		SessionID: sess.ID, TargetA: srvA.URL, TargetB: srvB.URL, Rounds: 1, ExtraHeaders: headers,
+		AfterRound: diffHookCmd("fail", ""),
+	}); err == nil || !strings.Contains(err.Error(), "after-round hook") {
+		t.Fatalf("expected after-round hook error, got %v", err)
+	}
+}
+
 func TestPercentileAndMannWhitneyU(t *testing.T) {
 	if got := Percentile(nil, 50); got != 0 {
 		t.Fatalf("empty percentile = %v", got)

@@ -3,11 +3,14 @@ package main
 import (
 	"crypto/rand"
 	"crypto/sha256"
+	_ "embed"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -20,7 +23,14 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"golang.org/x/net/http2"
+	"golang.org/x/net/http2/h2c"
+
+	"wiretwin/internal/grpcproto"
 )
+
+//go:embed approval.proto
+var approvalProtoSrc string
 
 func uuid() string {
 	b := make([]byte, 16)
@@ -698,8 +708,134 @@ func buildSnapshot(room string, seq int, users, messages []string) []byte {
 	return out
 }
 
+// ---------------- gRPC approval service (h2c + reflection) ----------------
+
+type grpcSvc struct {
+	v2     bool
+	schema *grpcproto.Schema
+}
+
+func newGrpcSvc(v2 bool) *grpcSvc {
+	schema, err := grpcproto.ParseSchema("approval.proto", approvalProtoSrc)
+	if err != nil {
+		log.Fatalf("parse approval.proto: %v", err)
+	}
+	return &grpcSvc{v2: v2, schema: schema}
+}
+
+func (s *grpcSvc) approval(id string) map[string]any {
+	decision := "PENDING"
+	amount := 12.5
+	if s.v2 {
+		decision = "APPROVED"
+		amount = 13.5
+	}
+	return map[string]any{
+		"id": id, "decision": decision, "amount": amount,
+		"updated_at": nowISO(), "trace_id": uuid(),
+		"attachment": base64.StdEncoding.EncodeToString([]byte("approval-doc-" + id)),
+		"tags":       []any{"finance", "urgent"},
+		"labels":     map[string]any{"region": "cn-east", "owner": "alice"},
+		"address":    map[string]any{"city": "Shanghai", "zip": "200000"},
+		"items": []any{
+			map[string]any{"sku": "sku-1", "qty": int64(2), "adjustment": int64(-7)},
+			map[string]any{"sku": "sku-2", "qty": int64(1), "adjustment": int64(12)},
+		},
+	}
+}
+
+func (s *grpcSvc) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/health" {
+		writeJSON(w, 200, map[string]any{"status": "ok", "service": "grpc", "variant": map[bool]string{true: "v2", false: "v1"}[s.v2]})
+		return
+	}
+	if strings.HasSuffix(r.URL.Path, "/ServerReflectionInfo") {
+		body, _ := io.ReadAll(r.Body)
+		resp, err := grpcproto.BuildReflectionResponse(s.schema, body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(resp)
+		w.Header().Set("Grpc-Status", "0")
+		return
+	}
+	method := s.schema.MethodForPath(r.URL.Path)
+	if method == nil {
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Grpc-Status", "12")
+		w.Header().Set("Grpc-Message", "unimplemented")
+		return
+	}
+	body, _ := io.ReadAll(r.Body)
+	frames, err := grpcproto.SplitFrames(body)
+	if err != nil || len(frames) == 0 {
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Grpc-Status", "3")
+		w.Header().Set("Grpc-Message", "invalid request frame")
+		return
+	}
+	req, err := grpcproto.DecodeMessage(method.Input, frames[0].Payload)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Grpc-Status", "3")
+		w.Header().Set("Grpc-Message", "decode request")
+		return
+	}
+	id, _ := req["id"].(string)
+	if id == "" {
+		id = "apr_1001"
+	}
+	var payloads [][]byte
+	switch method.Name {
+	case "GetApproval", "CreateApproval":
+		raw, err := grpcproto.EncodeMessage(method.Output, s.approval(id))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		payloads = append(payloads, raw)
+	case "WatchApprovals":
+		first := s.approval(id)
+		second := s.approval(id)
+		second["decision"] = "APPROVED"
+		if s.v2 {
+			second["decision"] = "REJECTED"
+		}
+		for _, msg := range []map[string]any{first, second} {
+			raw, err := grpcproto.EncodeMessage(method.Output, msg)
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			payloads = append(payloads, raw)
+		}
+	default:
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Grpc-Status", "12")
+		w.Header().Set("Grpc-Message", "unimplemented")
+		return
+	}
+	w.Header().Set("Content-Type", "application/grpc")
+	w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(grpcproto.JoinFrames(payloads))
+	w.Header().Set("Grpc-Status", "0")
+}
+
 func main() {
-	service := flag.String("service", "orders", "orders|ai|collab")
+	service := flag.String("service", "orders", "orders|ai|collab|grpc")
 	variant := flag.String("variant", "v1", "v1|v2")
 	listen := flag.String("listen", "127.0.0.1:18101", "listen address")
 	flag.Parse()
@@ -712,6 +848,8 @@ func main() {
 		h = &aiSvc{v2: v2}
 	case "collab":
 		h = newCollabSvc(v2)
+	case "grpc":
+		h = h2c.NewHandler(newGrpcSvc(v2), &http2.Server{})
 	default:
 		log.Fatalf("unknown service %q", *service)
 	}

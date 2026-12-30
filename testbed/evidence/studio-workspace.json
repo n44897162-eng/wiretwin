@@ -1,0 +1,145 @@
+{
+  "sessions_list": [
+    {
+      "name": "orders.wt",
+      "current": true,
+      "size": 208896
+    },
+    {
+      "name": "ai.wt",
+      "current": false,
+      "size": 172032
+    }
+  ],
+  "mock": {
+    "saved": {
+      "file": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\mocks.yaml",
+      "mocks": [
+        {
+          "id": "mock-verify",
+          "session_id": "sess_cda61feb9a8b76d1",
+          "method": "GET",
+          "path": "/api/v1/products/{id}",
+          "status": 209,
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Mock-Test": "wiretwin"
+          },
+          "body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
+          "delay_ms": 12,
+          "enabled": true,
+          "updated_at": 1798630075536
+        }
+      ],
+      "replay_running": true,
+      "status": "saved"
+    },
+    "yaml_file": "C:/Users/Lenovo/AppData/Local/Temp/wiretwin-verify-UfzRId/studio/mocks.yaml",
+    "yaml_bytes": 347,
+    "replay_status": 209,
+    "replay_header": "mock-verify",
+    "replay_body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
+    "delay_ms_observed": 14
+  },
+  "har_import": {
+    "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\har-verify.wt",
+    "session_name": "har-verify",
+    "exchange_count": 1,
+    "har_exchange": [
+      "/api/v1/products/har-imported"
+    ]
+  },
+  "record": {
+    "started": {
+      "listen": "127.0.0.1:47666",
+      "name": "studio-rec-verify",
+      "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+      "running": true,
+      "session_id": "sess_0ce45d1fc961ecbe",
+      "status": "recording",
+      "upstream": "http://127.0.0.1:19134",
+      "url": "http://127.0.0.1:47666"
+    },
+    "status_while_running": {
+      "error": "",
+      "listen": "127.0.0.1:47666",
+      "name": "studio-rec-verify",
+      "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+      "running": true,
+      "session_id": "sess_0ce45d1fc961ecbe",
+      "started_at": 1798630075589,
+      "stats": {
+        "errors": 0,
+        "inflight": 0,
+        "recorded": 1,
+        "session_id": "sess_0ce45d1fc961ecbe"
+      },
+      "upstream": "http://127.0.0.1:19134",
+      "url": "http://127.0.0.1:47666"
+    },
+    "stop": {
+      "replay": {
+        "chaos": {
+          "enabled": true,
+          "seed": 42,
+          "status_rate": 0,
+          "status_codes": [
+            429,
+            502,
+            503,
+            504
+          ],
+          "utf8_split_rate": 0,
+          "jitter_ms": 0,
+          "long_tail_rate": 0,
+          "long_tail_ms": 0,
+          "tcp_cut_rate": 0,
+          "bandwidth_kbps": 0,
+          "clock_skew_ms": 0
+        },
+        "running": true,
+        "seed": 42,
+        "url": "http://127.0.0.1:47669"
+      },
+      "running": false,
+      "session": {
+        "id": "sess_0ce45d1fc961ecbe",
+        "name": "studio-rec-verify",
+        "source": "studio-record",
+        "created_at": 1798630075589,
+        "updated_at": 1798630075589
+      },
+      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+      "stopped": true
+    },
+    "session_name": "studio-rec-verify",
+    "exchange_count": 1,
+    "exchange_paths": [
+      "/api/v1/products/prod_basic"
+    ],
+    "switch_conflict_status": 409
+  },
+  "session_switch": {
+    "to_ai": "ai",
+    "ai_exchange_count": 4,
+    "back_orders": "orders",
+    "sessions_after": [
+      {
+        "name": "orders.wt",
+        "current": true
+      },
+      {
+        "name": "studio-rec-verify.wt",
+        "current": false
+      },
+      {
+        "name": "har-verify.wt",
+        "current": false
+      },
+      {
+        "name": "ai.wt",
+        "current": false
+      }
+    ]
+  }
+}

@@ -958,6 +958,28 @@ func TestStudioExportAndLogs(t *testing.T) {
 	if len(kfiles) != 1 || kfiles[0].(map[string]any)["name"] != "wiretwin_load_test.js" || !strings.Contains(kfiles[0].(map[string]any)["content"].(string), "export const options") {
 		t.Fatalf("k6 export files: %v", kfiles)
 	}
+	// Rules YAML export and one-click download endpoint.
+	if st, _, _ := doJSONRequest(t, client, "POST", hs.URL+"/api/noise", map[string]any{"path": "$.price", "action": "ignore", "reason": "rules export test"}); st != 200 {
+		t.Fatalf("create rule for export status %d", st)
+	}
+	rulesExp := export("rules")
+	rfiles := rulesExp["files"].([]any)
+	if len(rfiles) != 1 || rfiles[0].(map[string]any)["name"] != ".wiretwin-rules.yaml" || rfiles[0].(map[string]any)["content_type"] != "application/yaml; charset=utf-8" {
+		t.Fatalf("rules export files: %v", rfiles)
+	}
+	ruleContent := rfiles[0].(map[string]any)["content"].(string)
+	if !strings.Contains(ruleContent, "path: $.price") || !strings.Contains(ruleContent, "action: ignore") {
+		t.Fatalf("rules export content: %s", ruleContent)
+	}
+	ruleResp, err := client.Get(hs.URL + "/api/rules/export")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ruleBody, _ := io.ReadAll(ruleResp.Body)
+	ruleResp.Body.Close()
+	if ruleResp.StatusCode != 200 || !strings.Contains(ruleResp.Header.Get("Content-Type"), "application/yaml") || !strings.Contains(ruleResp.Header.Get("Content-Disposition"), ".wiretwin-rules.yaml") || !strings.Contains(string(ruleBody), "path: $.price") {
+		t.Fatalf("rules download: status=%d headers=%v body=%s", ruleResp.StatusCode, ruleResp.Header, ruleBody)
+	}
 	// Export error paths.
 	if st, _, _ := doJSONRequest(t, client, "POST", hs.URL+"/api/export", map[string]any{"format": "bogus"}); st != 400 {
 		t.Fatalf("bogus export status %d", st)
@@ -969,7 +991,7 @@ func TestStudioExportAndLogs(t *testing.T) {
 	for _, tc := range []struct {
 		format string
 		names  []string
-	}{{"openapi", []string{"openapi.yaml"}}, {"pytest", []string{"requirements.txt", "test_wiretwin_contract.py"}}, {"k6", []string{"wiretwin_load_test.js"}}} {
+	}{{"openapi", []string{"openapi.yaml"}}, {"pytest", []string{"requirements.txt", "test_wiretwin_contract.py"}}, {"k6", []string{"wiretwin_load_test.js"}}, {"rules", []string{".wiretwin-rules.yaml"}}} {
 		resp, err := client.Get(hs.URL + "/api/export/" + tc.format + "/download")
 		if err != nil {
 			t.Fatal(err)

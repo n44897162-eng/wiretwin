@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/textproto"
+	"path"
 	"regexp"
 	"sort"
 	"strconv"
@@ -63,27 +64,30 @@ type WSFrameRec struct {
 }
 
 type route struct {
-	key         string
-	method      string
-	template    string
-	protocol    string
-	graphqlOp   string
-	graphqlHash string
-	graphqlPath string
-	segs        []routeSeg
-	paramOrder  []string
-	staticCount int
-	order       int
-	samples     []*sampleResp
-	canonical   *sampleResp
-	success     *sampleResp
-	create      *sampleResp
-	errorSample *sampleResp
-	notFound    *sampleResp
-	deleteOK    *sampleResp
-	rootIDKey   string
-	wsScript    *WSScript
-	recordedGET map[string]*sampleResp
+	key            string
+	method         string
+	template       string
+	protocol       string
+	graphqlOp      string
+	graphqlHash    string
+	graphqlPath    string
+	segs           []routeSeg
+	paramOrder     []string
+	staticCount    int
+	order          int
+	samples        []*sampleResp
+	canonical      *sampleResp
+	success        *sampleResp
+	create         *sampleResp
+	errorSample    *sampleResp
+	notFound       *sampleResp
+	deleteOK       *sampleResp
+	rootIDKey      string
+	wsScript       *WSScript
+	recordedGET    map[string]*sampleResp
+	stateField     string
+	stateValue     string
+	conflictStates map[string]bool
 }
 
 type WSScript struct {
@@ -100,6 +104,7 @@ type Instance struct {
 	Deleted    bool
 	Seq        int64
 	Subst      map[string]string
+	StateField string
 }
 
 type Engine struct {
@@ -115,6 +120,8 @@ type Engine struct {
 	seed      atomic.Int64
 	strict    bool
 	created   atomic.Int64
+	mocksMu   sync.RWMutex
+	mocks     []model.MockRule
 }
 
 func splitPath(p string) []string {
@@ -130,6 +137,96 @@ func splitPath(p string) []string {
 		}
 	}
 	return out
+}
+
+// SetMocks replaces the response template overrides used by the replay engine.
+func (e *Engine) SetMocks(mocks []model.MockRule) {
+	cp := make([]model.MockRule, len(mocks))
+	copy(cp, mocks)
+	e.mocksMu.Lock()
+	e.mocks = cp
+	e.mocksMu.Unlock()
+}
+
+// Mocks returns a copy of the active response template overrides.
+func (e *Engine) Mocks() []model.MockRule {
+	e.mocksMu.RLock()
+	defer e.mocksMu.RUnlock()
+	out := make([]model.MockRule, len(e.mocks))
+	copy(out, e.mocks)
+	return out
+}
+
+// MockFor returns the first enabled mock rule matching method and path/template.
+func (e *Engine) MockFor(method, reqPath, template string) (*model.MockRule, bool) {
+	e.mocksMu.RLock()
+	defer e.mocksMu.RUnlock()
+	for i := range e.mocks {
+		r := &e.mocks[i]
+		if !r.Enabled {
+			continue
+		}
+		if r.Method != "" && r.Method != "*" && !strings.EqualFold(r.Method, method) {
+			continue
+		}
+		pat := strings.TrimSpace(r.Path)
+		if pat == "" {
+			continue
+		}
+		if pat == reqPath || (template != "" && pat == template) {
+			cp := *r
+			return &cp, true
+		}
+		if ok, _ := path.Match(pat, reqPath); ok {
+			cp := *r
+			return &cp, true
+		}
+		if matchMockPattern(pat, reqPath) {
+			cp := *r
+			return &cp, true
+		}
+		if template != "" {
+			if ok, _ := path.Match(pat, template); ok {
+				cp := *r
+				return &cp, true
+			}
+			if matchMockPattern(pat, template) {
+				cp := *r
+				return &cp, true
+			}
+		}
+	}
+	return nil, false
+}
+
+func matchMockPattern(pattern, target string) bool {
+	ps := splitPath(pattern)
+	ts := splitPath(target)
+	if len(ps) != len(ts) {
+		return false
+	}
+	for i := range ps {
+		p := ps[i]
+		if strings.HasPrefix(p, "{") && strings.HasSuffix(p, "}") {
+			if ts[i] == "" {
+				return false
+			}
+			continue
+		}
+		if p != ts[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func (e *Engine) TemplateForPath(method, reqPath string) string {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	if rt, _ := e.matchRoute(strings.ToUpper(method), reqPath); rt != nil {
+		return rt.template
+	}
+	return ""
 }
 
 func NewEngine(store *storage.Store, sessionID string, seed int64, strict bool) (*Engine, error) {
@@ -239,7 +336,310 @@ func NewEngine(store *storage.Store, sessionID string, seed int64, strict bool) 
 		return e.routes[i].order < e.routes[j].order
 	})
 	sort.SliceStable(e.gqlRoutes, func(i, j int) bool { return e.gqlRoutes[i].order < e.gqlRoutes[j].order })
+	e.inferStateRules()
 	return e, nil
+}
+
+// inferStateRules derives generic action -> state-field change -> conflict rules
+// from recorded samples instead of hardcoding business words such as cancel/pay.
+func (e *Engine) inferStateRules() {
+	byTemplate := map[string]*route{}
+	getByTemplate := map[string]*route{}
+	for _, r := range e.routes {
+		if r.method == http.MethodGet {
+			if _, ok := getByTemplate[r.template]; !ok {
+				getByTemplate[r.template] = r
+			}
+		}
+		if _, ok := byTemplate[r.template]; !ok {
+			byTemplate[r.template] = r
+		}
+	}
+	// Action routes are POST routes with path parameters that either have an
+	// extra action segment or share their template with a GET resource route.
+	actionBase := map[*route]*route{}
+	groups := map[string][]*route{}
+	for _, r := range e.routes {
+		if r.method != http.MethodPost || len(r.paramOrder) == 0 {
+			continue
+		}
+		base := (*route)(nil)
+		segs := r.segs
+		for len(segs) > 0 {
+			tpl := templateFromSegs(segs)
+			if tpl == r.template {
+				if g := getByTemplate[tpl]; g != nil {
+					base = g
+					break
+				}
+			} else if b := byTemplate[tpl]; b != nil {
+				base = b
+				break
+			}
+			if segs[len(segs)-1].param != "" {
+				break
+			}
+			segs = segs[:len(segs)-1]
+		}
+		if base == nil {
+			continue
+		}
+		actionBase[r] = base
+		groups[base.template] = append(groups[base.template], r)
+	}
+	for baseTpl, actions := range groups {
+		base := getByTemplate[baseTpl]
+		if base == nil {
+			base = byTemplate[baseTpl]
+		}
+		if base == nil {
+			continue
+		}
+		// Find the create route whose template is a prefix of the resource template.
+		var create *route
+		for _, r := range e.routes {
+			if r.method != http.MethodPost || len(r.paramOrder) != 0 || r.create == nil {
+				continue
+			}
+			if strings.HasPrefix(base.template, strings.TrimSuffix(r.template, "/")+"/") {
+				if create == nil || len(r.template) > len(create.template) {
+					create = r
+				}
+			}
+		}
+		var initial map[string]any
+		if create != nil && create.create != nil && create.create.jsonMap != nil {
+			initial = create.create.jsonMap
+		}
+		if initial == nil {
+			if base.success != nil && base.success.jsonMap != nil {
+				initial = base.success.jsonMap
+			} else if base.canonical != nil && base.canonical.jsonMap != nil {
+				initial = base.canonical.jsonMap
+			}
+		}
+		if initial == nil {
+			continue
+		}
+		field := inferStateField(initial, actions)
+		if field == "" {
+			continue
+		}
+		if create != nil {
+			create.stateField = field
+			if s, ok := scalarStr(initial[field]); ok {
+				create.stateValue = s
+			}
+		}
+		base.stateField = field
+		for _, ar := range actions {
+			ar.stateField = field
+			if ar.success != nil && ar.success.jsonMap != nil {
+				if s, ok := scalarStr(ar.success.jsonMap[field]); ok && s != "" {
+					ar.stateValue = s
+				}
+			}
+			if ar.stateValue == "" {
+				for _, sr := range ar.samples {
+					if sr.jsonMap == nil {
+						continue
+					}
+					if s, ok := scalarStr(sr.jsonMap[field]); ok && s != "" {
+						ar.stateValue = s
+						break
+					}
+				}
+			}
+		}
+		// Reconstruct recorded state timeline per resource ID to infer conflict preconditions.
+		type timelineItem struct {
+			rt *route
+			sr *sampleResp
+		}
+		var timeline []timelineItem
+		seen := map[*sampleResp]bool{}
+		addRoute := func(r *route) {
+			if r == nil {
+				return
+			}
+			for _, sr := range r.samples {
+				if sr != nil && sr.ex != nil && !seen[sr] {
+					seen[sr] = true
+					timeline = append(timeline, timelineItem{rt: r, sr: sr})
+				}
+			}
+		}
+		addRoute(base)
+		addRoute(create)
+		for _, ar := range actions {
+			addRoute(ar)
+		}
+		sort.SliceStable(timeline, func(i, j int) bool { return timeline[i].sr.ex.Seq < timeline[j].sr.ex.Seq })
+		current := map[string]string{}
+		for _, it := range timeline {
+			rt, sr := it.rt, it.sr
+			id := ""
+			if len(rt.paramOrder) > 0 && sr.ex.Path != "" {
+				if params := paramsForPath(rt, sr.ex.Path); params != nil {
+					id = firstParam(rt, params)
+				}
+			}
+			if id == "" && sr.jsonMap != nil {
+				if _, v, ok := rootIDField(sr.jsonMap); ok {
+					id = v
+				}
+			}
+			if id == "" {
+				continue
+			}
+			if sr.status >= 400 && sr.status < 500 && rt.errorSample != nil && rt.stateField == field {
+				if cur := current[id]; cur != "" {
+					if rt.conflictStates == nil {
+						rt.conflictStates = map[string]bool{}
+					}
+					rt.conflictStates[cur] = true
+				}
+			}
+			if sr.jsonMap != nil {
+				if s, ok := scalarStr(sr.jsonMap[field]); ok && s != "" {
+					current[id] = strings.ToLower(s)
+					continue
+				}
+			}
+			if rt.stateValue != "" && sr.status >= 200 && sr.status < 300 {
+				current[id] = strings.ToLower(rt.stateValue)
+			}
+		}
+		// Conflict states: a route cannot conflict with its own target state; merge
+		// timeline-derived preconditions with sibling state names mentioned in error bodies.
+		for _, ar := range actions {
+			if ar.errorSample == nil {
+				ar.conflictStates = nil
+				continue
+			}
+			own := strings.ToLower(ar.stateValue)
+			if own != "" {
+				delete(ar.conflictStates, own)
+			}
+			errText := strings.ToLower(string(ar.errorSample.body))
+			for _, other := range actions {
+				if other == ar || other.stateValue == "" {
+					continue
+				}
+				lower := strings.ToLower(other.stateValue)
+				if lower != "" && lower != own && strings.Contains(errText, lower) {
+					if ar.conflictStates == nil {
+						ar.conflictStates = map[string]bool{}
+					}
+					ar.conflictStates[lower] = true
+				}
+			}
+			if len(ar.conflictStates) == 0 {
+				ar.conflictStates = nil
+			}
+		}
+	}
+}
+
+func templateFromSegs(segs []routeSeg) string {
+	parts := make([]string, len(segs))
+	for i, s := range segs {
+		if s.param != "" {
+			parts[i] = "{" + s.param + "}"
+		} else {
+			parts[i] = s.literal
+		}
+	}
+	return "/" + strings.Join(parts, "/")
+}
+
+func inferStateField(initial map[string]any, actions []*route) string {
+	candidates := map[string]bool{}
+	for k, v := range initial {
+		if _, ok := v.(string); !ok {
+			continue
+		}
+		if mapIDKey(k) || looksTemporalKey(k) {
+			continue
+		}
+		candidates[k] = true
+	}
+	if len(candidates) == 0 {
+		return ""
+	}
+	score := map[string]int{}
+	changed := map[string]bool{}
+	for _, ar := range actions {
+		if ar.success == nil || ar.success.jsonMap == nil {
+			continue
+		}
+		for k := range candidates {
+			initV, _ := scalarStr(initial[k])
+			actV, ok := scalarStr(ar.success.jsonMap[k])
+			if !ok || actV == "" || actV == initV {
+				continue
+			}
+			changed[k] = true
+			score[k] += 3
+			nk := infer.NormalizeKey(k)
+			if nk == "status" || nk == "state" || nk == "phase" || nk == "stage" || strings.HasSuffix(nk, "status") || strings.HasSuffix(nk, "state") {
+				score[k] += 10
+			}
+			for _, other := range actions {
+				if other.errorSample != nil && strings.Contains(strings.ToLower(string(other.errorSample.body)), strings.ToLower(actV)) {
+					score[k] += 5
+				}
+			}
+		}
+	}
+	best, bestScore := "", 0
+	keys := make([]string, 0, len(candidates))
+	for k := range candidates {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if !changed[k] {
+			continue
+		}
+		if score[k] > bestScore {
+			best, bestScore = k, score[k]
+		}
+	}
+	if best != "" {
+		return best
+	}
+	for _, k := range keys {
+		nk := infer.NormalizeKey(k)
+		if nk == "status" || nk == "state" || nk == "phase" || nk == "stage" {
+			return k
+		}
+	}
+	return ""
+}
+
+func looksTemporalKey(k string) bool {
+	nk := infer.NormalizeKey(k)
+	if strings.HasSuffix(nk, "at") || strings.HasSuffix(nk, "time") || strings.HasSuffix(nk, "date") || strings.Contains(nk, "timestamp") || strings.HasSuffix(nk, "cursor") {
+		return true
+	}
+	return false
+}
+
+func paramsForPath(rt *route, reqPath string) map[string]string {
+	segs := splitPath(reqPath)
+	if rt == nil || len(segs) != len(rt.segs) {
+		return nil
+	}
+	params := make(map[string]string, len(rt.paramOrder))
+	for i, rs := range rt.segs {
+		if rs.param != "" {
+			params[rs.param] = segs[i]
+		} else if rs.literal != segs[i] {
+			return nil
+		}
+	}
+	return params
 }
 
 func parseRouteSegs(template string) []routeSeg {
@@ -856,6 +1256,15 @@ func statusOf(data map[string]any) string {
 	return ""
 }
 
+func instanceStateValue(data map[string]any, field string) string {
+	if field != "" && data != nil {
+		if s, ok := scalarStr(data[field]); ok && s != "" {
+			return strings.ToLower(s)
+		}
+	}
+	return statusOf(data)
+}
+
 func (e *Engine) handleStateful(rt *route, params map[string]string, r *http.Request, reqBody []byte) *Response {
 	method := strings.ToUpper(r.Method)
 	primary := firstParam(rt, params)
@@ -872,7 +1281,7 @@ func (e *Engine) handleStateful(rt *route, params map[string]string, r *http.Req
 		e.replaceCreateIDs(data, rt.rootIDKey, recordedRoot, liveRoot, subst, true)
 		inst := &Instance{
 			ID: liveRoot, RecordedID: recordedRoot, Template: rt.template, Endpoint: rt.key, Data: data,
-			Status: statusOf(data), Seq: e.created.Add(1), Subst: subst,
+			Status: instanceStateValue(data, rt.stateField), Seq: e.created.Add(1), Subst: subst, StateField: rt.stateField,
 		}
 		e.instances[liveRoot] = inst
 		h := headersForSample(sample, subst)
@@ -1056,19 +1465,26 @@ func (e *Engine) handleInstance(rt *route, inst *Instance, params map[string]str
 		if key, _, ok := rootIDField(inst.Data); ok {
 			inst.Data[key] = liveScalar(inst.Data[key], primary)
 		}
-		inst.Status = statusOf(inst.Data)
+		if inst.StateField != "" {
+			inst.Status = instanceStateValue(inst.Data, inst.StateField)
+		} else {
+			inst.Status = statusOf(inst.Data)
+		}
 		val := deepCopyJSON(inst.Data)
 		resp := jsonResponse(http.StatusOK, val, headersForSample(rt.success, subst))
 		resp.Template = rt.template
 		resp.EndpointKey = rt.key
 		return resp
 	}
-	// State-changing action (cancel, pay, etc.).
-	st := strings.ToLower(inst.Status)
-	if (st == "cancelled" || st == "canceled") && rt.errorSample != nil {
+	// State-changing action: use generic inferred state-field/conflict rules.
+	curState := instanceStateValue(inst.Data, rt.stateField)
+	if curState == "" {
+		curState = strings.ToLower(inst.Status)
+	}
+	if rt.errorSample != nil && curState != "" && rt.conflictStates[strings.ToLower(curState)] {
 		val := adaptValue(deepCopyJSON(rt.errorSample.jsonVal), subst)
 		if val == nil {
-			val = map[string]any{"error": "invalid_state", "status": st}
+			val = map[string]any{"error": "invalid_state", "state": curState}
 		}
 		h := headersForSample(rt.errorSample, subst)
 		h.Set("X-Wiretwin-State", "conflict")
@@ -1084,19 +1500,26 @@ func (e *Engine) handleInstance(rt *route, inst *Instance, params map[string]str
 	if sample != nil {
 		val = adaptValue(deepCopyJSON(sample.jsonVal), subst)
 	}
+	field := rt.stateField
+	if field == "" {
+		field = inst.StateField
+	}
 	if m, ok := val.(map[string]any); ok {
 		mergeMaps(inst.Data, m)
-		inst.Status = statusOf(inst.Data)
-		if inst.Status == "" {
-			lowerPath := strings.ToLower(rt.template)
-			if strings.Contains(lowerPath, "cancel") {
-				inst.Data["status"] = "cancelled"
-				inst.Status = "cancelled"
-			} else if strings.Contains(lowerPath, "pay") {
-				inst.Data["status"] = "paid"
-				inst.Status = "paid"
-			}
+		if field != "" && rt.stateValue != "" {
+			inst.Data[field] = rt.stateValue
+			inst.Status = rt.stateValue
+		} else if field != "" {
+			inst.Status = instanceStateValue(inst.Data, field)
+		} else {
+			inst.Status = statusOf(inst.Data)
 		}
+		if inst.StateField == "" && field != "" {
+			inst.StateField = field
+		}
+	} else if field != "" && rt.stateValue != "" {
+		inst.Data[field] = rt.stateValue
+		inst.Status = rt.stateValue
 	}
 	if sample == nil {
 		resp := jsonResponse(http.StatusOK, inst.Data, model.Headers{})

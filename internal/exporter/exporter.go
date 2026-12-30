@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"wiretwin/internal/codec"
+	"wiretwin/internal/diff"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
 	"wiretwin/internal/storage"
@@ -234,8 +235,14 @@ func GenerateFiles(store *storage.Store, sessionID string, analysis *model.Analy
 			return nil, err
 		}
 		return map[string]string{"wiretwin_load_test.js": js}, nil
+	case "rules":
+		y, err := diff.RulesToYAML(rules)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]string{".wiretwin-rules.yaml": y}, nil
 	}
-	return nil, fmt.Errorf("unsupported export format %q (want openapi, pytest or k6)", format)
+	return nil, fmt.Errorf("unsupported export format %q (want openapi, pytest, k6 or rules)", format)
 }
 
 func WriteFiles(files map[string]string, outDir string) ([]string, error) {

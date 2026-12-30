@@ -1,0 +1,460 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "exit_code": 1,
+        "health_score": 0,
+        "noise_masked": 12,
+        "regressions": 14,
+        "session_id": "sess_ecfdc684dd79fd5e"
+      },
+      "results": [
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 1,
+            "latency": false,
+            "path": "$.amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.decision: value changed: PENDING → APPROVED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "PENDING",
+            "b": "APPROVED",
+            "breaking": true,
+            "exchange_seq": 1,
+            "latency": false,
+            "path": "$.decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 2,
+            "latency": false,
+            "path": "$.amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.decision: value changed: PENDING → APPROVED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "PENDING",
+            "b": "APPROVED",
+            "breaking": true,
+            "exchange_seq": 2,
+            "latency": false,
+            "path": "$.decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 3,
+            "latency": false,
+            "path": "$.amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.decision: value changed: PENDING → APPROVED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "PENDING",
+            "b": "APPROVED",
+            "breaking": true,
+            "exchange_seq": 3,
+            "latency": false,
+            "path": "$.decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 4,
+            "latency": false,
+            "path": "$.amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.decision: value changed: PENDING → APPROVED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "PENDING",
+            "b": "APPROVED",
+            "breaking": true,
+            "exchange_seq": 4,
+            "latency": false,
+            "path": "$.decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/CreateApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 5,
+            "latency": false,
+            "path": "$.amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.decision: value changed: PENDING → APPROVED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/CreateApproval"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "PENDING",
+            "b": "APPROVED",
+            "breaking": true,
+            "exchange_seq": 5,
+            "latency": false,
+            "path": "$.decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $[0].amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 6,
+            "latency": false,
+            "path": "$[0].amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $[0].decision: value changed: PENDING → APPROVED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "PENDING",
+            "b": "APPROVED",
+            "breaking": true,
+            "exchange_seq": 6,
+            "latency": false,
+            "path": "$[0].decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $[1].amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 6,
+            "latency": false,
+            "path": "$[1].amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $[1].decision: value changed: APPROVED → REJECTED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "APPROVED",
+            "b": "REJECTED",
+            "breaking": true,
+            "exchange_seq": 6,
+            "latency": false,
+            "path": "$[1].decision"
+          }
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/wiretwin/wiretwin",
+          "name": "WireTwin",
+          "rules": [
+            {
+              "id": "TYPE_DRIFT",
+              "name": "Type Drift",
+              "shortDescription": {
+                "text": "WireTwin [TYPE DRIFT] semantic regression"
+              }
+            },
+            {
+              "id": "SCHEMA_BREAK",
+              "name": "Schema Break",
+              "shortDescription": {
+                "text": "WireTwin [SCHEMA BREAK] semantic regression"
+              }
+            },
+            {
+              "id": "FIELD_ADDED",
+              "name": "Field Added",
+              "shortDescription": {
+                "text": "WireTwin [FIELD ADDED] semantic regression"
+              }
+            },
+            {
+              "id": "VALUE_CHANGE",
+              "name": "Value Change",
+              "shortDescription": {
+                "text": "WireTwin [VALUE CHANGE] semantic regression"
+              }
+            },
+            {
+              "id": "STATUS_CHANGE",
+              "name": "Status Change",
+              "shortDescription": {
+                "text": "WireTwin [STATUS CHANGE] semantic regression"
+              }
+            },
+            {
+              "id": "HEADER_CHANGE",
+              "name": "Header Change",
+              "shortDescription": {
+                "text": "WireTwin [HEADER CHANGE] semantic regression"
+              }
+            },
+            {
+              "id": "LATENCY_INCREASE",
+              "name": "Latency Increase",
+              "shortDescription": {
+                "text": "WireTwin [LATENCY ↑] semantic regression"
+              }
+            },
+            {
+              "id": "TTFT_INCREASE",
+              "name": "Ttft Increase",
+              "shortDescription": {
+                "text": "WireTwin [TTFT ↑] semantic regression"
+              }
+            },
+            {
+              "id": "STREAM_CHANGE",
+              "name": "Stream Change",
+              "shortDescription": {
+                "text": "WireTwin [STREAM CHANGE] semantic regression"
+              }
+            },
+            {
+              "id": "ENCODING_CORRUPTION",
+              "name": "Encoding Corruption",
+              "shortDescription": {
+                "text": "WireTwin [UTF-8 CORRUPTION] semantic regression"
+              }
+            },
+            {
+              "id": "WS_CLOSE_CODE",
+              "name": "Ws Close Code",
+              "shortDescription": {
+                "text": "WireTwin [WS CLOSE CODE] semantic regression"
+              }
+            },
+            {
+              "id": "WS_BINARY_CHANGE",
+              "name": "Ws Binary Change",
+              "shortDescription": {
+                "text": "WireTwin [BINARY TRUNCATION] semantic regression"
+              }
+            },
+            {
+              "id": "BINARY_CHANGE",
+              "name": "Binary Change",
+              "shortDescription": {
+                "text": "WireTwin [BINARY CHANGE] semantic regression"
+              }
+            },
+            {
+              "id": "TRANSPORT_ERROR",
+              "name": "Transport Error",
+              "shortDescription": {
+                "text": "WireTwin [TRANSPORT ERROR] semantic regression"
+              }
+            }
+          ],
+          "version": "1.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

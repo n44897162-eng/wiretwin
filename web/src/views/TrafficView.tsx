@@ -87,6 +87,7 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
   const frames = detail?.frames || [];
   const sse = useMemo(() => parseSSEStream(frames), [frames]);
   const isWs = detail?.exchange.protocol === 'ws';
+  const isGrpc = detail?.exchange.protocol === 'grpc';
   const hasFrames = frames.length > 0;
   const curFrame: FrameDetail | null = frames.length > 0 ? frames[Math.min(frameIdx, frames.length - 1)] : null;
 
@@ -358,7 +359,9 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
             </div>
 
             {mode === 'semantic' && (
-              hasFrames ? (
+              isGrpc ? (
+                <GrpcPanel detail={detail} />
+              ) : hasFrames ? (
                 isWs ? (
                   <WsBubbles frames={frames} current={frameIdx} onPick={(i) => { setPlaying(false); setFrameIdx(i); }} />
                 ) : (
@@ -531,6 +534,80 @@ function headersText(headers?: Record<string, string[]>): string {
     (vals || []).forEach((v) => lines.push(`${k}: ${v}`));
   });
   return lines.join('\n') || '（无）';
+}
+
+function GrpcPanel({ detail }: { detail: ExchangeDetail }) {
+  const g = detail.grpc;
+  if (!g) {
+    return <EmptyState title="缺少 gRPC 解码信息" description="该请求没有 gRPC 元数据。" />;
+  }
+  if (!g.schema_loaded) {
+    return (
+      <div className="grpc-panel grpc-empty">
+        <div className="grpc-head"><Badge tone="warn">gRPC · 未加载 Protobuf Schema</Badge><span className="mono muted small">{g.method}</span></div>
+        <p className="muted">启动 Studio 时传入 <span className="mono">--proto &lt;file.proto&gt;</span>、<span className="mono">--proto-dir &lt;dir&gt;</span> 或 <span className="mono">--grpc-reflect &lt;target&gt;</span>，即可将 length-prefixed Protobuf 帧解码为字段级 JSON 并参与语义差分与噪声屏蔽。</p>
+      </div>
+    );
+  }
+  if (g.error) {
+    return (
+      <div className="grpc-panel grpc-empty">
+        <div className="grpc-head"><Badge tone="bad">gRPC 解码失败</Badge><span className="mono muted small">{g.method}</span></div>
+        <p className="muted">{g.error}</p>
+      </div>
+    );
+  }
+  const reqText = g.request === undefined ? '' : JSON.stringify(g.request, null, 2);
+  const respText = g.response === undefined ? '' : JSON.stringify(g.response, null, 2);
+  const respFrames = g.response_frames || [];
+  return (
+    <div className="grpc-panel">
+      <div className="grpc-head">
+        <Badge tone="info">gRPC Protobuf</Badge>
+        <span className="mono grpc-rpc">{g.service} / {g.rpc}</span>
+        <span className="muted small mono">in {g.input_type} · out {g.output_type}</span>
+        {g.server_streaming && <Badge tone="warn">server streaming</Badge>}
+        {g.client_streaming && <Badge tone="warn">client streaming</Badge>}
+        <span className="muted small">{respFrames.length || 0} response frame(s)</span>
+      </div>
+      {g.request_error && <div className="form-error">请求解码：{g.request_error}</div>}
+      {g.response_error && <div className="form-error">响应解码：{g.response_error}</div>}
+      <div className="grpc-grid">
+        <div className="grpc-column">
+          <div className="semantic-head">
+            <span className="section-label">请求消息解码</span>
+            <span className="muted small mono">{g.input_type}</span>
+          </div>
+          {reqText ? <JsonCode text={reqText} /> : <pre className="raw-pre mono muted">（无请求消息或解码失败）</pre>}
+        </div>
+        <div className="grpc-column">
+          <div className="semantic-head">
+            <span className="section-label">响应消息解码</span>
+            <span className="muted small mono">{g.output_type}</span>
+          </div>
+          {respText ? <JsonCode text={respText} /> : <pre className="raw-pre mono muted">（无响应消息或解码失败）</pre>}
+        </div>
+      </div>
+      {respFrames.length > 0 && (
+        <div className="grpc-frames">
+          <div className="section-label">逐帧解码（length-prefixed Protobuf）</div>
+          <div className="grpc-frame-list">
+            {respFrames.map((f) => (
+              <div key={f.index} className={`grpc-frame ${f.error ? 'error' : ''}`}>
+                <div className="grpc-frame-head">
+                  <span className="mono">frame #{f.index + 1}</span>
+                  <span className="mono muted">{f.length} bytes</span>
+                  {f.compressed && <Badge tone="warn">gzip</Badge>}
+                  {f.error ? <Badge tone="bad">decode error</Badge> : <Badge tone="ok">decoded</Badge>}
+                </div>
+                {f.error ? <div className="form-error">{f.error}</div> : <JsonCode text={JSON.stringify(f.message, null, 2)} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function WsBubbles({ frames, current, onPick }: { frames: FrameDetail[]; current: number; onPick: (i: number) => void }) {

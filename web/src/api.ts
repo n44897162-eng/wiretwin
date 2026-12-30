@@ -50,3 +50,23 @@ export function apiPut<T>(path: string, body: unknown): Promise<T> {
 export function apiPutText<T>(path: string, body: string): Promise<T> {
   return request<T>(path, { method: 'PUT', body, headers: { 'Content-Type': 'application/yaml' } });
 }
+
+export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, { method: 'POST', body: form });
+  } catch (err) {
+    throw new ApiError(0, `上传失败：${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (!res.ok) {
+    let message = `${res.status} ${res.statusText}`;
+    try {
+      const data = await res.json();
+      if (data && typeof data.error === 'string' && data.error) message = data.error;
+    } catch {
+      /* ignore */
+    }
+    throw new ApiError(res.status, message);
+  }
+  return (await res.json()) as T;
+}

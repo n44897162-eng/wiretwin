@@ -1,6 +1,7 @@
 package replay
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,6 +18,7 @@ import (
 
 	"wiretwin/internal/chaos"
 	"wiretwin/internal/model"
+	"wiretwin/internal/reqopt"
 	"wiretwin/internal/storage"
 )
 
@@ -249,9 +251,25 @@ type Server struct {
 	start      time.Time
 	shutdown   func()
 	shutdownMu sync.RWMutex
+
+	extraHeaders model.Headers
+	safeOnly     bool
+	allowPaths   []string
+}
+
+type Options struct {
+	Strict       bool
+	ExtraHeaders model.Headers
+	SafeOnly     bool
+	AllowPaths   []string
+	Mocks        []model.MockRule
 }
 
 func NewServer(store *storage.Store, sessionID string, cfg chaos.Config, strict bool) (*Server, error) {
+	return NewServerWithOptions(store, sessionID, cfg, Options{Strict: strict})
+}
+
+func NewServerWithOptions(store *storage.Store, sessionID string, cfg chaos.Config, opts Options) (*Server, error) {
 	cfg.Normalize()
 	if cfg.Seed == 0 {
 		cfg.Seed = 42
@@ -259,17 +277,25 @@ func NewServer(store *storage.Store, sessionID string, cfg chaos.Config, strict 
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
-	engine, err := NewEngine(store, sessionID, cfg.Seed, strict)
+	engine, err := NewEngine(store, sessionID, cfg.Seed, opts.Strict)
 	if err != nil {
 		return nil, err
 	}
+	engine.SetMocks(opts.Mocks)
+	var extra model.Headers
+	if opts.ExtraHeaders != nil {
+		extra = opts.ExtraHeaders.Clone()
+	}
+	allow := append([]string(nil), opts.AllowPaths...)
 	return &Server{
 		engine: engine, store: store, sessionID: sessionID, cfg: cfg, telemetry: NewTelemetry(),
 		traceLimit: 5000, start: time.Now(),
+		extraHeaders: extra, safeOnly: opts.SafeOnly, allowPaths: allow,
 	}, nil
 }
 
 func (s *Server) Engine() *Engine       { return s.engine }
+func (s *Server) SetMocks(mocks []model.MockRule) { s.engine.SetMocks(mocks) }
 func (s *Server) Telemetry() *Telemetry { return s.telemetry }
 func (s *Server) StartTime() time.Time  { return s.start }
 func (s *Server) SessionID() string     { return s.sessionID }
@@ -347,6 +373,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleAdmin(w, r)
 		return
 	}
+	r = reqopt.ApplyToRequest(r, s.extraHeaders)
 	if isWSUpgrade(r) {
 		s.handleWS(w, r)
 		return
@@ -379,7 +406,10 @@ func (s *Server) handleAdmin(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/__wiretwin")
 	switch path {
 	case "/health":
-		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "session_id": s.sessionID, "engine": s.engine.Stats(), "chaos": s.ChaosConfig()})
+		writeJSON(w, http.StatusOK, map[string]any{
+			"status": "ok", "session_id": s.sessionID, "engine": s.engine.Stats(), "chaos": s.ChaosConfig(),
+			"safe_only": s.safeOnly, "request_overrides": len(s.extraHeaders),
+		})
 	case "/telemetry":
 		writeJSON(w, http.StatusOK, s.telemetry.Snapshot())
 	case "/trace":
@@ -488,6 +518,56 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 			Bytes: bytesSent, Fallback: fallback,
 		})
 	}()
+
+	if s.safeOnly && !reqopt.IsSafeOrAllowed(r.Method, r.URL.Path, s.allowPaths) {
+		status = http.StatusForbidden
+		protocol = model.ProtoHTTP
+		errStr = "safe_only_mode"
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Wiretwin-Safe-Only", "blocked")
+		w.WriteHeader(status)
+		body := []byte(fmt.Sprintf(`{"error":"safe_only_mode","method":%q,"path":%q,"hint":"use --allow-path or disable --safe-only"}`, r.Method, r.URL.Path))
+		n, _ := w.Write(body)
+		bytesSent = int64(n)
+		return
+	}
+
+	if tmpl := s.engine.TemplateForPath(r.Method, r.URL.Path); true {
+		if mock, ok := s.engine.MockFor(r.Method, r.URL.Path, tmpl); ok {
+			if mock.DelayMs > 0 {
+				time.Sleep(time.Duration(mock.DelayMs) * time.Millisecond)
+			}
+			hdr := w.Header()
+			for k, v := range mock.Headers {
+				hdr.Set(k, v)
+			}
+			body := []byte(mock.Body)
+			if mock.BodyBase64 != "" {
+				if b, derr := base64.StdEncoding.DecodeString(mock.BodyBase64); derr == nil {
+					body = b
+				}
+			}
+			if hdr.Get("Content-Type") == "" && json.Valid(body) {
+				hdr.Set("Content-Type", "application/json")
+			}
+			st := mock.Status
+			if st == 0 {
+				st = http.StatusOK
+			}
+			if mock.ID != "" {
+				hdr.Set("X-Wiretwin-Mock", mock.ID)
+			} else {
+				hdr.Set("X-Wiretwin-Mock", "true")
+			}
+			status = st
+			fallback = "mock"
+			w.WriteHeader(st)
+			n, _ := w.Write(body)
+			bytesSent = int64(n)
+			ttftMs = 0.01
+			return
+		}
+	}
 
 	if cfg.Enabled && cfg.StatusRate > 0 && len(cfg.StatusCodes) > 0 {
 		if pre := chaos.StatusCodeFor(cfg, trigger); pre != 0 {

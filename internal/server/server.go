@@ -29,6 +29,7 @@ import (
 	"wiretwin/internal/codec"
 	"wiretwin/internal/diff"
 	"wiretwin/internal/exporter"
+	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
 	"wiretwin/internal/replay"
@@ -44,6 +45,13 @@ type Options struct {
 	LatencyThresholdMs float64
 	TTFTThresholdMs    float64
 	NoReplay           bool
+	ProtoSchema        *grpcproto.Schema
+	SessionPath        string
+	MockFile           string
+	SessionDirs        []string
+	ProtoFiles         []string
+	ProtoDirs          []string
+	ReflectURL         string
 }
 
 type LogEntry struct {
@@ -83,13 +91,33 @@ func (l *logRing) list() []LogEntry {
 }
 
 type Studio struct {
+	stateMu   sync.RWMutex
 	store     *storage.Store
 	sessionID string
 	session   *model.Session
 	started   time.Time
+	sessionPath string
+	ownedStores []*storage.Store
+	currentOwned bool
+	noReplay    bool
+	explicitRules []model.NoiseRule
+	protoFiles  []string
+	protoDirs   []string
+	reflectURL  string
+	mockFileOption string
+	sessionDirs []string
+
+	mocksMu   sync.RWMutex
+	mocks     []model.MockRule
+	mockFile  string
+
+	recordMu  sync.Mutex
+	record    *recordState
 
 	analysisMu sync.RWMutex
 	analysis   *model.Analysis
+
+	protoSchema *grpcproto.Schema
 
 	rulesMu sync.RWMutex
 	rules   []model.NoiseRule
@@ -171,12 +199,24 @@ func New(store *storage.Store, opts Options) (*Studio, error) {
 			return nil, err
 		}
 	}
+	mocks, mockFile, mockErr := replay.DiscoverMocks(opts.MockFile, opts.SessionPath)
+	if mockErr != nil {
+		mocks = []model.MockRule{}
+	}
 	s := &Studio{
 		store: store, sessionID: sess.ID, session: sess, started: time.Now(),
-		analysis: analysis, rules: mergeRules(dbRules, opts.Rules),
+		analysis: analysis, rules: mergeRules(dbRules, opts.Rules), protoSchema: opts.ProtoSchema,
 		diffStatus: "idle", targetA: strings.TrimSpace(opts.TargetA), targetB: strings.TrimSpace(opts.TargetB),
 		rounds: opts.Rounds, latencyMs: opts.LatencyThresholdMs, ttftMs: opts.TTFTThresholdMs,
-		logs: newLogRing(500),
+		logs: newLogRing(500), sessionPath: opts.SessionPath, noReplay: opts.NoReplay,
+		explicitRules: append([]model.NoiseRule(nil), opts.Rules...),
+		protoFiles: append([]string(nil), opts.ProtoFiles...), protoDirs: append([]string(nil), opts.ProtoDirs...),
+		reflectURL: opts.ReflectURL, mockFileOption: opts.MockFile,
+		sessionDirs: append([]string(nil), opts.SessionDirs...),
+		mocks: mocks, mockFile: mockFile,
+	}
+	if mockErr != nil {
+		s.log("warn", "mock", "load mock templates failed: "+mockErr.Error())
 	}
 	s.chaosCfg = chaos.DefaultConfig(42)
 	s.chaosCfg.Normalize()
@@ -201,7 +241,21 @@ func (s *Studio) log(level, source, msg string) {
 }
 
 func (s *Studio) Close() {
+	s.stopRecording()
 	s.stopReplay()
+	s.stateMu.Lock()
+	stores := append([]*storage.Store(nil), s.ownedStores...)
+	if s.currentOwned && s.store != nil {
+		stores = append(stores, s.store)
+	}
+	s.ownedStores = nil
+	s.currentOwned = false
+	s.stateMu.Unlock()
+	for _, st := range stores {
+		if st != nil {
+			_ = st.Close()
+		}
+	}
 }
 
 func (s *Studio) SessionID() string { return s.sessionID }
@@ -228,6 +282,13 @@ func (s *Studio) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.HasPrefix(p, "/api/") {
+		switch p {
+		case "/api/session/open", "/api/import/har", "/api/record/start", "/api/record/stop":
+			s.handleAPI(w, r)
+			return
+		}
+		s.stateMu.RLock()
+		defer s.stateMu.RUnlock()
 		s.handleAPI(w, r)
 		return
 	}
@@ -241,6 +302,22 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "session_id": s.sessionID})
 	case p == "/api/session" && r.Method == http.MethodGet:
 		s.handleSession(w, r)
+	case p == "/api/sessions" && r.Method == http.MethodGet:
+		s.handleSessions(w, r)
+	case p == "/api/session/open" && r.Method == http.MethodPost:
+		s.handleSessionOpen(w, r)
+	case p == "/api/import/har" && r.Method == http.MethodPost:
+		s.handleImportHAR(w, r)
+	case p == "/api/record/status" && r.Method == http.MethodGet:
+		s.handleRecordStatus(w, r)
+	case p == "/api/record/start" && r.Method == http.MethodPost:
+		s.handleRecordStart(w, r)
+	case p == "/api/record/stop" && r.Method == http.MethodPost:
+		s.handleRecordStop(w, r)
+	case p == "/api/mocks" && r.Method == http.MethodGet:
+		s.handleMocksGet(w, r)
+	case p == "/api/mocks" && (r.Method == http.MethodPost || r.Method == http.MethodPut):
+		s.handleMocksSave(w, r)
 	case p == "/api/overview" && r.Method == http.MethodGet:
 		s.handleOverview(w, r)
 	case p == "/api/exchanges" && r.Method == http.MethodGet:
@@ -259,6 +336,8 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		s.handleNoise(w, r)
 	case p == "/api/rules" && r.Method == http.MethodGet:
 		writeJSON(w, http.StatusOK, map[string]any{"rules": s.rulesSnapshot()})
+	case p == "/api/rules/export" && r.Method == http.MethodGet:
+		s.handleRulesExport(w, r)
 	case p == "/api/replay" && r.Method == http.MethodGet:
 		writeJSON(w, http.StatusOK, s.replayInfo())
 	case p == "/api/replay/start" && r.Method == http.MethodPost:
@@ -309,6 +388,20 @@ func (s *Studio) analysisSnapshot() *model.Analysis {
 	return s.analysis
 }
 
+func (s *Studio) handleRulesExport(w http.ResponseWriter, r *http.Request) {
+	yamlText, err := diff.RulesToYAML(s.rulesSnapshot())
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	s.log("info", "export", fmt.Sprintf("exported .wiretwin-rules.yaml (%d rules)", len(s.rulesSnapshot())))
+	w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename=".wiretwin-rules.yaml"`)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
+	_, _ = io.WriteString(w, yamlText)
+}
+
 func (s *Studio) handleSession(w http.ResponseWriter, r *http.Request) {
 	a := s.analysisSnapshot()
 	dp := s.diffPayload()
@@ -318,6 +411,7 @@ func (s *Studio) handleSession(w http.ResponseWriter, r *http.Request) {
 		"replay_url": rp["url"], "replay_running": rp["running"], "rules": s.rulesSnapshot(),
 		"targets": map[string]any{"a": s.targetA, "b": s.targetB}, "rounds": s.rounds,
 		"diff_status": dp["status"], "diff_error": dp["error"], "health_score": s.healthScore(),
+		"session_path": s.sessionPath,
 	})
 }
 
@@ -701,9 +795,49 @@ func (s *Studio) handleExchangeDetail(w http.ResponseWriter, r *http.Request, id
 		frames = append(frames, fd)
 	}
 	ex.Frames = nil
-	writeJSON(w, http.StatusOK, map[string]any{
+	out := map[string]any{
 		"exchange": ex, "request_body": s.makeBodyView(ex, true), "response_body": s.makeBodyView(ex, false), "frames": frames,
-	})
+	}
+	if ex.Protocol == model.ProtoGRPC {
+		out["grpc"] = s.grpcDetail(ex)
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func (s *Studio) grpcDetail(ex *model.Exchange) map[string]any {
+	res := map[string]any{"schema_loaded": s.protoSchema != nil, "method": ex.Path}
+	if s.protoSchema == nil {
+		res["error"] = "no protobuf schema loaded (use --proto or --grpc-reflect)"
+		return res
+	}
+	m := s.protoSchema.MethodForPath(ex.Path)
+	if m == nil {
+		res["error"] = "no gRPC method matches " + ex.Path
+		return res
+	}
+	res["service"] = m.Service
+	res["rpc"] = m.Name
+	res["input_type"] = m.InputName
+	res["output_type"] = m.OutputName
+	res["server_streaming"] = m.ServerStreaming
+	res["client_streaming"] = m.ClientStreaming
+	if reqBody, err := infer.DecodeExchangeBody(s.store, ex, true); err == nil && len(reqBody) > 0 {
+		val, frames, derr := grpcproto.DecodeBody(s.protoSchema, ex.Path, "request", reqBody)
+		res["request"] = val
+		res["request_frames"] = frames
+		if derr != nil {
+			res["request_error"] = derr.Error()
+		}
+	}
+	if respBody, err := infer.DecodeExchangeBody(s.store, ex, false); err == nil && len(respBody) > 0 {
+		val, frames, derr := grpcproto.DecodeBody(s.protoSchema, ex.Path, "response", respBody)
+		res["response"] = val
+		res["response_frames"] = frames
+		if derr != nil {
+			res["response_error"] = derr.Error()
+		}
+	}
+	return res
 }
 
 func percentile(vals []float64, p float64) float64 {
@@ -932,7 +1066,10 @@ func (s *Studio) startReplay() error {
 	if s.replayRunning {
 		return nil
 	}
-	srv, err := replay.NewServer(s.store, s.sessionID, s.chaosCfg, false)
+	s.mocksMu.RLock()
+	mocks := append([]model.MockRule(nil), s.mocks...)
+	s.mocksMu.RUnlock()
+	srv, err := replay.NewServerWithOptions(s.store, s.sessionID, s.chaosCfg, replay.Options{Mocks: mocks})
 	if err != nil {
 		return err
 	}

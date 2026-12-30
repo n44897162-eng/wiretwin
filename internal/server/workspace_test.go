@@ -1,0 +1,353 @@
+package server
+
+import (
+	"bytes"
+	"encoding/json"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"wiretwin/internal/infer"
+	"wiretwin/internal/model"
+	"wiretwin/internal/storage"
+)
+
+func makeSessionFile(t *testing.T, dir, file, name string, exs []struct{ method, path, resp string }) string {
+	t.Helper()
+	path := filepath.Join(dir, file)
+	st, err := storage.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess, err := st.CreateSession(name, "test")
+	if err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	for i, e := range exs {
+		respHash, err := st.PutBlobBytes([]byte(e.resp))
+		if err != nil {
+			_ = st.Close()
+			t.Fatal(err)
+		}
+		ex := &model.Exchange{
+			SessionID: sess.ID, Seq: i + 1, Method: e.method, Scheme: "http", Host: "127.0.0.1",
+			Path: e.path, URL: "http://127.0.0.1" + e.path, Protocol: model.ProtoHTTP, Status: 200,
+			RequestHeaders: model.Headers{}, ResponseHeaders: model.Headers{"Content-Type": {"application/json"}},
+			ResponseBodyHash: respHash, ResponseBodySize: int64(len(e.resp)), ResponseContentType: "application/json",
+			StartedAtNs: 1_700_000_000_000_000_000 + int64(i+1)*1_000_000, DurationNs: 2_000_000,
+		}
+		if err := st.CreateExchange(ex); err != nil {
+			_ = st.Close()
+			t.Fatal(err)
+		}
+	}
+	if _, err := infer.AnalyzeAndSave(st, sess.ID, nil); err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	_ = st.Close()
+	return path
+}
+
+func openStudioHTTP(t *testing.T, sessionPath string, noReplay bool) (*Studio, *httptest.Server) {
+	t.Helper()
+	st, err := storage.Open(sessionPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	studio, err := New(st, Options{SessionPath: sessionPath, NoReplay: noReplay})
+	if err != nil {
+		_ = st.Close()
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(studio.Handler())
+	t.Cleanup(func() {
+		ts.Close()
+		studio.Close()
+		_ = st.Close()
+	})
+	return studio, ts
+}
+
+func apiJSON(t *testing.T, method, url string, body any) (int, map[string]any) {
+	t.Helper()
+	var rdr io.Reader
+	if body != nil {
+		b, _ := json.Marshal(body)
+		rdr = bytes.NewReader(b)
+	}
+	req, _ := http.NewRequest(method, url, rdr)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("%s %s: %v", method, url, err)
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	var out map[string]any
+	_ = json.Unmarshal(raw, &out)
+	return resp.StatusCode, out
+}
+
+func TestStudioMocksPersistAndReplay(t *testing.T) {
+	dir := t.TempDir()
+	path := makeSessionFile(t, dir, "mocks.wt", "Mocks", []struct{ method, path, resp string }{
+		{"GET", "/api/orders/ord_1001", `{"id":"ord_1001","status":"pending"}`},
+	})
+	studio, ts := openStudioHTTP(t, path, false)
+	if studio.SessionID() == "" {
+		t.Fatal("studio session id empty")
+	}
+	code, out := apiJSON(t, "GET", ts.URL+"/api/mocks", nil)
+	if code != 200 {
+		t.Fatalf("GET mocks code=%d %v", code, out)
+	}
+	rule := model.MockRule{Method: "GET", Path: "/api/orders/{id}", Status: 201, Headers: map[string]string{"X-Mock": "yes"}, Body: `{"mocked":true,"id":"ord_1001"}`, Enabled: true}
+	code, out = apiJSON(t, "PUT", ts.URL+"/api/mocks", map[string]any{"mocks": []model.MockRule{rule}})
+	if code != 200 {
+		t.Fatalf("PUT mocks code=%d %v", code, out)
+	}
+	file := filepath.Join(dir, ".wiretwin-mocks.yaml")
+	b, err := os.ReadFile(file)
+	if err != nil || !strings.Contains(string(b), "mocked") || !strings.Contains(string(b), "/api/orders/{id}") {
+		t.Fatalf("mock file not persisted: %v %s", err, string(b))
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	replayURL, _ := sess["replay_url"].(string)
+	if replayURL == "" {
+		t.Fatalf("replay url missing: %v", sess)
+	}
+	resp, err := http.Get(replayURL + "/api/orders/ord_1001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 201 || resp.Header.Get("X-Wiretwin-Mock") == "" || !strings.Contains(string(body), `"mocked":true`) {
+		t.Fatalf("mock not served: status=%d headers=%v body=%s", resp.StatusCode, resp.Header, body)
+	}
+	// Disable the rule and verify the recorded replay returns again.
+	rule.Enabled = false
+	code, out = apiJSON(t, "PUT", ts.URL+"/api/mocks", map[string]any{"mocks": []model.MockRule{rule}})
+	if code != 200 {
+		t.Fatalf("PUT disabled mocks code=%d %v", code, out)
+	}
+	resp, err = http.Get(replayURL + "/api/orders/ord_1001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ = io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(body), `"pending"`) {
+		t.Fatalf("disabled mock should fall back to recorded response: %d %s", resp.StatusCode, body)
+	}
+}
+
+func TestStudioSessionSwitchAndSessionsList(t *testing.T) {
+	dir := t.TempDir()
+	a := makeSessionFile(t, dir, "alpha.wt", "Alpha", []struct{ method, path, resp string }{
+		{"GET", "/api/alpha", `{"service":"alpha"}`},
+	})
+	b := makeSessionFile(t, dir, "beta.wt", "Beta", []struct{ method, path, resp string }{
+		{"GET", "/api/beta", `{"service":"beta"}`},
+	})
+	_, ts := openStudioHTTP(t, a, false)
+	code, out := apiJSON(t, "GET", ts.URL+"/api/sessions", nil)
+	if code != 200 {
+		t.Fatalf("sessions code=%d %v", code, out)
+	}
+	list, _ := out["sessions"].([]any)
+	if len(list) < 2 {
+		t.Fatalf("expected 2 sessions, got %v", out)
+	}
+	code, out = apiJSON(t, "POST", ts.URL+"/api/session/open", map[string]any{"path": b})
+	if code != 200 {
+		t.Fatalf("open beta code=%d %v", code, out)
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	sessObj, _ := sess["session"].(map[string]any)
+	if sessObj["name"] != "Beta" {
+		t.Fatalf("session not switched: %v", sess)
+	}
+	_, exs := apiJSON(t, "GET", ts.URL+"/api/exchanges?limit=100", nil)
+	items, _ := exs["items"].([]any)
+	if len(items) != 1 {
+		t.Fatalf("expected 1 beta exchange, got %v", exs)
+	}
+	item, _ := items[0].(map[string]any)
+	if item["path"] != "/api/beta" {
+		t.Fatalf("unexpected exchange after switch: %v", item)
+	}
+	replayURL, _ := sess["replay_url"].(string)
+	if replayURL == "" {
+		t.Fatalf("replay did not restart: %v", sess)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	ok := false
+	for time.Now().Before(deadline) {
+		resp, err := http.Get(replayURL + "/api/beta")
+		if err == nil {
+			body, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode == 200 && strings.Contains(string(body), "beta") {
+				ok = true
+				break
+			}
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !ok {
+		t.Fatalf("switched replay did not serve beta at %s", replayURL)
+	}
+	// Invalid path rejected.
+	code, _ = apiJSON(t, "POST", ts.URL+"/api/session/open", map[string]any{"path": filepath.Join(dir, "missing.wt")})
+	if code != 400 {
+		t.Fatalf("missing session should be 400, got %d", code)
+	}
+}
+
+func TestStudioHARImport(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "current.wt", "Current", []struct{ method, path, resp string }{
+		{"GET", "/api/current", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	har := map[string]any{
+		"log": map[string]any{
+			"version": "1.2",
+			"entries": []any{
+				map[string]any{
+					"startedDateTime": "2026-12-30T00:00:00Z",
+					"time":            12,
+					"request": map[string]any{
+						"method": "GET", "url": "http://example.test/api/har-items/1",
+						"httpVersion": "HTTP/1.1", "headers": []any{}, "queryString": []any{}, "cookies": []any{}, "headersSize": -1, "bodySize": 0,
+					},
+					"response": map[string]any{
+						"status": 200, "statusText": "OK", "httpVersion": "HTTP/1.1",
+						"headers": []any{map[string]any{"name": "Content-Type", "value": "application/json"}},
+						"cookies": []any{}, "content": map[string]any{"size": 23, "mimeType": "application/json", "text": `{"items":["har"]}`},
+						"redirectURL": "", "headersSize": -1, "bodySize": 23,
+					},
+					"cache": map[string]any{}, "timings": map[string]any{"send": 0, "wait": 10, "receive": 2},
+				},
+			},
+		},
+	}
+	harBytes, _ := json.Marshal(har)
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	fw, err := mw.CreateFormFile("file", "imported.har")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = fw.Write(harBytes)
+	_ = mw.WriteField("name", "har-import-test")
+	_ = mw.Close()
+	req, _ := http.NewRequest("POST", ts.URL+"/api/import/har", &buf)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("import HAR status=%d body=%s", resp.StatusCode, raw)
+	}
+	var out map[string]any
+	_ = json.Unmarshal(raw, &out)
+	newPath, _ := out["session_path"].(string)
+	if newPath == "" || !strings.HasSuffix(newPath, ".wt") {
+		t.Fatalf("missing imported session path: %v", out)
+	}
+	if _, err := os.Stat(newPath); err != nil {
+		t.Fatalf("imported session file missing: %v", err)
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	so, _ := sess["session"].(map[string]any)
+	if so["source"] != "har" {
+		t.Fatalf("session not switched to HAR import: %v", sess)
+	}
+	_, exs := apiJSON(t, "GET", ts.URL+"/api/exchanges?limit=100", nil)
+	items, _ := exs["items"].([]any)
+	if len(items) != 1 {
+		t.Fatalf("expected 1 imported exchange, got %v", exs)
+	}
+	item, _ := items[0].(map[string]any)
+	if item["path"] != "/api/har-items/1" {
+		t.Fatalf("unexpected imported path: %v", item)
+	}
+}
+
+func TestStudioRecordStartStopAndOpen(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "record-base.wt", "Base", []struct{ method, path, resp string }{
+		{"GET", "/api/base", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"recorded_path":"`+r.URL.Path+`"}`)
+	}))
+	defer upstream.Close()
+	code, out := apiJSON(t, "POST", ts.URL+"/api/record/start", map[string]any{
+		"name": "studio-rec-test", "upstream": upstream.URL, "listen": "127.0.0.1:0", "redact": "mask",
+	})
+	if code != 200 || out["running"] != true {
+		t.Fatalf("record start code=%d %v", code, out)
+	}
+	recURL, _ := out["url"].(string)
+	if recURL == "" {
+		t.Fatalf("missing recording URL: %v", out)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		resp, err := http.Get(recURL + "/api/recorded/42")
+		if err == nil {
+			body, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode == 200 && strings.Contains(string(body), "/api/recorded/42") {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("recording proxy not reachable at %s", recURL)
+		}
+		time.Sleep(40 * time.Millisecond)
+	}
+	code, out = apiJSON(t, "POST", ts.URL+"/api/record/stop", nil)
+	if code != 200 || out["stopped"] != true {
+		t.Fatalf("record stop code=%d %v", code, out)
+	}
+	recPath, _ := out["session_path"].(string)
+	if recPath == "" {
+		t.Fatalf("missing recorded session path: %v", out)
+	}
+	if _, err := os.Stat(recPath); err != nil {
+		t.Fatalf("recorded session missing: %v", err)
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	so, _ := sess["session"].(map[string]any)
+	if so["name"] != "studio-rec-test" {
+		t.Fatalf("recorded session not opened: %v", sess)
+	}
+	_, exs := apiJSON(t, "GET", ts.URL+"/api/exchanges?limit=100", nil)
+	items, _ := exs["items"].([]any)
+	if len(items) != 1 {
+		t.Fatalf("expected 1 recorded exchange, got %v", exs)
+	}
+	item, _ := items[0].(map[string]any)
+	if item["path"] != "/api/recorded/42" {
+		t.Fatalf("unexpected recorded path: %v", item)
+	}
+}

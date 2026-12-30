@@ -1,0 +1,733 @@
+{
+  "generated_at": "2026-12-30T11:27:51Z",
+  "session_id": "sess_cda61feb9a8b76d1",
+  "session_name": "orders",
+  "target_a": "http://127.0.0.1:19123",
+  "target_b": "http://127.0.0.1:19123",
+  "rounds": 2,
+  "latency_threshold_ms": 5000,
+  "ttft_threshold_ms": 5000,
+  "epsilon": 1e-9,
+  "summary": {
+    "total_exchanges": 12,
+    "regressions": 0,
+    "breaking": 0,
+    "value_changes": 0,
+    "type_drifts": 0,
+    "schema_breaks": 0,
+    "field_additions": 0,
+    "status_changes": 0,
+    "header_changes": 0,
+    "encoding_corruptions": 0,
+    "latency_regressions": 0,
+    "ttft_regressions": 0,
+    "noise_masked": 0,
+    "noise_fields": 3,
+    "health_score": 100,
+    "exit_code": 0,
+    "rounds": 2,
+    "p_value_threshold": 0.05
+  },
+  "comparisons": [
+    {
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "median_duration_a_ms": 2.11,
+      "median_duration_b_ms": 0.795,
+      "samples_duration_a_ms": [
+        3.703,
+        0.517
+      ],
+      "samples_duration_b_ms": [
+        0.79,
+        0.799
+      ]
+    },
+    {
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.258,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.514,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.581,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.571,
+        0.591
+      ]
+    },
+    {
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "median_duration_a_ms": 0.258,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.515,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "protocol": "http",
+      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "a_status": 201,
+      "b_status": 201,
+      "a_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.533,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.517,
+        0.548
+      ]
+    },
+    {
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "GET",
+      "request_path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id_1}",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_ord_1001__",
+        "items": [],
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_ord_1001__",
+        "items": [],
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 8,
+      "exchange_id": 8,
+      "method": "POST",
+      "request_path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "protocol": "http",
+      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "a_status": 201,
+      "b_status": 201,
+      "a_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.327,
+      "median_duration_b_ms": 0.257,
+      "samples_duration_a_ms": [
+        0.653,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.513
+      ]
+    },
+    {
+      "exchange_seq": 9,
+      "exchange_id": 9,
+      "method": "GET",
+      "request_path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id_1}",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_ord_1002__",
+        "items": [],
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_ord_1002__",
+        "items": [],
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.346,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.691
+      ]
+    },
+    {
+      "exchange_seq": 12,
+      "exchange_id": 12,
+      "method": "POST",
+      "request_path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "protocol": "http",
+      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "a_status": 201,
+      "b_status": 201,
+      "a_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.256,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.001,
+        0.511
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 13,
+      "exchange_id": 13,
+      "method": "POST",
+      "request_path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "protocol": "http",
+      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
+      "a_status": 201,
+      "b_status": 201,
+      "a_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 14,
+      "exchange_id": 14,
+      "method": "POST",
+      "request_path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "protocol": "http",
+      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "a_status": 201,
+      "b_status": 201,
+      "a_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "b_body": {
+        "currency": "CNY",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "price": 12.5,
+        "shipping": {
+          "zip": "100000"
+        },
+        "status": "pending"
+      },
+      "median_duration_a_ms": 0.256,
+      "median_duration_b_ms": 0.288,
+      "samples_duration_a_ms": [
+        0.001,
+        0.51
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.575
+      ]
+    },
+    {
+      "exchange_seq": 15,
+      "exchange_id": 15,
+      "method": "GET",
+      "request_path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "items": [],
+        "limit": 50,
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "page": 1,
+        "total": 0
+      },
+      "b_body": {
+        "items": [],
+        "limit": 50,
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "page": 1,
+        "total": 0
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.309,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.616,
+        0.001
+      ]
+    }
+  ],
+  "all_findings": [],
+  "findings": [],
+  "masked": [],
+  "latency": [
+    {
+      "id": "f_224d11719cdfa7e6",
+      "scope": "template",
+      "kind": "latency",
+      "method": "GET",
+      "template": "/api/v1/orders/{id_1}",
+      "path": "/api/v1/orders/{id_1}",
+      "n_a": 4,
+      "n_b": 4,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.001,
+      "p95_a_ms": 0.001,
+      "p95_b_ms": 0.587,
+      "delta_p95_ms": 0.586,
+      "u": 6,
+      "p_value": 0.4532547047537364,
+      "significant": false,
+      "threshold_ms": 5000
+    },
+    {
+      "id": "f_1871b4e4548c1e00",
+      "scope": "template",
+      "kind": "latency",
+      "method": "GET",
+      "template": "/api/v1/products/prod_tail",
+      "path": "/api/v1/products/prod_tail",
+      "n_a": 8,
+      "n_b": 8,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.542,
+      "p95_a_ms": 2.588,
+      "p95_b_ms": 0.796,
+      "delta_p95_ms": -1.792,
+      "u": 23.5,
+      "p_value": 0.36949292120981714,
+      "significant": false,
+      "threshold_ms": 5000
+    },
+    {
+      "id": "f_45a0eb7cca8e6eed",
+      "scope": "template",
+      "kind": "latency",
+      "method": "POST",
+      "template": "/api/v1/orders",
+      "path": "/api/v1/orders",
+      "n_a": 10,
+      "n_b": 10,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.001,
+      "p95_a_ms": 0.589,
+      "p95_b_ms": 0.563,
+      "delta_p95_ms": -0.026,
+      "u": 43,
+      "p_value": 0.5642483162786271,
+      "significant": false,
+      "threshold_ms": 5000
+    }
+  ],
+  "noise_fields": [
+    {
+      "path": "$.meta.request_id",
+      "key": "request_id",
+      "kind": "regex/keyword",
+      "reason": "volatile key name",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 24,
+      "distinct": 1
+    },
+    {
+      "path": "$.meta.timestamp",
+      "key": "timestamp",
+      "kind": "regex/keyword",
+      "reason": "volatile key name",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 24,
+      "distinct": 1
+    },
+    {
+      "path": "$.meta.trace_id",
+      "key": "trace_id",
+      "kind": "regex/keyword",
+      "reason": "volatile key name",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 24,
+      "distinct": 1
+    }
+  ],
+  "noise_headers": [
+    "date"
+  ],
+  "rules": [],
+  "safe_only": true,
+  "skipped_unsafe": 3,
+  "notes": [
+    "SSE comparison recombines logical delta text; different chunk boundaries with identical text and metadata produce no regression.",
+    "Latency regression requires Mann-Whitney U p < 0.05 and P95 delta >= threshold.",
+    "Generated resource IDs are mapped per round and normalized before semantic comparison.",
+    "Noise-classified differences are masked unless overridden by a strong rule; ignore/strong rules are applied live.",
+    "Safe-only mode skipped 3 unsafe exchange(s); only GET/HEAD/OPTIONS and --allow-path matches were replayed."
+  ]
+}

@@ -1,0 +1,1796 @@
+{
+  "generated_at": "2026-12-30T11:27:53Z",
+  "session_id": "sess_ecfdc684dd79fd5e",
+  "session_name": "grpc",
+  "target_a": "http://127.0.0.1:19128",
+  "target_b": "http://127.0.0.1:19129",
+  "rounds": 3,
+  "latency_threshold_ms": 20,
+  "ttft_threshold_ms": 20,
+  "epsilon": 1e-9,
+  "summary": {
+    "total_exchanges": 6,
+    "regressions": 14,
+    "breaking": 14,
+    "value_changes": 14,
+    "type_drifts": 0,
+    "schema_breaks": 0,
+    "field_additions": 0,
+    "status_changes": 0,
+    "header_changes": 0,
+    "encoding_corruptions": 0,
+    "latency_regressions": 0,
+    "ttft_regressions": 0,
+    "noise_masked": 12,
+    "noise_fields": 4,
+    "health_score": 0,
+    "exit_code": 1,
+    "rounds": 3,
+    "p_value_threshold": 0.05
+  },
+  "comparisons": [
+    {
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 12.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "PENDING",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "33bda48e-081c-4896-9a03-b3183a21f3a8",
+        "updated_at": "2026-12-30T11:27:53.529354Z"
+      },
+      "b_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 13.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "APPROVED",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "8db71ba2-840a-4390-95b0-3ec5fcfe3079",
+        "updated_at": "2026-12-30T11:27:53.5299129Z"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        3.133,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.559,
+        0.001,
+        0.001
+      ],
+      "noise_paths": [
+        "$.trace_id",
+        "$.updated_at"
+      ]
+    },
+    {
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 12.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "PENDING",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "fb8053d3-d4c7-4dc3-9343-35ee349db3bb",
+        "updated_at": "2026-12-30T11:27:53.5299129Z"
+      },
+      "b_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 13.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "APPROVED",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "29bae22a-96be-45c1-aef9-eb5df5458c1f",
+        "updated_at": "2026-12-30T11:27:53.5304272Z"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.514,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.514,
+        0.511,
+        0.517
+      ],
+      "noise_paths": [
+        "$.trace_id",
+        "$.updated_at"
+      ]
+    },
+    {
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 12.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "PENDING",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "bd3a7d22-cc60-4f00-870b-88328f148c78",
+        "updated_at": "2026-12-30T11:27:53.5304272Z"
+      },
+      "b_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 13.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "APPROVED",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "43d345aa-aa99-4522-8f8e-6dd75cc3b986",
+        "updated_at": "2026-12-30T11:27:53.5304272Z"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "noise_paths": [
+        "$.trace_id"
+      ]
+    },
+    {
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 12.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "PENDING",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "d9072cbf-1158-41eb-82f9-e8a915f19eae",
+        "updated_at": "2026-12-30T11:27:53.5304272Z"
+      },
+      "b_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 13.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+        "decision": "APPROVED",
+        "id": "apr_1001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "83ef2692-1397-4596-9524-c2852a79b7a1",
+        "updated_at": "2026-12-30T11:27:53.5309408Z"
+      },
+      "median_duration_a_ms": 0.514,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.514,
+        0.521,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001,
+        0.523
+      ],
+      "noise_paths": [
+        "$.trace_id",
+        "$.updated_at"
+      ]
+    },
+    {
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 12.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8yMDAx",
+        "decision": "PENDING",
+        "id": "apr_2001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "798d905c-9cfa-4559-9b79-058e7c5c87f4",
+        "updated_at": "2026-12-30T11:27:53.5309408Z"
+      },
+      "b_body": {
+        "address": {
+          "city": "Shanghai",
+          "zip": "200000"
+        },
+        "amount": 13.5,
+        "attachment": "YXBwcm92YWwtZG9jLWFwcl8yMDAx",
+        "decision": "APPROVED",
+        "id": "apr_2001",
+        "items": [
+          {
+            "adjustment": -7,
+            "qty": 2,
+            "sku": "sku-1"
+          },
+          {
+            "adjustment": 12,
+            "qty": 1,
+            "sku": "sku-2"
+          }
+        ],
+        "labels": {
+          "owner": "alice",
+          "region": "cn-east"
+        },
+        "tags": [
+          "finance",
+          "urgent"
+        ],
+        "trace_id": "27c6909e-679b-48b4-8760-b7f64df6ec91",
+        "updated_at": "2026-12-30T11:27:53.5309408Z"
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "noise_paths": [
+        "$.trace_id"
+      ]
+    },
+    {
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": [
+        {
+          "address": {
+            "city": "Shanghai",
+            "zip": "200000"
+          },
+          "amount": 12.5,
+          "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+          "decision": "PENDING",
+          "id": "apr_1001",
+          "items": [
+            {
+              "adjustment": -7,
+              "qty": 2,
+              "sku": "sku-1"
+            },
+            {
+              "adjustment": 12,
+              "qty": 1,
+              "sku": "sku-2"
+            }
+          ],
+          "labels": {
+            "owner": "alice",
+            "region": "cn-east"
+          },
+          "tags": [
+            "finance",
+            "urgent"
+          ],
+          "trace_id": "5fb0f69f-6817-4171-ade1-59a93c923f0c",
+          "updated_at": "2026-12-30T11:27:53.5309408Z"
+        },
+        {
+          "address": {
+            "city": "Shanghai",
+            "zip": "200000"
+          },
+          "amount": 12.5,
+          "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+          "decision": "APPROVED",
+          "id": "apr_1001",
+          "items": [
+            {
+              "adjustment": -7,
+              "qty": 2,
+              "sku": "sku-1"
+            },
+            {
+              "adjustment": 12,
+              "qty": 1,
+              "sku": "sku-2"
+            }
+          ],
+          "labels": {
+            "owner": "alice",
+            "region": "cn-east"
+          },
+          "tags": [
+            "finance",
+            "urgent"
+          ],
+          "trace_id": "556023f1-71de-4211-9de0-805c686310bd",
+          "updated_at": "2026-12-30T11:27:53.5309408Z"
+        }
+      ],
+      "b_body": [
+        {
+          "address": {
+            "city": "Shanghai",
+            "zip": "200000"
+          },
+          "amount": 13.5,
+          "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+          "decision": "APPROVED",
+          "id": "apr_1001",
+          "items": [
+            {
+              "adjustment": -7,
+              "qty": 2,
+              "sku": "sku-1"
+            },
+            {
+              "adjustment": 12,
+              "qty": 1,
+              "sku": "sku-2"
+            }
+          ],
+          "labels": {
+            "owner": "alice",
+            "region": "cn-east"
+          },
+          "tags": [
+            "finance",
+            "urgent"
+          ],
+          "trace_id": "fe3f9a7e-b2d4-48c4-a5de-2c3162c7b84b",
+          "updated_at": "2026-12-30T11:27:53.5314523Z"
+        },
+        {
+          "address": {
+            "city": "Shanghai",
+            "zip": "200000"
+          },
+          "amount": 13.5,
+          "attachment": "YXBwcm92YWwtZG9jLWFwcl8xMDAx",
+          "decision": "REJECTED",
+          "id": "apr_1001",
+          "items": [
+            {
+              "adjustment": -7,
+              "qty": 2,
+              "sku": "sku-1"
+            },
+            {
+              "adjustment": 12,
+              "qty": 1,
+              "sku": "sku-2"
+            }
+          ],
+          "labels": {
+            "owner": "alice",
+            "region": "cn-east"
+          },
+          "tags": [
+            "finance",
+            "urgent"
+          ],
+          "trace_id": "c17892af-9ab3-48ea-b382-f137e63a83be",
+          "updated_at": "2026-12-30T11:27:53.5314523Z"
+        }
+      ],
+      "median_duration_a_ms": 0.514,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.511,
+        0.514,
+        0.515
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "noise_paths": [
+        "$[*].trace_id",
+        "$[*].updated_at"
+      ]
+    }
+  ],
+  "all_findings": [
+    {
+      "id": "f_da265eb89a486c7f",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e7015445faa4cd87",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_2f25a0ef85305939",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): 33bda48e-081c-4896-9a03-b3183a21f3a8 → 8db71ba2-840a-4390-95b0-3ec5fcfe3079",
+      "a": "33bda48e-081c-4896-9a03-b3183a21f3a8",
+      "b": "8db71ba2-840a-4390-95b0-3ec5fcfe3079",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3327ffb02ca4b107",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.529354Z → 2026-12-30T11:27:53.5299129Z",
+      "a": "2026-12-30T11:27:53.529354Z",
+      "b": "2026-12-30T11:27:53.5299129Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_783586b3e39f0fbd",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_42baa55839bb76bc",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d7a282718a2f3ae7",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): fb8053d3-d4c7-4dc3-9343-35ee349db3bb → 29bae22a-96be-45c1-aef9-eb5df5458c1f",
+      "a": "fb8053d3-d4c7-4dc3-9343-35ee349db3bb",
+      "b": "29bae22a-96be-45c1-aef9-eb5df5458c1f",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_bcb6f3cbf4a24e24",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5299129Z → 2026-12-30T11:27:53.5304272Z",
+      "a": "2026-12-30T11:27:53.5299129Z",
+      "b": "2026-12-30T11:27:53.5304272Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_a633fcea13a42317",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_b748207fcfa84609",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ef295dc245ef4af8",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): bd3a7d22-cc60-4f00-870b-88328f148c78 → 43d345aa-aa99-4522-8f8e-6dd75cc3b986",
+      "a": "bd3a7d22-cc60-4f00-870b-88328f148c78",
+      "b": "43d345aa-aa99-4522-8f8e-6dd75cc3b986",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_c0d82e313e4bfda0",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3a95e6f9ab999e63",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_b6d5a11568573662",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): d9072cbf-1158-41eb-82f9-e8a915f19eae → 83ef2692-1397-4596-9524-c2852a79b7a1",
+      "a": "d9072cbf-1158-41eb-82f9-e8a915f19eae",
+      "b": "83ef2692-1397-4596-9524-c2852a79b7a1",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_22917bc52c39cee2",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5304272Z → 2026-12-30T11:27:53.5309408Z",
+      "a": "2026-12-30T11:27:53.5304272Z",
+      "b": "2026-12-30T11:27:53.5309408Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e010736b2d68de49",
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e5307b7b87bd5d08",
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d3b2c38095ca8e48",
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): 798d905c-9cfa-4559-9b79-058e7c5c87f4 → 27c6909e-679b-48b4-8760-b7f64df6ec91",
+      "a": "798d905c-9cfa-4559-9b79-058e7c5c87f4",
+      "b": "27c6909e-679b-48b4-8760-b7f64df6ec91",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3745f5a15b5841db",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[0].amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9eebc59417c26c68",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[0].decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_bad539a48d6a8573",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[0].trace_id",
+      "message": "value changed (noise-classified): 5fb0f69f-6817-4171-ade1-59a93c923f0c → fe3f9a7e-b2d4-48c4-a5de-2c3162c7b84b",
+      "a": "5fb0f69f-6817-4171-ade1-59a93c923f0c",
+      "b": "fe3f9a7e-b2d4-48c4-a5de-2c3162c7b84b",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_5e55dc8c44468faa",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[0].updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5309408Z → 2026-12-30T11:27:53.5314523Z",
+      "a": "2026-12-30T11:27:53.5309408Z",
+      "b": "2026-12-30T11:27:53.5314523Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e6bcaedfe2965a46",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[1].amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_8f172c3187564caa",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[1].decision",
+      "message": "value changed: APPROVED → REJECTED",
+      "a": "APPROVED",
+      "b": "REJECTED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_855ebc43303de4e5",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[1].trace_id",
+      "message": "value changed (noise-classified): 556023f1-71de-4211-9de0-805c686310bd → c17892af-9ab3-48ea-b382-f137e63a83be",
+      "a": "556023f1-71de-4211-9de0-805c686310bd",
+      "b": "c17892af-9ab3-48ea-b382-f137e63a83be",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_aa15594962eebee9",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[1].updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5309408Z → 2026-12-30T11:27:53.5314523Z",
+      "a": "2026-12-30T11:27:53.5309408Z",
+      "b": "2026-12-30T11:27:53.5314523Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "findings": [
+    {
+      "id": "f_da265eb89a486c7f",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e7015445faa4cd87",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_783586b3e39f0fbd",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_42baa55839bb76bc",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_a633fcea13a42317",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_b748207fcfa84609",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_c0d82e313e4bfda0",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3a95e6f9ab999e63",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e010736b2d68de49",
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e5307b7b87bd5d08",
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3745f5a15b5841db",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[0].amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9eebc59417c26c68",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[0].decision",
+      "message": "value changed: PENDING → APPROVED",
+      "a": "PENDING",
+      "b": "APPROVED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e6bcaedfe2965a46",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[1].amount",
+      "message": "numeric value changed: 12.5 → 13.5",
+      "a": 12.5,
+      "b": 13.5,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_8f172c3187564caa",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$[1].decision",
+      "message": "value changed: APPROVED → REJECTED",
+      "a": "APPROVED",
+      "b": "REJECTED",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "masked": [
+    {
+      "id": "f_2f25a0ef85305939",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): 33bda48e-081c-4896-9a03-b3183a21f3a8 → 8db71ba2-840a-4390-95b0-3ec5fcfe3079",
+      "a": "33bda48e-081c-4896-9a03-b3183a21f3a8",
+      "b": "8db71ba2-840a-4390-95b0-3ec5fcfe3079",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3327ffb02ca4b107",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.529354Z → 2026-12-30T11:27:53.5299129Z",
+      "a": "2026-12-30T11:27:53.529354Z",
+      "b": "2026-12-30T11:27:53.5299129Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d7a282718a2f3ae7",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): fb8053d3-d4c7-4dc3-9343-35ee349db3bb → 29bae22a-96be-45c1-aef9-eb5df5458c1f",
+      "a": "fb8053d3-d4c7-4dc3-9343-35ee349db3bb",
+      "b": "29bae22a-96be-45c1-aef9-eb5df5458c1f",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_bcb6f3cbf4a24e24",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5299129Z → 2026-12-30T11:27:53.5304272Z",
+      "a": "2026-12-30T11:27:53.5299129Z",
+      "b": "2026-12-30T11:27:53.5304272Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ef295dc245ef4af8",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): bd3a7d22-cc60-4f00-870b-88328f148c78 → 43d345aa-aa99-4522-8f8e-6dd75cc3b986",
+      "a": "bd3a7d22-cc60-4f00-870b-88328f148c78",
+      "b": "43d345aa-aa99-4522-8f8e-6dd75cc3b986",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_b6d5a11568573662",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): d9072cbf-1158-41eb-82f9-e8a915f19eae → 83ef2692-1397-4596-9524-c2852a79b7a1",
+      "a": "d9072cbf-1158-41eb-82f9-e8a915f19eae",
+      "b": "83ef2692-1397-4596-9524-c2852a79b7a1",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_22917bc52c39cee2",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/GetApproval",
+      "template": "/approval.ApprovalService/GetApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5304272Z → 2026-12-30T11:27:53.5309408Z",
+      "a": "2026-12-30T11:27:53.5304272Z",
+      "b": "2026-12-30T11:27:53.5309408Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d3b2c38095ca8e48",
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/CreateApproval",
+      "template": "/approval.ApprovalService/CreateApproval",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\u001d\n\bapr_2001\u0012\u0007approve\u001a\bscenario",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.trace_id",
+      "message": "value changed (noise-classified): 798d905c-9cfa-4559-9b79-058e7c5c87f4 → 27c6909e-679b-48b4-8760-b7f64df6ec91",
+      "a": "798d905c-9cfa-4559-9b79-058e7c5c87f4",
+      "b": "27c6909e-679b-48b4-8760-b7f64df6ec91",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_bad539a48d6a8573",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$[0].trace_id",
+      "message": "value changed (noise-classified): 5fb0f69f-6817-4171-ade1-59a93c923f0c → fe3f9a7e-b2d4-48c4-a5de-2c3162c7b84b",
+      "a": "5fb0f69f-6817-4171-ade1-59a93c923f0c",
+      "b": "fe3f9a7e-b2d4-48c4-a5de-2c3162c7b84b",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_5e55dc8c44468faa",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$[0].updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5309408Z → 2026-12-30T11:27:53.5314523Z",
+      "a": "2026-12-30T11:27:53.5309408Z",
+      "b": "2026-12-30T11:27:53.5314523Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_855ebc43303de4e5",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$[1].trace_id",
+      "message": "value changed (noise-classified): 556023f1-71de-4211-9de0-805c686310bd → c17892af-9ab3-48ea-b382-f137e63a83be",
+      "a": "556023f1-71de-4211-9de0-805c686310bd",
+      "b": "c17892af-9ab3-48ea-b382-f137e63a83be",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_aa15594962eebee9",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$[1].updated_at",
+      "message": "value changed (noise-classified): 2026-12-30T11:27:53.5309408Z → 2026-12-30T11:27:53.5314523Z",
+      "a": "2026-12-30T11:27:53.5309408Z",
+      "b": "2026-12-30T11:27:53.5314523Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "latency": [
+    {
+      "id": "f_6066e16fa371cb17",
+      "scope": "template",
+      "kind": "latency",
+      "method": "POST",
+      "template": "/approval.ApprovalService/GetApproval",
+      "path": "/approval.ApprovalService/GetApproval",
+      "n_a": 12,
+      "n_b": 12,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.001,
+      "p95_a_ms": 1.697,
+      "p95_b_ms": 0.539,
+      "delta_p95_ms": -1.157,
+      "u": 61.5,
+      "p_value": 0.49149533298927917,
+      "significant": false,
+      "threshold_ms": 20
+    }
+  ],
+  "noise_fields": [
+    {
+      "path": "$.trace_id",
+      "key": "trace_id",
+      "kind": "regex/keyword",
+      "reason": "volatile key name",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 21,
+      "distinct": 21
+    },
+    {
+      "path": "$.updated_at",
+      "key": "updated_at",
+      "kind": "regex/keyword",
+      "reason": "volatile key name",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 21,
+      "distinct": 11
+    }
+  ],
+  "noise_headers": [
+    "date"
+  ],
+  "rules": [],
+  "notes": [
+    "SSE comparison recombines logical delta text; different chunk boundaries with identical text and metadata produce no regression.",
+    "Latency regression requires Mann-Whitney U p < 0.05 and P95 delta >= threshold.",
+    "Generated resource IDs are mapped per round and normalized before semantic comparison.",
+    "Noise-classified differences are masked unless overridden by a strong rule; ignore/strong rules are applied live."
+  ]
+}

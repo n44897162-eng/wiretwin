@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-30T11:27:52.129Z",
+  "replay_url": "http://127.0.0.1:19124",
+  "health": {
+    "chaos": {
+      "enabled": true,
+      "seed": 42,
+      "status_rate": 0,
+      "status_codes": [
+        429,
+        502,
+        503,
+        504
+      ],
+      "utf8_split_rate": 0,
+      "jitter_ms": 0,
+      "long_tail_rate": 0,
+      "long_tail_ms": 0,
+      "tcp_cut_rate": 0,
+      "bandwidth_kbps": 0,
+      "clock_skew_ms": 0
+    },
+    "engine": {
+      "active_instances": 0,
+      "graphql_routes": 0,
+      "instances": 0,
+      "routes": 6,
+      "ws_routes": 0
+    },
+    "request_overrides": 2,
+    "safe_only": true,
+    "session_id": "sess_cda61feb9a8b76d1",
+    "status": "ok"
+  },
+  "checks": [
+    {
+      "name": "health reports safe_only + request_overrides",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "safe_only": true,
+        "request_overrides": 2
+      }
+    },
+    {
+      "name": "GET recorded resource allowed in safe-only mode",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "id": "ord_1001"
+      }
+    },
+    {
+      "name": "GET collection allowed in safe-only mode",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "items": 5
+      }
+    },
+    {
+      "name": "POST create rejected 403 safe_only_mode + X-Wiretwin-Safe-Only",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "header": "blocked",
+        "body": {
+          "error": "safe_only_mode",
+          "method": "POST",
+          "path": "/api/v1/orders",
+          "hint": "use --allow-path or disable --safe-only"
+        }
+      }
+    },
+    {
+      "name": "POST pay rejected 403 safe_only_mode",
+      "pass": true,
+      "detail": {
+        "status": 403,
+        "body": {
+          "error": "safe_only_mode",
+          "method": "POST",
+          "path": "/api/v1/orders/ord_1001/pay",
+          "hint": "use --allow-path or disable --safe-only"
+        }
+      }
+    }
+  ],
+  "ok": true
+}

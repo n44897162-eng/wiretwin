@@ -324,6 +324,68 @@ func TestEngineDynamicCRUDLifecycle(t *testing.T) {
 	}
 }
 
+func TestEngineGenericStateInferenceNonStandardNaming(t *testing.T) {
+	f := newReplayFixture(t)
+	const ct = "application/json"
+	// Approval workflow with non-standard field "phase" and action names approve/reject.
+	f.add(t, http.MethodPost, "/api/v1/approvals", 201, `{"title":"expense"}`,
+		`{"id":"apr_1001","phase":"Pending","owner":"alice","amount":42}`, ct, model.ProtoHTTP, nil)
+	f.add(t, http.MethodGet, "/api/v1/approvals/apr_1001", 200, "",
+		`{"id":"apr_1001","phase":"Pending","owner":"alice","amount":42}`, ct, model.ProtoHTTP, nil)
+	f.add(t, http.MethodPost, "/api/v1/approvals/apr_1001/reject", 200, `{"reason":"missing receipt"}`,
+		`{"id":"apr_1001","phase":"Rejected","owner":"alice","amount":42,"reason":"missing receipt"}`, ct, model.ProtoHTTP, nil)
+	f.add(t, http.MethodPost, "/api/v1/approvals/apr_1001/approve", 409, `{}`,
+		`{"error":"already_rejected","message":"approval was rejected","phase":"Rejected"}`, ct, model.ProtoHTTP, nil)
+	f.add(t, http.MethodPost, "/api/v1/approvals", 201, `{"title":"travel"}`,
+		`{"id":"apr_1002","phase":"Pending","owner":"bob","amount":100}`, ct, model.ProtoHTTP, nil)
+	f.add(t, http.MethodPost, "/api/v1/approvals/apr_1002/approve", 200, `{}`,
+		`{"id":"apr_1002","phase":"Approved","owner":"bob","amount":100}`, ct, model.ProtoHTTP, nil)
+	eng, err := NewEngine(f.store, f.session.ID, 42, false)
+	if err != nil {
+		t.Fatalf("NewEngine: %v", err)
+	}
+	// Route inference should identify phase without cancel/pay business words.
+	approveRoute, _ := eng.matchRoute(http.MethodPost, "/api/v1/approvals/apr_1002/approve")
+	if approveRoute == nil || approveRoute.stateField != "phase" || approveRoute.stateValue != "Approved" || !approveRoute.conflictStates["rejected"] {
+		t.Fatalf("approve inference wrong: %+v", approveRoute)
+	}
+	create := func(title string) string {
+		resp := eng.HandleRequest(httptest.NewRequest(http.MethodPost, "/api/v1/approvals", strings.NewReader(`{"title":"`+title+`"}`)))
+		if resp.Status != 201 {
+			t.Fatalf("create status=%d body=%s", resp.Status, resp.Body)
+		}
+		m := decodeBody(t, resp)
+		if m["phase"] != "Pending" {
+			t.Fatalf("create phase=%v", m["phase"])
+		}
+		return m["id"].(string)
+	}
+	// Flow 1: reject -> approve must conflict (409), preserving Rejected state.
+	id1 := create("expense")
+	rej := eng.HandleRequest(httptest.NewRequest(http.MethodPost, "/api/v1/approvals/"+id1+"/reject", strings.NewReader(`{"reason":"missing receipt"}`)))
+	if rej.Status != 200 || decodeBody(t, rej)["phase"] != "Rejected" {
+		t.Fatalf("reject status=%d body=%s", rej.Status, rej.Body)
+	}
+	conflict := eng.HandleRequest(httptest.NewRequest(http.MethodPost, "/api/v1/approvals/"+id1+"/approve", strings.NewReader(`{}`)))
+	if conflict.Status != 409 || conflict.Headers.Get("X-Wiretwin-State") != "conflict" || decodeBody(t, conflict)["error"] != "already_rejected" {
+		t.Fatalf("approve after reject: status=%d headers=%v body=%s", conflict.Status, conflict.Headers, conflict.Body)
+	}
+	got := decodeBody(t, eng.HandleRequest(httptest.NewRequest(http.MethodGet, "/api/v1/approvals/"+id1, nil)))
+	if got["phase"] != "Rejected" {
+		t.Fatalf("state changed by rejected action: %v", got)
+	}
+	// Flow 2: approve directly succeeds and updates state.
+	id2 := create("travel")
+	ok := eng.HandleRequest(httptest.NewRequest(http.MethodPost, "/api/v1/approvals/"+id2+"/approve", strings.NewReader(`{}`)))
+	if ok.Status != 200 || decodeBody(t, ok)["phase"] != "Approved" {
+		t.Fatalf("approve status=%d body=%s", ok.Status, ok.Body)
+	}
+	got2 := decodeBody(t, eng.HandleRequest(httptest.NewRequest(http.MethodGet, "/api/v1/approvals/"+id2, nil)))
+	if got2["phase"] != "Approved" {
+		t.Fatalf("approve state not persisted: %v", got2)
+	}
+}
+
 func TestEngineConcurrentDynamicCRUD(t *testing.T) {
 	f := newReplayFixture(t)
 	f.addOrdersRoutes(t)
@@ -520,6 +582,69 @@ func TestWSServerReplayScript(t *testing.T) {
 		if resp.StatusCode != 404 {
 			t.Fatalf("unmatched WS status=%d", resp.StatusCode)
 		}
+	}
+}
+
+func TestServerSafeOnlyAndHeaderOverrides(t *testing.T) {
+	f := newReplayFixture(t)
+	f.addOrdersRoutes(t)
+	cfg := chaos.DefaultConfig(42)
+	cfg.Enabled = false
+	srv, err := NewServerWithOptions(f.store, f.session.ID, cfg, Options{
+		ExtraHeaders: model.Headers{"Authorization": {"Bearer fresh"}, "X-Injected": {"1"}},
+		SafeOnly:     true,
+		AllowPaths:   []string{"POST /api/orders/ord_1001/pay"},
+	})
+	if err != nil {
+		t.Fatalf("NewServerWithOptions: %v", err)
+	}
+	hs := httptest.NewServer(srv.Handler())
+	defer hs.Close()
+	client := &http.Client{Timeout: 5 * time.Second}
+	// Health exposes safe-only and header override counts without leaking values.
+	resp, err := client.Get(hs.URL + "/__wiretwin/health")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var health map[string]any
+	_ = json.NewDecoder(resp.Body).Decode(&health)
+	resp.Body.Close()
+	if health["safe_only"] != true || health["request_overrides"].(float64) != 2 {
+		t.Fatalf("health overrides: %v", health)
+	}
+	// Safe GET is served.
+	resp, err = client.Get(hs.URL + "/api/orders/ord_1001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("safe GET status=%d", resp.StatusCode)
+	}
+	// Unsafe POST is blocked with 403 and marker header.
+	resp, err = client.Post(hs.URL+"/api/orders/ord_1001/cancel", "application/json", strings.NewReader(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden || resp.Header.Get("X-Wiretwin-Safe-Only") != "blocked" || !strings.Contains(string(body), "safe_only_mode") {
+		t.Fatalf("blocked POST: status=%d headers=%v body=%s", resp.StatusCode, resp.Header, body)
+	}
+	// Whitelisted POST /api/orders/{id}/pay is allowed.
+	resp, err = client.Post(hs.URL+"/api/orders/ord_1001/pay", "application/json", strings.NewReader(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ = io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(body), `"status":"paid"`) {
+		t.Fatalf("whitelisted POST: status=%d body=%s", resp.StatusCode, body)
+	}
+	// Telemetry records blocked and allowed requests.
+	snap := srv.Telemetry().Snapshot()
+	if snap.Total != 3 || snap.Status4xx != 1 || snap.Status2xx != 2 {
+		t.Fatalf("telemetry: %+v", snap)
 	}
 }
 

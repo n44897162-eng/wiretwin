@@ -20,6 +20,11 @@ import { EndpointsView } from './views/EndpointsView';
 import { GraphView } from './views/GraphView';
 import { OverviewView } from './views/OverviewView';
 import { TrafficView } from './views/TrafficView';
+import { SessionsView } from './views/SessionsView';
+import { useStudioData } from './state/useStudioData';
+import { Topbar } from './components/Topbar';
+import { Sidebar } from './components/Sidebar';
+import { Dock } from './components/Dock';
 
 const VIEWS: { key: ViewKey; label: string; short: string; icon: (p: { size?: number }) => JSX.Element }[] = [
   { key: 'overview', label: '会话总览', short: '总览', icon: IconOverview },
@@ -28,6 +33,7 @@ const VIEWS: { key: ViewKey; label: string; short: string; icon: (p: { size?: nu
   { key: 'traffic', label: '瀑布流与流', short: '流量', icon: IconTraffic },
   { key: 'diff', label: '语义差分', short: '差分', icon: IconDiff },
   { key: 'chaos', label: '混沌与遥测', short: '混沌', icon: IconChaos },
+  { key: 'sessions', label: '会话、录制与 Mock', short: '会话', icon: IconTerminal },
 ];
 
 interface LayoutState {
@@ -89,27 +95,15 @@ export default function App() {
   const toastTimer = useRef<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const [sessionInfo, setSessionInfo] = useState<SessionInfo | null>(null);
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [endpointsData, setEndpointsData] = useState<EndpointsPayload | null>(null);
-  const [graphData, setGraphData] = useState<FSMGraph | null>(null);
-  const [exchanges, setExchanges] = useState<ExchangeItem[]>([]);
-  const [diffPayload, setDiffPayload] = useState<DiffPayload | null>(null);
-  const [replayInfo, setReplayInfo] = useState<ReplayInfo | null>(null);
-  const [chaosData, setChaosData] = useState<{ config: ChaosConfig; yaml: string } | null>(null);
-  const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [telemetry, setTelemetry] = useState<TelemetryEnvelope | null>(null);
-  const [telemetryLive, setTelemetryLive] = useState(false);
-  const wsConnectedRef = useRef(false);
+  const {
+    sessionInfo, setSessionInfo, overview, endpointsData, graphData, exchanges, setExchanges,
+    diffPayload, setDiffPayload, replayInfo, setReplayInfo, chaosData, setChaosData,
+    logs, setLogs, telemetry, setTelemetry, telemetryLive, bootLoading, fatalError,
+    overviewErr, endpointsErr, graphErr, diffErr, exchangesErr,
+    loadAll, refreshSession, refreshOverview, refreshLogs,
+  } = useStudioData();
 
-  const [bootLoading, setBootLoading] = useState(true);
-  const [fatalError, setFatalError] = useState<string | null>(null);
-  const [overviewErr, setOverviewErr] = useState<string | null>(null);
-  const [endpointsErr, setEndpointsErr] = useState<string | null>(null);
-  const [graphErr, setGraphErr] = useState<string | null>(null);
-  const [diffErr, setDiffErr] = useState<string | null>(null);
   const [diffActionError, setDiffActionError] = useState<string | null>(null);
-  const [exchangesErr, setExchangesErr] = useState<string | null>(null);
   const [busy, setBusy] = useState('');
 
   const [selectedExchangeId, setSelectedExchangeId] = useState<number | null>(null);
@@ -174,152 +168,6 @@ export default function App() {
     else setLayout((l) => ({ ...l, leftOpen: !l.leftOpen }));
   }, []);
 
-  const loadAll = useCallback(async () => {
-    setBootLoading(true);
-    setFatalError(null);
-    const [s, o, e, g, ex, d, r, c, l, t] = await Promise.allSettled([
-      apiGet<SessionInfo>('/api/session'),
-      apiGet<Overview>('/api/overview'),
-      apiGet<EndpointsPayload>('/api/endpoints'),
-      apiGet<FSMGraph>('/api/graph'),
-      apiGet<ExchangesPayload>('/api/exchanges?limit=1000'),
-      apiGet<DiffPayload>('/api/diff'),
-      apiGet<ReplayInfo>('/api/replay'),
-      apiGet<{ config: ChaosConfig; yaml: string }>('/api/replay/chaos'),
-      apiGet<{ logs: LogEntry[] }>('/api/logs'),
-      apiGet<TelemetryEnvelope>('/api/telemetry'),
-    ]);
-    if (s.status === 'fulfilled') setSessionInfo(s.value);
-    else setFatalError(s.reason instanceof Error ? s.reason.message : String(s.reason));
-    if (o.status === 'fulfilled') { setOverview(o.value); setOverviewErr(null); } else setOverviewErr(o.reason instanceof Error ? o.reason.message : String(o.reason));
-    if (e.status === 'fulfilled') { setEndpointsData(e.value); setEndpointsErr(null); } else setEndpointsErr(e.reason instanceof Error ? e.reason.message : String(e.reason));
-    if (g.status === 'fulfilled') { setGraphData(g.value); setGraphErr(null); } else setGraphErr(g.reason instanceof Error ? g.reason.message : String(g.reason));
-    if (ex.status === 'fulfilled') { setExchanges(ex.value.items || []); setExchangesErr(null); } else setExchangesErr(ex.reason instanceof Error ? ex.reason.message : String(ex.reason));
-    if (d.status === 'fulfilled') { setDiffPayload(d.value); setDiffErr(null); } else setDiffErr(d.reason instanceof Error ? d.reason.message : String(d.reason));
-    if (r.status === 'fulfilled') setReplayInfo(r.value);
-    if (c.status === 'fulfilled') setChaosData(c.value);
-    if (l.status === 'fulfilled') setLogs(l.value.logs || []);
-    if (t.status === 'fulfilled') setTelemetry(t.value);
-    setBootLoading(false);
-  }, []);
-
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
-
-  const refreshSession = useCallback(async () => {
-    try {
-      const s = await apiGet<SessionInfo>('/api/session');
-      setSessionInfo(s);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  const refreshOverview = useCallback(async () => {
-    try {
-      const o = await apiGet<Overview>('/api/overview');
-      setOverview(o);
-      setOverviewErr(null);
-    } catch (err) {
-      setOverviewErr(err instanceof Error ? err.message : String(err));
-    }
-  }, []);
-
-  const refreshLogs = useCallback(async () => {
-    try {
-      const l = await apiGet<{ logs: LogEntry[] }>('/api/logs');
-      setLogs(l.logs || []);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => { void refreshLogs(); }, 3000);
-    return () => window.clearInterval(timer);
-  }, [refreshLogs]);
-
-  useEffect(() => {
-    let closed = false;
-    let ws: WebSocket | null = null;
-    let reconnectTimer: number | undefined;
-    const connect = () => {
-      if (closed) return;
-      try {
-        const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-        ws = new WebSocket(`${proto}://${window.location.host}/ws/telemetry`);
-      } catch {
-        reconnectTimer = window.setTimeout(connect, 3000);
-        return;
-      }
-      ws.onopen = () => {
-        if (closed) {
-          ws?.close();
-          return;
-        }
-        wsConnectedRef.current = true;
-        setTelemetryLive(true);
-      };
-      ws.onmessage = (ev) => {
-        try {
-          const msg = JSON.parse(ev.data) as { type?: string; data?: TelemetryEnvelope };
-          if (msg.type === 'telemetry' && msg.data) {
-            const d = msg.data;
-            setTelemetry(d);
-            setReplayInfo((prev) => ({
-              running: d.running,
-              url: d.replay_url,
-              chaos: d.chaos,
-              seed: d.chaos?.seed ?? prev?.seed ?? 42,
-            }));
-          }
-        } catch {
-          /* ignore malformed frame */
-        }
-      };
-      ws.onclose = () => {
-        wsConnectedRef.current = false;
-        setTelemetryLive(false);
-        if (!closed) reconnectTimer = window.setTimeout(connect, 3000);
-      };
-      ws.onerror = () => {
-        try {
-          ws?.close();
-        } catch {
-          /* ignore */
-        }
-      };
-    };
-    connect();
-    const fallback = window.setInterval(async () => {
-      if (wsConnectedRef.current) return;
-      try {
-        const t = await apiGet<TelemetryEnvelope>('/api/telemetry');
-        setTelemetry(t);
-        setReplayInfo((prev) => ({
-          running: t.running,
-          url: t.replay_url,
-          chaos: t.chaos,
-          seed: t.chaos?.seed ?? prev?.seed ?? 42,
-        }));
-      } catch {
-        /* ignore */
-      }
-    }, 1500);
-    return () => {
-      closed = true;
-      wsConnectedRef.current = false;
-      window.clearInterval(fallback);
-      if (reconnectTimer) window.clearTimeout(reconnectTimer);
-      try {
-        ws?.close();
-      } catch {
-        /* ignore */
-      }
-    };
-  }, []);
-
   useEffect(() => {
     if (selectedExchangeId === null) {
       setExchangeDetail(null);
@@ -346,6 +194,17 @@ export default function App() {
       cancelled = true;
     };
   }, [selectedExchangeId, detailReloadKey]);
+
+  const handleSessionChanged = useCallback(async () => {
+    setSelectedExchangeId(null);
+    setExchangeDetail(null);
+    setSelectedFinding(null);
+    setGraphSelection(null);
+    setSelectedGraphNodeId(null);
+    setEndpointFilter(null);
+    setSelectedEndpointKey(null);
+    await loadAll();
+  }, [loadAll]);
 
   const endpoints = endpointsData?.endpoints || [];
   const selectedEndpoint = useMemo(() => endpoints.find((e) => e.key === selectedEndpointKey) || null, [endpoints, selectedEndpointKey]);
@@ -612,6 +471,7 @@ export default function App() {
       { id: 'export-openapi', section: '操作', label: '导出 OpenAPI 3.1 契约', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('openapi') },
       { id: 'export-pytest', section: '操作', label: '导出 pytest 回归脚本', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('pytest') },
       { id: 'export-k6', section: '操作', label: '导出 k6 压测脚本', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('k6') },
+      { id: 'sessions', section: '操作', label: '打开会话 / 录制 / Mock 工作台', hint: 'Workspace', icon: <IconTerminal size={15} />, run: () => setView('sessions') },
       { id: 'run-diff', section: '操作', label: '发起差分回归', hint: 'Diff', icon: <IconDiff size={15} />, run: () => { setView('diff'); void runDiff(); } },
       { id: 'replay', section: '操作', label: replayInfo?.running ? '停止内嵌回放' : '启动内嵌回放', hint: 'Replay', icon: <IconActivity size={15} />, run: () => { void replayAction(replayInfo?.running ? 'stop' : 'start'); } },
       { id: 'toggle-left', section: '操作', label: layout.leftOpen ? '收起左侧资源树' : '展开左侧资源树', icon: <IconPanelLeft size={15} />, run: () => toggleLeftPanel() },
@@ -699,6 +559,15 @@ export default function App() {
             onRetry={() => { void loadAll(); }}
           />
         );
+      case 'sessions':
+        return (
+          <SessionsView
+            sessionInfo={sessionInfo}
+            exchanges={exchanges}
+            onSessionChanged={handleSessionChanged}
+            notify={notify}
+          />
+        );
       case 'chaos':
         return (
           <ChaosView
@@ -768,29 +637,26 @@ export default function App() {
       </aside>
 
       <div className="app-main">
-        <header className="topbar">
-          <button className="icon-btn mobile-menu-btn" onClick={() => setMobileSidebarOpen((v) => !v)} aria-label="打开资源树"><IconMenu size={18} /></button>
-          <div className="brand-crumb">
-            <span className="brand-name">WireTwin</span>
-            <span className="crumb-sep">/</span>
-            <span className="session-crumb">{sessionInfo?.session.name || 'Studio'}</span>
-            {sessionInfo && <Badge tone="info">{sessionInfo.session.source}</Badge>}
-            <Badge tone={health >= 80 ? 'ok' : health >= 50 ? 'warn' : 'bad'}>健康 {health}</Badge>
-          </div>
-          <div className="topbar-view-title"><currentView.icon size={15} /> {currentView.label}</div>
-          <div className="topbar-actions">
-            <button className="search-trigger" onClick={() => setPaletteOpen(true)} title="搜索端点 / 命令 (Ctrl/⌘+K)">
-              <IconSearch size={14} />
-              <span>搜索 / 命令</span>
-              <kbd>⌘K</kbd>
-            </button>
-            <button className="icon-btn" onClick={() => openExport('openapi')} title="导出契约"><IconExport size={17} /></button>
-            <button className="icon-btn" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} title="切换主题">{theme === 'dark' ? <IconSun size={17} /> : <IconMoon size={17} />}</button>
-            <button className={`icon-btn ${(isNarrow ? mobileSidebarOpen : layout.leftOpen) ? 'active' : ''}`} onClick={toggleLeftPanel} title="切换左侧资源树"><IconPanelLeft size={17} /></button>
-            <button className={`icon-btn ${layout.rightOpen ? 'active' : ''}`} onClick={() => setLayout((l) => ({ ...l, rightOpen: !l.rightOpen }))} title="切换右侧检查器"><IconPanelRight size={17} /></button>
-            <button className={`icon-btn ${layout.dockOpen ? 'active' : ''}`} onClick={() => setLayout((l) => ({ ...l, dockOpen: !l.dockOpen }))} title="切换底部 Dock"><IconTerminal size={17} /></button>
-          </div>
-        </header>
+        <Topbar
+          sessionInfo={sessionInfo}
+          health={health}
+          view={view}
+          currentView={currentView}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onOpenSessions={() => setView('sessions')}
+          onOpenExport={() => openExport('openapi')}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onToggleMobileMenu={() => setMobileSidebarOpen((v) => !v)}
+          onToggleLeft={toggleLeftPanel}
+          onToggleRight={() => setLayout((l) => ({ ...l, rightOpen: !l.rightOpen }))}
+          onToggleDock={() => setLayout((l) => ({ ...l, dockOpen: !l.dockOpen }))}
+          isNarrow={isNarrow}
+          mobileSidebarOpen={mobileSidebarOpen}
+          leftOpen={layout.leftOpen}
+          rightOpen={layout.rightOpen}
+          dockOpen={layout.dockOpen}
+        />
 
         <nav className="mobile-nav" aria-label="移动端导航">
           {VIEWS.map((v) => {
@@ -806,99 +672,28 @@ export default function App() {
 
         <div className="content-row">
           {isNarrow && mobileSidebarOpen && <div className="mobile-sidebar-backdrop" onClick={() => setMobileSidebarOpen(false)} />}
-          <aside className={`sidebar ${(isNarrow ? mobileSidebarOpen : layout.leftOpen) ? 'open' : ''}`} aria-label="资源树">
-            <div className="sidebar-session">
-              <div className="sidebar-session-top">
-                <div className="session-avatar">{(sessionInfo?.session.name || 'W').slice(0, 1).toUpperCase()}</div>
-                <div className="sidebar-session-info">
-                  <div className="sidebar-session-name" title={sessionInfo?.session.name}>{sessionInfo?.session.name || '加载中…'}</div>
-                  <div className="mono muted tiny">{sessionInfo?.session.id || '—'}</div>
-                </div>
-              </div>
-              <div className="sidebar-stats">
-                <div><b>{exchanges.length}</b><span>请求</span></div>
-                <div><b>{endpoints.length}</b><span>端点</span></div>
-                <div><b>{graphData?.causal_edges?.length ?? 0}</b><span>因果边</span></div>
-              </div>
-            </div>
-            <div className="sidebar-search">
-              <IconSearch size={14} />
-              <input ref={searchRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="搜索路径 / 方法…  ( / )" aria-label="搜索请求" />
-              {search && <button className="clear-x" onClick={() => setSearch('')} aria-label="清空搜索">✕</button>}
-            </div>
-            <div className="sidebar-filters">
-              <select value={protoFilter} onChange={(e) => setProtoFilter(e.target.value)} aria-label="协议筛选">
-                <option value="all">全部协议</option>
-                <option value="http">HTTP</option>
-                <option value="sse">SSE</option>
-                <option value="ws">WebSocket</option>
-                <option value="grpc">gRPC</option>
-                <option value="graphql">GraphQL</option>
-              </select>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="状态码筛选">
-                <option value="all">全部状态</option>
-                <option value="2xx">2xx</option>
-                <option value="3xx">3xx</option>
-                <option value="4xx">4xx</option>
-                <option value="5xx">5xx</option>
-              </select>
-            </div>
-            <div className="sidebar-section">
-              <div className="sidebar-section-head">
-                <span>端点资源树</span>
-                <span className="sidebar-count">{endpoints.length}</span>
-                {endpointFilter && <button className="link-btn" onClick={() => { setEndpointFilter(null); setSelectedEndpointKey(null); }}>清除</button>}
-              </div>
-              <div className="endpoint-tree">
-                <button className={`tree-item tree-all ${!endpointFilter ? 'active' : ''}`} onClick={() => { setEndpointFilter(null); setSelectedEndpointKey(null); }}>
-                  <span className="tree-dot" />
-                  <span>全部端点</span>
-                  <span className="tree-count">{exchanges.length}</span>
-                </button>
-                {endpoints.map((e) => (
-                  <button key={e.key} className={`tree-item ${endpointFilter === e.key ? 'active' : ''}`} onClick={() => sidebarSelectEndpoint(e.key)} title={`${e.method} ${e.template}`}>
-                    <MethodBadge method={e.method} />
-                    <span className="mono tree-label">{e.template}</span>
-                    <span className="tree-count">{e.count}</span>
-                  </button>
-                ))}
-                {endpoints.length === 0 && <div className="sidebar-empty">暂无端点</div>}
-              </div>
-            </div>
-            <div className="sidebar-section sidebar-exchanges">
-              <div className="sidebar-section-head">
-                <span>交换请求</span>
-                <span className="sidebar-count">{filteredExchanges.length} / {exchanges.length}</span>
-              </div>
-              <div className="exchange-list">
-                {filteredExchanges.length === 0 ? (
-                  <div className="sidebar-empty">没有匹配的请求。按 <kbd>/</kbd> 修改搜索或清除筛选。</div>
-                ) : (
-                  filteredExchanges.map((ex) => (
-                    <button
-                      key={ex.id}
-                      id={`sb-exchange-${ex.id}`}
-                      className={`exchange-item ${selectedExchangeId === ex.id ? 'active' : ''}`}
-                      onClick={() => selectExchange(ex.id, true)}
-                    >
-                      <span className="mono ex-seq">{String(ex.seq).padStart(2, '0')}</span>
-                      <MethodBadge method={ex.method} />
-                      <span className="mono ex-path" title={`${ex.method} ${ex.path}`}>{ex.template || ex.path}</span>
-                      <span className="ex-meta">
-                        <StatusBadge status={ex.status} />
-                        <span className="mono ex-dur">{fmtMs(ex.duration_ms)}</span>
-                      </span>
-                      {ex.protocol !== 'http' && <span className={`proto-dot proto-${protocolTone(ex.protocol)}`} title={ex.protocol.toUpperCase()} />}
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-            <div className="sidebar-foot">
-              <span>{exchangesErr ? '加载失败' : `${exchanges.length} 条录制请求`}</span>
-              <span className="mono">j/k 选择</span>
-            </div>
-          </aside>
+          <Sidebar
+            sessionInfo={sessionInfo}
+            exchanges={exchanges}
+            filteredExchanges={filteredExchanges}
+            endpoints={endpoints}
+            graphData={graphData}
+            search={search}
+            setSearch={setSearch}
+            searchRef={searchRef}
+            protoFilter={protoFilter}
+            setProtoFilter={setProtoFilter}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            endpointFilter={endpointFilter}
+            setEndpointFilter={setEndpointFilter}
+            setSelectedEndpointKey={setSelectedEndpointKey}
+            selectedExchangeId={selectedExchangeId}
+            selectExchange={selectExchange}
+            sidebarSelectEndpoint={sidebarSelectEndpoint}
+            exchangesErr={exchangesErr}
+            open={isNarrow ? mobileSidebarOpen : layout.leftOpen}
+          />
 
           <div className="resizer resizer-left" onPointerDown={(e) => startResize('left', e)} title="拖拽调整资源树宽度" />
 
@@ -934,61 +729,19 @@ export default function App() {
         </div>
 
         <div className="dock-resizer" onPointerDown={(e) => startResize('dock', e)} title="拖拽调整底部 Dock 高度" />
-        <section className={`dock ${layout.dockOpen ? 'open' : 'collapsed'}`} aria-label="实时日志与代理流量">
-          <div className="dock-head">
-            <div className="dock-tabs">
-              <button className={`dock-tab ${dockTab === 'logs' ? 'active' : ''}`} onClick={() => { setDockTab('logs'); setLayout((l) => ({ ...l, dockOpen: true })); }}>
-                <IconTerminal size={14} /> 实时日志 <span className="dock-count">{logs.length}</span>
-              </button>
-              <button className={`dock-tab ${dockTab === 'traffic' ? 'active' : ''}`} onClick={() => { setDockTab('traffic'); setLayout((l) => ({ ...l, dockOpen: true })); }}>
-                <IconActivity size={14} /> 代理流量 <span className="dock-count">{exchanges.length}</span>
-              </button>
-            </div>
-            <div className="dock-head-right">
-              <span className={`live-pill ${runningReplay ? 'live' : ''}`}><i className="dot" /> {runningReplay ? '回放运行中' : '回放空闲'}</span>
-              <span className="muted small mono">{telemetryLive ? 'WS telemetry' : 'poll telemetry'}</span>
-              <button className="icon-btn tiny" onClick={() => setLayout((l) => ({ ...l, dockOpen: !l.dockOpen }))} title={layout.dockOpen ? '折叠 Dock' : '展开 Dock'} aria-label="切换 Dock">
-                {layout.dockOpen ? '▾' : '▴'}
-              </button>
-            </div>
-          </div>
-          {layout.dockOpen && (
-            <div className="dock-body">
-              {dockTab === 'logs' ? (
-                logs.length === 0 ? (
-                  <div className="dock-empty">暂无日志。录制、回放、差分与噪声规则变更事件会实时出现在这里。</div>
-                ) : (
-                  <div className="log-list">
-                    {logs.map((l) => (
-                      <div key={`${l.id}-${l.time}`} className={`log-row level-${l.level}`} onClick={() => { if (l.exchange_id) selectExchange(l.exchange_id, true); }}>
-                        <span className="mono log-time">{fmtClock(l.time)}</span>
-                        <span className={`log-level lv-${l.level}`}>{l.level.toUpperCase()}</span>
-                        <span className="mono log-source">{l.source}</span>
-                        <span className="log-msg">{l.message}</span>
-                      </div>
-                    ))}
-                  </div>
-                )
-              ) : exchanges.length === 0 ? (
-                <div className="dock-empty">当前会话没有代理流量记录。</div>
-              ) : (
-                <div className="log-list">
-                  {exchanges.map((ex) => (
-                    <div key={ex.id} className={`log-row traffic-row ${selectedExchangeId === ex.id ? 'active' : ''}`} onClick={() => selectExchange(ex.id, true)}>
-                      <span className="mono log-time">#{String(ex.seq).padStart(2, '0')}</span>
-                      <MethodBadge method={ex.method} />
-                      <span className="mono log-source">{ex.protocol.toUpperCase()}</span>
-                      <span className="mono log-msg">{ex.method} {ex.path} {ex.query ? '?' + ex.query : ''}</span>
-                      <StatusBadge status={ex.status} />
-                      <span className="mono log-dur">{fmtMs(ex.duration_ms)}</span>
-                      <span className="mono muted">{ex.response_body_size} B</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
+        <Dock
+          logs={logs}
+          exchanges={exchanges}
+          selectedExchangeId={selectedExchangeId}
+          dockTab={dockTab}
+          setDockTab={setDockTab}
+          dockOpen={layout.dockOpen}
+          onToggleDock={() => setLayout((l) => ({ ...l, dockOpen: !l.dockOpen }))}
+          onOpenDock={() => setLayout((l) => ({ ...l, dockOpen: true }))}
+          runningReplay={runningReplay}
+          telemetryLive={telemetryLive}
+          selectExchange={selectExchange}
+        />
       </div>
 
       {paletteOpen && <CommandPalette items={paletteItems} onClose={() => setPaletteOpen(false)} />}

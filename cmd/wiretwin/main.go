@@ -20,16 +20,21 @@ import (
 	"time"
 
 	"github.com/spf13/pflag"
+	"golang.org/x/net/http2"
+	"golang.org/x/net/http2/h2c"
 
 	"wiretwin/internal/chaos"
 	"wiretwin/internal/diff"
 	"wiretwin/internal/exporter"
+	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
 	"wiretwin/internal/proxy"
 	"wiretwin/internal/redact"
 	"wiretwin/internal/replay"
+	"wiretwin/internal/reqopt"
 	"wiretwin/internal/server"
+	"wiretwin/internal/shadow"
 	"wiretwin/internal/storage"
 )
 
@@ -56,7 +61,8 @@ Commands:
   analyze               Infer URL clusters, causal graph, FSM and noise fields
   replay                Run the stateful digital-twin replay server with deterministic chaos
   diff                  Replay against target A/B and compute semantic + statistical regression diff
-  export                Generate OpenAPI 3.1, pytest or k6 artifacts
+  shadow                Live shadow proxy: mirror traffic asynchronously to a candidate and compare
+  export                Generate OpenAPI 3.1, pytest, k6 or noise-rules YAML artifacts
   ui                    Launch the embedded offline Web Studio
   version               Print version
 
@@ -80,6 +86,9 @@ const analyzeHelp = `Usage: wiretwin analyze <session.wt> [flags]
   --json                 Print machine-readable JSON
   --junit <file>         Write JUnit analysis report
   --sarif <file>         Write SARIF 2.1.0 analysis report
+  --proto <file>         Protobuf .proto file for gRPC semantic decoding (repeatable)
+  --proto-dir <dir>      Directory containing .proto files (repeatable)
+  --grpc-reflect <url>   Fetch Protobuf descriptors via gRPC Server Reflection (h2c/TLS)
   --session <id>         Session id inside the database (default: latest)
 `
 
@@ -88,6 +97,11 @@ const replayHelp = `Usage: wiretwin replay <session.wt> --listen <addr> [flags]
   --chaos <file>         Chaos YAML configuration
   --seed <int>           Deterministic chaos seed (overrides chaos file; default 42)
   --strict               Return 404 for unknown resource IDs instead of synthesizing
+  --header <h>           Extra request header "Name: Value" (repeatable; overrides incoming headers)
+  --auth-hook <cmd>      Command printing fresh auth headers (JSON object or "Name: Value" lines)
+  --safe-only            Reject mutating methods (GET/HEAD/OPTIONS only, plus --allow-path matches)
+  --allow-path <glob>    Path or "METHOD /path" glob allowed in safe-only mode (repeatable)
+  --mock-file <file>     Mock response templates YAML (default: session sidecar .wiretwin-mocks.yaml)
   --session <id>         Session id inside the database (default: latest)
 `
 
@@ -102,14 +116,23 @@ const diffHelp = `Usage: wiretwin diff <session.wt> --target-a <url> --target-b 
   --ttft-threshold-ms <ms>     P95 TTFT delta threshold (default 20)
   --epsilon <float>      Float tolerance for JSON diff (default 1e-9)
   --timeout <duration>   Per-request timeout (default 15s)
+  --header <h>           Extra request header "Name: Value" (repeatable; overrides recorded headers)
+  --auth-hook <cmd>      Command printing fresh auth headers (JSON object or "Name: Value" lines)
+  --safe-only            Replay only GET/HEAD/OPTIONS exchanges (plus --allow-path matches)
+  --allow-path <glob>    Path or "METHOD /path" glob allowed in safe-only mode (repeatable)
+  --before-round <cmd>   Shell hook run before each sampling round (env WIRETWIN_ROUND/TARGET_A/TARGET_B)
+  --after-round <cmd>    Shell hook run after each sampling round
+  --proto <file>         Protobuf .proto file for gRPC semantic diff (repeatable)
+  --proto-dir <dir>      Directory containing .proto files (repeatable)
+  --grpc-reflect <url>   Fetch Protobuf descriptors via gRPC Server Reflection (h2c/TLS)
   --json                 Also print JSON result to stdout
   --junit <file>         Write JUnit report
   --sarif <file>         Write SARIF 2.1.0 report
   --session <id>         Session id inside the database (default: latest)
 `
 
-const exportHelp = `Usage: wiretwin export <session.wt> --format openapi|pytest|k6 --out <dir> [flags]
-  --format <fmt>         openapi | pytest | k6
+const exportHelp = `Usage: wiretwin export <session.wt> --format openapi|pytest|k6|rules --out <dir> [flags]
+  --format <fmt>         openapi | pytest | k6 | rules
   --out <dir>            Output directory
   --rules <file>         Noise rule overrides (.wiretwin-rules.yaml)
   --session <id>         Session id inside the database (default: latest)
@@ -124,8 +147,28 @@ const uiHelp = `Usage: wiretwin ui <session.wt> --listen <addr> [flags]
   --rules <file>         Noise rule overrides (.wiretwin-rules.yaml)
   --latency-threshold-ms <ms>  P95 latency delta threshold (default 20)
   --ttft-threshold-ms <ms>     P95 TTFT delta threshold (default 20)
+  --proto <file>         Protobuf .proto file for gRPC decoding (repeatable)
+  --proto-dir <dir>      Directory containing .proto files (repeatable)
+  --grpc-reflect <url>   Fetch Protobuf descriptors via gRPC Server Reflection (h2c/TLS)
+  --mock-file <file>     Mock response templates YAML (default: session sidecar)
+  --session-dir <dir>    Extra directory scanned for .wt sessions (repeatable)
   --no-replay            Do not auto-start the embedded replay server
   --session <id>         Session id inside the database (default: latest)
+`
+
+const shadowHelp = `Usage: wiretwin shadow --primary <url> --candidate <url> --listen <addr> [flags]
+  --primary <url>        Primary upstream serving live traffic
+  --candidate <url>      Candidate upstream receiving asynchronous mirrored copies
+  --listen <addr>        Listen address (default 127.0.0.1:8080)
+  --mirror-writes        Also mirror POST/PUT/PATCH/DELETE (default: only GET/HEAD/OPTIONS)
+  --sample-rate <0..1>   Fraction of eligible requests mirrored (default 1)
+  --timeout <duration>   Per-request upstream timeout (default 10s)
+  --max-body-bytes <n>   Maximum body bytes captured/compared (default 8388608)
+  --rules <file>         Noise rules YAML
+  --header <h>           Extra request header "Name: Value" for both upstreams (repeatable)
+  --report <file>        Markdown report path (written on shutdown)
+  --json <file>          JSON report path (written on shutdown)
+  --fail-on-diff         Exit 1 when active findings were observed
 `
 
 const caHelp = `Usage:
@@ -154,6 +197,8 @@ func run(args []string) int {
 				fmt.Print(replayHelp)
 			case "diff":
 				fmt.Print(diffHelp)
+			case "shadow":
+				fmt.Print(shadowHelp)
 			case "export":
 				fmt.Print(exportHelp)
 			case "ui":
@@ -183,6 +228,8 @@ func run(args []string) int {
 		err = cmdReplay(args[1:])
 	case "diff":
 		err = cmdDiff(args[1:])
+	case "shadow":
+		err = cmdShadow(args[1:])
 	case "export":
 		err = cmdExport(args[1:])
 	case "ui":
@@ -426,7 +473,7 @@ func cmdRecord(args []string) error {
 		go triggerShutdown()
 	})
 	mux.Handle("/", rec.Handler())
-	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 15 * time.Second}
+	srv := &http.Server{Handler: h2c.NewHandler(mux, &http2.Server{}), ReadHeaderTimeout: 15 * time.Second}
 	go func() {
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "wiretwin record: server error:", err)
@@ -458,12 +505,23 @@ func cmdRecord(args []string) error {
 	return nil
 }
 
+func loadProtoSchema(sessionPath string, protoFiles, protoDirs []string, reflectURL string) (*grpcproto.Schema, error) {
+	schema, err := grpcproto.Load(sessionPath, protoFiles, protoDirs, reflectURL, 10)
+	if err != nil {
+		return nil, &exitErr{Code: 2, Msg: fmt.Sprintf("load proto schema: %v", err)}
+	}
+	return schema, nil
+}
+
 func cmdAnalyze(args []string) error {
 	fs := pflag.NewFlagSet("analyze", pflag.ContinueOnError)
 	rulesFile := fs.String("rules", "", "rules yaml")
 	jsonOut := fs.Bool("json", false, "json output")
 	junit := fs.String("junit", "", "junit report")
 	sarif := fs.String("sarif", "", "sarif report")
+	protoFiles := fs.StringArray("proto", nil, "protobuf .proto file (repeatable)")
+	protoDirs := fs.StringArray("proto-dir", nil, "directory of .proto files (repeatable)")
+	grpcReflect := fs.String("grpc-reflect", "", "gRPC server reflection target URL")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, analyzeHelp)
 	if err != nil {
@@ -485,7 +543,11 @@ func cmdAnalyze(args []string) error {
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("load rules: %v", err)}
 	}
-	a, err := infer.AnalyzeAndSave(st, sess.ID, rules)
+	schema, err := loadProtoSchema(pos[0], *protoFiles, *protoDirs, *grpcReflect)
+	if err != nil {
+		return err
+	}
+	a, err := infer.AnalyzeAndSaveWithOptions(st, sess.ID, rules, infer.AnalyzeOptions{ProtoSchema: schema})
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("analyze: %v", err)}
 	}
@@ -533,6 +595,11 @@ func cmdReplay(args []string) error {
 	chaosFile := fs.String("chaos", "", "chaos yaml")
 	seed := fs.Int64("seed", 42, "chaos seed")
 	strict := fs.Bool("strict", false, "strict unknown IDs")
+	headerFlags := fs.StringArray("header", nil, "extra request header")
+	authHook := fs.String("auth-hook", "", "auth hook command")
+	safeOnly := fs.Bool("safe-only", false, "reject mutating methods")
+	allowPaths := fs.StringArray("allow-path", nil, "allowed path patterns in safe-only mode")
+	mockFile := fs.String("mock-file", "", "mock response templates YAML")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, replayHelp)
 	if err != nil {
@@ -563,7 +630,17 @@ func cmdReplay(args []string) error {
 	if cfg.Seed == 0 {
 		cfg.Seed = 42
 	}
-	srv, err := replay.NewServer(st, sess.ID, cfg, *strict)
+	extraHeaders, err := reqopt.ResolveHeaders(*headerFlags, *authHook, 30*time.Second)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("resolve request headers: %v", err)}
+	}
+	mocks, _, mockErr := replay.DiscoverMocks(*mockFile, pos[0])
+	if mockErr != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("load mocks: %v", mockErr)}
+	}
+	srv, err := replay.NewServerWithOptions(st, sess.ID, cfg, replay.Options{
+		Strict: *strict, ExtraHeaders: extraHeaders, SafeOnly: *safeOnly, AllowPaths: *allowPaths, Mocks: mocks,
+	})
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("init replay: %v", err)}
 	}
@@ -582,7 +659,7 @@ func cmdReplay(args []string) error {
 		}
 	}()
 	cfgNow := srv.ChaosConfig()
-	fmt.Printf("WireTwin stateful replay server\n  listen:  http://%s\n  session: %s (%s)\n  seed:    %d (deterministic chaos)\n  chaos:   enabled=%v status_rate=%.2f utf8_split=%.2f jitter=%.1fms long_tail=%.2f/%.0fms tcp_cut=%.2f bandwidth=%.0fkbps clock_skew=%dms\n  strict:  %v\n  admin:   GET /__wiretwin/telemetry · GET/PUT /__wiretwin/chaos · GET /__wiretwin/trace · POST /__wiretwin/shutdown\n", ln.Addr().String(), sess.Name, sess.ID, cfgNow.Seed, cfgNow.Enabled, cfgNow.StatusRate, cfgNow.UTF8SplitRate, cfgNow.JitterMs, cfgNow.LongTailRate, cfgNow.LongTailMs, cfgNow.TCPCutRate, cfgNow.BandwidthKbps, cfgNow.ClockSkewMs, *strict)
+	fmt.Printf("WireTwin stateful replay server\n  listen:  http://%s\n  session: %s (%s)\n  seed:    %d (deterministic chaos)\n  chaos:   enabled=%v status_rate=%.2f utf8_split=%.2f jitter=%.1fms long_tail=%.2f/%.0fms tcp_cut=%.2f bandwidth=%.0fkbps clock_skew=%dms\n  strict:  %v · safe-only: %v · header overrides: %d\n  admin:   GET /__wiretwin/telemetry · GET/PUT /__wiretwin/chaos · GET /__wiretwin/trace · POST /__wiretwin/shutdown\n", ln.Addr().String(), sess.Name, sess.ID, cfgNow.Seed, cfgNow.Enabled, cfgNow.StatusRate, cfgNow.UTF8SplitRate, cfgNow.JitterMs, cfgNow.LongTailRate, cfgNow.LongTailMs, cfgNow.TCPCutRate, cfgNow.BandwidthKbps, cfgNow.ClockSkewMs, *strict, *safeOnly, len(extraHeaders))
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, shutdownSignals()...)
 	select {
@@ -636,6 +713,15 @@ func cmdDiff(args []string) error {
 	ttftTh := fs.Float64("ttft-threshold-ms", 20, "p95 ttft threshold ms")
 	epsilon := fs.Float64("epsilon", 1e-9, "float epsilon")
 	timeout := fs.Duration("timeout", 15*time.Second, "request timeout")
+	headerFlags := fs.StringArray("header", nil, "extra request header")
+	authHook := fs.String("auth-hook", "", "auth hook command")
+	safeOnly := fs.Bool("safe-only", false, "replay only read-only exchanges")
+	allowPaths := fs.StringArray("allow-path", nil, "allowed path patterns in safe-only mode")
+	beforeRound := fs.String("before-round", "", "hook before each round")
+	afterRound := fs.String("after-round", "", "hook after each round")
+	protoFiles := fs.StringArray("proto", nil, "protobuf .proto file (repeatable)")
+	protoDirs := fs.StringArray("proto-dir", nil, "directory of .proto files (repeatable)")
+	grpcReflect := fs.String("grpc-reflect", "", "gRPC server reflection target URL")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, diffHelp)
 	if err != nil {
@@ -667,9 +753,19 @@ func cmdDiff(args []string) error {
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("load rules: %v", err)}
 	}
+	extraHeaders, err := reqopt.ResolveHeaders(*headerFlags, *authHook, 30*time.Second)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("resolve request headers: %v", err)}
+	}
+	schema, err := loadProtoSchema(pos[0], *protoFiles, *protoDirs, *grpcReflect)
+	if err != nil {
+		return err
+	}
 	res, err := diff.Run(st, sess.ID, diff.Options{
 		SessionID: sess.ID, TargetA: *targetA, TargetB: *targetB, Rounds: *rounds,
 		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, Epsilon: *epsilon, Timeout: *timeout, Rules: rules,
+		ExtraHeaders: extraHeaders, SafeOnly: *safeOnly, AllowPaths: *allowPaths,
+		BeforeRound: *beforeRound, AfterRound: *afterRound, ProtoSchema: schema,
 	})
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("diff failed: %v", err)}
@@ -723,9 +819,113 @@ func cmdDiff(args []string) error {
 	return nil
 }
 
+func cmdShadow(args []string) error {
+	fs := pflag.NewFlagSet("shadow", pflag.ContinueOnError)
+	primary := fs.String("primary", "", "primary upstream URL")
+	candidate := fs.String("candidate", "", "candidate upstream URL")
+	listen := fs.String("listen", "127.0.0.1:8080", "listen address")
+	mirrorWrites := fs.Bool("mirror-writes", false, "mirror mutating methods")
+	sampleRate := fs.Float64("sample-rate", 1, "mirror sampling rate 0..1")
+	timeout := fs.Duration("timeout", 10*time.Second, "upstream timeout")
+	maxBody := fs.Int64("max-body-bytes", 8<<20, "maximum body bytes")
+	rulesFile := fs.String("rules", "", "noise rules YAML")
+	headerFlags := fs.StringArray("header", nil, "extra request header")
+	report := fs.String("report", "", "markdown report path")
+	jsonPath := fs.String("json", "", "json report path")
+	failOnDiff := fs.Bool("fail-on-diff", false, "exit 1 when active findings exist")
+	pos, err := parseFlags(fs, args, shadowHelp)
+	if err != nil {
+		return err
+	}
+	_ = pos
+	if strings.TrimSpace(*primary) == "" || strings.TrimSpace(*candidate) == "" {
+		return &exitErr{Code: 2, Msg: "wiretwin shadow: --primary and --candidate are required\n\n" + shadowHelp}
+	}
+	rules, err := diff.DiscoverRules(*rulesFile, "")
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("load rules: %v", err)}
+	}
+	extraHeaders, err := reqopt.ResolveHeaders(*headerFlags, "", 30*time.Second)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("resolve request headers: %v", err)}
+	}
+	proxySrv, err := shadow.New(shadow.Config{
+		PrimaryURL: *primary, CandidateURL: *candidate, MirrorWrites: *mirrorWrites, SampleRate: *sampleRate,
+		Timeout: *timeout, MaxBodyBytes: *maxBody, Rules: rules, ExtraHeaders: extraHeaders,
+		ReportPath: *report, JSONPath: *jsonPath, FailOnDiff: *failOnDiff,
+	})
+	if err != nil {
+		return &exitErr{Code: 2, Msg: err.Error()}
+	}
+	ln, err := listenOrSuggest(*listen)
+	if err != nil {
+		return err
+	}
+	shutdownCh := make(chan struct{})
+	var once sync.Once
+	trigger := func() { once.Do(func() { close(shutdownCh) }) }
+	mux := http.NewServeMux()
+	mux.HandleFunc("/__wiretwin/shutdown", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST required", http.StatusMethodNotAllowed)
+			return
+		}
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
+			http.Error(w, "local only", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"shutting_down"}`))
+		go trigger()
+	})
+	mux.HandleFunc("/__wiretwin/shadow/shutdown", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST required", http.StatusMethodNotAllowed)
+			return
+		}
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		if ip := net.ParseIP(host); ip == nil || !ip.IsLoopback() {
+			http.Error(w, "local only", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"shutting_down"}`))
+		go trigger()
+	})
+	mux.Handle("/", proxySrv.Handler())
+	hs := &http.Server{Handler: mux, ReadHeaderTimeout: 15 * time.Second}
+	go func() {
+		if err := hs.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			fmt.Fprintln(os.Stderr, "wiretwin shadow: server error:", err)
+		}
+	}()
+	fmt.Printf("WireTwin live shadow diff\n  listen:    http://%s\n  primary:   %s\n  candidate: %s\n  mirror-writes: %v · sample-rate: %.2f\n  admin:     GET /__wiretwin/shadow/health|stats|findings|report · POST /__wiretwin/shutdown\n", ln.Addr().String(), *primary, *candidate, *mirrorWrites, *sampleRate)
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, shutdownSignals()...)
+	select {
+	case <-sigCh:
+	case <-shutdownCh:
+	}
+	signal.Stop(sigCh)
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	_ = hs.Shutdown(ctx)
+	cancel()
+	proxySrv.Close()
+	if err := proxySrv.WriteReports(); err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("write shadow report: %v", err)}
+	}
+	snap := proxySrv.Snapshot()
+	fmt.Printf("Shadow stopped. forwarded=%d mirrored=%d compared=%d active_findings=%d noise_masked=%d\n", snap.Summary.RequestsForwarded, snap.Summary.Mirrored, snap.Summary.Compared, snap.Summary.ActiveFindings, snap.Summary.NoiseMasked)
+	if *failOnDiff && snap.Summary.ActiveFindings > 0 {
+		return &exitErr{Code: 1, Silent: true}
+	}
+	return nil
+}
+
 func cmdExport(args []string) error {
 	fs := pflag.NewFlagSet("export", pflag.ContinueOnError)
-	format := fs.String("format", "", "openapi|pytest|k6")
+	format := fs.String("format", "", "openapi|pytest|k6|rules")
 	outDir := fs.String("out", "", "output dir")
 	rulesFile := fs.String("rules", "", "rules yaml")
 	sessionID := fs.String("session", "", "session id")
@@ -788,6 +988,11 @@ func cmdUI(args []string) error {
 	latTh := fs.Float64("latency-threshold-ms", 20, "p95 latency threshold ms")
 	ttftTh := fs.Float64("ttft-threshold-ms", 20, "p95 ttft threshold ms")
 	noReplay := fs.Bool("no-replay", false, "disable embedded replay")
+	protoFiles := fs.StringArray("proto", nil, "protobuf .proto file (repeatable)")
+	protoDirs := fs.StringArray("proto-dir", nil, "directory of .proto files (repeatable)")
+	grpcReflect := fs.String("grpc-reflect", "", "gRPC server reflection target URL")
+	mockFile := fs.String("mock-file", "", "mock response templates YAML (default: session sidecar)")
+	sessionDirs := fs.StringArray("session-dir", nil, "additional directories to scan for .wt sessions")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, uiHelp)
 	if err != nil {
@@ -809,9 +1014,15 @@ func cmdUI(args []string) error {
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("load rules: %v", err)}
 	}
+	schema, err := loadProtoSchema(pos[0], *protoFiles, *protoDirs, *grpcReflect)
+	if err != nil {
+		return err
+	}
 	studio, err := server.New(st, server.Options{
 		SessionID: sess.ID, TargetA: *targetA, TargetB: *targetB, Rounds: *rounds, Rules: rules,
-		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, NoReplay: *noReplay,
+		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, NoReplay: *noReplay, ProtoSchema: schema,
+		SessionPath: pos[0], MockFile: *mockFile, SessionDirs: *sessionDirs,
+		ProtoFiles: *protoFiles, ProtoDirs: *protoDirs, ReflectURL: *grpcReflect,
 	})
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("start studio: %v", err)}

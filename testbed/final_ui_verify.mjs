@@ -17,10 +17,11 @@ for (let i = 2; i < process.argv.length; i++) {
 const ordersBase = (args.orders || '').replace(/\/+$/, '');
 const aiBase = (args.ai || '').replace(/\/+$/, '');
 const collabBase = (args.collab || '').replace(/\/+$/, '');
+const grpcBase = (args.grpc || '').replace(/\/+$/, '');
 const shotsDir = args.shots || 'docs/screenshots';
 const outFile = args.out || 'testbed/evidence/ui-verification.json';
-if (!ordersBase || !aiBase || !collabBase) {
-  console.error('usage: final_ui_verify.mjs --orders <url> --ai <url> --collab <url> --shots <dir> --out <json>');
+if (!ordersBase || !aiBase || !collabBase || !grpcBase) {
+  console.error('usage: final_ui_verify.mjs --orders <url> --ai <url> --collab <url> --grpc <url> --shots <dir> --out <json>');
   process.exit(2);
 }
 fs.mkdirSync(shotsDir, { recursive: true });
@@ -29,10 +30,10 @@ fs.mkdirSync(path.dirname(outFile), { recursive: true });
 const exe = fs.existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe')
   ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
   : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const allowedOrigins = new Set([new URL(ordersBase).origin, new URL(aiBase).origin, new URL(collabBase).origin]);
+const allowedOrigins = new Set([new URL(ordersBase).origin, new URL(aiBase).origin, new URL(collabBase).origin, new URL(grpcBase).origin]);
 const report = {
   generated_at: new Date().toISOString(),
-  bases: { orders: ordersBase, ai: aiBase, collab: collabBase },
+  bases: { orders: ordersBase, ai: aiBase, collab: collabBase, grpc: grpcBase },
   screenshots: [],
   console_errors: [],
   page_errors: [],
@@ -217,7 +218,11 @@ try {
   await page.locator('.view-head-actions .seg-control button', { hasText: 'Side-by-Side' }).click();
   await page.waitForTimeout(250);
 
-  // Export modal: switch through all three formats and verify generated files
+  const rulesExportLinks = await page.locator('.diff-rules-row a[href="/api/rules/export"]').count();
+  report.checks.rules_export_link = rulesExportLinks;
+  check(rulesExportLinks === 1, `expected one .wiretwin-rules.yaml export link, got ${rulesExportLinks}`);
+
+  // Export modal: switch through all formats and verify generated files
   mark('export');
   await page.locator('.topbar-actions .icon-btn[title="导出契约"]').click();
   await page.waitForSelector('.export-file', { timeout: 15000 });
@@ -231,8 +236,15 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('.export-file-name')].some((e) => (e.textContent || '').includes('wiretwin_load_test.js')), null, { timeout: 15000 });
   await page.waitForTimeout(250);
   for (const t of await page.locator('.export-file-name').allTextContents()) if (!exportFiles.includes(t)) exportFiles.push(t);
+  await page.locator('.export-format', { hasText: 'Rules YAML' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.export-file-name')].some((e) => (e.textContent || '').includes('.wiretwin-rules.yaml')), null, { timeout: 15000 });
+  await page.waitForTimeout(250);
+  for (const t of await page.locator('.export-file-name').allTextContents()) if (!exportFiles.includes(t)) exportFiles.push(t);
+  const rulesPreview = (await page.locator('.export-code').textContent().catch(() => '')) || '';
+  report.checks.rules_export_preview = rulesPreview.slice(0, 200);
+  check(rulesPreview.includes('rules:'), 'rules YAML export preview missing rules key');
   report.checks.export_files = exportFiles;
-  check(exportFiles.length >= 3, `expected >=3 export formats, got ${JSON.stringify(exportFiles)}`);
+  check(exportFiles.length >= 4, `expected >=4 export formats, got ${JSON.stringify(exportFiles)}`);
   await shot(page, '07-export.png');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(250);
@@ -286,6 +298,53 @@ try {
   check(chaosLayout > 0 && rpsChart > 0, 'chaos split layout / telemetry chart not rendered');
   await shot(page, '06-chaos.png');
 
+  // Sessions / recording / HAR / Mock workspace
+  mark('sessions');
+  await page.locator('.rail-btn[aria-label="会话、录制与 Mock"]').click();
+  await page.waitForSelector('.sessions-view', { timeout: 10000 });
+  await page.waitForTimeout(600);
+  const sessionRows = await page.locator('.session-row').count();
+  const currentCard = await page.locator('.session-current-card').count();
+  const recordForm = await page.locator('.record-form').count();
+  const harDrop = await page.locator('.har-drop').count();
+  const mockEditor = await page.locator('.mock-editor').count();
+  check(sessionRows >= 1, `sessions view expected >=1 session row, got ${sessionRows}`);
+  check(currentCard > 0, 'sessions view missing current session card');
+  check(recordForm > 0, 'sessions view missing record form');
+  check(harDrop > 0, 'sessions view missing HAR drop zone');
+  check(mockEditor > 0, 'sessions view missing mock editor');
+  await page.locator('.mock-prefill button', { hasText: '从请求载入模板' }).click();
+  await page.waitForTimeout(500);
+  const mockPath = await page.locator('.mock-editor .form-field.grow:not(.checkbox-field) input').inputValue();
+  check(mockPath.length > 0, 'mock prefill did not populate path');
+  await page.locator('.mock-editor-actions button', { hasText: '保存并热应用' }).click();
+  await page.waitForFunction((wanted) => [...document.querySelectorAll('.mock-row')].some((e) => (e.textContent || '').includes(wanted)), mockPath, { timeout: 10000 });
+  await page.waitForTimeout(600);
+  const savedMocks = (await getJSON(ordersBase + '/api/mocks')).json?.mocks || [];
+  check(savedMocks.some((m) => m.path === mockPath), `saved mock not returned by API: ${JSON.stringify(savedMocks)}`);
+  const uiReplay = (await getJSON(ordersBase + '/api/replay')).json || {};
+  let mockHotApplied = false;
+  if (uiReplay.url) {
+    const reqPath = mockPath.replace(/\{[^}]+\}/g, 'ui-mock-check');
+    const rr = await fetch(uiReplay.url + reqPath, { signal: AbortSignal.timeout(5000) });
+    mockHotApplied = rr.headers.get('x-wiretwin-mock') !== null;
+    await rr.text();
+  }
+  check(mockHotApplied, 'saved mock template was not hot-applied to embedded replay');
+  report.checks.sessions = {
+    session_rows: sessionRows, current_card: currentCard, record_form: recordForm, har_drop: harDrop,
+    mock_editor: mockEditor, prefilled_path: mockPath, mocks_after_save: savedMocks.length, hot_applied: mockHotApplied,
+  };
+  await page.evaluate(() => { const el = document.querySelector('.main-scroll'); if (el) el.scrollTo(0, 0); });
+  await page.waitForTimeout(300);
+  await shot(page, '18-sessions.png');
+  await page.locator('.mock-row').first().locator('button', { hasText: '删除' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.mock-row').length === 0, null, { timeout: 10000 });
+  const afterDeleteMocks = (await getJSON(ordersBase + '/api/mocks')).json?.mocks || [];
+  check(afterDeleteMocks.length === 0, `mock delete did not clean up: ${JSON.stringify(afterDeleteMocks)}`);
+  await page.locator('.rail-btn[aria-label="会话总览"]').click();
+  await page.waitForTimeout(500);
+
   // Responsive
   mark('responsive');
   await page.locator('.rail-btn[aria-label="会话总览"]').click();
@@ -306,6 +365,28 @@ try {
   report.checks.responsive = { mobile_nav_visible: mobileNavVisible, phone_overflow: overflow };
   check(mobileNavVisible, 'mobile nav not visible at 900px');
   check(overflow.sw <= overflow.iw + 1, `phone horizontal overflow: ${JSON.stringify(overflow)}`);
+  mark('session-switch');
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.waitForTimeout(400);
+  await page.locator('.rail-btn[aria-label="会话、录制与 Mock"]').click();
+  await page.waitForSelector('.sessions-view', { timeout: 10000 });
+  await page.waitForTimeout(500);
+  const aiRow = page.locator('.session-row', { hasText: 'ai.wt' }).first();
+  check((await aiRow.count()) > 0, 'ai.wt not listed in sessions view');
+  if ((await aiRow.count()) > 0) {
+    await aiRow.locator('button', { hasText: '打开' }).click();
+    await page.waitForFunction(() => (document.querySelector('.session-current-name')?.textContent || '').includes('ai'), null, { timeout: 15000 });
+    await page.waitForTimeout(600);
+    const aiInfo = (await getJSON(ordersBase + '/api/session')).json || {};
+    check(String(aiInfo.session?.name || '').includes('ai'), `session switch to ai failed: ${JSON.stringify(aiInfo.session)}`);
+    const ordersRow = page.locator('.session-row', { hasText: 'orders.wt' }).first();
+    await ordersRow.locator('button', { hasText: '打开' }).click();
+    await page.waitForFunction(() => (document.querySelector('.session-current-name')?.textContent || '').includes('orders'), null, { timeout: 15000 });
+    await page.waitForTimeout(600);
+    const backInfo = (await getJSON(ordersBase + '/api/session')).json || {};
+    check(String(backInfo.session?.name || '').includes('orders'), `session switch back failed: ${JSON.stringify(backInfo.session)}`);
+    report.checks.session_switch = { to_ai: aiInfo.session?.name, back_orders: backInfo.session?.name };
+  }
   await page.close();
 
   // ---------------- AI SSE stream player screenshots ----------------
@@ -376,6 +457,44 @@ try {
   check(wsHexBytes > 0, 'WS hex view rendered no bytes');
   await shot(wsPage, '17-collab-ws-hex.png');
   await wsPage.close();
+
+  // ---------------- gRPC Protobuf semantic panel ----------------
+  mark('grpc');
+  const grpcPage = await ctx.newPage();
+  track(grpcPage, 'grpc');
+  await grpcPage.goto(grpcBase, { waitUntil: 'networkidle' });
+  await grpcPage.waitForSelector('.kpi-card', { timeout: 20000 });
+  await grpcPage.waitForTimeout(500);
+  await grpcPage.locator('.rail-btn[aria-label="瀑布流与流"]').click();
+  await grpcPage.waitForTimeout(650);
+  const grpcItems = await grpcPage.locator('.exchange-item').count();
+  report.checks.grpc = { exchange_items: grpcItems };
+  check(grpcItems >= 6, `expected >=6 gRPC exchanges, got ${grpcItems}`);
+  await grpcPage.locator('.exchange-item').first().click();
+  await grpcPage.waitForSelector('.grpc-panel', { timeout: 10000 });
+  await grpcPage.waitForTimeout(600);
+  const grpcText = ((await grpcPage.locator('.grpc-panel').textContent().catch(() => '')) || '').trim();
+  const grpcRpc = ((await grpcPage.locator('.grpc-rpc').textContent().catch(() => '')) || '').trim();
+  const grpcJsonBlocks = await grpcPage.locator('.grpc-column').count();
+  report.checks.grpc.rpc = grpcRpc;
+  report.checks.grpc.json_columns = grpcJsonBlocks;
+  report.checks.grpc.decoded_sample = grpcText.slice(0, 220);
+  check(grpcText.includes('gRPC Protobuf') && grpcRpc.length > 0, `gRPC panel not decoded: ${grpcText.slice(0, 120)}`);
+  check(grpcText.includes('apr_1001') || grpcText.includes('PENDING'), 'gRPC decoded message content missing expected fields');
+  check(grpcJsonBlocks >= 2, `expected request/response columns, got ${grpcJsonBlocks}`);
+  await shot(grpcPage, '19-grpc.png');
+  let watchItem = grpcPage.locator('.exchange-item', { hasText: 'WatchApprovals' }).first();
+  if ((await watchItem.count()) === 0) watchItem = grpcPage.locator('.exchange-item').last();
+  await watchItem.click();
+  await grpcPage.waitForTimeout(900);
+  const grpcFrames = await grpcPage.locator('.grpc-frame').count();
+  const streamingBadge = await grpcPage.locator('.grpc-head .badge', { hasText: 'server streaming' }).count();
+  report.checks.grpc.watch_frames = grpcFrames;
+  report.checks.grpc.streaming_badge = streamingBadge;
+  check(grpcFrames >= 2, `expected >=2 decoded frames for WatchApprovals, got ${grpcFrames}`);
+  check(streamingBadge > 0, 'server streaming badge missing in gRPC panel');
+  await shot(grpcPage, '20-grpc-stream.png');
+  await grpcPage.close();
 
   report.origins = [...new Set(report.external_origins)];
   check(report.console_errors.length === 0, `console errors: ${report.console_errors.join('; ')}`);

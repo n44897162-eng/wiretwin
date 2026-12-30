@@ -1,0 +1,7 @@
+grpc scenario (v1) OK: 6 exchanges
+  GetApproval#1 id=apr_1001 decision=1 amount=12.5
+  GetApproval#2 id=apr_1001 decision=1 amount=12.5
+  GetApproval#3 id=apr_1001 decision=1 amount=12.5
+  GetApproval#4 id=apr_1001 decision=1 amount=12.5
+  CreateApproval id=apr_2001 decision=1
+  WatchApprovals frames=2 decisions=1,2

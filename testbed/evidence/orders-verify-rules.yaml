@@ -1,0 +1,7 @@
+rules:
+  - path: $.meta.request_id
+    action: ignore
+    reason: verify trace id noise
+  - path: $.price
+    action: strong
+    reason: verify type drift must fail

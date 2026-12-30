@@ -1,9 +1,10 @@
 {
-  "generated_at": "2026-12-30T08:50:37.677Z",
+  "generated_at": "2026-12-30T11:28:06.176Z",
   "bases": {
-    "orders": "http://127.0.0.1:19128",
-    "ai": "http://127.0.0.1:19129",
-    "collab": "http://127.0.0.1:19130"
+    "orders": "http://127.0.0.1:19140",
+    "ai": "http://127.0.0.1:19141",
+    "collab": "http://127.0.0.1:19142",
+    "grpc": "http://127.0.0.1:19143"
   },
   "screenshots": [
     "01-overview.png",
@@ -19,6 +20,7 @@
     "08-palette.png",
     "09-overview-light.png",
     "06-chaos.png",
+    "18-sessions.png",
     "10-medium-1280.png",
     "11-mobile-900.png",
     "12-phone-390.png",
@@ -26,7 +28,9 @@
     "14-ai-raw-frames.png",
     "15-ai-hex.png",
     "16-collab-ws-player.png",
-    "17-collab-ws-hex.png"
+    "17-collab-ws-hex.png",
+    "19-grpc.png",
+    "20-grpc-stream.png"
   ],
   "console_errors": [],
   "page_errors": [],
@@ -59,7 +63,7 @@
           "action": "ignore",
           "reason": "Web Studio override",
           "source": "studio",
-          "created_at": 1798620644875
+          "created_at": 1798630093328
         }
       ],
       "after_strong": {
@@ -70,7 +74,7 @@
             "action": "strong",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798620646141
+            "created_at": 1798630094596
           }
         ]
       },
@@ -81,17 +85,20 @@
         "rules_before_count": 0
       }
     },
+    "rules_export_link": 1,
+    "rules_export_preview": "rules: []\n",
     "export_files": [
       "openapi.yaml",
       "requirements.txt",
       "test_wiretwin_contract.py",
-      "wiretwin_load_test.js"
+      "wiretwin_load_test.js",
+      ".wiretwin-rules.yaml"
     ],
     "palette_visible": 1,
     "theme_light_attr": "light",
     "embedded_replay": {
       "running": true,
-      "url": "http://127.0.0.1:10158"
+      "url": "http://127.0.0.1:47734"
     },
     "chaos": {
       "layout": 1,
@@ -99,6 +106,16 @@
       "telemetry_total": 24,
       "active_requests": 0,
       "replay_running": true
+    },
+    "sessions": {
+      "session_rows": 5,
+      "current_card": 1,
+      "record_form": 1,
+      "har_drop": 1,
+      "mock_editor": 1,
+      "prefilled_path": "/api/v1/products/prod_tail",
+      "mocks_after_save": 1,
+      "hot_applied": true
     },
     "responsive": {
       "mobile_nav_visible": true,
@@ -108,15 +125,27 @@
         "bodySw": 390
       }
     },
+    "session_switch": {
+      "to_ai": "ai",
+      "back_orders": "orders"
+    },
     "ai_stream": {
       "semantic_text": "你好，世界！WireTwin 流式网关工作正常。",
       "sse_events": 8,
       "mid_play_text": "你好，世界！",
-      "hex_bytes": 206
+      "hex_bytes": 216
     },
     "ws_stream": {
       "bubbles": 13,
       "hex_bytes": 153
+    },
+    "grpc": {
+      "exchange_items": 6,
+      "rpc": "approval.ApprovalService / GetApproval",
+      "json_columns": 2,
+      "decoded_sample": "gRPC Protobufapproval.ApprovalService / GetApprovalin GetApprovalRequest · out Approval1 response frame(s)请求消息解码GetApprovalRequest1{2  \"id\": \"apr_1001\"3}响应消息解码Approval1{2  \"address\": {3    \"city\": \"Shanghai\",4    \"zip\": ",
+      "watch_frames": 2,
+      "streaming_badge": 1
     }
   },
   "failures": [],

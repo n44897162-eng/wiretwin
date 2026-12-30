@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"wiretwin/internal/codec"
+	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/model"
 	"wiretwin/internal/storage"
 )
@@ -354,14 +355,52 @@ func mergeRules(dbRules, explicit []model.NoiseRule) []model.NoiseRule {
 	return NormalizeRules(out)
 }
 
+// AnalyzeOptions carries optional semantic decoders used during analysis.
+type AnalyzeOptions struct {
+	ProtoSchema *grpcproto.Schema
+}
+
 // Analyze infers endpoints, causal edges, FSM, and noise fields for a session.
 func Analyze(store *storage.Store, sessionID string, explicitRules []model.NoiseRule) (*model.Analysis, error) {
+	return AnalyzeWithOptions(store, sessionID, explicitRules, AnalyzeOptions{})
+}
+
+// AnalyzeWithOptions is Analyze with optional gRPC protobuf decoding.
+func AnalyzeWithOptions(store *storage.Store, sessionID string, explicitRules []model.NoiseRule, opts AnalyzeOptions) (*model.Analysis, error) {
 	if _, err := store.GetSession(sessionID); err != nil {
 		return nil, err
 	}
 	exchanges, reqBodies, respBodies, err := LoadSessionData(store, sessionID)
 	if err != nil {
 		return nil, err
+	}
+	noiseExchanges := make([]*model.Exchange, len(exchanges))
+	copy(noiseExchanges, exchanges)
+	if opts.ProtoSchema != nil {
+		for i, ex := range exchanges {
+			if ex.Protocol != model.ProtoGRPC {
+				continue
+			}
+			decoded := false
+			if b := reqBodies[ex.ID]; len(b) > 0 {
+				if jb, _, _, derr := grpcproto.DecodeBodyToJSONDirection(opts.ProtoSchema, ex.Path, "request", b); derr == nil && len(jb) > 0 {
+					reqBodies[ex.ID] = jb
+					decoded = true
+				}
+			}
+			if b := respBodies[ex.ID]; len(b) > 0 {
+				if jb, _, _, derr := grpcproto.DecodeBodyToJSONDirection(opts.ProtoSchema, ex.Path, "response", b); derr == nil && len(jb) > 0 {
+					respBodies[ex.ID] = jb
+					decoded = true
+				}
+			}
+			if decoded {
+				cp := *ex
+				cp.ResponseContentType = "application/json"
+				cp.RequestContentType = "application/json"
+				noiseExchanges[i] = &cp
+			}
+		}
 	}
 	samples := make([]URLSample, len(exchanges))
 	for i, ex := range exchanges {
@@ -445,7 +484,7 @@ func Analyze(store *storage.Store, sessionID string, explicitRules []model.Noise
 		return nil, err
 	}
 	rules := mergeRules(dbRules, explicitRules)
-	noise := ClassifyNoise(exchanges, respBodies, rules)
+	noise := ClassifyNoise(noiseExchanges, respBodies, rules)
 
 	avgMs := 0.0
 	if len(allDur) > 0 {
@@ -467,7 +506,12 @@ func Analyze(store *storage.Store, sessionID string, explicitRules []model.Noise
 }
 
 func AnalyzeAndSave(store *storage.Store, sessionID string, explicitRules []model.NoiseRule) (*model.Analysis, error) {
-	a, err := Analyze(store, sessionID, explicitRules)
+	return AnalyzeAndSaveWithOptions(store, sessionID, explicitRules, AnalyzeOptions{})
+}
+
+// AnalyzeAndSaveWithOptions analyzes and persists a session with optional gRPC decoding.
+func AnalyzeAndSaveWithOptions(store *storage.Store, sessionID string, explicitRules []model.NoiseRule, opts AnalyzeOptions) (*model.Analysis, error) {
+	a, err := AnalyzeWithOptions(store, sessionID, explicitRules, opts)
 	if err != nil {
 		return nil, err
 	}

@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-30T08:50:05.657Z",
+  "started_at": "2026-12-30T11:27:29.137Z",
   "environment": {
     "os": "win32 10.0.26200 (x64)",
     "node": "v24.16.0",
@@ -59,6 +59,21 @@
       ],
       "proxy_url": "http://127.0.0.1:19105",
       "target_url": "http://127.0.0.1:19104"
+    },
+    "grpc": {
+      "file": "testbed/evidence/grpc.wt",
+      "bytes": 94208,
+      "scenario_output": [
+        "grpc scenario (v1) OK: 6 exchanges",
+        "  GetApproval#1 id=apr_1001 decision=1 amount=12.5",
+        "  GetApproval#2 id=apr_1001 decision=1 amount=12.5",
+        "  GetApproval#3 id=apr_1001 decision=1 amount=12.5",
+        "  GetApproval#4 id=apr_1001 decision=1 amount=12.5",
+        "  CreateApproval id=apr_2001 decision=1",
+        "  WatchApprovals frames=2 decisions=1,2"
+      ],
+      "proxy_url": "http://127.0.0.1:19126",
+      "target_url": "http://127.0.0.1:19125"
     }
   },
   "analysis": {
@@ -85,8 +100,8 @@
         "transition_count": 14,
         "cycle_count": 1,
         "noise_field_count": 14,
-        "avg_latency_ms": 1.4865666666666668,
-        "p95_latency_ms": 2.92752
+        "avg_latency_ms": 1.5658555555555556,
+        "p95_latency_ms": 3.08242
       },
       "noise_fields": [
         "$.cancelled_at",
@@ -135,8 +150,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 2,
-        "avg_latency_ms": 26.88765,
-        "p95_latency_ms": 29.819395
+        "avg_latency_ms": 26.999975,
+        "p95_latency_ms": 28.53855
       },
       "noise_fields": [
         "$.sse[*].created",
@@ -173,8 +188,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 0,
-        "avg_latency_ms": 51.2763,
-        "p95_latency_ms": 51.2763
+        "avg_latency_ms": 52.5139,
+        "p95_latency_ms": 52.5139
       },
       "noise_fields": [],
       "noise_headers": []
@@ -195,8 +210,8 @@
         "encoding_corruptions": 0,
         "latency_regressions": 1,
         "ttft_regressions": 0,
-        "noise_masked": 127,
-        "noise_fields": 19,
+        "noise_masked": 109,
+        "noise_fields": 18,
         "health_score": 0,
         "exit_code": 1,
         "rounds": 10,
@@ -214,11 +229,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.52,
-          "p95_b_ms": 0.588,
-          "delta_p95_ms": 0.067,
-          "u": 48,
-          "p_value": 0.8941551428492122,
+          "p95_a_ms": 0.521,
+          "p95_b_ms": 0.546,
+          "delta_p95_ms": 0.025,
+          "u": 46.5,
+          "p_value": 0.7797908993695718,
           "significant": false,
           "threshold_ms": 20
         },
@@ -233,11 +248,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.513,
-          "p95_b_ms": 0.577,
-          "delta_p95_ms": 0.065,
-          "u": 42,
-          "p_value": 0.5058958819046655,
+          "p95_a_ms": 0.286,
+          "p95_b_ms": 0.522,
+          "delta_p95_ms": 0.236,
+          "u": 39.5,
+          "p_value": 0.27955935309331603,
           "significant": false,
           "threshold_ms": 20
         },
@@ -252,11 +267,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.521,
-          "p95_b_ms": 0.524,
-          "delta_p95_ms": 0.004,
+          "p95_a_ms": 0.528,
+          "p95_b_ms": 0.527,
+          "delta_p95_ms": -0.001,
           "u": 46,
-          "p_value": 0.7562217044097798,
+          "p_value": 0.7280505911468842,
           "significant": false,
           "threshold_ms": 20
         },
@@ -269,13 +284,13 @@
           "path": "/api/v1/orders/ord_1002/cancel",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.257,
+          "p50_a_ms": 0.256,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.519,
-          "p95_b_ms": 0.512,
-          "delta_p95_ms": -0.008,
-          "u": 30,
-          "p_value": 0.0836966624905664,
+          "p95_a_ms": 0.516,
+          "p95_b_ms": 0.285,
+          "delta_p95_ms": -0.23,
+          "u": 32.5,
+          "p_value": 0.1131136264389,
           "significant": false,
           "threshold_ms": 20
         },
@@ -290,11 +305,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.514,
-          "p95_b_ms": 0.519,
-          "delta_p95_ms": 0.004,
-          "u": 49,
-          "p_value": 0.9568829891119314,
+          "p95_a_ms": 0.28,
+          "p95_b_ms": 0.518,
+          "delta_p95_ms": 0.238,
+          "u": 33,
+          "p_value": 0.10116105881500478,
           "significant": false,
           "threshold_ms": 20
         },
@@ -307,13 +322,13 @@
           "path": "/api/v1/orders",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.508,
+          "p50_a_ms": 0.513,
           "p50_b_ms": 0.512,
-          "p95_a_ms": 0.525,
-          "p95_b_ms": 0.8,
-          "delta_p95_ms": 0.275,
-          "u": 46,
-          "p_value": 0.7868266988723315,
+          "p95_a_ms": 0.571,
+          "p95_b_ms": 0.55,
+          "delta_p95_ms": -0.021,
+          "u": 47,
+          "p_value": 0.8489805089481078,
           "significant": false,
           "threshold_ms": 20
         },
@@ -328,11 +343,11 @@
           "n_b": 20,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.518,
-          "p95_b_ms": 0.625,
-          "delta_p95_ms": 0.107,
-          "u": 178,
-          "p_value": 0.49477089640040117,
+          "p95_a_ms": 0.52,
+          "p95_b_ms": 0.529,
+          "delta_p95_ms": 0.009,
+          "u": 174,
+          "p_value": 0.3643917174070074,
           "significant": false,
           "threshold_ms": 20
         },
@@ -345,16 +360,16 @@
           "path": "/api/v1/products/prod_tail",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 2.643,
-          "p50_b_ms": 47.899,
-          "p95_a_ms": 3.301,
-          "p95_b_ms": 48.728,
-          "delta_p95_ms": 45.426,
+          "p50_a_ms": 2.665,
+          "p50_b_ms": 47.784,
+          "p95_a_ms": 3.203,
+          "p95_b_ms": 48.152,
+          "delta_p95_ms": 44.949,
           "u": 0,
-          "p_value": 1.435085306393683e-14,
+          "p_value": 1.4345794938237464e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_0db04264dcf83770"
+          "finding_id": "f_bb832fac1bfad34e"
         },
         {
           "id": "f_45a0eb7cca8e6eed",
@@ -367,11 +382,11 @@
           "n_b": 50,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.536,
-          "p95_b_ms": 0.532,
-          "delta_p95_ms": -0.003,
-          "u": 1135.5,
-          "p_value": 0.3641456819668618,
+          "p95_a_ms": 0.576,
+          "p95_b_ms": 0.534,
+          "delta_p95_ms": -0.042,
+          "u": 1183,
+          "p_value": 0.5935522756946825,
           "significant": false,
           "threshold_ms": 20
         },
@@ -384,13 +399,13 @@
           "path": "/api/v1/orders/{id_1}/cancel",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.257,
+          "p50_a_ms": 0.256,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.519,
-          "p95_b_ms": 0.512,
-          "delta_p95_ms": -0.008,
-          "u": 30,
-          "p_value": 0.0836966624905664,
+          "p95_a_ms": 0.516,
+          "p95_b_ms": 0.285,
+          "delta_p95_ms": -0.23,
+          "u": 32.5,
+          "p_value": 0.1131136264389,
           "significant": false,
           "threshold_ms": 20
         },
@@ -405,11 +420,11 @@
           "n_b": 20,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.519,
+          "p95_a_ms": 0.52,
           "p95_b_ms": 0.523,
-          "delta_p95_ms": 0.004,
-          "u": 189,
-          "p_value": 0.7181258980461095,
+          "delta_p95_ms": 0.003,
+          "u": 160.5,
+          "p_value": 0.1653746629857269,
           "significant": false,
           "threshold_ms": 20
         }
@@ -430,7 +445,7 @@
         "bytes": 27087
       },
       "active_findings": 32,
-      "masked_findings": 127
+      "masked_findings": 109
     },
     "ai": {
       "summary": {
@@ -463,16 +478,16 @@
           "path": "/v1/chat/completions",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 26.706,
-          "p50_b_ms": 81.172,
-          "p95_a_ms": 27.7,
-          "p95_b_ms": 85.126,
-          "delta_p95_ms": 57.425,
+          "p50_a_ms": 26.927,
+          "p50_b_ms": 81.044,
+          "p95_a_ms": 28.145,
+          "p95_b_ms": 84.24,
+          "delta_p95_ms": 56.095,
           "u": 0,
           "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_ed6b8de7cbc77a32"
+          "finding_id": "f_6f5078d393d6ee92"
         },
         {
           "id": "f_f9dce594575c969c",
@@ -483,16 +498,16 @@
           "path": "/v1/chat/completions",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 6.704,
-          "p50_b_ms": 66.908,
-          "p95_a_ms": 7.245,
-          "p95_b_ms": 67.508,
-          "delta_p95_ms": 60.264,
+          "p50_a_ms": 6.755,
+          "p50_b_ms": 66.971,
+          "p95_a_ms": 7.152,
+          "p95_b_ms": 67.586,
+          "delta_p95_ms": 60.433,
           "u": 0,
           "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_c4950a323f55c963"
+          "finding_id": "f_a59b8c3c6789d4dd"
         }
       ],
       "json": "testbed/evidence/ai-diff.json",
@@ -508,7 +523,7 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 6,
-        "bytes": 8208
+        "bytes": 8209
       },
       "active_findings": 6,
       "masked_findings": 20
@@ -582,7 +597,7 @@
         "service": "orders",
         "name": "prod_tail 商品 +45ms 尾延迟退化",
         "pass": true,
-        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +45.4ms (A 3.3ms → B 48.7ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔP95=+45.4ms, n=40/40)"
+        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +44.9ms (A 3.2ms → B 48.2ms, p=0.0000, n=40/40) (Mann-Whitney p=1.43e-14, ΔP95=+44.9ms, n=40/40)"
       },
       {
         "id": 5,
@@ -612,7 +627,7 @@
         "service": "ai",
         "name": "首字延迟 TTFT 退化 +60ms",
         "pass": true,
-        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.3ms (A 7.2ms → B 67.5ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔTTFT=+60.3ms, n=40/40)"
+        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.4ms (A 7.2ms → B 67.6ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔTTFT=+60.4ms, n=40/40)"
       },
       {
         "id": 9,
@@ -689,7 +704,7 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
-        "noise_masked": 113,
+        "noise_masked": 119,
         "noise_fields": 18,
         "health_score": 100,
         "exit_code": 0,
@@ -714,7 +729,7 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
-        "noise_masked": 19,
+        "noise_masked": 20,
         "noise_fields": 6,
         "health_score": 100,
         "exit_code": 0,
@@ -765,8 +780,13 @@
       },
       "k6": {
         "syntax_check": "passed",
-        "bytes": 19853,
+        "bytes": 19842,
         "log": "testbed/evidence/orders-k6-check.txt"
+      },
+      "rules": {
+        "file": "testbed/evidence/exports/orders/.wiretwin-rules.yaml",
+        "bytes": 10,
+        "rules": 0
       }
     },
     "ai": {
@@ -785,6 +805,11 @@
         "syntax_check": "passed",
         "bytes": 6704,
         "log": "testbed/evidence/ai-k6-check.txt"
+      },
+      "rules": {
+        "file": "testbed/evidence/exports/ai/.wiretwin-rules.yaml",
+        "bytes": 10,
+        "rules": 0
       }
     },
     "collab": {
@@ -803,6 +828,11 @@
         "syntax_check": "passed",
         "bytes": 5207,
         "log": "testbed/evidence/collab-k6-check.txt"
+      },
+      "rules": {
+        "file": "testbed/evidence/exports/collab/.wiretwin-rules.yaml",
+        "bytes": 10,
+        "rules": 0
       }
     }
   },
@@ -857,23 +887,23 @@
           "pass": true,
           "detail": {
             "status": 409,
-            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798620606202,\"request_id\":\"15f69624-4fc1-4330-9a6c-9d14939b529f\",\"timestamp\":\"2026-12-30T08:50:06.2028488Z\",\""
+            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798630049704,\"request_id\":\"336e01b6-9510-4ece-a143-010463739af4\",\"timestamp\":\"2026-12-30T11:27:29.7042708Z\",\""
           }
         }
       ]
     },
     "load": {
       "file": "testbed/evidence/orders-replay-load.json",
-      "requests": 376831,
+      "requests": 348391,
       "errors": 0,
-      "duration_s": 5.0002213,
-      "rps": 75362.86443961991,
+      "duration_s": 5.0000407,
+      "rps": 69677.63282406882,
       "concurrency": 32,
-      "p50_ms": 0.526,
-      "p95_ms": 1.04,
-      "p99_ms": 1.315,
-      "max_ms": 7.397,
-      "target": "http://127.0.0.1:19123/api/v1/orders/ord_1001"
+      "p50_ms": 0.532,
+      "p95_ms": 1.086,
+      "p99_ms": 1.455,
+      "max_ms": 5.135,
+      "target": "http://127.0.0.1:19135/api/v1/orders/ord_1001"
     },
     "strict": {
       "file": "testbed/evidence/orders-replay-strict.json",
@@ -959,6 +989,708 @@
       "ok": true
     }
   },
+  "advanced": {
+    "authSafeDiff": {
+      "json": "testbed/evidence/orders-auth-safe-diff.json",
+      "report": "testbed/evidence/orders-auth-safe-diff.md",
+      "checks": [
+        {
+          "name": "safe_only mode enabled",
+          "pass": true,
+          "detail": true
+        },
+        {
+          "name": "unsafe mutating exchanges skipped (pay/cancel)",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "all allowed requests carried auth-hook + header overrides",
+          "pass": true,
+          "detail": {
+            "authHits": 48,
+            "badHits": 0
+          }
+        },
+        {
+          "name": "round hooks ran and zero regressions on identical targets",
+          "pass": true,
+          "detail": {
+            "regressions": 0,
+            "rounds": 2
+          }
+        }
+      ],
+      "summary": {
+        "total_exchanges": 12,
+        "regressions": 0,
+        "breaking": 0,
+        "value_changes": 0,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 0,
+        "noise_fields": 3,
+        "health_score": 100,
+        "exit_code": 0,
+        "rounds": 2,
+        "p_value_threshold": 0.05
+      },
+      "safe_only": true,
+      "skipped_unsafe": 3,
+      "requests_seen": 48,
+      "unauthorized_requests": 0,
+      "sample_paths": [
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail",
+        "GET /api/v1/products/prod_tail"
+      ]
+    },
+    "rulesRoundTrip": {
+      "input": "testbed/evidence/orders-verify-rules.yaml",
+      "dir": "testbed/evidence/exports/orders-rules",
+      "file": "testbed/evidence/exports/orders-rules/.wiretwin-rules.yaml",
+      "bytes": 227,
+      "exported_rules": 2,
+      "exchange_count": 15,
+      "noise_fields": 14,
+      "preview": "rules:\n    - path: $.meta.request_id\n      action: ignore\n      reason: verify trace id noise\n      source: rules-file\n    - path: $.price\n      action: strong\n      reason: verify type drift must fail"
+    },
+    "replaySafe": {
+      "file": "testbed/evidence/orders-replay-safe.json",
+      "checks": [
+        {
+          "name": "health reports safe_only + request_overrides",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "safe_only": true,
+            "request_overrides": 2
+          }
+        },
+        {
+          "name": "GET recorded resource allowed in safe-only mode",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "id": "ord_1001"
+          }
+        },
+        {
+          "name": "GET collection allowed in safe-only mode",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "items": 5
+          }
+        },
+        {
+          "name": "POST create rejected 403 safe_only_mode + X-Wiretwin-Safe-Only",
+          "pass": true,
+          "detail": {
+            "status": 403,
+            "header": "blocked",
+            "body": {
+              "error": "safe_only_mode",
+              "method": "POST",
+              "path": "/api/v1/orders",
+              "hint": "use --allow-path or disable --safe-only"
+            }
+          }
+        },
+        {
+          "name": "POST pay rejected 403 safe_only_mode",
+          "pass": true,
+          "detail": {
+            "status": 403,
+            "body": {
+              "error": "safe_only_mode",
+              "method": "POST",
+              "path": "/api/v1/orders/ord_1001/pay",
+              "hint": "use --allow-path or disable --safe-only"
+            }
+          }
+        }
+      ],
+      "health": {
+        "chaos": {
+          "enabled": true,
+          "seed": 42,
+          "status_rate": 0,
+          "status_codes": [
+            429,
+            502,
+            503,
+            504
+          ],
+          "utf8_split_rate": 0,
+          "jitter_ms": 0,
+          "long_tail_rate": 0,
+          "long_tail_ms": 0,
+          "tcp_cut_rate": 0,
+          "bandwidth_kbps": 0,
+          "clock_skew_ms": 0
+        },
+        "engine": {
+          "active_instances": 0,
+          "graphql_routes": 0,
+          "instances": 0,
+          "routes": 6,
+          "ws_routes": 0
+        },
+        "request_overrides": 2,
+        "safe_only": true,
+        "session_id": "sess_cda61feb9a8b76d1",
+        "status": "ok"
+      }
+    }
+  },
+  "grpc": {
+    "proto": "testbed/cmd/testbed/approval.proto",
+    "recording": {
+      "file": "testbed/evidence/grpc.wt",
+      "bytes": 94208,
+      "scenario_output": [
+        "grpc scenario (v1) OK: 6 exchanges",
+        "  GetApproval#1 id=apr_1001 decision=1 amount=12.5",
+        "  GetApproval#2 id=apr_1001 decision=1 amount=12.5",
+        "  GetApproval#3 id=apr_1001 decision=1 amount=12.5",
+        "  GetApproval#4 id=apr_1001 decision=1 amount=12.5",
+        "  CreateApproval id=apr_2001 decision=1",
+        "  WatchApprovals frames=2 decisions=1,2"
+      ],
+      "proxy_url": "http://127.0.0.1:19126",
+      "target_url": "http://127.0.0.1:19125"
+    },
+    "analysis": {
+      "json": "testbed/evidence/grpc-analysis.json",
+      "junit": {
+        "file": "testbed/evidence/grpc-analysis.xml",
+        "tests": 5,
+        "failures": 0,
+        "bytes": 842
+      },
+      "sarif": {
+        "file": "testbed/evidence/grpc-analysis.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 1,
+        "bytes": 1398
+      },
+      "stats": {
+        "exchange_count": 6,
+        "endpoint_count": 3,
+        "edge_count": 0,
+        "state_count": 3,
+        "transition_count": 0,
+        "cycle_count": 0,
+        "noise_field_count": 2,
+        "avg_latency_ms": 1.5595,
+        "p95_latency_ms": 2.49577
+      },
+      "noise_fields": [
+        "$.trace_id",
+        "$.updated_at"
+      ],
+      "endpoint": {
+        "method": "POST",
+        "template": "/approval.ApprovalService/CreateApproval",
+        "protocol": "grpc",
+        "count": 1
+      }
+    },
+    "reflection": {
+      "target": "http://127.0.0.1:19127",
+      "noise_fields": [
+        "$.trace_id",
+        "$.updated_at"
+      ],
+      "exchange_count": 6,
+      "file": "testbed/evidence/grpc-analysis-reflect.json"
+    },
+    "diff": {
+      "report": "testbed/evidence/grpc-diff.md",
+      "json": "testbed/evidence/grpc-diff.json",
+      "summary": {
+        "total_exchanges": 6,
+        "regressions": 14,
+        "breaking": 14,
+        "value_changes": 14,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 12,
+        "noise_fields": 4,
+        "health_score": 0,
+        "exit_code": 1,
+        "rounds": 3,
+        "p_value_threshold": 0.05
+      },
+      "junit": {
+        "file": "testbed/evidence/grpc-diff.xml",
+        "tests": 7,
+        "failures": 6,
+        "bytes": 3227
+      },
+      "sarif": {
+        "file": "testbed/evidence/grpc-diff.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 14,
+        "bytes": 13542
+      },
+      "findings": [
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.decision",
+          "a": "PENDING",
+          "b": "APPROVED",
+          "message": "value changed: PENDING → APPROVED"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.decision",
+          "a": "PENDING",
+          "b": "APPROVED",
+          "message": "value changed: PENDING → APPROVED"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.decision",
+          "a": "PENDING",
+          "b": "APPROVED",
+          "message": "value changed: PENDING → APPROVED"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.decision",
+          "a": "PENDING",
+          "b": "APPROVED",
+          "message": "value changed: PENDING → APPROVED"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$.decision",
+          "a": "PENDING",
+          "b": "APPROVED",
+          "message": "value changed: PENDING → APPROVED"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$[0].amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$[0].decision",
+          "a": "PENDING",
+          "b": "APPROVED",
+          "message": "value changed: PENDING → APPROVED"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$[1].amount",
+          "a": 12.5,
+          "b": 13.5,
+          "message": "numeric value changed: 12.5 → 13.5"
+        },
+        {
+          "category": "VALUE_CHANGE",
+          "path": "$[1].decision",
+          "a": "APPROVED",
+          "b": "REJECTED",
+          "message": "value changed: APPROVED → REJECTED"
+        }
+      ],
+      "amount": {
+        "id": "f_da265eb89a486c7f",
+        "exchange_seq": 1,
+        "exchange_id": 1,
+        "method": "POST",
+        "request_path": "/approval.ApprovalService/GetApproval",
+        "template": "/approval.ApprovalService/GetApproval",
+        "protocol": "grpc",
+        "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+        "category": "VALUE_CHANGE",
+        "badge": "[VALUE CHANGE]",
+        "path": "$.amount",
+        "message": "numeric value changed: 12.5 → 13.5",
+        "a": 12.5,
+        "b": 13.5,
+        "breaking": true,
+        "latency": false,
+        "noise_classified": false,
+        "severity": "high",
+        "source": "semantic"
+      },
+      "decision": {
+        "id": "f_e7015445faa4cd87",
+        "exchange_seq": 1,
+        "exchange_id": 1,
+        "method": "POST",
+        "request_path": "/approval.ApprovalService/GetApproval",
+        "template": "/approval.ApprovalService/GetApproval",
+        "protocol": "grpc",
+        "request_preview": "\u0000\u0000\u0000\u0000\n\n\bapr_1001",
+        "category": "VALUE_CHANGE",
+        "badge": "[VALUE CHANGE]",
+        "path": "$.decision",
+        "message": "value changed: PENDING → APPROVED",
+        "a": "PENDING",
+        "b": "APPROVED",
+        "breaking": true,
+        "latency": false,
+        "noise_classified": false,
+        "severity": "high",
+        "source": "semantic"
+      }
+    }
+  },
+  "shadow": {
+    "report": "testbed/evidence/shadow-report.md",
+    "json": "testbed/evidence/shadow-report.json",
+    "log": "testbed/evidence/logs/shadow.log",
+    "requests_sent": 15,
+    "summary": {
+      "requests_forwarded": 15,
+      "mirrored": 15,
+      "compared": 15,
+      "skipped_unsafe": 0,
+      "skipped_sampled": 0,
+      "dropped": 0,
+      "mirror_errors": 0,
+      "mismatches": 6,
+      "active_findings": 9,
+      "noise_masked": 126,
+      "breaking_findings": 9,
+      "mirror_writes": true
+    },
+    "active_findings": 9,
+    "findings_by_category": {
+      "TYPE_DRIFT": 6,
+      "SCHEMA_BREAK": 3
+    },
+    "sample_findings": [
+      {
+        "category": "TYPE_DRIFT",
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "field_path": "$.price",
+        "message": "type drift: number → string"
+      },
+      {
+        "category": "SCHEMA_BREAK",
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "field_path": "$.shipping.zip",
+        "message": "field missing in B"
+      },
+      {
+        "category": "TYPE_DRIFT",
+        "method": "POST",
+        "path": "/api/v1/orders",
+        "field_path": "$.price",
+        "message": "type drift: number → string"
+      },
+      {
+        "category": "TYPE_DRIFT",
+        "method": "GET",
+        "path": "/api/v1/orders/ord_1001",
+        "field_path": "$.price",
+        "message": "type drift: number → string"
+      },
+      {
+        "category": "SCHEMA_BREAK",
+        "method": "GET",
+        "path": "/api/v1/orders/ord_1001",
+        "field_path": "$.shipping.zip",
+        "message": "field missing in B"
+      },
+      {
+        "category": "TYPE_DRIFT",
+        "method": "GET",
+        "path": "/api/v1/orders/ord_1002",
+        "field_path": "$.price",
+        "message": "type drift: number → string"
+      },
+      {
+        "category": "TYPE_DRIFT",
+        "method": "GET",
+        "path": "/api/v1/orders/ord_1001",
+        "field_path": "$.price",
+        "message": "type drift: number → string"
+      },
+      {
+        "category": "SCHEMA_BREAK",
+        "method": "GET",
+        "path": "/api/v1/orders/ord_1001",
+        "field_path": "$.shipping.zip",
+        "message": "field missing in B"
+      }
+    ],
+    "endpoints": [
+      {
+        "method": "GET",
+        "template": "/api/v1/orders/{id}",
+        "mirrored": 4,
+        "mismatches": 4,
+        "errors": 0,
+        "avg_latency_a_ms": 0.388,
+        "avg_latency_b_ms": 0.256,
+        "avg_delta_ms": -0.131,
+        "last_status_a": 200,
+        "last_status_b": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/v1/products/prod_basic",
+        "mirrored": 3,
+        "mismatches": 0,
+        "errors": 0,
+        "avg_latency_a_ms": 2.762,
+        "avg_latency_b_ms": 3.102,
+        "avg_delta_ms": 0.34,
+        "last_status_a": 200,
+        "last_status_b": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/v1/products/prod_bundle",
+        "mirrored": 3,
+        "mismatches": 0,
+        "errors": 0,
+        "avg_latency_a_ms": 2.556,
+        "avg_latency_b_ms": 2.666,
+        "avg_delta_ms": 0.11,
+        "last_status_a": 200,
+        "last_status_b": 200
+      },
+      {
+        "method": "GET",
+        "template": "/api/v1/products/prod_tail",
+        "mirrored": 3,
+        "mismatches": 0,
+        "errors": 0,
+        "avg_latency_a_ms": 2.787,
+        "avg_latency_b_ms": 48.219,
+        "avg_delta_ms": 45.432,
+        "last_status_a": 200,
+        "last_status_b": 200
+      },
+      {
+        "method": "POST",
+        "template": "/api/v1/orders",
+        "mirrored": 2,
+        "mismatches": 2,
+        "errors": 0,
+        "avg_latency_a_ms": 0,
+        "avg_latency_b_ms": 0.252,
+        "avg_delta_ms": 0.252,
+        "last_status_a": 201,
+        "last_status_b": 201
+      }
+    ],
+    "report_bytes": 34096,
+    "json_bytes": 83507
+  },
+  "workspace": {
+    "file": "testbed/evidence/studio-workspace.json",
+    "sessions_list": [
+      {
+        "name": "orders.wt",
+        "current": true,
+        "size": 208896
+      },
+      {
+        "name": "ai.wt",
+        "current": false,
+        "size": 172032
+      }
+    ],
+    "mock": {
+      "saved": {
+        "file": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\mocks.yaml",
+        "mocks": [
+          {
+            "id": "mock-verify",
+            "session_id": "sess_cda61feb9a8b76d1",
+            "method": "GET",
+            "path": "/api/v1/products/{id}",
+            "status": 209,
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Mock-Test": "wiretwin"
+            },
+            "body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
+            "delay_ms": 12,
+            "enabled": true,
+            "updated_at": 1798630075536
+          }
+        ],
+        "replay_running": true,
+        "status": "saved"
+      },
+      "yaml_file": "C:/Users/Lenovo/AppData/Local/Temp/wiretwin-verify-UfzRId/studio/mocks.yaml",
+      "yaml_bytes": 347,
+      "replay_status": 209,
+      "replay_header": "mock-verify",
+      "replay_body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
+      "delay_ms_observed": 14
+    },
+    "har_import": {
+      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\har-verify.wt",
+      "session_name": "har-verify",
+      "exchange_count": 1,
+      "har_exchange": [
+        "/api/v1/products/har-imported"
+      ]
+    },
+    "record": {
+      "started": {
+        "listen": "127.0.0.1:47666",
+        "name": "studio-rec-verify",
+        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+        "running": true,
+        "session_id": "sess_0ce45d1fc961ecbe",
+        "status": "recording",
+        "upstream": "http://127.0.0.1:19134",
+        "url": "http://127.0.0.1:47666"
+      },
+      "status_while_running": {
+        "error": "",
+        "listen": "127.0.0.1:47666",
+        "name": "studio-rec-verify",
+        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+        "running": true,
+        "session_id": "sess_0ce45d1fc961ecbe",
+        "started_at": 1798630075589,
+        "stats": {
+          "errors": 0,
+          "inflight": 0,
+          "recorded": 1,
+          "session_id": "sess_0ce45d1fc961ecbe"
+        },
+        "upstream": "http://127.0.0.1:19134",
+        "url": "http://127.0.0.1:47666"
+      },
+      "stop": {
+        "replay": {
+          "chaos": {
+            "enabled": true,
+            "seed": 42,
+            "status_rate": 0,
+            "status_codes": [
+              429,
+              502,
+              503,
+              504
+            ],
+            "utf8_split_rate": 0,
+            "jitter_ms": 0,
+            "long_tail_rate": 0,
+            "long_tail_ms": 0,
+            "tcp_cut_rate": 0,
+            "bandwidth_kbps": 0,
+            "clock_skew_ms": 0
+          },
+          "running": true,
+          "seed": 42,
+          "url": "http://127.0.0.1:47669"
+        },
+        "running": false,
+        "session": {
+          "id": "sess_0ce45d1fc961ecbe",
+          "name": "studio-rec-verify",
+          "source": "studio-record",
+          "created_at": 1798630075589,
+          "updated_at": 1798630075589
+        },
+        "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+        "stopped": true
+      },
+      "session_name": "studio-rec-verify",
+      "exchange_count": 1,
+      "exchange_paths": [
+        "/api/v1/products/prod_basic"
+      ],
+      "switch_conflict_status": 409
+    },
+    "session_switch": {
+      "to_ai": "ai",
+      "ai_exchange_count": 4,
+      "back_orders": "orders",
+      "sessions_after": [
+        {
+          "name": "orders.wt",
+          "current": true
+        },
+        {
+          "name": "studio-rec-verify.wt",
+          "current": false
+        },
+        {
+          "name": "har-verify.wt",
+          "current": false
+        },
+        {
+          "name": "ai.wt",
+          "current": false
+        }
+      ]
+    }
+  },
   "ui": {
     "file": "testbed/evidence/ui-verification.json",
     "ok": true,
@@ -976,6 +1708,7 @@
       "08-palette.png",
       "09-overview-light.png",
       "06-chaos.png",
+      "18-sessions.png",
       "10-medium-1280.png",
       "11-mobile-900.png",
       "12-phone-390.png",
@@ -983,7 +1716,9 @@
       "14-ai-raw-frames.png",
       "15-ai-hex.png",
       "16-collab-ws-player.png",
-      "17-collab-ws-hex.png"
+      "17-collab-ws-hex.png",
+      "19-grpc.png",
+      "20-grpc-stream.png"
     ],
     "console_errors": [],
     "page_errors": [],
@@ -1015,7 +1750,7 @@
             "action": "ignore",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798620644875
+            "created_at": 1798630093328
           }
         ],
         "after_strong": {
@@ -1026,7 +1761,7 @@
               "action": "strong",
               "reason": "Web Studio override",
               "source": "studio",
-              "created_at": 1798620646141
+              "created_at": 1798630094596
             }
           ]
         },
@@ -1037,17 +1772,20 @@
           "rules_before_count": 0
         }
       },
+      "rules_export_link": 1,
+      "rules_export_preview": "rules: []\n",
       "export_files": [
         "openapi.yaml",
         "requirements.txt",
         "test_wiretwin_contract.py",
-        "wiretwin_load_test.js"
+        "wiretwin_load_test.js",
+        ".wiretwin-rules.yaml"
       ],
       "palette_visible": 1,
       "theme_light_attr": "light",
       "embedded_replay": {
         "running": true,
-        "url": "http://127.0.0.1:10158"
+        "url": "http://127.0.0.1:47734"
       },
       "chaos": {
         "layout": 1,
@@ -1055,6 +1793,16 @@
         "telemetry_total": 24,
         "active_requests": 0,
         "replay_running": true
+      },
+      "sessions": {
+        "session_rows": 5,
+        "current_card": 1,
+        "record_form": 1,
+        "har_drop": 1,
+        "mock_editor": 1,
+        "prefilled_path": "/api/v1/products/prod_tail",
+        "mocks_after_save": 1,
+        "hot_applied": true
       },
       "responsive": {
         "mobile_nav_visible": true,
@@ -1064,15 +1812,27 @@
           "bodySw": 390
         }
       },
+      "session_switch": {
+        "to_ai": "ai",
+        "back_orders": "orders"
+      },
       "ai_stream": {
         "semantic_text": "你好，世界！WireTwin 流式网关工作正常。",
         "sse_events": 8,
         "mid_play_text": "你好，世界！",
-        "hex_bytes": 206
+        "hex_bytes": 216
       },
       "ws_stream": {
         "bubbles": 13,
         "hex_bytes": 153
+      },
+      "grpc": {
+        "exchange_items": 6,
+        "rpc": "approval.ApprovalService / GetApproval",
+        "json_columns": 2,
+        "decoded_sample": "gRPC Protobufapproval.ApprovalService / GetApprovalin GetApprovalRequest · out Approval1 response frame(s)请求消息解码GetApprovalRequest1{2  \"id\": \"apr_1001\"3}响应消息解码Approval1{2  \"address\": {3    \"city\": \"Shanghai\",4    \"zip\": ",
+        "watch_frames": 2,
+        "streaming_badge": 1
       }
     },
     "studio_diff_summary": {
@@ -1088,7 +1848,7 @@
       "encoding_corruptions": 0,
       "latency_regressions": 1,
       "ttft_regressions": 0,
-      "noise_masked": 112,
+      "noise_masked": 118,
       "noise_fields": 18,
       "health_score": 0,
       "exit_code": 1,
@@ -1097,5 +1857,5 @@
     },
     "studio_diff_file": "testbed/evidence/orders-studio-diff.json"
   },
-  "finished_at": "2026-12-30T08:51:07.279Z"
+  "finished_at": "2026-12-30T11:28:44.911Z"
 }

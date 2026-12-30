@@ -18,8 +18,10 @@ import (
 	"github.com/gorilla/websocket"
 
 	"wiretwin/internal/codec"
+	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
+	"wiretwin/internal/reqopt"
 	"wiretwin/internal/storage"
 )
 
@@ -369,7 +371,7 @@ func elapsedMs(start time.Time) float64 {
 	return ms
 }
 
-func replayHTTP(ctx context.Context, client *http.Client, target *url.URL, ex *model.Exchange, reqBody []byte, mapper *sideMapper) httpSideResult {
+func replayHTTP(ctx context.Context, client *http.Client, target *url.URL, ex *model.Exchange, reqBody []byte, mapper *sideMapper, extraHeaders model.Headers) httpSideResult {
 	var res httpSideResult
 	targetURL, err := joinTargetURL(target, ex, mapper)
 	if err != nil {
@@ -395,6 +397,7 @@ func replayHTTP(ctx context.Context, client *http.Client, target *url.URL, ex *m
 			req.Header.Add(k, mapper.applyTextRaw(v))
 		}
 	}
+	reqopt.ApplyToHTTPHeader(req.Header, extraHeaders)
 	if len(mappedBody) > 0 && req.Header.Get("Content-Type") == "" && ex.RequestContentType != "" {
 		req.Header.Set("Content-Type", ex.RequestContentType)
 	}
@@ -520,7 +523,7 @@ func loadWSClientMessages(store *storage.Store, ex *model.Exchange) ([]wsMessage
 	return msgs, expectedS2C
 }
 
-func replayWS(ctx context.Context, target *url.URL, ex *model.Exchange, msgs []wsMessage, expectedS2C int) wsReplayResult {
+func replayWS(ctx context.Context, target *url.URL, ex *model.Exchange, msgs []wsMessage, expectedS2C int, extraHeaders model.Headers) wsReplayResult {
 	var res wsReplayResult
 	wsURL := *target
 	if wsURL.Scheme == "https" {
@@ -532,7 +535,9 @@ func replayWS(ctx context.Context, target *url.URL, ex *model.Exchange, msgs []w
 	wsURL.RawQuery = ex.Query
 	dialer := *websocket.DefaultDialer
 	dialer.HandshakeTimeout = 5 * time.Second
-	conn, _, err := dialer.DialContext(ctx, wsURL.String(), nil)
+	dialHeaders := http.Header{}
+	reqopt.ApplyToHTTPHeader(dialHeaders, extraHeaders)
+	conn, _, err := dialer.DialContext(ctx, wsURL.String(), dialHeaders)
 	if err != nil {
 		res.Err = err.Error()
 		return res
@@ -724,6 +729,21 @@ func compareHTTP(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm
 		add(f)
 	}
 
+	// gRPC: decode length-prefixed protobuf messages into canonical JSON when a schema is available.
+	if ex.Protocol == model.ProtoGRPC && opts.ProtoSchema != nil {
+		ja, oka := decodeGRPCBody(opts.ProtoSchema, ex.Path, resA.Body)
+		jb, okb := decodeGRPCBody(opts.ProtoSchema, ex.Path, resB.Body)
+		if oka || okb {
+			if oka {
+				resA.Body = ja
+				resA.Headers = withJSONContentType(resA.Headers)
+			}
+			if okb {
+				resB.Body = jb
+				resB.Headers = withJSONContentType(resB.Headers)
+			}
+		}
+	}
 	// Body.
 	ctA := headerFirst(resA.Headers, "Content-Type")
 	ctB := headerFirst(resB.Headers, "Content-Type")
@@ -780,6 +800,29 @@ func compareHTTP(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm
 		comp.BText = comp.AText
 	}
 	return comp, findings
+}
+
+func decodeGRPCBody(schema *grpcproto.Schema, methodPath string, body []byte) ([]byte, bool) {
+	if len(body) == 0 {
+		return []byte("null"), true
+	}
+	jb, _, _, err := grpcproto.DecodeBodyToJSONDirection(schema, methodPath, "response", body)
+	if err != nil || len(jb) == 0 {
+		return nil, false
+	}
+	return jb, true
+}
+
+func withJSONContentType(h map[string][]string) map[string][]string {
+	out := make(map[string][]string, len(h)+1)
+	for k, vv := range h {
+		if strings.EqualFold(k, "Content-Type") {
+			continue
+		}
+		out[k] = vv
+	}
+	out["Content-Type"] = []string{"application/json"}
+	return out
 }
 
 func isBinaryPayload(body []byte, ct string) bool {
@@ -1078,7 +1121,12 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 	}
 	var httpRuns []*httpRun
 	var wsRuns []*wsRun
+	skippedUnsafe := 0
 	for _, ex := range exchanges {
+		if opts.SafeOnly && !reqopt.IsSafeOrAllowed(ex.Method, ex.Path, opts.AllowPaths) {
+			skippedUnsafe++
+			continue
+		}
 		tmpl := tmplByEx[ex.ID]
 		if tmpl == "" {
 			tmpl = ex.Template
@@ -1097,19 +1145,35 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 	defer clientA.CloseIdleConnections()
 	defer clientB.CloseIdleConnections()
 
+	runHook := func(kind, command string, round int) error {
+		if strings.TrimSpace(command) == "" {
+			return nil
+		}
+		env := map[string]string{
+			"WIRETWIN_ROUND":    fmt.Sprintf("%d", round+1),
+			"WIRETWIN_TARGET_A": opts.TargetA, "WIRETWIN_TARGET_B": opts.TargetB,
+		}
+		if _, err := reqopt.RunCommand(command, env, opts.HookTimeout); err != nil {
+			return fmt.Errorf("%s hook (round %d): %w", kind, round+1, err)
+		}
+		return nil
+	}
 	for round := 0; round < opts.Rounds; round++ {
+		if err := runHook("before-round", opts.BeforeRound, round); err != nil {
+			return nil, err
+		}
 		mA, mB := newSideMapper(), newSideMapper()
 		for _, run := range httpRuns {
 			doA := func() {
 				ctx, cancel := context.WithTimeout(context.Background(), opts.Timeout)
-				res := replayHTTP(ctx, clientA, targetA, run.ex, run.reqBody, mA)
+				res := replayHTTP(ctx, clientA, targetA, run.ex, run.reqBody, mA, opts.ExtraHeaders)
 				cancel()
 				mA.learn(run.ex, respBodies[run.ex.ID], res)
 				run.aRounds = append(run.aRounds, res)
 			}
 			doB := func() {
 				ctx, cancel := context.WithTimeout(context.Background(), opts.Timeout)
-				res := replayHTTP(ctx, clientB, targetB, run.ex, run.reqBody, mB)
+				res := replayHTTP(ctx, clientB, targetB, run.ex, run.reqBody, mB, opts.ExtraHeaders)
 				cancel()
 				mB.learn(run.ex, respBodies[run.ex.ID], res)
 				run.bRounds = append(run.bRounds, res)
@@ -1129,12 +1193,15 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 		if round == 0 {
 			for _, run := range wsRuns {
 				ctxA, cancelA := context.WithTimeout(context.Background(), opts.Timeout)
-				run.aRes = replayWS(ctxA, targetA, run.ex, run.c2s, run.expectedS2C)
+				run.aRes = replayWS(ctxA, targetA, run.ex, run.c2s, run.expectedS2C, opts.ExtraHeaders)
 				cancelA()
 				ctxB, cancelB := context.WithTimeout(context.Background(), opts.Timeout)
-				run.bRes = replayWS(ctxB, targetB, run.ex, run.c2s, run.expectedS2C)
+				run.bRes = replayWS(ctxB, targetB, run.ex, run.c2s, run.expectedS2C, opts.ExtraHeaders)
 				cancelB()
 			}
+		}
+		if err := runHook("after-round", opts.AfterRound, round); err != nil {
+			return nil, err
 		}
 	}
 
@@ -1147,6 +1214,7 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 			if res.Err != "" || len(res.Body) == 0 {
 				continue
 			}
+			body := res.Body
 			ct := headerFirst(res.Headers, "Content-Type")
 			if ct == "" {
 				ct = run.ex.ResponseContentType
@@ -1155,13 +1223,19 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 			if proto == model.ProtoSSE || codec.MediaType(ct) == "text/event-stream" {
 				proto = model.ProtoSSE
 			}
+			if proto == model.ProtoGRPC && opts.ProtoSchema != nil {
+				if jb, ok := decodeGRPCBody(opts.ProtoSchema, run.ex.Path, res.Body); ok && len(jb) > 0 {
+					body = jb
+					ct = "application/json"
+				}
+			}
 			se := &model.Exchange{
 				ID: synthID, Method: run.ex.Method, Template: run.tmpl, Path: run.ex.Path, Query: run.ex.Query,
 				RequestBodyHash: run.ex.RequestBodyHash, ResponseContentType: ct, Protocol: proto, Status: res.Status,
 				ResponseHeaders: model.Headers(res.Headers),
 			}
 			synthEx = append(synthEx, se)
-			synthBodies[synthID] = res.Body
+			synthBodies[synthID] = body
 			synthID++
 		}
 	}
@@ -1226,6 +1300,7 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 		LatencyThresholdMs: opts.LatencyThresholdMs, TTFTThresholdMs: opts.TTFTThresholdMs, Epsilon: opts.Epsilon,
 		Comparisons: comparisons, AllFindings: allFindings, Latency: latStats,
 		NoiseFields: baseNoise.Fields, NoiseHeaders: baseNoise.Headers, Rules: opts.Rules,
+		SafeOnly: opts.SafeOnly, SkippedUnsafe: skippedUnsafe,
 		Notes: []string{
 			"SSE comparison recombines logical delta text; different chunk boundaries with identical text and metadata produce no regression.",
 			"Latency regression requires Mann-Whitney U p < 0.05 and P95 delta >= threshold.",
@@ -1233,7 +1308,9 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 			"Noise-classified differences are masked unless overridden by a strong rule; ignore/strong rules are applied live.",
 		},
 	}
+	if opts.SafeOnly {
+		res.Notes = append(res.Notes, fmt.Sprintf("Safe-only mode skipped %d unsafe exchange(s); only GET/HEAD/OPTIONS and --allow-path matches were replayed.", skippedUnsafe))
+	}
 	Recompute(res, opts.Rules)
 	return res, nil
 }
-

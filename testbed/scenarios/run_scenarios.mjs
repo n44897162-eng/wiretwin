@@ -2,6 +2,8 @@
 // Deterministic stateful scenario driver for the WireTwin testbed.
 // Usage: node testbed/scenarios/run_scenarios.mjs <orders|ai|collab> <baseUrl> [v1|v2]
 
+import http2 from 'node:http2';
+
 const [, , service = 'orders', baseArg = 'http://127.0.0.1:18101', variant = 'v1'] = process.argv;
 const base = baseArg.replace(/\/+$/, '');
 
@@ -182,10 +184,119 @@ async function runCollab() {
   console.log(`collab scenario (${variant}) OK: ${out.length} steps\n  ` + out.join('\n  '));
 }
 
+function pbVarint(n) {
+  const out = [];
+  let v = BigInt(n);
+  while (v >= 0x80n) { out.push(Number((v & 0x7fn) | 0x80n)); v >>= 7n; }
+  out.push(Number(v));
+  return Buffer.from(out);
+}
+function pbString(field, str) {
+  const b = Buffer.from(str, 'utf8');
+  return Buffer.concat([pbVarint((field << 3) | 2), pbVarint(b.length), b]);
+}
+function grpcEncodeFrame(payload) {
+  const hdr = Buffer.alloc(5);
+  hdr[0] = 0;
+  hdr.writeUInt32BE(payload.length, 1);
+  return Buffer.concat([hdr, payload]);
+}
+function grpcParseFrames(body) {
+  const frames = [];
+  let pos = 0;
+  while (pos + 5 <= body.length) {
+    const len = body.readUInt32BE(pos + 1);
+    if (pos + 5 + len > body.length) break;
+    frames.push(body.subarray(pos + 5, pos + 5 + len));
+    pos += 5 + len;
+  }
+  return frames;
+}
+function readVarint(buf, pos) {
+  let v = 0n, shift = 0n;
+  while (pos < buf.length) {
+    const b = buf[pos++];
+    v |= BigInt(b & 0x7f) << shift;
+    if (b < 0x80) return { value: v, pos };
+    shift += 7n;
+  }
+  return { value: v, pos };
+}
+function decodeApproval(buf) {
+  const out = {};
+  let pos = 0;
+  while (pos < buf.length) {
+    const tag = readVarint(buf, pos); pos = tag.pos;
+    const field = Number(tag.value >> 3n), wire = Number(tag.value & 7n);
+    if (wire === 0) { const v = readVarint(buf, pos); pos = v.pos; if (field === 2) out.decision = Number(v.value); }
+    else if (wire === 1) { if (field === 3) out.amount = buf.readDoubleLE(pos); pos += 8; }
+    else if (wire === 2) { const l = readVarint(buf, pos); pos = l.pos; const b = buf.subarray(pos, pos + Number(l.value)); pos += Number(l.value); if (field === 1) out.id = b.toString('utf8'); }
+    else if (wire === 5) pos += 4;
+    else break;
+  }
+  return out;
+}
+async function grpcCall(method, payload) {
+  const client = http2.connect(base);
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let headers = {};
+    let trailers = {};
+    const req = client.request({
+      ':method': 'POST',
+      ':path': '/approval.ApprovalService/' + method,
+      'content-type': 'application/grpc',
+      'te': 'trailers',
+    });
+    req.on('response', (h) => { headers = h; });
+    req.on('trailers', (t) => { trailers = t; });
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => {
+      client.close();
+      resolve({ headers, trailers, body: Buffer.concat(chunks) });
+    });
+    req.on('error', (err) => { client.close(); reject(err); });
+    req.end(grpcEncodeFrame(payload));
+  });
+}
+
+async function runGRPC() {
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    const resp = await grpcCall('GetApproval', pbString(1, 'apr_1001'));
+    assert(resp.trailers['grpc-status'] === '0', `GetApproval grpc-status=${resp.trailers['grpc-status']}`);
+    const frames = grpcParseFrames(resp.body);
+    assert(frames.length === 1, `GetApproval expected 1 frame, got ${frames.length}`);
+    const msg = decodeApproval(frames[0]);
+    assert(msg.id === 'apr_1001', `GetApproval id=${msg.id}`);
+    if (variant === 'v1') {
+      assert(msg.decision === 1 && msg.amount === 12.5, `v1 GetApproval decision=${msg.decision} amount=${msg.amount}`);
+    } else {
+      assert(msg.decision === 2 && msg.amount === 13.5, `v2 GetApproval decision=${msg.decision} amount=${msg.amount}`);
+    }
+    out.push(`GetApproval#${i + 1} id=${msg.id} decision=${msg.decision} amount=${msg.amount}`);
+  }
+  const created = await grpcCall('CreateApproval', Buffer.concat([pbString(1, 'apr_2001'), pbString(2, 'approve'), pbString(3, 'scenario')]));
+  const createdFrames = grpcParseFrames(created.body);
+  assert(createdFrames.length === 1 && decodeApproval(createdFrames[0]).id === 'apr_2001', 'CreateApproval response mismatch');
+  out.push(`CreateApproval id=apr_2001 decision=${decodeApproval(createdFrames[0]).decision}`);
+  const watched = await grpcCall('WatchApprovals', pbString(1, 'apr_1001'));
+  const watchFrames = grpcParseFrames(watched.body).map(decodeApproval);
+  assert(watchFrames.length === 2, `WatchApprovals expected 2 frames, got ${watchFrames.length}`);
+  if (variant === 'v1') {
+    assert(watchFrames[0].decision === 1 && watchFrames[1].decision === 2, `v1 watch decisions=${watchFrames.map((m) => m.decision)}`);
+  } else {
+    assert(watchFrames[0].decision === 2 && watchFrames[1].decision === 3, `v2 watch decisions=${watchFrames.map((m) => m.decision)}`);
+  }
+  out.push(`WatchApprovals frames=${watchFrames.length} decisions=${watchFrames.map((m) => m.decision).join(',')}`);
+  console.log(`grpc scenario (${variant}) OK: ${out.length} exchanges\n  ` + out.join('\n  '));
+}
+
 const main = async () => {
   if (service === 'orders') await runOrders();
   else if (service === 'ai') await runAI();
   else if (service === 'collab') await runCollab();
+  else if (service === 'grpc') await runGRPC();
   else throw new Error(`unknown service ${service}`);
 };
 main().catch((err) => {

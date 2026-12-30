@@ -505,6 +505,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                   <h3>实时噪声规则</h3>
                   <span className="panel-sub">{rules.length} 条规则 · 修改后立即重算健康分与退出码</span>
                 </div>
+                <a className="btn btn-sm" href="/api/rules/export" download=".wiretwin-rules.yaml" title="下载当前噪声规则 YAML，可直接用于 diff --rules">导出 .wiretwin-rules.yaml</a>
               </div>
               {rules.length === 0 ? (
                 <div className="muted small">当前没有显式覆盖规则（自动噪声分类器仍生效）。在任意差异旁点击“标记为噪声”即可创建 ignore 规则；对已屏蔽差异点击“取消噪声”创建 strong 规则。</div>

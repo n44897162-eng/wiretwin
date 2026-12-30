@@ -27,6 +27,12 @@ type jsonDiffer struct {
 	stopped  bool
 }
 
+// CompareJSONShadow compares two JSON values without an exchange context; it is
+// used by the live shadow diff engine while traffic is still in flight.
+func CompareJSONShadow(a, b any, basePath string, noise *infer.NoiseModel, epsilon float64) []Finding {
+	return CompareJSONValues(a, b, basePath, noise, epsilon, findingContext{ex: &model.Exchange{}, template: "shadow"})
+}
+
 func CompareJSONValues(a, b any, basePath string, noise *infer.NoiseModel, epsilon float64, ctx findingContext) []Finding {
 	d := &jsonDiffer{noise: noise, epsilon: epsilon, ctx: ctx, limit: 250}
 	d.compare(a, b, basePath, "")

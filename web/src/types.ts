@@ -1,4 +1,4 @@
-export type ViewKey = 'overview' | 'endpoints' | 'graph' | 'traffic' | 'diff' | 'chaos';
+export type ViewKey = 'overview' | 'endpoints' | 'graph' | 'traffic' | 'diff' | 'chaos' | 'sessions';
 export type Theme = 'dark' | 'light';
 
 export interface Session {
@@ -124,6 +124,7 @@ export interface SessionInfo {
   diff_status: string;
   diff_error: string;
   health_score: number;
+  session_path?: string;
 }
 
 export interface EndpointsPayload {
@@ -183,6 +184,33 @@ export interface BodyView {
   truncated?: boolean;
 }
 
+export interface GrpcFrameDecoded {
+  index: number;
+  direction?: string;
+  compressed: boolean;
+  length: number;
+  message?: unknown;
+  error?: string;
+}
+
+export interface GrpcDetail {
+  schema_loaded: boolean;
+  method: string;
+  error?: string;
+  service?: string;
+  rpc?: string;
+  input_type?: string;
+  output_type?: string;
+  server_streaming?: boolean;
+  client_streaming?: boolean;
+  request?: unknown;
+  response?: unknown;
+  request_frames?: GrpcFrameDecoded[];
+  response_frames?: GrpcFrameDecoded[];
+  request_error?: string;
+  response_error?: string;
+}
+
 export interface ExchangeDetail {
   exchange: ExchangeItem & {
     session_id: string;
@@ -206,6 +234,7 @@ export interface ExchangeDetail {
   request_body: BodyView;
   response_body: BodyView;
   frames: FrameDetail[];
+  grpc?: GrpcDetail;
 }
 
 export interface DiffFinding {
@@ -434,4 +463,49 @@ export interface ExportFile {
 export interface ExportPayload {
   format: string;
   files: ExportFile[];
+}
+
+export interface SessionEntry {
+  path: string;
+  name: string;
+  size: number;
+  updated_at: number;
+  current: boolean;
+}
+
+export interface SessionsPayload {
+  sessions: SessionEntry[];
+  current: string;
+}
+
+export interface RecordStatus {
+  running: boolean;
+  url?: string;
+  listen?: string;
+  session_id?: string;
+  path?: string;
+  name?: string;
+  upstream?: string;
+  started_at?: number;
+  error?: string;
+  stats?: Record<string, unknown>;
+}
+
+export interface MockRule {
+  id?: string;
+  session_id?: string;
+  method: string;
+  path: string;
+  status: number;
+  headers?: Record<string, string>;
+  body?: string;
+  body_base64?: string;
+  delay_ms?: number;
+  enabled: boolean;
+  updated_at?: number;
+}
+
+export interface MocksPayload {
+  mocks: MockRule[];
+  file: string;
 }

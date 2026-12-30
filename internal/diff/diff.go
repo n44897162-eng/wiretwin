@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
 	"wiretwin/internal/storage"
@@ -26,6 +27,13 @@ type Options struct {
 	Epsilon            float64
 	Timeout            time.Duration
 	Rules              []model.NoiseRule
+	ExtraHeaders       model.Headers
+	SafeOnly           bool
+	AllowPaths         []string
+	BeforeRound        string
+	AfterRound         string
+	HookTimeout        time.Duration
+	ProtoSchema        *grpcproto.Schema
 }
 
 const (
@@ -158,6 +166,8 @@ type Result struct {
 	NoiseFields        []model.NoiseField `json:"noise_fields"`
 	NoiseHeaders       []string           `json:"noise_headers"`
 	Rules              []model.NoiseRule  `json:"rules"`
+	SafeOnly           bool               `json:"safe_only,omitempty"`
+	SkippedUnsafe      int                `json:"skipped_unsafe,omitempty"`
 	Notes              []string           `json:"notes"`
 }
 
@@ -258,6 +268,12 @@ func normalizeOptions(opts Options) (Options, error) {
 	}
 	if opts.Timeout <= 0 {
 		opts.Timeout = 15 * time.Second
+	}
+	if opts.HookTimeout <= 0 {
+		opts.HookTimeout = 30 * time.Second
+	}
+	if opts.ExtraHeaders != nil {
+		opts.ExtraHeaders = opts.ExtraHeaders.Clone()
 	}
 	if _, err := ValidateTarget(opts.TargetA); err != nil {
 		return opts, err

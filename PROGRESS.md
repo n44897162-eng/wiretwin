@@ -2,11 +2,11 @@
 
 - 项目路径：`F:\WireTwin`
 - 完成日期：2026-12-30
-- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `d883c0aae4612eaa895353ace201db3692f13a65881714be15475db5b4ecc4b5`
-- 辅助二进制：`bin/testbed.exe`（SHA-256 `aaa74042c50df3738349e51f64611500277a9082b672434673ce6102a813c18d`）、`bin/loadgen.exe`（SHA-256 `2f4339bee2a415a6e3d8fa159eaa803a2e706ec99e9e5abc0117e0e8d5658ad0`）
+- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `d8cf88f0b03081886c9900037820d428100b43b9767c06d544d7311d8fd4f5e2`
+- 辅助二进制：`bin/testbed.exe`（SHA-256 `b7441ccf5a1881ad8874337386c7322a81b65b6562a99522405f26fd3138f37e`）、`bin/loadgen.exe`（SHA-256 `2c682af58efc825ac7e7b6437f03958c13b60c77f183e01ecd54745317ec5244`）
 - 工具链：Go 1.27.5（`F:\Tools\go`）、MinGW-w64（`F:\Tools\mingw64\mingw64`，仅 `-race` 需要 CGO）、Node v24.16.0、Python 3.12.4 + pytest 9.2.0
 - 正式端到端报告：[testbed/verification_report.md](testbed/verification_report.md)
-- 证据根目录：`testbed/evidence/`；截图：`docs/screenshots/`（21 张）
+- 证据根目录：`testbed/evidence/`；截图：`docs/screenshots/`（24 张）
 
 ## 门禁总览
 
@@ -18,8 +18,29 @@
 | Gate 4 | 同 Seed 5 次混沌回放字节/故障/序号 100% 一致；未知 ID 冷启动与高并发动态创建 `-race` 无竞态 | `TestChaosTraceDeterminismFiveRuns` 通过；动态 CRUD/并发/热更新 `-race` 通过；真实混沌回放 413 trace 事件 | ✅ |
 | Gate 5 | OpenAPI 3.1 结构合法；生成 pytest 直接执行全部通过 | OpenAPI 三服务导出内置校验通过；pytest **15 + 4 + 1 passed**；k6 `node --check` 通过 | ✅ |
 | Gate 6 | 前端生产构建 0 TS 错误、0 外部 CDN；Studio API/静态资源/主题/核心视图 0 控制台错误 | `npm run build` 成功（`tsc --noEmit` + vite）；0 外部运行时请求；UI 验证 **0 console/page error、0 外部 origin** | ✅ |
-| Gate 7 | 3 靶机 `record→analyze→replay(混沌)→diff→export` 全链路；>=11/12 埋雷；0 噪声误报；生成报告 | **12/12 埋雷**；0 误报；三服务 pytest 全通过；loadgen 75,362.9 RPS；报告已生成 | ✅ |
-| Gate 8 | Fuzz >= 1,000,000 次 0 崩溃；2 轮可量化优化；`go test -race ./...` 全绿；回放 >= 5,000 RPS；`git status` 整洁；独立二进制 | Fuzz **1,250,000 次 0 崩溃**；2 轮优化（JSON 32.8×、SSE 27.2×、Engine 33.3×）；race 全绿；loadgen **75,362.9 RPS**；独立运行通过；最终本地提交 | ✅ |
+| Gate 7 | 3 靶机 `record→analyze→replay(混沌)→diff→export` 全链路；>=11/12 埋雷；0 噪声误报；生成报告 | **12/12 埋雷**；0 误报；三服务 pytest 全通过；最终 loadgen 69,677.6 RPS；报告已生成 | ✅ |
+| Gate 8 | Fuzz >= 1,000,000 次 0 崩溃；2 轮可量化优化；`go test -race ./...` 全绿；回放 >= 5,000 RPS；`git status` 整洁；独立二进制 | Fuzz **1,250,000 次 0 崩溃**；2 轮优化（JSON 32.8×、SSE 27.2×、Engine 33.3×）；全量 test/race 全绿（87 Test 函数）；loadgen **69,677.6 RPS**；独立运行通过；最终本地提交 | ✅ |
+| Gate 9（增强轮） | 通用状态推断、gRPC `.proto`/Reflection、鉴权/只读/钩子、Live Shadow Diff、Studio 录制/多会话/HAR/Mock、规则 YAML 导出、前端拆分、CI/跨平台 | 全部实现并通过真实端到端证据与 UI 截图（24 张）；跨平台编译 5 目标通过 | ✅ |
+
+---
+
+## 增强轮交付（2026-12-30 第二轮）
+
+在基线 `a8edbcc` 之上按完整清单补齐并验证以下能力（全部已进入源码、测试、正式证据与最终二进制）：
+
+| 能力 | 实现与验证证据 |
+| :--- | :--- |
+| 通用回放状态推断 | `internal/replay/engine.go` 移除 cancel/pay 业务词启发式，`inferStateRules()` 基于录制样本推断状态字段/冲突状态；`TestEngineGenericStateInferenceNonStandardNaming`（phase Pending/Rejected/Approved + approve/reject 409）通过 |
+| 鉴权 / 只读 / 轮次钩子 | 新包 `internal/reqopt`：header 解析、auth-hook（JSON / `Name: Value` 行）、shell 命令（Windows 临时 `.cmd` / Unix `sh -c`）、safe-only/allow-path；`diff`/`replay` 支持 `--header`、`--auth-hook`、`--safe-only`、`--allow-path`、`--before-round`、`--after-round`；正式验证 48 次鉴权请求 0 未授权、跳过 3 个危险交换 |
+| 规则 YAML 导出 | `export --format rules`、`/api/rules/export`、前端 ExportModal Rules YAML 页签与 DiffView 下载；`model.NoiseRule` snake_case yaml omitempty；导出 `.wiretwin-rules.yaml` 回灌 `analyze --rules` 通过 |
+| gRPC Protobuf 语义解码 | 新包 `internal/grpcproto`：proto3 子集解析、wire 编解码、length-prefixed 帧（含 gzip）、FileDescriptorSet 与 h2c/TLS Server Reflection；CLI `--proto`/`--proto-dir`/`--grpc-reflect` 接入 `analyze`/`diff`/`ui`；Studio `/api/exchanges/{id}` 返回 `grpc` 解码信息与前端 `GrpcPanel`；`grpc.wt` 6 交换，噪声字段 `$.trace_id`/`$.updated_at`，Reflection 同样识别；`diff --proto` 14 回归（`$.amount` 12.5→13.5、`$.decision` PENDING→APPROVED、Watch 第二帧 APPROVED→REJECTED），噪声屏蔽 12 |
+| Live Shadow Diff | 新包 `internal/shadow` + CLI `shadow`：异步镜像代理、默认仅 GET/HEAD/OPTIONS（`--mirror-writes` 放开写）、采样、动态噪声模型、JSON 语义/状态/头/二进制比较、延迟窗口、loopback 管理端点、Markdown/JSON 报告；orders v1→v2 转发/镜像/比较 15，活跃发现 9（6 TYPE_DRIFT + 3 SCHEMA_BREAK），噪声屏蔽 126 |
+| Studio 一键录制 / 多会话 / HAR / Mock | `internal/server/workspace.go`：`/api/sessions`、`/api/session/open`、`/api/record/status|start|stop`（进程内代理、默认 `127.0.0.1:0`、停止自动打开）、`/api/import/har`（multipart/JSON，自动分析并切换）、`/api/mocks`（`.wiretwin-mocks.yaml` sidecar 持久化 + 回放热更新）；`SessionsView.tsx` 可视化工作台；正式验证 orders⇄ai 切换、Mock 命中 HTTP 209 + `X-Wiretwin-Mock: mock-verify` + 延迟 14ms、HAR 导入 1 交换、一键录制 1 交换且录制中切换 409 |
+| 前端样式与状态拆分 | 删除单文件 `styles.css`，拆分为 `web/src/styles/{index,base,components,shell,overlays,overview,endpoints-graph,traffic,diff,chaos,workspace,responsive}.css`；`App.tsx` 接入 `state/useStudioData.ts` 与 `components/{Topbar,Sidebar,Dock}.tsx`；`npm run build` 46 modules 0 TS 错误 |
+| 跨平台与 CI | `.github/workflows/ci.yml`（ubuntu/windows/macos 矩阵、Go+Node 构建、`go test`、非 Windows `-race`、Ubuntu fuzz smoke、Linux/macOS/Windows 交叉编译）；`scripts/build.sh`/`build.ps1`；本机交叉编译 Linux amd64/arm64、macOS amd64/arm64、Windows amd64 通过 |
+| 测试与证据 | 全量 `go test ./...` 与 `CGO_ENABLED=1 go test -race ./...` 全绿（87 个 Test 函数）；新增 `internal/grpcproto`、`internal/reqopt`、`internal/shadow`、`internal/server/workspace_test.go` 等测试；`testbed/verify.mjs` 新增 gRPC/Shadow/Studio 工作台检查并全绿；`final_ui_verify.mjs` 新增 Sessions 视图、Mock 保存/热应用/删除、会话切换、gRPC 解码/流式面板检查，0 控制台/页面错误、0 外部 origin；截图 24 张（新增 `18-sessions.png`、`19-grpc.png`、`20-grpc-stream.png`） |
+
+最终验证（2026-12-30 19:28 CST，日志 `testbed/evidence/logs/verify-run.log`）：`ALL VERIFICATION CHECKS PASSED`；loadgen 348,391 请求 / 0 errors / **69,677.6 RPS** / P50 0.532ms / P95 1.086ms / P99 1.455ms / Max 5.135ms；证据 `testbed/evidence/studio-workspace.json`、`shadow-report.*`、`grpc-analysis*`、`grpc-diff.*`；独立二进制运行日志 `testbed/evidence/logs/gate8-standalone.log`（SHA-256 `d8cf88f0b03081886c9900037820d428100b43b9767c06d544d7311d8fd4f5e2`）。
 
 ---
 
@@ -231,8 +252,8 @@ ok  	wiretwin/internal/server	0.854s
 **最终浏览器验证**（Playwright + Chrome headless，正式 `orders.wt`/`ai.wt`/`collab.wt`）：
 
 - 控制台错误 **0**、页面异常 **0**、外部 origin 请求 **0**。
-- 校验：KPI 4 张、端点 6 行、交换 15 条、图谱节点 6 个/边 14 条/边映射卡片、图谱节点选择高亮；Diff 32 活跃 finding、Unified/Side-by-Side 切换、噪声三态 `ignore → strong → auto`（32 → 31 → 恢复 32，最终规则 0）；导出弹窗三格式文件（`openapi.yaml`、`test_wiretwin_contract.py`、`wiretwin_load_test.js`）；命令面板打开/关闭；浅色主题 `data-theme=light`；混沌分屏与 RPS 图、遥测总数 24；900px 移动导航可见；390px `scrollWidth=390` 无横向溢出；AI SSE 语义播放器/原始帧/Hex；Collab WS 气泡与二进制 Hex。
-- 截图 21 张全部来自正式证据：`01-overview.png`、`02-endpoints.png`、`03-graph.png`、`03-graph-edge.png`、`03-graph-causal.png`、`04-traffic.png`、`05-diff.png`、`05-diff-findings.png`、`05-diff-unified.png`、`06-chaos.png`、`07-export.png`、`08-palette.png`、`09-overview-light.png`、`10-medium-1280.png`、`11-mobile-900.png`、`12-phone-390.png`、`13-ai-sse-player.png`、`14-ai-raw-frames.png`、`15-ai-hex.png`、`16-collab-ws-player.png`、`17-collab-ws-hex.png`。
+- 校验：KPI 4 张、端点 6 行、交换 15 条、图谱节点 6 个/边 14 条/边映射卡片、图谱节点选择高亮；Diff 32 活跃 finding、Unified/Side-by-Side 切换、噪声三态 `ignore → strong → auto`（32 → 31 → 恢复 32，最终规则 0）；导出弹窗四格式文件（`openapi.yaml`、`test_wiretwin_contract.py`、`wiretwin_load_test.js`、`.wiretwin-rules.yaml`）；会话/录制/Mock 工作台预填并保存 Mock 热命中、删除清空；会话切换 orders⇄ai；gRPC 解码面板与 WatchApprovals 双帧/流式标记；命令面板打开/关闭；浅色主题 `data-theme=light`；混沌分屏与 RPS 图、遥测总数 24；900px 移动导航可见；390px `scrollWidth=390` 无横向溢出；AI SSE 语义播放器/原始帧/Hex；Collab WS 气泡与二进制 Hex。
+- 截图 24 张全部来自正式证据：`01-overview.png`、`02-endpoints.png`、`03-graph.png`、`03-graph-edge.png`、`03-graph-causal.png`、`04-traffic.png`、`05-diff.png`、`05-diff-findings.png`、`05-diff-unified.png`、`06-chaos.png`、`07-export.png`、`08-palette.png`、`09-overview-light.png`、`10-medium-1280.png`、`11-mobile-900.png`、`12-phone-390.png`、`13-ai-sse-player.png`、`14-ai-raw-frames.png`、`15-ai-hex.png`、`16-collab-ws-player.png`、`17-collab-ws-hex.png`、`18-sessions.png`、`19-grpc.png`、`20-grpc-stream.png`。
 
 **证据**：`testbed/evidence/logs/gate6-server.log`、`ui-verification.json`、`orders-studio-diff.json`、`docs/screenshots/*`。
 
@@ -240,7 +261,7 @@ ok  	wiretwin/internal/server	0.854s
 
 ## Gate 7：自建对抗性埋雷基准测试台端到端验证
 
-**测试台**：`testbed/cmd/testbed`（orders / ai / collab，各含 v1 基线与 v2 回归版）；场景驱动 `testbed/scenarios/run_scenarios.mjs`；正式验证脚本 `testbed/verify.mjs`；负载生成器 `testbed/loadgen`。
+**测试台**：`testbed/cmd/testbed`（orders / ai / collab / grpc，前三个各含 v1 基线与 v2 回归版，grpc 提供 approval 服务与 Server Reflection）；场景驱动 `testbed/scenarios/run_scenarios.mjs`；正式验证脚本 `testbed/verify.mjs`；负载生成器 `testbed/loadgen`。
 
 **正式链路**（全新靶机录制 → 分析 → fresh v1/v2 差分 → 导出 → 真实 pytest → 回放 CRUD/strict/loadgen → 混沌回放 → Studio UI）：
 
@@ -259,7 +280,7 @@ ok  	wiretwin/internal/server	0.854s
   12. collab：`WS_BINARY_CHANGE ws:messages[3]` 153 → 137 bytes（truncated）
 - 动态噪声 0 误报：见 Gate 3 表。
 - 导出 pytest：orders 15 passed、ai 4 passed、collab 1 passed；OpenAPI 校验与 k6 语法检查通过。
-- 回放负载（正式 `orders.wt`，32 并发，5s，warmup 500ms）：376,831 请求，0 errors，**75,362.9 RPS**，P50 0.526ms，P95 1.040ms，P99 1.315ms，Max 7.397ms（门禁 ≥ 5,000 RPS）。
+- 回放负载（正式 `orders.wt`，32 并发，5s，warmup 500ms）：348,391 请求，0 errors，**69,677.6 RPS**，P50 0.532ms，P95 1.086ms，P99 1.455ms，Max 5.135ms（门禁 ≥ 5,000 RPS）。
 - 混沌与回放证据见 Gate 4；Web Studio 见 Gate 6。
 
 **证据**：`testbed/verification_report.md`、`testbed/evidence/verification-summary.json`、`orders-replay-load.json`、`orders-replay-crud.json`、`*-diff.*`、`*-pytest.txt`。
@@ -306,7 +327,7 @@ go test ./internal/diff -run=^$ -fuzz=FuzzCompareJSONValues -fuzztime=250000x
 
 **RPS / P99 口径说明**：
 
-- 正式优化后 `orders.wt` loadgen 实测：**75,362.9 RPS**，errors=0，P50 0.526ms，P95 1.040ms，P99 **1.315ms**，Max 7.397ms（376,831 请求 / 5.000s，32 并发，warmup 500ms）。证据：`testbed/evidence/orders-replay-load.json`。
+- 最终正式验证 `orders.wt` loadgen 实测：**69,677.6 RPS**，errors=0，P50 0.532ms，P95 1.086ms，P99 **1.455ms**，Max 5.135ms（348,391 请求 / 5.000s，32 并发，warmup 500ms）。证据：`testbed/evidence/orders-replay-load.json`。
 - 优化前未运行 loadgen（仅保留优化前 `go test -bench` 基线），因此**不伪造优化前 RPS/P99**。作为参考，单核 benchmark 吞吐换算（1e9 / ns/op，非 loadgen 实测）：JSON 57,783 → 1,895,735 ops/s，SSE 65,116 → 1,769,000 ops/s，Engine 84,423 → 2,807,412 ops/s；单请求基准耗时 17.306µs → 0.5275µs（JSON）、15.357µs → 0.5653µs（SSE）。优化前 P99 未采集，标记 N/A。
 - pprof 档案：`testbed/evidence/perf/cpu_before.prof`、`mem_before.prof`、`cpu_r1.prof`、`mem_r1.prof`、`cpu_r2.prof`、`mem_r2.prof`；基准日志 `bench_baseline2.txt`、`bench_round1.txt`、`bench_round2.txt`。
 
@@ -340,7 +361,7 @@ ok  	wiretwin/internal/server	4.568s
 ok  	wiretwin/internal/storage	8.720s
 ```
 
-- 全仓共 67 个 `Test*` 函数、5 个 `Fuzz*` 目标；日志：`testbed/evidence/logs/go-test.log`、`go-test-race.log`。
+- 全仓共 87 个 `Test*` 函数、5 个 `Fuzz*` 目标；日志：`testbed/evidence/logs/go-test.log`、`go-test-race.log`、`improvements.log`。
 
 ### 8.4 最终构建与独立二进制运行
 
@@ -348,7 +369,11 @@ ok  	wiretwin/internal/storage	8.720s
 $ wiretwin version
 wiretwin 1.0.0 (windows/amd64)
 $ sha256sum bin/wiretwin.exe
-d883c0aae4612eaa895353ace201db3692f13a65881714be15475db5b4ecc4b5
+d8cf88f0b03081886c9900037820d428100b43b9767c06d544d7311d8fd4f5e2
+$ sha256sum bin/testbed.exe
+b7441ccf5a1881ad8874337386c7322a81b65b6562a99522405f26fd3138f37e
+$ sha256sum bin/loadgen.exe
+2c682af58efc825ac7e7b6437f03958c13b60c77f183e01ecd54745317ec5244
 ```
 
 从 OS 临时目录（脱离源码目录）复制并运行：
@@ -370,7 +395,7 @@ WireTwin local MITM root CA ready (fingerprint 9332016f...)
 Exported MITM root CA to ...\root-ca.pem
 ```
 
-- 全部子命令 `--help` 退出码 0；独立执行 `analyze`、`export`、`ca init`、`ca export` 均成功；内嵌 Studio 静态资源随二进制运行。
+- 全部子命令 `--help`（含新增 `shadow` 与 `--proto`/`--mock-file`/`--session-dir` 帮助）退出码 0；独立执行 `analyze grpc.wt --proto approval.proto`、`export --format openapi|rules`、`ca init`、`ca export` 均成功；内嵌 Studio 静态资源随二进制运行。
 - 日志：`testbed/evidence/logs/gate8-standalone.log`。
 
 ### 8.5 最终交付与工作区
@@ -398,3 +423,4 @@ Exported MITM root CA to ...\root-ca.pem
 - Go 依赖 `modernc.org/sqlite` / `golang.org/x/net` 要求 Go 1.26+；本次使用 Go 1.27.5 构建与测试。
 - 正式证据不包含 salt/密钥；验证脚本将 salt 写入 OS 临时目录并在结束时清理。
 - 所有截图、报告与数据均来自真实运行；未使用 Mock UI 数据或硬编码测试结果。
+- 增强轮边界：gRPC 使用自研 proto3 子集与 descriptor/Reflection 实现，不依赖官方 protobuf 运行时；不保留未知字段，不完整支持 proto2 groups、复杂自定义选项或全部 descriptor 依赖图，client streaming 双向实时交互未实现（server streaming 多帧录制/解码/比较已支持）；Shadow 默认只镜像读请求，写镜像需 `--mirror-writes`；Studio 录制为进程内代理，默认仅 loopback；CI 工作流已提交但本次未在 GitHub 远端实际触发，跨平台编译与本地 Windows 全量验证已实测。

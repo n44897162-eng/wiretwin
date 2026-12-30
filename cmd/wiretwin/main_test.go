@@ -683,6 +683,100 @@ func TestCLIDiffExitCodesAndReports(t *testing.T) {
 	}
 }
 
+func TestCLIDiffHeadersHooksSafeOnlyAndRulesExport(t *testing.T) {
+	dir := t.TempDir()
+	sessionPath, _ := createSessionFile(t, dir, true)
+	var hits atomic.Int64
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Authorization") != "Bearer cli-token" || r.Header.Get("X-Mode") != "override" {
+			w.WriteHeader(http.StatusUnauthorized)
+			_, _ = io.WriteString(w, `{"error":"unauthorized"}`)
+			return
+		}
+		hits.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/api/orders" {
+			_, _ = io.WriteString(w, `{"items":[{"id":"ord_1001","price":12.5,"request_id":"base","status":"pending"}],"total":1}`)
+			return
+		}
+		_, _ = io.WriteString(w, `{"id":"ord_1001","price":12.5,"request_id":"base","status":"pending"}`)
+	}))
+	defer srv.Close()
+	report := filepath.Join(dir, "diff.md")
+	code, out, errOut := runCLI(t, dir, nil, "diff", sessionPath,
+		"--target-a", srv.URL, "--target-b", srv.URL, "--report", report, "--rounds", "1", "--json",
+		"--header", "X-Mode: override", "--auth-hook", "echo Authorization: Bearer cli-token",
+		"--safe-only", "--before-round", "echo before", "--after-round", "echo after")
+	if code != 0 {
+		t.Fatalf("diff with auth hook/header exit=%d stderr=%q stdout=%q", code, errOut, out)
+	}
+	var res map[string]any
+	if err := json.Unmarshal([]byte(out), &res); err != nil {
+		t.Fatalf("diff json: %v\n%s", err, out)
+	}
+	if res["safe_only"] != true || res["summary"].(map[string]any)["exit_code"].(float64) != 0 || hits.Load() < 4 {
+		t.Fatalf("diff result: safe_only=%v hits=%d summary=%v", res["safe_only"], hits.Load(), res["summary"])
+	}
+	// Bad header and failing auth hook are configuration errors (exit 2).
+	if code, _, errOut := runCLI(t, dir, nil, "diff", sessionPath, "--target-a", srv.URL, "--target-b", srv.URL, "--report", filepath.Join(dir, "bad.md"), "--header", "badheader"); code != 2 || !strings.Contains(errOut, "resolve request headers") {
+		t.Fatalf("bad header: code=%d stderr=%q", code, errOut)
+	}
+	if code, _, errOut := runCLI(t, dir, nil, "diff", sessionPath, "--target-a", srv.URL, "--target-b", srv.URL, "--report", filepath.Join(dir, "bad2.md"), "--auth-hook", "exit 1"); code != 2 || !strings.Contains(errOut, "auth hook") {
+		t.Fatalf("bad auth hook: code=%d stderr=%q", code, errOut)
+	}
+	// Export rules YAML CLI format.
+	exportDir := filepath.Join(dir, "rules-out")
+	code, out, errOut = runCLI(t, dir, nil, "export", sessionPath, "--format", "rules", "--out", exportDir)
+	if code != 0 || !strings.Contains(out, ".wiretwin-rules.yaml") {
+		t.Fatalf("export rules: code=%d out=%q stderr=%q", code, out, errOut)
+	}
+	if b, err := os.ReadFile(filepath.Join(exportDir, ".wiretwin-rules.yaml")); err != nil || !strings.Contains(string(b), "rules:") {
+		t.Fatalf("rules yaml: %v %q", err, string(b))
+	}
+	// Replay CLI safe-only + header overrides.
+	addr := freePort(t)
+	cmd, _, _ := startCLI(t, dir, nil, "replay", sessionPath, "--listen", addr, "--safe-only",
+		"--header", "X-Mode: override", "--auth-hook", "echo Authorization: Bearer cli-token")
+	base := "http://" + addr
+	if err := waitHTTP(base+"/__wiretwin/health", 5*time.Second); err != nil {
+		t.Fatalf("replay health: %v", err)
+	}
+	resp, err := http.Get(base + "/__wiretwin/health")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var health map[string]any
+	_ = json.NewDecoder(resp.Body).Decode(&health)
+	resp.Body.Close()
+	if health["safe_only"] != true || health["request_overrides"].(float64) != 2 {
+		t.Fatalf("replay health overrides: %v", health)
+	}
+	resp, err = http.Get(base + "/api/orders/ord_1001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != 200 {
+		t.Fatalf("replay safe GET status=%d", resp.StatusCode)
+	}
+	resp, err = http.Post(base+"/api/orders", "application/json", strings.NewReader(`{}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusForbidden {
+		t.Fatalf("replay blocked POST status=%d", resp.StatusCode)
+	}
+	if shutdownResp, err := http.Post(base+"/__wiretwin/shutdown", "application/json", nil); err == nil {
+		_, _ = io.Copy(io.Discard, shutdownResp.Body)
+		shutdownResp.Body.Close()
+	}
+	if code := waitForExit(t, cmd, 8*time.Second); code != 0 {
+		t.Fatalf("replay exit=%d", code)
+	}
+}
+
 func TestCLIUIAndDetachedBinary(t *testing.T) {
 	dir := t.TempDir()
 	sessionPath, _ := createSessionFile(t, dir, true)
