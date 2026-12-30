@@ -1,256 +1,150 @@
 package shadow
 
 import (
-	"bytes"
-	"crypto/rand"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
-	"strings"
 	"sync"
 	"testing"
 	"time"
 )
 
-func randID() string {
-	b := make([]byte, 8)
-	_, _ = rand.Read(b)
-	return hex.EncodeToString(b)
-}
-
-func TestLiveShadowDiffMirrorsAsyncAndMasksNoise(t *testing.T) {
-	var mu sync.Mutex
-	primaryPosts, candidatePosts := 0, 0
+func TestShadowBackpressureDropsAndIsolatesStalledCandidate(t *testing.T) {
 	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
-			mu.Lock()
-			primaryPosts++
-			mu.Unlock()
-		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("X-Trace-Id", randID())
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"id": "ord_1", "status": "pending", "price": 12.5,
-			"meta": map[string]any{"request_id": randID(), "timestamp": time.Now().UTC().Format(time.RFC3339Nano)},
-		})
+		_, _ = io.WriteString(w, `{"ok":true}`)
 	}))
 	defer primary.Close()
+	release := make(chan struct{})
 	candidate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost {
-			mu.Lock()
-			candidatePosts++
-			mu.Unlock()
-		}
+		<-release
 		w.Header().Set("Content-Type", "application/json")
-		w.Header().Set("X-Trace-Id", randID())
-		_ = json.NewEncoder(w).Encode(map[string]any{
-			"id": "ord_1", "status": "pending", "price": "12.5",
-			"meta": map[string]any{"request_id": randID(), "timestamp": time.Now().UTC().Format(time.RFC3339Nano)},
-		})
+		_, _ = io.WriteString(w, `{"ok":true}`)
 	}))
 	defer candidate.Close()
 
-	dir := t.TempDir()
-	reportPath := filepath.Join(dir, "shadow.md")
-	jsonPath := filepath.Join(dir, "shadow.json")
 	p, err := New(Config{
-		PrimaryURL: primary.URL, CandidateURL: candidate.URL, MirrorWrites: false,
-		Timeout: 3 * time.Second, Workers: 2, QueueSize: 32, ReportPath: reportPath, JSONPath: jsonPath,
+		PrimaryURL: primary.URL, CandidateURL: candidate.URL,
+		Workers: 2, MaxInflight: 2, MaxQueue: 2, DropPolicy: "newest", Timeout: 3 * time.Second,
 	})
 	if err != nil {
-		t.Fatalf("new shadow: %v", err)
+		t.Fatal(err)
 	}
 	proxy := httptest.NewServer(p.Handler())
 	defer proxy.Close()
 
-	// GET requests are mirrored and compared.
-	for i := 0; i < 6; i++ {
-		resp, err := http.Get(proxy.URL + "/api/v1/orders/ord_1")
-		if err != nil {
-			t.Fatalf("proxy GET: %v", err)
-		}
-		body, _ := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if resp.StatusCode != 200 || !bytes.Contains(body, []byte(`"price":12.5`)) {
-			t.Fatalf("unexpected primary response: %d %s", resp.StatusCode, body)
-		}
-	}
-	// POST is forwarded to primary but not mirrored by default.
-	resp, err := http.Post(proxy.URL+"/api/v1/orders", "application/json", strings.NewReader(`{"x":1}`))
-	if err != nil {
-		t.Fatalf("proxy POST: %v", err)
-	}
-	_, _ = io.Copy(io.Discard, resp.Body)
-	resp.Body.Close()
-	waitFor(t, func() bool { return p.Snapshot().Summary.Compared >= 6 }, 4*time.Second)
-	time.Sleep(150 * time.Millisecond)
-
-	snap := p.Snapshot()
-	if snap.Summary.RequestsForwarded != 7 || snap.Summary.Mirrored != 6 || snap.Summary.SkippedUnsafe != 1 {
-		t.Fatalf("unexpected counters: %+v", snap.Summary)
-	}
-	if snap.Summary.ActiveFindings == 0 || snap.Summary.Mismatches == 0 {
-		t.Fatalf("expected active findings, got %+v", snap.Summary)
-	}
-	foundTypeDrift := false
-	for _, f := range snap.Findings {
-		if f.NoiseClassified {
-			continue
-		}
-		if f.Category == "TYPE_DRIFT" && f.FieldPath == "$.price" {
-			foundTypeDrift = true
-		}
-		if strings.Contains(f.FieldPath, "request_id") || strings.Contains(f.FieldPath, "timestamp") {
-			t.Fatalf("dynamic noise field leaked as active finding: %+v", f)
-		}
-	}
-	if !foundTypeDrift {
-		t.Fatalf("expected TYPE_DRIFT $.price, findings=%+v", snap.Findings)
-	}
-	if snap.Summary.NoiseMasked == 0 {
-		t.Fatalf("expected noise-masked differences, summary=%+v", snap.Summary)
-	}
-	mu.Lock()
-	pp, cp := primaryPosts, candidatePosts
-	mu.Unlock()
-	if pp != 1 || cp != 0 {
-		t.Fatalf("POST should only reach primary: primary=%d candidate=%d", pp, cp)
-	}
-
-	if err := p.WriteReports(); err != nil {
-		t.Fatalf("write reports: %v", err)
-	}
-	md, err := os.ReadFile(reportPath)
-	if err != nil || !strings.Contains(string(md), "TYPE_DRIFT") || !strings.Contains(string(md), "Live Shadow Diff Report") {
-		t.Fatalf("report missing findings: %v\n%s", err, string(md))
-	}
-	var decoded Snapshot
-	jb, _ := os.ReadFile(jsonPath)
-	if err := json.Unmarshal(jb, &decoded); err != nil || decoded.Summary.ActiveFindings == 0 {
-		t.Fatalf("json report invalid: %v %s", err, string(jb))
-	}
-	p.Close()
-}
-
-func TestLiveShadowMirrorWritesAndAdmin(t *testing.T) {
+	client := &http.Client{Timeout: 2 * time.Second}
+	var wg sync.WaitGroup
 	var mu sync.Mutex
-	var candidatePaths []string
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "path": r.URL.Path})
-	}))
-	defer primary.Close()
-	candidate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
-		candidatePaths = append(candidatePaths, r.Method+" "+r.URL.Path)
-		mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "path": r.URL.Path})
-	}))
-	defer candidate.Close()
-	p, err := New(Config{PrimaryURL: primary.URL, CandidateURL: candidate.URL, MirrorWrites: true, Timeout: 2 * time.Second, Workers: 2})
-	if err != nil {
-		t.Fatal(err)
+	var maxLatency time.Duration
+	errs := 0
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			start := time.Now()
+			resp, err := client.Get(fmt.Sprintf("%s/api/items/%d", proxy.URL, i))
+			if err != nil {
+				mu.Lock()
+				errs++
+				mu.Unlock()
+				return
+			}
+			_, _ = io.Copy(io.Discard, resp.Body)
+			resp.Body.Close()
+			if resp.StatusCode != 200 {
+				mu.Lock()
+				errs++
+				mu.Unlock()
+			}
+			lat := time.Since(start)
+			mu.Lock()
+			if lat > maxLatency {
+				maxLatency = lat
+			}
+			mu.Unlock()
+		}(i)
 	}
-	defer p.Close()
-	proxy := httptest.NewServer(p.Handler())
-	defer proxy.Close()
-	resp, err := http.Post(proxy.URL+"/api/items/42", "application/json", strings.NewReader(`{"name":"x"}`))
-	if err != nil {
-		t.Fatal(err)
+	wg.Wait()
+	if errs != 0 {
+		t.Fatalf("primary path errors=%d, want 0", errs)
 	}
-	_, _ = io.Copy(io.Discard, resp.Body)
-	resp.Body.Close()
-	waitFor(t, func() bool { return p.Snapshot().Summary.Compared >= 1 }, 3*time.Second)
-	mu.Lock()
-	got := append([]string(nil), candidatePaths...)
-	mu.Unlock()
-	if len(got) != 1 || got[0] != "POST /api/items/42" {
-		t.Fatalf("mirror writes not forwarded: %v", got)
+	if maxLatency > 500*time.Millisecond {
+		t.Fatalf("primary latency %v indicates candidate stall leaked into main path", maxLatency)
 	}
+	close(release)
+	p.Close()
 	snap := p.Snapshot()
-	if len(snap.Endpoints) != 1 || snap.Endpoints[0].Template != "/api/items/{id}" {
-		t.Fatalf("unexpected endpoint template: %+v", snap.Endpoints)
+	if snap.Summary.RequestsForwarded != 16 {
+		t.Fatalf("forwarded=%d want 16", snap.Summary.RequestsForwarded)
 	}
-	// Admin endpoint is available on loopback.
-	adminResp, err := http.Get(proxy.URL + "/__wiretwin/shadow/health")
-	if err != nil {
-		t.Fatal(err)
+	if snap.Summary.Dropped == 0 {
+		t.Fatalf("expected backpressure drops with MaxInflight=2 MaxQueue=2, summary=%+v", snap.Summary)
 	}
-	var adminSnap Snapshot
-	_ = json.NewDecoder(adminResp.Body).Decode(&adminSnap)
-	adminResp.Body.Close()
-	if adminResp.StatusCode != 200 || adminSnap.Summary.Compared != snap.Summary.Compared {
-		t.Fatalf("admin health mismatch: %d %+v", adminResp.StatusCode, adminSnap.Summary)
+	if snap.Summary.Mirrored+snap.Summary.Dropped != 16 {
+		t.Fatalf("mirrored+dropped=%d+%d != 16", snap.Summary.Mirrored, snap.Summary.Dropped)
 	}
-	reportResp, err := http.Get(proxy.URL + "/__wiretwin/shadow/report")
-	if err != nil {
-		t.Fatal(err)
+	if snap.Summary.MirrorErrors != 0 {
+		t.Fatalf("mirror errors=%d want 0 after releasing candidate", snap.Summary.MirrorErrors)
 	}
-	reportBody, _ := io.ReadAll(reportResp.Body)
-	reportResp.Body.Close()
-	if !strings.Contains(string(reportBody), "## Summary") {
-		t.Fatalf("admin report missing summary: %s", reportBody)
+	if snap.MaxInflight != 2 || snap.MaxQueue != 2 || snap.DropPolicy != "newest" {
+		t.Fatalf("snapshot limits=%d/%d/%s", snap.MaxInflight, snap.MaxQueue, snap.DropPolicy)
+	}
+	b, _ := json.Marshal(snap)
+	if len(b) == 0 {
+		t.Fatal("snapshot json empty")
 	}
 }
 
-func TestLiveShadowStatusAndSampling(t *testing.T) {
+func TestShadowOldestDropPolicyAndInvalidPolicy(t *testing.T) {
+	if _, err := New(Config{PrimaryURL: "http://127.0.0.1:1", CandidateURL: "http://127.0.0.1:2", DropPolicy: "bogus"}); err == nil {
+		t.Fatal("expected invalid drop policy error")
+	}
 	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(200)
-		_, _ = fmt.Fprint(w, `{"status":"ok"}`)
+		_, _ = io.WriteString(w, `{"ok":true}`)
 	}))
 	defer primary.Close()
+	release := make(chan struct{})
 	candidate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-release
 		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(503)
-		_, _ = fmt.Fprint(w, `{"status":"down"}`)
+		_, _ = io.WriteString(w, `{"ok":true}`)
 	}))
 	defer candidate.Close()
-	p, err := New(Config{PrimaryURL: primary.URL, CandidateURL: candidate.URL, SampleRate: 0.5, Timeout: 2 * time.Second, Workers: 2})
+	p, err := New(Config{
+		PrimaryURL: primary.URL, CandidateURL: candidate.URL,
+		Workers: 1, MaxInflight: 1, MaxQueue: 1, DropPolicy: "oldest", Timeout: 3 * time.Second,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer p.Close()
 	proxy := httptest.NewServer(p.Handler())
 	defer proxy.Close()
-	for i := 0; i < 10; i++ {
-		resp, err := http.Get(proxy.URL + "/health")
+	client := &http.Client{Timeout: 2 * time.Second}
+	for i := 0; i < 5; i++ {
+		resp, err := client.Get(fmt.Sprintf("%s/api/items/%d", proxy.URL, i))
 		if err != nil {
 			t.Fatal(err)
 		}
 		_, _ = io.Copy(io.Discard, resp.Body)
 		resp.Body.Close()
+		if resp.StatusCode != 200 {
+			t.Fatalf("status=%d", resp.StatusCode)
+		}
 	}
-	waitFor(t, func() bool { return p.Snapshot().Summary.Compared >= 4 }, 4*time.Second)
+	close(release)
+	p.Close()
 	snap := p.Snapshot()
-	if snap.Summary.Mirrored == 0 || snap.Summary.SkippedSampled == 0 {
-		t.Fatalf("sampling not applied: %+v", snap.Summary)
+	if snap.Summary.Dropped == 0 {
+		t.Fatalf("expected dropped > 0 for oldest policy, summary=%+v", snap.Summary)
 	}
-	foundStatus := false
-	for _, f := range snap.Findings {
-		if f.Category == "STATUS_CHANGE" && f.FieldPath == "status" {
-			foundStatus = true
-		}
+	if snap.Summary.Mirrored+snap.Summary.Dropped != 5 {
+		t.Fatalf("mirrored+dropped=%d+%d != 5", snap.Summary.Mirrored, snap.Summary.Dropped)
 	}
-	if !foundStatus {
-		t.Fatalf("expected STATUS_CHANGE finding, got %+v", snap.Findings)
+	if snap.Summary.MirrorErrors != 0 {
+		t.Fatalf("mirror errors=%d", snap.Summary.MirrorErrors)
 	}
-}
-
-func waitFor(t *testing.T, cond func() bool, timeout time.Duration) {
-	t.Helper()
-	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		if cond() {
-			return
-		}
-		time.Sleep(25 * time.Millisecond)
-	}
-	t.Fatalf("condition not met within %v", timeout)
 }

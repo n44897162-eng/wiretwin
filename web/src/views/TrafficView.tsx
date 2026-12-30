@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, EmptyState, ErrorPanel, JsonCode, MethodBadge, Skeleton, StatusBadge } from '../components';
-import { IconPause, IconPlay, IconStepBack, IconStepForward, IconTraffic } from '../icons';
-import type { BodyView, ExchangeDetail, ExchangeItem, FrameDetail } from '../types';
+import { IconDownload, IconPause, IconPlay, IconStepBack, IconStepForward, IconTraffic } from '../icons';
+import { apiDownload } from '../api';
+import type { BodyView, DiffFinding, ExchangeDetail, ExchangeItem, FrameDetail, LLMDetail } from '../types';
 import {
   asciiOf,
   byteKind,
@@ -27,6 +28,9 @@ interface Props {
   onRetryDetail: () => void;
   endpointFilter: string | null;
   onClearEndpointFilter: () => void;
+  findings?: DiffFinding[];
+  maskedFindings?: DiffFinding[];
+  notify?: (text: string, kind?: 'info' | 'error' | 'ok') => void;
 }
 
 type StreamMode = 'semantic' | 'raw' | 'hex';
@@ -50,7 +54,7 @@ function bodyBytes(body: BodyView | undefined): Uint8Array {
   return new TextEncoder().encode(body.text || '');
 }
 
-export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, detailLoading, detailError, onRetryDetail, endpointFilter, onClearEndpointFilter }: Props) {
+export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, detailLoading, detailError, onRetryDetail, endpointFilter, onClearEndpointFilter, findings = [], maskedFindings = [], notify }: Props) {
   const [brush, setBrush] = useState<{ x1: number; x2: number; fromMs: number; toMs: number } | null>(null);
   const [drag, setDrag] = useState<{ x: number; y: number; moved: boolean } | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -59,43 +63,95 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
   const [speed, setSpeed] = useState<Speed>(1);
   const [frameIdx, setFrameIdx] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const [wfProto, setWfProto] = useState('all');
+  const [wfStatus, setWfStatus] = useState('all');
+  const [wfMinDur, setWfMinDur] = useState('');
+  const [wfKeyword, setWfKeyword] = useState('');
+  const [wfOnlyRegress, setWfOnlyRegress] = useState(false);
+  const [wfOnlyNoise, setWfOnlyNoise] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [reproCausal, setReproCausal] = useState(true);
+  const [reproBusy, setReproBusy] = useState(false);
+  const [hideHeartbeat, setHideHeartbeat] = useState(true);
 
   const scoped = useMemo(() => {
     return endpointFilter ? exchanges.filter((e) => e.endpoint === endpointFilter || e.template === endpointFilter) : exchanges;
   }, [exchanges, endpointFilter]);
 
+  const activeRegIds = useMemo(() => new Set(findings.map((f) => f.exchange_id).filter((id) => id > 0)), [findings]);
+  const maskedIds = useMemo(() => new Set(maskedFindings.map((f) => f.exchange_id).filter((id) => id > 0)), [maskedFindings]);
+
+  const filtered = useMemo(() => {
+    const kw = wfKeyword.trim().toLowerCase();
+    const minDur = wfMinDur.trim() === '' ? null : Number(wfMinDur);
+    return scoped.filter((ex) => {
+      if (wfProto !== 'all') {
+        const p = (ex.graphql_op ? 'graphql' : ex.protocol).toLowerCase();
+        if (p !== wfProto) return false;
+      }
+      if (wfStatus !== 'all') {
+        if (wfStatus === 'error') {
+          if (!(ex.error || ex.status >= 400 || ex.status === 0)) return false;
+        } else if (wfStatus === '4xx5xx') {
+          if (!(ex.status >= 400 && ex.status < 600)) return false;
+        } else {
+          if (`${Math.floor(ex.status / 100)}xx` !== wfStatus) return false;
+        }
+      }
+      if (minDur !== null && Number.isFinite(minDur) && ex.duration_ms < minDur) return false;
+      if (kw) {
+        const hay = `${ex.method} ${ex.path} ${ex.template} ${ex.endpoint} ${ex.summary} ${ex.preview || ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      if (wfOnlyRegress || wfOnlyNoise) {
+        const inReg = activeRegIds.has(ex.id);
+        const inNoise = maskedIds.has(ex.id);
+        if (!((wfOnlyRegress && inReg) || (wfOnlyNoise && inNoise))) return false;
+      }
+      return true;
+    });
+  }, [scoped, wfProto, wfStatus, wfMinDur, wfKeyword, wfOnlyRegress, wfOnlyNoise, activeRegIds, maskedIds]);
+
   const range = useMemo(() => {
-    if (scoped.length === 0) return { min: 0, max: 1 };
+    const base = filtered.length > 0 ? filtered : scoped;
+    if (base.length === 0) return { min: 0, max: 1 };
     let min = Infinity;
     let max = -Infinity;
-    scoped.forEach((e) => {
+    base.forEach((e) => {
       const s = e.started_at_ns / 1e6;
       min = Math.min(min, s);
       max = Math.max(max, s + Math.max(e.duration_ms, 0.05));
     });
     return { min, max: max - min < 0.001 ? min + 1 : max };
-  }, [scoped]);
+  }, [filtered, scoped]);
 
   const rows = useMemo(() => {
-    if (!brush) return scoped;
-    return scoped.filter((e) => {
+    if (!brush) return filtered;
+    return filtered.filter((e) => {
       const s = e.started_at_ns / 1e6;
       return s >= brush.fromMs && s <= brush.toMs;
     });
-  }, [scoped, brush]);
+  }, [filtered, brush]);
 
-  const frames = detail?.frames || [];
-  const sse = useMemo(() => parseSSEStream(frames), [frames]);
+  const rawFrames = detail?.frames || [];
   const isWs = detail?.exchange.protocol === 'ws';
   const isGrpc = detail?.exchange.protocol === 'grpc';
+  const heartbeatCount = useMemo(() => rawFrames.filter((f) => !!(f.meta && typeof f.meta === 'object' && (f.meta as Record<string, unknown>).heartbeat)).length, [rawFrames]);
+  const frames = useMemo(() => {
+    if (isWs && hideHeartbeat && heartbeatCount > 0) {
+      return rawFrames.filter((f) => !(f.meta && typeof f.meta === 'object' && (f.meta as Record<string, unknown>).heartbeat));
+    }
+    return rawFrames;
+  }, [rawFrames, isWs, hideHeartbeat, heartbeatCount]);
+  const sse = useMemo(() => parseSSEStream(frames), [frames]);
   const hasFrames = frames.length > 0;
   const curFrame: FrameDetail | null = frames.length > 0 ? frames[Math.min(frameIdx, frames.length - 1)] : null;
 
   useEffect(() => {
-    const n = detail?.frames.length || 0;
+    const n = frames.length;
     setFrameIdx(n > 0 ? n - 1 : 0);
     setPlaying(false);
-  }, [selectedId, detail?.exchange.id, detail?.frames.length]);
+  }, [selectedId, detail?.exchange.id, frames.length, hideHeartbeat]);
 
   useEffect(() => {
     if (!playing || frames.length === 0) return;
@@ -188,6 +244,37 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
     setMode(next);
   };
 
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const exportRepro = async () => {
+    if (selectedIds.size === 0) return;
+    setReproBusy(true);
+    try {
+      await apiDownload('/api/export/repro', { ids: Array.from(selectedIds), with_causal: reproCausal }, 'wiretwin-repro.zip');
+      notify?.(`已导出最小复现包（${selectedIds.size} 个请求${reproCausal ? ' + 因果闭包' : ''}）`, 'ok');
+    } catch (err) {
+      notify?.('导出复现包失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+    } finally {
+      setReproBusy(false);
+    }
+  };
+
+  const resetWfFilters = () => {
+    setWfProto('all');
+    setWfStatus('all');
+    setWfMinDur('');
+    setWfKeyword('');
+    setWfOnlyRegress(false);
+    setWfOnlyNoise(false);
+  };
+
   const selectedItem = exchanges.find((e) => e.id === selectedId) || null;
   const selected = detail?.exchange || selectedItem;
   const selectedDurationMs = selectedItem?.duration_ms ?? (detail ? detail.exchange.duration_ns / 1e6 : 0);
@@ -214,6 +301,12 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
               区间 {(brush.fromMs - range.min).toFixed(2)} – {(brush.toMs - range.min).toFixed(2)} ms ✕
             </button>
           )}
+          <label className="inline-check small" title="导出时自动包含与所选请求相连的因果闭包">
+            <input type="checkbox" checked={reproCausal} onChange={(e) => setReproCausal(e.target.checked)} /> 含因果闭包
+          </label>
+          <button className="btn btn-sm btn-primary" disabled={selectedIds.size === 0 || reproBusy} onClick={() => { void exportRepro(); }}>
+            <IconDownload size={14} /> {reproBusy ? '导出中…' : `导出复现包 (${selectedIds.size})`}
+          </button>
         </div>
       </div>
 
@@ -222,7 +315,7 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
           <div>
             <h3>请求瀑布流</h3>
             <span className="panel-sub">
-              {rows.length} / {scoped.length} 个请求 · 总跨度 {fmtMs(totalSpan)} · 点击选择 / 拖拽框选时间区间
+              {rows.length} / {filtered.length} 个请求（共 {scoped.length}） · 总跨度 {fmtMs(totalSpan)} · 点击选择 / 拖拽框选时间区间
             </span>
           </div>
           <div className="wf-legend">
@@ -230,6 +323,31 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
             <span><i className="wf-seg seg-stream" /> 流式传输</span>
             <span><i className="wf-seg seg-http" /> 常规响应</span>
           </div>
+        </div>
+        <div className="wf-filters">
+          <select className="input input-sm" value={wfProto} onChange={(e) => setWfProto(e.target.value)} aria-label="协议筛选">
+            <option value="all">全部协议</option>
+            <option value="http">HTTP</option>
+            <option value="sse">SSE</option>
+            <option value="ws">WebSocket</option>
+            <option value="grpc">gRPC</option>
+            <option value="graphql">GraphQL</option>
+            <option value="mcp">MCP</option>
+          </select>
+          <select className="input input-sm" value={wfStatus} onChange={(e) => setWfStatus(e.target.value)} aria-label="状态码筛选">
+            <option value="all">全部状态</option>
+            <option value="2xx">2xx</option>
+            <option value="3xx">3xx</option>
+            <option value="4xx">4xx</option>
+            <option value="5xx">5xx</option>
+            <option value="4xx5xx">4xx–5xx</option>
+            <option value="error">错误 / 异常</option>
+          </select>
+          <input className="input input-sm wf-min-dur" type="number" min={0} placeholder="耗时 ≥ ms" value={wfMinDur} onChange={(e) => setWfMinDur(e.target.value)} aria-label="最小耗时毫秒" />
+          <input className="input input-sm wf-keyword" placeholder="正文关键词（预览/路径）" value={wfKeyword} onChange={(e) => setWfKeyword(e.target.value)} aria-label="正文关键词" />
+          <label className="inline-check small"><input type="checkbox" checked={wfOnlyRegress} onChange={(e) => setWfOnlyRegress(e.target.checked)} /> 仅回归 ({activeRegIds.size})</label>
+          <label className="inline-check small"><input type="checkbox" checked={wfOnlyNoise} onChange={(e) => setWfOnlyNoise(e.target.checked)} /> 噪声 ({maskedIds.size})</label>
+          <button className="btn btn-ghost btn-sm" onClick={resetWfFilters}>重置筛选</button>
         </div>
         {scoped.length === 0 ? (
           <EmptyState icon={<IconTraffic size={24} />} title="没有可展示的请求" description="调整左侧筛选条件或录制更多流量。" />
@@ -255,6 +373,15 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
                 return (
                   <div key={ex.id} className={`wf-row ${isSel ? 'selected' : ''}`} style={{ top: HEAD_H + i * ROW_H, height: ROW_H }}>
                     <div className="wf-label">
+                      <input
+                        type="checkbox"
+                        className="wf-check"
+                        checked={selectedIds.has(ex.id)}
+                        onChange={() => toggleSelect(ex.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        title="多选导出最小复现包"
+                        aria-label={`选择请求 #${ex.seq}`}
+                      />
                       <span className="wf-seq mono">{String(ex.seq).padStart(2, '0')}</span>
                       <MethodBadge method={ex.method} />
                       <span className="mono wf-path" title={`${ex.method} ${ex.path}`}>{ex.template || ex.path}</span>
@@ -312,10 +439,17 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
               )}
             </span>
           </div>
+          <div className="stream-head-tools">
+            {isWs && heartbeatCount > 0 && (
+              <label className="inline-check small heartbeat-toggle" title="折叠高频重复心跳帧（ping/pong 与重复小消息）">
+                <input type="checkbox" checked={hideHeartbeat} onChange={(e) => setHideHeartbeat(e.target.checked)} /> 折叠心跳 ({heartbeatCount})
+              </label>
+            )}
           <div className="stream-tabs">
             <button className={mode === 'semantic' ? 'active' : ''} onClick={() => switchMode('semantic')}>语义重组视图</button>
             <button className={mode === 'raw' ? 'active' : ''} onClick={() => switchMode('raw')}>原始帧视图</button>
             <button className={mode === 'hex' ? 'active' : ''} onClick={() => switchMode('hex')}>UTF-8 字节边界 Hex</button>
+          </div>
           </div>
         </div>
 
@@ -359,7 +493,9 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
             </div>
 
             {mode === 'semantic' && (
-              isGrpc ? (
+              detail.llm?.detected ? (
+                <LLMSemanticPanel llm={detail.llm} />
+              ) : isGrpc ? (
                 <GrpcPanel detail={detail} />
               ) : hasFrames ? (
                 isWs ? (
@@ -435,6 +571,7 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
                         <span className="mono muted">#{f.seq}</span>
                         <span className={`dir-badge dir-${f.direction}`}>{f.direction === 'c2s' ? 'C→S' : 'S→C'}</span>
                         <span className="mono frame-kind">{f.kind}</span>
+                        {!!(f.meta && typeof f.meta === 'object' && (f.meta as Record<string, unknown>).heartbeat) && <Badge tone="warn">heartbeat</Badge>}
                         <span className="mono muted">{fmtBytes(f.data_size)}</span>
                         <span className="mono muted">{fmtMs(f.offset_us / 1000)}</span>
                         <span className="mono frame-preview">{f.text ? f.text.replace(/\s+/g, ' ').slice(0, 52) : '⟨binary⟩'}</span>
@@ -481,6 +618,84 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
           <EmptyState title="暂无详情" description="选择一个请求以加载详情。" />
         )}
       </section>
+    </div>
+  );
+}
+
+function LLMSemanticPanel({ llm }: { llm: LLMDetail }) {
+  const u = llm.usage || { input_tokens: 0, output_tokens: 0, total_tokens: 0 };
+  const tools = llm.tool_calls || [];
+  const argsText = (tc: { arguments?: unknown; arguments_raw?: string }) => {
+    if (tc.arguments !== undefined) {
+      try { return JSON.stringify(tc.arguments, null, 2); } catch { /* fall through */ }
+    }
+    return tc.arguments_raw || '（空参数）';
+  };
+  return (
+    <div className="llm-panel">
+      <div className="llm-head">
+        <Badge tone="info">LLM 语义分轨</Badge>
+        <span className="mono llm-model">{llm.model || 'unknown-model'}</span>
+        <Badge tone="neutral">{llm.provider || 'unknown'}</Badge>
+        <Badge tone="info">{llm.protocol || 'protocol'}</Badge>
+        {llm.streaming ? <Badge tone="ok">streaming</Badge> : <Badge tone="neutral">non-stream</Badge>}
+        {llm.finish_reason && <Badge tone={llm.finish_reason === 'stop' || llm.finish_reason === 'end_turn' || llm.finish_reason === 'tool_calls' ? 'ok' : 'warn'}>finish: {llm.finish_reason}</Badge>}
+        {llm.error && <Badge tone="bad">{llm.error}</Badge>}
+      </div>
+      <div className="llm-metrics">
+        <div><span>TTFT</span><b>{llm.ttft_ms !== undefined ? fmtMs(llm.ttft_ms) : '—'}</b></div>
+        <div><span>TPOT</span><b>{llm.tpot_ms !== undefined ? `${llm.tpot_ms.toFixed(2)} ms/tok` : '—'}</b></div>
+        <div><span>总耗时</span><b>{llm.duration_ms !== undefined ? fmtMs(llm.duration_ms) : '—'}</b></div>
+        <div><span>输入 Token</span><b>{u.input_tokens ?? 0}</b></div>
+        <div><span>输出 Token</span><b>{u.output_tokens ?? llm.output_tokens ?? 0}</b></div>
+        <div><span>总 Token</span><b>{u.total_tokens ?? 0}</b></div>
+        {(!!u.cache_read_tokens || !!u.cache_write_tokens) && <div><span>缓存 Token</span><b>{(u.cache_read_tokens || 0) + (u.cache_write_tokens || 0)}</b></div>}
+        {!!u.reasoning_tokens && <div><span>推理 Token</span><b>{u.reasoning_tokens}</b></div>}
+        <div><span>SSE 事件</span><b>{llm.event_count ?? 0}</b></div>
+      </div>
+      <div className="llm-tracks">
+        <div className="llm-track">
+          <div className="semantic-head">
+            <span className="section-label">思考链（Reasoning / Thinking）</span>
+            <Badge tone={llm.thinking ? 'warn' : 'neutral'}>{llm.thinking ? `${llm.thinking.length} chars` : '无'}</Badge>
+          </div>
+          {llm.thinking ? (
+            <details className="llm-thinking">
+              <summary>展开 / 折叠思考链内容</summary>
+              <pre className="raw-pre mono">{llm.thinking}</pre>
+            </details>
+          ) : (
+            <div className="muted small">该响应未包含思考链字段（如 reasoning_content / thinking / reasoning）。</div>
+          )}
+          <div className="semantic-head llm-content-head">
+            <span className="section-label">正文内容</span>
+            <span className="muted small">{llm.content ? `${llm.content.length} chars` : '空'}</span>
+          </div>
+          {llm.content ? <pre className="llm-content mono">{llm.content}</pre> : <div className="muted small">（无正文文本，可能为纯 Tool Call 响应）</div>}
+        </div>
+        <div className="llm-track">
+          <div className="semantic-head">
+            <span className="section-label">Tool Calls</span>
+            <Badge tone={tools.length ? 'ok' : 'neutral'}>{tools.length}</Badge>
+          </div>
+          {tools.length === 0 ? (
+            <div className="muted small">本次响应没有工具调用。</div>
+          ) : (
+            <div className="tool-call-list">
+              {tools.map((tc, i) => (
+                <div className={`tool-call-card ${tc.arguments_valid ? '' : 'invalid'}`} key={`${tc.id || 'tc'}-${i}`}>
+                  <div className="tool-call-head">
+                    <span className="mono tool-call-name">{tc.name || '（未命名工具）'}</span>
+                    <Badge tone={tc.arguments_valid ? 'ok' : 'bad'}>{tc.arguments_valid ? 'args valid JSON' : 'args invalid / truncated'}</Badge>
+                    {tc.id && <span className="mono muted tiny">{tc.id}</span>}
+                  </div>
+                  <pre className="raw-pre mono tool-call-args">{argsText(tc)}</pre>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -588,9 +803,26 @@ function GrpcPanel({ detail }: { detail: ExchangeDetail }) {
           {respText ? <JsonCode text={respText} /> : <pre className="raw-pre mono muted">（无响应消息或解码失败）</pre>}
         </div>
       </div>
+      {(g.request_frames || []).length > 0 && (
+        <div className="grpc-frames">
+          <div className="section-label">请求帧（C→S · {g.request_frames?.length || 0}）</div>
+          <div className="grpc-frame-list">
+            {(g.request_frames || []).map((f) => (
+              <div key={`req-${f.index}`} className={`grpc-frame ${f.error ? 'error' : ''}`}>
+                <div className="grpc-frame-head">
+                  <span className="mono">C→S frame #{f.index + 1}</span>
+                  <span className="mono muted">{f.length} bytes</span>
+                  {f.error ? <Badge tone="bad">decode error</Badge> : <Badge tone="ok">decoded</Badge>}
+                </div>
+                {f.error ? <div className="form-error">{f.error}</div> : <JsonCode text={JSON.stringify(f.message, null, 2)} />}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {respFrames.length > 0 && (
         <div className="grpc-frames">
-          <div className="section-label">逐帧解码（length-prefixed Protobuf）</div>
+          <div className="section-label">响应帧（S→C · length-prefixed Protobuf）</div>
           <div className="grpc-frame-list">
             {respFrames.map((f) => (
               <div key={f.index} className={`grpc-frame ${f.error ? 'error' : ''}`}>
@@ -633,6 +865,7 @@ function WsBubbles({ frames, current, onPick }: { frames: FrameDetail[]; current
                 <span className="mono">#{f.seq}</span>
                 <span>{c2s ? 'Client → Server' : 'Server → Client'}</span>
                 <Badge tone={binary ? 'warn' : 'info'}>{f.kind}</Badge>
+                {!!(f.meta && typeof f.meta === 'object' && (f.meta as Record<string, unknown>).heartbeat) && <Badge tone="warn">心跳</Badge>}
                 <span className="mono">{fmtBytes(f.data_size)}</span>
                 <span className="mono muted">{(f.offset_us / 1000).toFixed(2)} ms</span>
                 {f.kind === 'close' && <Badge tone="bad">close {String(closeCode ?? '—')}</Badge>}

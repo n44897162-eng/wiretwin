@@ -1,0 +1,16 @@
+orders scenario (v1) OK: 15 exchanges
+  product#1 200
+  product#2 200
+  product#3 200
+  product#4 200
+  create ord_1001 201 price=129.5 zip=200000
+  get ord_1001 200
+  pay ord_1001 200 status=paid
+  create ord_1002 201 price=99 zip=200000
+  get ord_1002 200 zip=200000
+  cancel ord_1002 200 status=cancelled
+  pay-after-cancel ord_1002 409 status=order_cancelled
+  create ord_1003 201 price=99 zip=200000
+  create ord_1004 201 price=99 zip=200000
+  create ord_1005 201 price=129.5 zip=200000
+  list 200 items=5 total=5

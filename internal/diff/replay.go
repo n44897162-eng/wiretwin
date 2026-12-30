@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -455,6 +456,37 @@ type wsMessage struct {
 	Payload []byte
 }
 
+func wsFrameIsHeartbeat(f *model.Frame) bool {
+	if f == nil {
+		return false
+	}
+	if hb, _ := f.Meta["heartbeat"].(bool); hb {
+		return true
+	}
+	return f.Kind == model.FramePing || f.Kind == model.FramePong
+}
+
+func filterWSHeartbeats(msgs []wsMessage) []wsMessage {
+	type sig struct {
+		typ  int
+		data string
+	}
+	counts := map[sig]int{}
+	for _, m := range msgs {
+		if (m.Type == websocket.TextMessage || m.Type == websocket.BinaryMessage) && len(m.Payload) > 0 && len(m.Payload) <= 64 {
+			counts[sig{m.Type, string(m.Payload)}]++
+		}
+	}
+	out := make([]wsMessage, 0, len(msgs))
+	for _, m := range msgs {
+		if (m.Type == websocket.TextMessage || m.Type == websocket.BinaryMessage) && len(m.Payload) > 0 && len(m.Payload) <= 64 && counts[sig{m.Type, string(m.Payload)}] >= 3 {
+			continue
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
 func loadWSClientMessages(store *storage.Store, ex *model.Exchange) ([]wsMessage, int) {
 	frames, err := store.GetFrames(ex.ID)
 	if err != nil {
@@ -466,6 +498,9 @@ func loadWSClientMessages(store *storage.Store, ex *model.Exchange) ([]wsMessage
 	var curBuf []byte
 	inMsg := false
 	for _, f := range frames {
+		if wsFrameIsHeartbeat(&f) {
+			continue
+		}
 		if f.Direction == model.DirS2C && f.Kind != model.FrameClose {
 			expectedS2C++
 		}
@@ -729,6 +764,12 @@ func compareHTTP(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm
 		add(f)
 	}
 
+	if ex.Protocol == model.ProtoGRPC {
+		if frameFindings, handled := compareGRPCFrames(run, resA, resB, mA, mB, nm, opts, ctx, &comp); handled {
+			findings = append(findings, frameFindings...)
+			return comp, findings
+		}
+	}
 	// gRPC: decode length-prefixed protobuf messages into canonical JSON when a schema is available.
 	if ex.Protocol == model.ProtoGRPC && opts.ProtoSchema != nil {
 		ja, oka := decodeGRPCBody(opts.ProtoSchema, ex.Path, resA.Body)
@@ -758,6 +799,7 @@ func compareHTTP(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm
 		comp.ABody = map[string]any{"content": sr.ContentA, "done": sr.DoneA, "meta": sr.MetaA, "events": sr.EventCountA}
 		comp.BBody = map[string]any{"content": sr.ContentB, "done": sr.DoneB, "meta": sr.MetaB, "events": sr.EventCountB}
 		findings = append(findings, sr.Findings...)
+		findings = append(findings, compareLLM(ctx, resA, resB, nm, opts)...)
 		return comp, findings
 	}
 	valA, okA := DecodeJSONUseNumber(bytes.TrimSpace(resA.Body))
@@ -768,6 +810,7 @@ func compareHTTP(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm
 		comp.ABody = normA
 		comp.BBody = normB
 		findings = append(findings, CompareJSONValues(normA, normB, "$", nm, opts.Epsilon, ctx)...)
+		findings = append(findings, compareLLM(ctx, resA, resB, nm, opts)...)
 		return comp, findings
 	}
 	if !bytes.Equal(resA.Body, resB.Body) {
@@ -800,6 +843,106 @@ func compareHTTP(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm
 		comp.BText = comp.AText
 	}
 	return comp, findings
+}
+
+func splitGRPCFrames(body []byte) ([][]byte, bool) {
+	if len(body) == 0 {
+		return nil, true
+	}
+	var out [][]byte
+	rest := body
+	for len(rest) > 0 {
+		if len(rest) < 5 {
+			return out, false
+		}
+		n := int(binary.BigEndian.Uint32(rest[1:5]))
+		if n < 0 || n > 64*1024*1024 || 5+n > len(rest) {
+			return out, false
+		}
+		out = append(out, append([]byte(nil), rest[:5+n]...))
+		rest = rest[5+n:]
+	}
+	return out, true
+}
+
+func compareGRPCFrames(run *httpRun, resA, resB httpSideResult, mA, mB *sideMapper, nm *infer.NoiseModel, opts Options, ctx findingContext, comp *Comparison) ([]Finding, bool) {
+	fa, okA := splitGRPCFrames(resA.Body)
+	fb, okB := splitGRPCFrames(resB.Body)
+	if len(fa) == 0 && len(fb) == 0 {
+		return nil, false
+	}
+	// Preserve the existing unary JSON diff paths ($.field) when a schema is present.
+	if opts.ProtoSchema != nil && okA && okB && len(fa) <= 1 && len(fb) <= 1 {
+		return nil, false
+	}
+	var findings []Finding
+	frameVals := func(frames [][]byte, mapper *sideMapper) []any {
+		vals := make([]any, 0, len(frames))
+		for _, f := range frames {
+			if opts.ProtoSchema != nil {
+				if jb, ok := decodeGRPCBody(opts.ProtoSchema, run.ex.Path, f); ok {
+					if v, vok := DecodeJSONUseNumber(bytes.TrimSpace(jb)); vok {
+						if mapper != nil {
+							v = mapper.normalizeJSON(v)
+						}
+						vals = append(vals, v)
+						continue
+					}
+				}
+			}
+			vals = append(vals, payloadSummary(f))
+		}
+		return vals
+	}
+	c2sCount := 0
+	if run != nil && len(run.reqBody) > 0 {
+		if cf, ok := splitGRPCFrames(run.reqBody); ok {
+			c2sCount = len(cf)
+		}
+	}
+	comp.HasStream = true
+	comp.ABody = map[string]any{"direction": "s2c", "frame_count": len(fa), "c2s_frame_count": c2sCount, "frames": frameVals(fa, mA)}
+	comp.BBody = map[string]any{"direction": "s2c", "frame_count": len(fb), "c2s_frame_count": c2sCount, "frames": frameVals(fb, mB)}
+	if len(fa) != len(fb) {
+		findings = append(findings, makeFindingFor(ctx, CatSchemaBreak, "$.grpc.frames",
+			fmt.Sprintf("gRPC response frame count changed: %d → %d", len(fa), len(fb)), len(fa), len(fb), true))
+	}
+	minN := len(fa)
+	if len(fb) < minN {
+		minN = len(fb)
+	}
+	for i := 0; i < minN; i++ {
+		path := fmt.Sprintf("$.grpc.frames[%d]", i)
+		var va, vb any
+		jsonA, jsonB := false, false
+		if opts.ProtoSchema != nil {
+			if jb, ok := decodeGRPCBody(opts.ProtoSchema, run.ex.Path, fa[i]); ok {
+				if v, vok := DecodeJSONUseNumber(bytes.TrimSpace(jb)); vok {
+					if mA != nil {
+						v = mA.normalizeJSON(v)
+					}
+					va, jsonA = v, true
+				}
+			}
+			if jb, ok := decodeGRPCBody(opts.ProtoSchema, run.ex.Path, fb[i]); ok {
+				if v, vok := DecodeJSONUseNumber(bytes.TrimSpace(jb)); vok {
+					if mB != nil {
+						v = mB.normalizeJSON(v)
+					}
+					vb, jsonB = v, true
+				}
+			}
+		}
+		if jsonA && jsonB {
+			findings = append(findings, CompareJSONValues(va, vb, path, nm, opts.Epsilon, ctx)...)
+			continue
+		}
+		if !bytes.Equal(fa[i], fb[i]) {
+			msg := fmt.Sprintf("gRPC response frame %d differs (A %d bytes, B %d bytes)", i, len(fa[i]), len(fb[i]))
+			findings = append(findings, makeFindingFor(ctx, CatBinary, path, msg, payloadSummary(fa[i]), payloadSummary(fb[i]), true))
+		}
+	}
+	return findings, true
 }
 
 func decodeGRPCBody(schema *grpcproto.Schema, methodPath string, body []byte) ([]byte, bool) {
@@ -904,6 +1047,8 @@ func wsMessageSummary(m wsMessage) map[string]any {
 func compareWS(run *wsRun, nm *infer.NoiseModel, opts Options) (Comparison, []Finding) {
 	ex := run.ex
 	a, b := run.aRes, run.bRes
+	a.Messages = filterWSHeartbeats(a.Messages)
+	b.Messages = filterWSHeartbeats(b.Messages)
 	comp := Comparison{
 		ExchangeSeq: ex.Seq, ExchangeID: ex.ID, Method: ex.Method, Path: ex.Path, Template: run.tmpl,
 		Protocol: model.ProtoWS, RequestPreview: truncatePreview(ex.RequestPreview), AStatus: 101, BStatus: 101,
@@ -1283,6 +1428,7 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 		}
 		comparisons = append(comparisons, comp)
 		allFindings = append(allFindings, fs...)
+		allFindings = append(allFindings, compareLLMTokensP95(run, opts)...)
 	}
 	for _, run := range wsRuns {
 		comp, fs := compareWS(run, &nm, opts)
@@ -1297,7 +1443,7 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 	res := &Result{
 		GeneratedAt: time.Now().UTC().Format(time.RFC3339), SessionID: sess.ID, SessionName: sess.Name,
 		TargetA: opts.TargetA, TargetB: opts.TargetB, Rounds: opts.Rounds,
-		LatencyThresholdMs: opts.LatencyThresholdMs, TTFTThresholdMs: opts.TTFTThresholdMs, Epsilon: opts.Epsilon,
+		LatencyThresholdMs: opts.LatencyThresholdMs, TTFTThresholdMs: opts.TTFTThresholdMs, TokenThresholdPct: opts.TokenThresholdPct, Epsilon: opts.Epsilon,
 		Comparisons: comparisons, AllFindings: allFindings, Latency: latStats,
 		NoiseFields: baseNoise.Fields, NoiseHeaders: baseNoise.Headers, Rules: opts.Rules,
 		SafeOnly: opts.SafeOnly, SkippedUnsafe: skippedUnsafe,

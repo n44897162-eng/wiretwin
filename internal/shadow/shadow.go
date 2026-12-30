@@ -41,6 +41,9 @@ type Config struct {
 	ExtraHeaders   model.Headers
 	Workers        int
 	QueueSize      int
+	MaxInflight    int
+	MaxQueue       int
+	DropPolicy     string
 	ReportPath     string
 	JSONPath       string
 	FailOnDiff     bool
@@ -87,44 +90,47 @@ type Record struct {
 }
 
 type EndpointStat struct {
-	Method       string  `json:"method"`
-	Template     string  `json:"template"`
-	Mirrored     int     `json:"mirrored"`
-	Mismatches   int     `json:"mismatches"`
-	Errors       int     `json:"errors"`
-	AvgLatencyA  float64 `json:"avg_latency_a_ms"`
-	AvgLatencyB  float64 `json:"avg_latency_b_ms"`
-	AvgDeltaMs   float64 `json:"avg_delta_ms"`
-	LastStatusA  int     `json:"last_status_a"`
-	LastStatusB  int     `json:"last_status_b"`
+	Method      string  `json:"method"`
+	Template    string  `json:"template"`
+	Mirrored    int     `json:"mirrored"`
+	Mismatches  int     `json:"mismatches"`
+	Errors      int     `json:"errors"`
+	AvgLatencyA float64 `json:"avg_latency_a_ms"`
+	AvgLatencyB float64 `json:"avg_latency_b_ms"`
+	AvgDeltaMs  float64 `json:"avg_delta_ms"`
+	LastStatusA int     `json:"last_status_a"`
+	LastStatusB int     `json:"last_status_b"`
 }
 
 type Summary struct {
-	RequestsForwarded int `json:"requests_forwarded"`
-	Mirrored          int `json:"mirrored"`
-	Compared          int `json:"compared"`
-	SkippedUnsafe     int `json:"skipped_unsafe"`
-	SkippedSampled    int `json:"skipped_sampled"`
-	Dropped           int `json:"dropped"`
-	MirrorErrors      int `json:"mirror_errors"`
-	Mismatches        int `json:"mismatches"`
-	ActiveFindings    int `json:"active_findings"`
-	NoiseMasked       int `json:"noise_masked"`
-	BreakingFindings  int `json:"breaking_findings"`
+	RequestsForwarded int  `json:"requests_forwarded"`
+	Mirrored          int  `json:"mirrored"`
+	Compared          int  `json:"compared"`
+	SkippedUnsafe     int  `json:"skipped_unsafe"`
+	SkippedSampled    int  `json:"skipped_sampled"`
+	Dropped           int  `json:"dropped"`
+	MirrorErrors      int  `json:"mirror_errors"`
+	Mismatches        int  `json:"mismatches"`
+	ActiveFindings    int  `json:"active_findings"`
+	NoiseMasked       int  `json:"noise_masked"`
+	BreakingFindings  int  `json:"breaking_findings"`
 	MirrorWrites      bool `json:"mirror_writes"`
 }
 
 type Snapshot struct {
-	GeneratedAt string            `json:"generated_at"`
-	StartedAt   string            `json:"started_at"`
-	PrimaryURL  string            `json:"primary_url"`
-	CandidateURL string           `json:"candidate_url"`
-	Summary     Summary           `json:"summary"`
-	Endpoints   []EndpointStat    `json:"endpoints"`
-	Findings    []Finding         `json:"findings"`
-	Recent      []Record          `json:"recent"`
-	NoiseFields []model.NoiseField `json:"noise_fields"`
-	Rules       []model.NoiseRule `json:"rules"`
+	GeneratedAt  string             `json:"generated_at"`
+	StartedAt    string             `json:"started_at"`
+	PrimaryURL   string             `json:"primary_url"`
+	CandidateURL string             `json:"candidate_url"`
+	Summary      Summary            `json:"summary"`
+	Endpoints    []EndpointStat     `json:"endpoints"`
+	Findings     []Finding          `json:"findings"`
+	Recent       []Record           `json:"recent"`
+	NoiseFields  []model.NoiseField `json:"noise_fields"`
+	Rules        []model.NoiseRule  `json:"rules"`
+	MaxInflight  int                `json:"max_inflight"`
+	MaxQueue     int                `json:"max_queue"`
+	DropPolicy   string             `json:"drop_policy"`
 }
 
 type sampleResp struct {
@@ -138,14 +144,14 @@ type sampleResp struct {
 }
 
 type mirrorJob struct {
-	id          int64
-	method      string
-	path        string
-	query       string
-	template    string
-	headers     http.Header
-	body        []byte
-	primary     primaryResult
+	id       int64
+	method   string
+	path     string
+	query    string
+	template string
+	headers  http.Header
+	body     []byte
+	primary  primaryResult
 }
 
 type primaryResult struct {
@@ -160,31 +166,32 @@ type primaryResult struct {
 }
 
 type Proxy struct {
-	cfg         Config
-	primaryURL  *url.URL
+	cfg          Config
+	primaryURL   *url.URL
 	candidateURL *url.URL
-	clientA     *http.Client
-	clientB     *http.Client
-	jobs        chan mirrorJob
-	wg          sync.WaitGroup
-	closeOnce   sync.Once
-	closed      atomic.Bool
-	reqCount    atomic.Int64
-	mirrorSeq   atomic.Int64
+	clientA      *http.Client
+	clientB      *http.Client
+	jobs         chan mirrorJob
+	wg           sync.WaitGroup
+	sendMu       sync.RWMutex
+	closeOnce    sync.Once
+	closed       atomic.Bool
+	reqCount     atomic.Int64
+	mirrorSeq    atomic.Int64
 
-	mu            sync.RWMutex
-	startedAt     time.Time
-	summary       Summary
-	endpoints     map[string]*EndpointStat
-	latencyA      map[string][]float64
-	latencyB      map[string][]float64
-	findings      []Finding
-	records       []Record
-	noise         *infer.NoiseModel
-	noiseFields   []model.NoiseField
-	samples       []sampleResp
-	findingSeq    int64
-	lastNoiseAt   int
+	mu          sync.RWMutex
+	startedAt   time.Time
+	summary     Summary
+	endpoints   map[string]*EndpointStat
+	latencyA    map[string][]float64
+	latencyB    map[string][]float64
+	findings    []Finding
+	records     []Record
+	noise       *infer.NoiseModel
+	noiseFields []model.NoiseField
+	samples     []sampleResp
+	findingSeq  int64
+	lastNoiseAt int
 }
 
 func normalizeConfig(cfg Config) (Config, error) {
@@ -219,8 +226,24 @@ func normalizeConfig(cfg Config) (Config, error) {
 	if cfg.Workers <= 0 {
 		cfg.Workers = 4
 	}
+	if cfg.MaxInflight <= 0 {
+		cfg.MaxInflight = cfg.Workers
+	}
+	if cfg.MaxInflight > 512 {
+		cfg.MaxInflight = 512
+	}
+	if cfg.MaxQueue > 0 {
+		cfg.QueueSize = cfg.MaxQueue
+	}
 	if cfg.QueueSize <= 0 {
 		cfg.QueueSize = 512
+	}
+	cfg.DropPolicy = strings.ToLower(strings.TrimSpace(cfg.DropPolicy))
+	if cfg.DropPolicy == "" {
+		cfg.DropPolicy = "newest"
+	}
+	if cfg.DropPolicy != "newest" && cfg.DropPolicy != "oldest" {
+		return cfg, fmt.Errorf("invalid drop policy %q (want newest or oldest)", cfg.DropPolicy)
 	}
 	if cfg.LatencyWindow <= 0 {
 		cfg.LatencyWindow = 200
@@ -259,7 +282,7 @@ func New(cfg Config) (*Proxy, error) {
 		nm := infer.NoiseModel{Rules: rules}
 		p.noise = &nm
 	}
-	for i := 0; i < cfg.Workers; i++ {
+	for i := 0; i < cfg.MaxInflight; i++ {
 		p.wg.Add(1)
 		go p.worker()
 	}
@@ -268,8 +291,10 @@ func New(cfg Config) (*Proxy, error) {
 
 func (p *Proxy) Close() {
 	p.closeOnce.Do(func() {
+		p.sendMu.Lock()
 		p.closed.Store(true)
 		close(p.jobs)
+		p.sendMu.Unlock()
 		p.wg.Wait()
 	})
 }
@@ -490,16 +515,37 @@ func (p *Proxy) forward(w http.ResponseWriter, r *http.Request) {
 		id: p.mirrorSeq.Add(1), method: r.Method, path: r.URL.Path, query: r.URL.RawQuery,
 		template: templateForPath(r.URL.Path), headers: cloneHeader(r.Header), body: append([]byte(nil), body...), primary: primary,
 	}
+	p.enqueueMirror(job)
+}
+
+func (p *Proxy) enqueueMirror(job mirrorJob) {
+	p.sendMu.RLock()
+	defer p.sendMu.RUnlock()
+	if p.closed.Load() {
+		return
+	}
 	select {
 	case p.jobs <- job:
-		p.mu.Lock()
-		p.summary.Mirrored++
-		p.mu.Unlock()
+		return
 	default:
-		p.mu.Lock()
-		p.summary.Dropped++
-		p.mu.Unlock()
 	}
+	if p.cfg.DropPolicy == "oldest" {
+		select {
+		case <-p.jobs:
+			p.mu.Lock()
+			p.summary.Dropped++
+			p.mu.Unlock()
+		default:
+		}
+		select {
+		case p.jobs <- job:
+			return
+		default:
+		}
+	}
+	p.mu.Lock()
+	p.summary.Dropped++
+	p.mu.Unlock()
 }
 
 func (p *Proxy) shouldMirror(method string) bool {
@@ -584,6 +630,9 @@ func (p *Proxy) recordSkipped(r *http.Request, primary primaryResult, reason str
 func (p *Proxy) worker() {
 	defer p.wg.Done()
 	for job := range p.jobs {
+		p.mu.Lock()
+		p.summary.Mirrored++
+		p.mu.Unlock()
 		p.process(job)
 	}
 }
@@ -907,7 +956,8 @@ func (p *Proxy) Snapshot() Snapshot {
 		GeneratedAt: time.Now().UTC().Format(time.RFC3339), StartedAt: p.startedAt.UTC().Format(time.RFC3339),
 		PrimaryURL: p.cfg.PrimaryURL, CandidateURL: p.cfg.CandidateURL,
 		Summary: p.summary, NoiseFields: append([]model.NoiseField(nil), p.noiseFields...),
-		Rules: append([]model.NoiseRule(nil), p.cfg.Rules...),
+		Rules:       append([]model.NoiseRule(nil), p.cfg.Rules...),
+		MaxInflight: p.cfg.MaxInflight, MaxQueue: p.cfg.QueueSize, DropPolicy: p.cfg.DropPolicy,
 	}
 	epKeys := make([]string, 0, len(p.endpoints))
 	for k := range p.endpoints {
@@ -962,7 +1012,7 @@ func RenderReport(snap Snapshot) string {
 	fmt.Fprintf(&b, "- Generated: %s\n- Started: %s\n- Primary: `%s`\n- Candidate: `%s`\n\n", snap.GeneratedAt, snap.StartedAt, snap.PrimaryURL, snap.CandidateURL)
 	b.WriteString("## Summary\n\n| Metric | Value |\n| :--- | ---: |\n")
 	fmt.Fprintf(&b, "| Requests forwarded | %d |\n| Mirrored | %d |\n| Compared | %d |\n", snap.Summary.RequestsForwarded, snap.Summary.Mirrored, snap.Summary.Compared)
-	fmt.Fprintf(&b, "| Skipped unsafe methods | %d |\n| Skipped by sampling | %d |\n| Queue dropped | %d |\n| Mirror errors | %d |\n", snap.Summary.SkippedUnsafe, snap.Summary.SkippedSampled, snap.Summary.Dropped, snap.Summary.MirrorErrors)
+	fmt.Fprintf(&b, "| Skipped unsafe methods | %d |\n| Skipped by sampling | %d |\n| Queue dropped | %d |\n| Mirror errors | %d |\n| Drop policy | %s |\n", snap.Summary.SkippedUnsafe, snap.Summary.SkippedSampled, snap.Summary.Dropped, snap.Summary.MirrorErrors, snap.DropPolicy)
 	fmt.Fprintf(&b, "| Active findings | **%d** |\n| Breaking findings | %d |\n| Noise-masked differences | %d |\n| Mirror writes enabled | %v |\n\n", snap.Summary.ActiveFindings, snap.Summary.BreakingFindings, snap.Summary.NoiseMasked, snap.Summary.MirrorWrites)
 	if len(snap.Endpoints) > 0 {
 		b.WriteString("## Endpoints\n\n| Method | Template | Mirrored | Mismatches | Errors | Avg A (ms) | Avg B (ms) | Avg Δ (ms) |\n| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |\n")

@@ -5,9 +5,9 @@
       "properties": {
         "exit_code": 1,
         "health_score": 0,
-        "noise_masked": 12,
+        "noise_masked": 10,
         "regressions": 14,
-        "session_id": "sess_ecfdc684dd79fd5e"
+        "session_id": "sess_66606b17453c5688"
       },
       "results": [
         {
@@ -20,7 +20,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -44,7 +44,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -116,7 +116,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -140,7 +140,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -164,7 +164,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -188,7 +188,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -212,7 +212,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/CreateApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/CreateApproval"
                 }
               }
             }
@@ -236,7 +236,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/CreateApproval"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/CreateApproval"
                 }
               }
             }
@@ -254,13 +254,13 @@
           "ruleId": "VALUE_CHANGE",
           "level": "error",
           "message": {
-            "text": "[VALUE CHANGE] $[0].amount: numeric value changed: 12.5 → 13.5"
+            "text": "[VALUE CHANGE] $.grpc.frames[0].amount: numeric value changed: 12.5 → 13.5"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -271,20 +271,20 @@
             "breaking": true,
             "exchange_seq": 6,
             "latency": false,
-            "path": "$[0].amount"
+            "path": "$.grpc.frames[0].amount"
           }
         },
         {
           "ruleId": "VALUE_CHANGE",
           "level": "error",
           "message": {
-            "text": "[VALUE CHANGE] $[0].decision: value changed: PENDING → APPROVED"
+            "text": "[VALUE CHANGE] $.grpc.frames[0].decision: value changed: PENDING → APPROVED"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -295,20 +295,20 @@
             "breaking": true,
             "exchange_seq": 6,
             "latency": false,
-            "path": "$[0].decision"
+            "path": "$.grpc.frames[0].decision"
           }
         },
         {
           "ruleId": "VALUE_CHANGE",
           "level": "error",
           "message": {
-            "text": "[VALUE CHANGE] $[1].amount: numeric value changed: 12.5 → 13.5"
+            "text": "[VALUE CHANGE] $.grpc.frames[1].amount: numeric value changed: 12.5 → 13.5"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -319,20 +319,20 @@
             "breaking": true,
             "exchange_seq": 6,
             "latency": false,
-            "path": "$[1].amount"
+            "path": "$.grpc.frames[1].amount"
           }
         },
         {
           "ruleId": "VALUE_CHANGE",
           "level": "error",
           "message": {
-            "text": "[VALUE CHANGE] $[1].decision: value changed: APPROVED → REJECTED"
+            "text": "[VALUE CHANGE] $.grpc.frames[1].decision: value changed: APPROVED → REJECTED"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_ecfdc684dd79fd5e/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -343,7 +343,7 @@
             "breaking": true,
             "exchange_seq": 6,
             "latency": false,
-            "path": "$[1].decision"
+            "path": "$.grpc.frames[1].decision"
           }
         }
       ],
@@ -448,6 +448,27 @@
               "name": "Transport Error",
               "shortDescription": {
                 "text": "WireTwin [TRANSPORT ERROR] semantic regression"
+              }
+            },
+            {
+              "id": "TOOL_CALL_SCHEMA_DRIFT",
+              "name": "Tool Call Schema Drift",
+              "shortDescription": {
+                "text": "WireTwin [TOOL CALL DRIFT] semantic regression"
+              }
+            },
+            {
+              "id": "FINISH_REASON_CHANGE",
+              "name": "Finish Reason Change",
+              "shortDescription": {
+                "text": "WireTwin [FINISH REASON] semantic regression"
+              }
+            },
+            {
+              "id": "TOKEN_INFLATION",
+              "name": "Token Inflation",
+              "shortDescription": {
+                "text": "WireTwin [TOKEN INFLATION] semantic regression"
               }
             }
           ],

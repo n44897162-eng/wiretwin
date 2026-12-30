@@ -126,6 +126,14 @@ func LoadMocks(path string) ([]model.MockRule, error) {
 	return ParseMocks(b)
 }
 
+func MocksYAML(mocks []model.MockRule) ([]byte, error) {
+	normalized, err := NormalizeMocks(mocks)
+	if err != nil {
+		return nil, err
+	}
+	return yaml.Marshal(mockFile{Mocks: normalized})
+}
+
 func SaveMocks(path string, mocks []model.MockRule) error {
 	if strings.TrimSpace(path) == "" {
 		return errors.New("mock file path is empty")

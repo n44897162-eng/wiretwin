@@ -1,10 +1,10 @@
 # WireTwin Semantic Regression Report
 
-- **Session**: `grpc` (sess_ecfdc684dd79fd5e)
+- **Session**: `grpc` (sess_66606b17453c5688)
 - **Target A (baseline)**: `http://127.0.0.1:19128`
 - **Target B (candidate)**: `http://127.0.0.1:19129`
 - **Rounds**: 3 · **Latency threshold**: 20.0 ms · **TTFT threshold**: 20.0 ms · **p < 0.05**
-- **Generated**: 2026-12-30T11:27:53Z
+- **Generated**: 2026-12-30T12:55:41Z
 
 ## Regression Summary
 
@@ -19,7 +19,10 @@
 | Status changes | 0 |
 | Latency regressions | 0 |
 | TTFT regressions | 0 |
-| Noise-classified differences masked | 12 |
+| Tool call schema drifts | 0 |
+| Finish reason changes | 0 |
+| Token inflations | 0 |
+| Noise-classified differences masked | 10 |
 | CI exit code | `1` |
 
 ## Active Regressions
@@ -36,33 +39,31 @@
 | `[VALUE CHANGE]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.decision` | `"PENDING"` | `"APPROVED"` | value changed: PENDING → APPROVED |
 | `[VALUE CHANGE]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.amount` | `12.5` | `13.5` | numeric value changed: 12.5 → 13.5 |
 | `[VALUE CHANGE]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.decision` | `"PENDING"` | `"APPROVED"` | value changed: PENDING → APPROVED |
-| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[0].amount` | `12.5` | `13.5` | numeric value changed: 12.5 → 13.5 |
-| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[0].decision` | `"PENDING"` | `"APPROVED"` | value changed: PENDING → APPROVED |
-| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[1].amount` | `12.5` | `13.5` | numeric value changed: 12.5 → 13.5 |
-| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[1].decision` | `"APPROVED"` | `"REJECTED"` | value changed: APPROVED → REJECTED |
+| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[0].amount` | `12.5` | `13.5` | numeric value changed: 12.5 → 13.5 |
+| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[0].decision` | `"PENDING"` | `"APPROVED"` | value changed: PENDING → APPROVED |
+| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[1].amount` | `12.5` | `13.5` | numeric value changed: 12.5 → 13.5 |
+| `[VALUE CHANGE]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[1].decision` | `"APPROVED"` | `"REJECTED"` | value changed: APPROVED → REJECTED |
 
 ## Noise-Masked Differences (Not Regressions)
 
 | Badge | Exchange | Field / Scope | A | B |
 | :--- | :--- | :--- | :--- | :--- |
-| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"33bda48e-081c-4896-9a03-b3183a21f3a8"` | `"8db71ba2-840a-4390-95b0-3ec5fcfe3079"` |
-| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T11:27:53.529354Z"` | `"2026-12-30T11:27:53.5299129Z"` |
-| `[NOISE MASKED]` | #2 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"fb8053d3-d4c7-4dc3-9343-35ee349db3bb"` | `"29bae22a-96be-45c1-aef9-eb5df5458c1f"` |
-| `[NOISE MASKED]` | #2 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T11:27:53.5299129Z"` | `"2026-12-30T11:27:53.5304272Z"` |
-| `[NOISE MASKED]` | #3 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"bd3a7d22-cc60-4f00-870b-88328f148c78"` | `"43d345aa-aa99-4522-8f8e-6dd75cc3b986"` |
-| `[NOISE MASKED]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"d9072cbf-1158-41eb-82f9-e8a915f19eae"` | `"83ef2692-1397-4596-9524-c2852a79b7a1"` |
-| `[NOISE MASKED]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T11:27:53.5304272Z"` | `"2026-12-30T11:27:53.5309408Z"` |
-| `[NOISE MASKED]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.trace_id` | `"798d905c-9cfa-4559-9b79-058e7c5c87f4"` | `"27c6909e-679b-48b4-8760-b7f64df6ec91"` |
-| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[0].trace_id` | `"5fb0f69f-6817-4171-ade1-59a93c923f0c"` | `"fe3f9a7e-b2d4-48c4-a5de-2c3162c7b84b"` |
-| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[0].updated_at` | `"2026-12-30T11:27:53.5309408Z"` | `"2026-12-30T11:27:53.5314523Z"` |
-| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[1].trace_id` | `"556023f1-71de-4211-9de0-805c686310bd"` | `"c17892af-9ab3-48ea-b382-f137e63a83be"` |
-| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$[1].updated_at` | `"2026-12-30T11:27:53.5309408Z"` | `"2026-12-30T11:27:53.5314523Z"` |
+| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"734f0b52-7ee1-46ad-87c2-5db38353ff77"` | `"f49ea534-a61b-4e0f-b786-ccf813804940"` |
+| `[NOISE MASKED]` | #1 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T12:55:41.7116012Z"` | `"2026-12-30T12:55:41.7121264Z"` |
+| `[NOISE MASKED]` | #2 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"1e60710d-90f9-469d-b64c-304122cb41cc"` | `"61470ac5-c2b9-448a-8853-40bdca76b4b3"` |
+| `[NOISE MASKED]` | #3 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"3aa499a8-52a2-4765-b405-01764dd63a23"` | `"a394550e-b2e3-40d8-8288-60b8e221e7c2"` |
+| `[NOISE MASKED]` | #3 `POST /approval.ApprovalService/GetApproval` | `$.updated_at` | `"2026-12-30T12:55:41.7126456Z"` | `"2026-12-30T12:55:41.7131839Z"` |
+| `[NOISE MASKED]` | #4 `POST /approval.ApprovalService/GetApproval` | `$.trace_id` | `"556d0450-dd63-413c-bf51-6b4ae09f8aae"` | `"a91ed53b-4f03-4c2a-a94c-472afa9a7992"` |
+| `[NOISE MASKED]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.trace_id` | `"d32ca31d-f14a-484f-b5db-9c5dd1909ff3"` | `"20537058-e846-4858-80ee-3452786ee421"` |
+| `[NOISE MASKED]` | #5 `POST /approval.ApprovalService/CreateApproval` | `$.updated_at` | `"2026-12-30T12:55:41.7131839Z"` | `"2026-12-30T12:55:41.713697Z"` |
+| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[0].trace_id` | `"8cdc48c9-dd1e-4433-832c-6fcf0804420c"` | `"460f5600-5110-4996-b400-12eb266149d1"` |
+| `[NOISE MASKED]` | #6 `POST /approval.ApprovalService/WatchApprovals` | `$.grpc.frames[1].trace_id` | `"3fdac25b-13d8-4c52-bc11-22150c29fd25"` | `"e01a545e-d213-43bb-9e0c-d40c07764c7c"` |
 
 ## Latency Significance (Mann-Whitney U)
 
 | Kind | Scope | Endpoint | nA/nB | P50 A→B (ms) | P95 A→B (ms) | ΔP95 | U | p-value | Significant |
 | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| latency | template | `POST /approval.ApprovalService/GetApproval` | 12/12 | 0.00 → 0.00 | 1.70 → 0.54 | -1.16 | 61.5 | 0.49150 | no |
+| latency | template | `POST /approval.ApprovalService/GetApproval` | 12/12 | 0.00 → 0.26 | 1.61 → 0.80 | -0.82 | 45.0 | 0.05682 | no |
 
 ## Classified Noise Fields
 

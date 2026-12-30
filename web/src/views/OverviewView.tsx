@@ -1,6 +1,8 @@
+import { useCallback, useEffect, useState } from 'react';
+import { apiGet } from '../api';
 import { Badge, Donut, EmptyState, ErrorPanel, Sparkline, ViewSkeleton } from '../components';
 import { IconActivity, IconChaos, IconCheck, IconDiff, IconExport, IconGraph, IconPause, IconPlay, IconRefresh, IconTraffic } from '../icons';
-import type { DiffFinding, Overview, ReplayInfo, SessionInfo, ViewKey } from '../types';
+import type { DiffFinding, Overview, ReplayInfo, SessionInfo, TrendsPayload, ViewKey } from '../types';
 import { badgeTone, fmtMs, fmtNumber, shortId } from '../util';
 
 interface Props {
@@ -22,6 +24,21 @@ interface Props {
 
 export function OverviewView(props: Props) {
   const { overview, sessionInfo, replay, loading, error, busy, onRetry, onNavigate, onSelectFinding, onExport, onReplayStart, onReplayStop, onRunDiff, onRefresh } = props;
+  const [trends, setTrends] = useState<TrendsPayload | null>(null);
+  const [trendsErr, setTrendsErr] = useState<string | null>(null);
+  const [trendNonce, setTrendNonce] = useState(0);
+  const loadTrends = useCallback(async () => {
+    try {
+      const t = await apiGet<TrendsPayload>('/api/trends');
+      setTrends(t);
+      setTrendsErr(null);
+    } catch (err) {
+      setTrendsErr(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+  useEffect(() => {
+    void loadTrends();
+  }, [loadTrends, overview?.session.id, overview?.kpis.health_score, trendNonce]);
   if (loading && !overview) return <ViewSkeleton />;
   if (error && !overview) return <ErrorPanel message={error} onRetry={onRetry} />;
   if (!overview) return <EmptyState title="暂无会话数据" description="使用 wiretwin record 录制或导入 HAR 后打开会话。" />;
@@ -297,6 +314,71 @@ export function OverviewView(props: Props) {
             <div><span>差分状态</span><span>{sessionInfo?.diff_status || 'idle'}</span></div>
             <div><span>差分目标</span><span className="mono ellipsis" title={`${sessionInfo?.targets.a || '—'} → ${sessionInfo?.targets.b || '—'}`}>{sessionInfo?.targets.a || '—'} → {sessionInfo?.targets.b || '—'}</span></div>
           </div>
+        </div>
+
+        <div className="panel span-12 trend-panel">
+          <div className="panel-head">
+            <div>
+              <h3>基线趋势（SQLite 历史）</h3>
+              <span className="panel-sub">
+                {trends?.enabled
+                  ? `${trends.runs.length} 条历史基线 · 连续退化检测窗口 ${trends.check.window} · ${trends.db}`
+                  : '使用 --trend-db history.wtdb 启动 Studio，baseline record 与 Studio 差分运行会自动写入历史'}
+              </span>
+            </div>
+            <div className="view-head-actions">
+              {trends?.enabled && (
+                <Badge tone={trends.check.degraded ? 'bad' : 'ok'}>
+                  {trends.check.degraded ? `连续退化 ${trends.check.consecutive_degradations}/${trends.check.window}` : `基线稳定 · 连续退化 ${trends.check.consecutive_degradations}/${trends.check.window}`}
+                </Badge>
+              )}
+              <button className="btn btn-ghost btn-sm" onClick={() => { setTrendNonce((n) => n + 1); void loadTrends(); }}><IconRefresh size={14} /> 刷新趋势</button>
+            </div>
+          </div>
+          {trendsErr && <div className="inline-error">趋势加载失败：{trendsErr}</div>}
+          {!trends ? (
+            <div className="muted small">正在读取趋势历史…</div>
+          ) : !trends.enabled ? (
+            <EmptyState title="尚未挂载趋势历史库" description="启动时传入 --trend-db history.wtdb，即可在此查看健康分趋势、回归数量与连续退化告警。" />
+          ) : trends.runs.length === 0 ? (
+            <EmptyState title="暂无历史基线" description="运行 wiretwin baseline record --db history.wtdb --report diff.json，或在 Studio 中运行一次差分。" />
+          ) : (
+            <div className="trend-body">
+              <div className="trend-summary">
+                <div className="trend-spark">
+                  <span className="section-label">健康分走势</span>
+                  <Sparkline values={trends.runs.map((r) => r.health_score)} color={trends.check.degraded ? 'var(--red)' : 'var(--green)'} width={220} height={54} />
+                </div>
+                <div className="trend-kpis">
+                  <div><span>最新健康分</span><b>{trends.check.latest_health}/100</b></div>
+                  <div><span>健康分变化</span><b className={trends.check.delta_health < 0 ? 'trend-down' : trends.check.delta_health > 0 ? 'trend-up' : ''}>{trends.check.delta_health > 0 ? '+' : ''}{trends.check.delta_health}</b></div>
+                  <div><span>回归变化</span><b className={trends.check.delta_regressions > 0 ? 'trend-down' : trends.check.delta_regressions < 0 ? 'trend-up' : ''}>{trends.check.delta_regressions > 0 ? '+' : ''}{trends.check.delta_regressions}</b></div>
+                  <div><span>连续退化</span><b>{trends.check.consecutive_degradations} / {trends.check.window}</b></div>
+                </div>
+                <div className={`trend-verdict ${trends.check.degraded ? 'bad' : 'ok'}`}>{trends.check.message}</div>
+              </div>
+              <div className="trend-table-wrap">
+                <table className="trend-table">
+                  <thead>
+                    <tr><th>#</th><th>时间</th><th>健康分</th><th>回归</th><th>破坏性</th><th>LLM 漂移</th><th>目标 A → B</th></tr>
+                  </thead>
+                  <tbody>
+                    {trends.runs.slice(-8).reverse().map((r) => (
+                      <tr key={r.id}>
+                        <td className="mono">#{r.id}</td>
+                        <td className="mono">{new Date(r.created_at).toLocaleString('zh-CN', { hour12: false })}</td>
+                        <td><Badge tone={r.health_score >= 80 ? 'ok' : r.health_score >= 50 ? 'warn' : 'bad'}>{r.health_score}</Badge></td>
+                        <td className="mono">{r.regressions}</td>
+                        <td className="mono">{r.breaking}</td>
+                        <td className="mono">{(r.tool_call_drifts || 0) + (r.finish_reason_changes || 0) + (r.token_inflations || 0)}</td>
+                        <td className="mono ellipsis" title={`${r.target_a} → ${r.target_b}`}>{r.target_a} → {r.target_b}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

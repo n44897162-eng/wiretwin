@@ -403,10 +403,23 @@ func AnalyzeWithOptions(store *storage.Store, sessionID string, explicitRules []
 		}
 	}
 	samples := make([]URLSample, len(exchanges))
+	mcpByID := map[int64]MCPInfo{}
 	for i, ex := range exchanges {
 		if info, ok := isGraphQLRequest(ex, reqBodies[ex.ID]); ok {
 			ex.GraphQLOp = info.OperationName
 			ex.GraphQLHash = info.Hash
+		}
+		if info, ok := ParseMCPRequest(ex, reqBodies[ex.ID]); ok {
+			mcpByID[ex.ID] = info
+			ex.Protocol = model.ProtoMCP
+			ex.Template = info.Template
+			if ex.Meta == nil {
+				ex.Meta = map[string]any{}
+			}
+			ex.Meta["mcp_method"] = info.Method
+			if info.Name != "" {
+				ex.Meta["mcp_name"] = info.Name
+			}
 		}
 		samples[i] = URLSample{
 			Method: ex.Method, Path: ex.Path, Protocol: ex.Protocol,
@@ -416,6 +429,10 @@ func AnalyzeWithOptions(store *storage.Store, sessionID string, explicitRules []
 	clusters := ClusterSamples(samples)
 	templates := map[int64]string{}
 	for i, ex := range exchanges {
+		if _, isMCP := mcpByID[ex.ID]; isMCP {
+			templates[ex.ID] = ex.Template
+			continue
+		}
 		ex.Template = clusters[i].Template
 		templates[ex.ID] = ex.Template
 	}
@@ -477,6 +494,7 @@ func AnalyzeWithOptions(store *storage.Store, sessionID string, explicitRules []
 	sort.Slice(endpoints, func(i, j int) bool { return endpoints[i].Key < endpoints[j].Key })
 
 	edges := BuildCausalEdges(exchanges, reqBodies, respBodies, templates)
+	edges = append(edges, BuildMCPEdges(exchanges, templates, mcpByID)...)
 	fsm := buildFSM(endpoints, edges)
 
 	dbRules, err := store.ListNoiseRules(sessionID)

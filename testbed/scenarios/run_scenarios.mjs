@@ -144,6 +144,9 @@ async function runCollab() {
   const out = [];
   let welcome = await waitFor((m) => m.type === 'welcome', 'welcome');
   out.push(`welcome user=${welcome.json.user} seq=${welcome.json.seq}`);
+  for (let i = 0; i < 3; i++) send({ type: 'ping' });
+  for (let i = 0; i < 3; i++) await waitFor((m) => m.type === 'pong', `pong #${i + 1}`);
+  out.push('heartbeat ping/pong x3');
   send({ type: 'join', user: 'alice' });
   let m = await waitFor((x) => x.type === 'presence', 'presence');
   out.push(`presence seq=${m.json.seq}`);
@@ -236,8 +239,12 @@ function decodeApproval(buf) {
   }
   return out;
 }
+function grpcConnect() {
+  return base.startsWith('https') ? http2.connect(base, { rejectUnauthorized: false }) : http2.connect(base);
+}
+
 async function grpcCall(method, payload) {
-  const client = http2.connect(base);
+  const client = grpcConnect();
   return new Promise((resolve, reject) => {
     const chunks = [];
     let headers = {};
@@ -289,7 +296,91 @@ async function runGRPC() {
     assert(watchFrames[0].decision === 2 && watchFrames[1].decision === 3, `v2 watch decisions=${watchFrames.map((m) => m.decision)}`);
   }
   out.push(`WatchApprovals frames=${watchFrames.length} decisions=${watchFrames.map((m) => m.decision).join(',')}`);
+  const bidi = await new Promise((resolve, reject) => {
+    const client = grpcConnect();
+    const replies = [];
+    let pending = Buffer.alloc(0);
+    let trailers = {};
+    const req = client.request({
+      ':method': 'POST',
+      ':path': '/approval.ApprovalService/Chat',
+      'content-type': 'application/grpc',
+      'te': 'trailers',
+    });
+    req.on('trailers', (t) => { trailers = t; });
+    req.on('data', (chunk) => {
+      pending = Buffer.concat([pending, chunk]);
+      while (pending.length >= 5) {
+        const len = pending.readUInt32BE(1);
+        if (pending.length < 5 + len) break;
+        const frame = pending.subarray(0, 5 + len);
+        pending = pending.subarray(5 + len);
+        replies.push(decodeApproval(frame.subarray(5)));
+        if (replies.length < 3) {
+          const nextId = 'apr_bidi_' + (replies.length + 1);
+          req.write(grpcEncodeFrame(pbString(1, nextId)));
+        } else {
+          req.end();
+        }
+      }
+    });
+    req.on('end', () => { client.close(); resolve({ replies, trailers }); });
+    req.on('error', (err) => { client.close(); reject(err); });
+    req.write(grpcEncodeFrame(pbString(1, 'apr_bidi_1')));
+  });
+  assert(bidi.trailers['grpc-status'] === '0', `Chat grpc-status=${bidi.trailers['grpc-status']}`);
+  assert(bidi.replies.length === 3, `Chat expected 3 replies, got ${bidi.replies.length}`);
+  assert(bidi.replies.map((m) => m.id).join(',') === 'apr_bidi_1,apr_bidi_2,apr_bidi_3', `Chat reply ids=${bidi.replies.map((m) => m.id)}`);
+  const wantDecision = variant === 'v1' ? 2 : 3;
+  assert(bidi.replies.every((m) => m.decision === wantDecision), `Chat decisions=${bidi.replies.map((m) => m.decision)}`);
+  out.push(`Chat bidi frames=${bidi.replies.length} ids=${bidi.replies.map((m) => m.id).join(',')} decision=${wantDecision}`);
   console.log(`grpc scenario (${variant}) OK: ${out.length} exchanges\n  ` + out.join('\n  '));
+}
+
+async function runLLM() {
+  const out = [];
+  const chat = await http('POST', '/v1/chat/completions', {
+    model: 'gpt-4o-mini', stream: true, messages: [{ role: 'user', content: 'weather in Shanghai?' }],
+  });
+  assert(chat.status === 200 && chat.headers.get('content-type')?.includes('text/event-stream'), `chat stream status ${chat.status}`);
+  const wantTool = variant === 'v1' ? 'get_weather' : 'lookup_weather';
+  const wantFinish = variant === 'v1' ? 'tool_calls' : 'length';
+  assert(chat.text.includes(wantTool), `chat stream missing tool ${wantTool}`);
+  assert(chat.text.includes(wantFinish), `chat stream missing finish ${wantFinish}`);
+  assert(chat.text.includes('[DONE]'), 'chat stream missing [DONE]');
+  out.push(`chat stream 200 tool=${wantTool} finish=${wantFinish} events=${(chat.text.match(/^data: /gm) || []).length}`);
+
+  const chatJson = await http('POST', '/v1/chat/completions', {
+    model: 'gpt-4o-mini', stream: false, messages: [{ role: 'user', content: 'weather in Shanghai?' }],
+  });
+  assert(chatJson.status === 200 && chatJson.json?.choices?.[0]?.message?.tool_calls?.[0]?.function?.name === wantTool, `chat json tool mismatch: ${chatJson.text.slice(0, 160)}`);
+  out.push(`chat json 200 tool=${wantTool} finish=${chatJson.json.choices[0].finish_reason}`);
+
+  const anth = await http('POST', '/v1/messages', { model: 'claude-3-7-sonnet', max_tokens: 128, messages: [{ role: 'user', content: 'hi' }] });
+  const wantStop = variant === 'v1' ? 'end_turn' : 'max_tokens';
+  assert(anth.status === 200 && anth.json?.stop_reason === wantStop, `anthropic stop_reason mismatch: ${anth.text.slice(0, 160)}`);
+  out.push(`anthropic 200 stop_reason=${wantStop}`);
+
+  const init = await http('POST', '/mcp', { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', clientInfo: { name: 'scenario', version: '1' } } });
+  assert(init.status === 200 && init.json?.result?.protocolVersion, `mcp initialize failed: ${init.text.slice(0, 160)}`);
+  out.push(`mcp initialize 200 protocol=${init.json.result.protocolVersion}`);
+
+  const list = await http('POST', '/mcp?stream=1', { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }, { Accept: 'text/event-stream' });
+  assert(list.status === 200 && list.headers.get('content-type')?.includes('text/event-stream'), `mcp tools/list stream failed: ${list.status}`);
+  const dataLine = list.text.split('\n').find((l) => l.startsWith('data: ')) || '';
+  const listed = JSON.parse(dataLine.slice(6));
+  assert(Array.isArray(listed.result?.tools) && listed.result.tools.length >= 2, `mcp tools/list payload unexpected: ${list.text.slice(0, 200)}`);
+  out.push(`mcp tools/list 200 stream=true tools=${listed.result.tools.length}`);
+
+  const weather = await http('POST', '/mcp', { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_weather', arguments: { city: 'Shanghai' } } });
+  assert(weather.status === 200 && JSON.stringify(weather.json?.result || {}).includes('Shanghai'), `mcp get_weather failed: ${weather.text.slice(0, 160)}`);
+  out.push('mcp tools/call:get_weather 200');
+
+  const time = await http('POST', '/mcp', { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_time', arguments: { tz: 'UTC' } } });
+  assert(time.status === 200 && JSON.stringify(time.json?.result || {}).includes('UTC'), `mcp get_time failed: ${time.text.slice(0, 160)}`);
+  out.push('mcp tools/call:get_time 200');
+
+  console.log(`llm scenario (${variant}) OK: ${out.length} exchanges\n  ` + out.join('\n  '));
 }
 
 const main = async () => {
@@ -297,6 +388,7 @@ const main = async () => {
   else if (service === 'ai') await runAI();
   else if (service === 'collab') await runCollab();
   else if (service === 'grpc') await runGRPC();
+  else if (service === 'llm') await runLLM();
   else throw new Error(`unknown service ${service}`);
 };
 main().catch((err) => {

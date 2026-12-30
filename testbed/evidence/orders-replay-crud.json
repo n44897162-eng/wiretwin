@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T11:27:56.140Z",
-  "replay_url": "http://127.0.0.1:19135",
+  "generated_at": "2026-12-30T12:55:52.826Z",
+  "replay_url": "http://127.0.0.1:19153",
   "checks": [
     {
       "name": "GET recorded order ord_1001",
@@ -49,7 +49,7 @@
       "pass": true,
       "detail": {
         "status": 409,
-        "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798630049704,\"request_id\":\"336e01b6-9510-4ece-a143-010463739af4\",\"timestamp\":\"2026-12-30T11:27:29.7042708Z\",\""
+        "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798635317807,\"request_id\":\"3ef6650a-168b-4502-a6e4-74efddafb616\",\"timestamp\":\"2026-12-30T12:55:17.8079336Z\",\""
       }
     }
   ],

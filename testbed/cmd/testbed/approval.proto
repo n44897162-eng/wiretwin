@@ -37,4 +37,5 @@ service ApprovalService {
   rpc GetApproval(GetApprovalRequest) returns (Approval);
   rpc CreateApproval(CreateApprovalRequest) returns (Approval);
   rpc WatchApprovals(GetApprovalRequest) returns (stream Approval);
+  rpc Chat(stream GetApprovalRequest) returns (stream Approval);
 }

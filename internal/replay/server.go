@@ -8,6 +8,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -294,12 +295,12 @@ func NewServerWithOptions(store *storage.Store, sessionID string, cfg chaos.Conf
 	}, nil
 }
 
-func (s *Server) Engine() *Engine       { return s.engine }
+func (s *Server) Engine() *Engine                 { return s.engine }
 func (s *Server) SetMocks(mocks []model.MockRule) { s.engine.SetMocks(mocks) }
-func (s *Server) Telemetry() *Telemetry { return s.telemetry }
-func (s *Server) StartTime() time.Time  { return s.start }
-func (s *Server) SessionID() string     { return s.sessionID }
-func (s *Server) SetShutdown(fn func()) { s.shutdownMu.Lock(); s.shutdown = fn; s.shutdownMu.Unlock() }
+func (s *Server) Telemetry() *Telemetry           { return s.telemetry }
+func (s *Server) StartTime() time.Time            { return s.start }
+func (s *Server) SessionID() string               { return s.sessionID }
+func (s *Server) SetShutdown(fn func())           { s.shutdownMu.Lock(); s.shutdown = fn; s.shutdownMu.Unlock() }
 
 func (s *Server) ChaosConfig() chaos.Config {
 	s.chaosMu.RLock()
@@ -645,6 +646,85 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 			sec := float64(n*8) / (plan.BandwidthKbps * 1000)
 			time.Sleep(time.Duration(sec * float64(time.Second)))
 		}
+	}
+
+	if resp.IsGRPC {
+		protocol = model.ProtoGRPC
+		if hdr.Get("Content-Type") == "" {
+			hdr.Set("Content-Type", "application/grpc")
+		}
+		trailerKeys := resp.Trailers.SortedKeys()
+		if len(trailerKeys) > 0 {
+			hdr.Set("Trailer", strings.Join(trailerKeys, ", "))
+		}
+		w.WriteHeader(status)
+		if flusher != nil {
+			flusher.Flush()
+		}
+		s.telemetry.IncActiveStreams()
+		defer s.telemetry.DecActiveStreams()
+		reqDone := make(chan struct{})
+		go func() {
+			if r.Body != nil {
+				_, _ = io.Copy(io.Discard, r.Body)
+			}
+			close(reqDone)
+		}()
+		s2c := make([]GRPCFrameRec, 0, len(resp.GRPCFrames))
+		for _, f := range resp.GRPCFrames {
+			if f.Direction == model.DirS2C {
+				s2c = append(s2c, f)
+			}
+		}
+		sort.SliceStable(s2c, func(i, j int) bool { return s2c[i].OffsetUs < s2c[j].OffsetUs })
+		if len(s2c) == 0 && len(resp.Body) > 0 {
+			markTTFT()
+			n, werr := w.Write(resp.Body)
+			if werr != nil {
+				errStr = "client_disconnected"
+				status = 0
+				return
+			}
+			bytesSent += int64(n)
+			if flusher != nil {
+				flusher.Flush()
+			}
+		}
+		for _, f := range s2c {
+			if wait := time.Duration(f.OffsetUs)*time.Microsecond - time.Since(start); wait > 0 && wait < 30*time.Second {
+				timer := time.NewTimer(wait)
+				select {
+				case <-timer.C:
+				case <-r.Context().Done():
+					timer.Stop()
+					errStr = "client_disconnected"
+					status = 0
+					return
+				}
+			}
+			markTTFT()
+			n, werr := w.Write(f.Payload)
+			if werr != nil {
+				errStr = "client_disconnected"
+				status = 0
+				return
+			}
+			bytesSent += int64(n)
+			if flusher != nil {
+				flusher.Flush()
+			}
+		}
+		for k, vv := range resp.Trailers {
+			for _, v := range vv {
+				hdr.Add(http.TrailerPrefix+k, v)
+			}
+		}
+		_ = r.Body.Close()
+		select {
+		case <-reqDone:
+		case <-time.After(200 * time.Millisecond):
+		}
+		return
 	}
 
 	if resp.IsSSE {

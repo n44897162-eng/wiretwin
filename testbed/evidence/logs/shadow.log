@@ -1,7 +1,7 @@
 WireTwin live shadow diff
-  listen:    http://127.0.0.1:19132
-  primary:   http://127.0.0.1:19130
-  candidate: http://127.0.0.1:19131
+  listen:    http://127.0.0.1:19149
+  primary:   http://127.0.0.1:19147
+  candidate: http://127.0.0.1:19148
   mirror-writes: true · sample-rate: 1.00
   admin:     GET /__wiretwin/shadow/health|stats|findings|report · POST /__wiretwin/shutdown
-Shadow stopped. forwarded=15 mirrored=15 compared=15 active_findings=9 noise_masked=126
+Shadow stopped. forwarded=15 mirrored=15 compared=15 active_findings=9 noise_masked=137

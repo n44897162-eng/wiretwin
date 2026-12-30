@@ -1,0 +1,15 @@
+.git
+.github
+bin
+web/node_modules
+testbed/node_modules
+testbed/evidence
+docs/screenshots
+.wt-tmp
+*.log
+*.tmp
+*.wt-wal
+*.wt-shm
+*.salt
+Dockerfile
+docker-compose*.yml

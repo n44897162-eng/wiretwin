@@ -4,6 +4,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -44,6 +45,11 @@ const results = {
   chaos: {},
   advanced: {},
   grpc: {},
+  llm: {},
+  transforms: {},
+  security: {},
+  shadow_isolation: {},
+  trends: {},
   shadow: {},
   workspace: {},
   ui: {},
@@ -141,9 +147,9 @@ function runSync(label, cmd, args, opts = {}) {
   }
   return r;
 }
-async function stopAdmin(proc, baseUrl, adminPath = '/__wiretwin/shutdown') {
+async function stopAdmin(proc, baseUrl, adminPath = '/__wiretwin/shutdown', headers = {}) {
   try {
-    await fetch(baseUrl + adminPath, { method: 'POST', signal: AbortSignal.timeout(4000) });
+    await fetch(baseUrl + adminPath, { method: 'POST', headers, signal: AbortSignal.timeout(4000) });
   } catch {}
   try {
     const code = await waitExit(proc, 9000);
@@ -152,11 +158,42 @@ async function stopAdmin(proc, baseUrl, adminPath = '/__wiretwin/shutdown') {
     return await stopProc(proc);
   }
 }
-async function startTarget(service, variant) {
+async function startTarget(service, variant, extraArgs = []) {
   const port = await freePort();
-  const proc = startProc(`testbed-${service}-${variant}`, TESTBED_BIN, ['--service', service, '--variant', variant, '--listen', `127.0.0.1:${port}`]);
+  const proc = startProc(`testbed-${service}-${variant}`, TESTBED_BIN, ['--service', service, '--variant', variant, '--listen', `127.0.0.1:${port}`, ...extraArgs]);
   const url = `http://127.0.0.1:${port}`;
   await waitHttp(url + '/health', 12000, `target ${service}/${variant}`, proc);
+  return { url, port, proc, stop: () => stopProc(proc) };
+}
+async function waitHttps(url, timeout = 12000, label = url, proc = null) {
+  const t0 = Date.now();
+  let lastErr = '';
+  while (Date.now() - t0 < timeout) {
+    if (proc && proc.exitCode !== null) {
+      throw new Error(`${label}: process exited early code=${proc.exitCode}\nstdout: ${tail(proc._wt?.out)}\nstderr: ${tail(proc._wt?.err)}`);
+    }
+    try {
+      await new Promise((resolve, reject) => {
+        const req = https.get(url, { rejectUnauthorized: false, timeout: 1500 }, (res) => {
+          res.resume();
+          if (res.statusCode === 200) resolve(); else reject(new Error(`status ${res.statusCode}`));
+        });
+        req.on('error', reject);
+        req.on('timeout', () => req.destroy(new Error('timeout')));
+      });
+      return;
+    } catch (e) {
+      lastErr = e.message;
+    }
+    await sleep(120);
+  }
+  throw new Error(`${label}: timeout waiting for ${url} (${lastErr})${proc ? `\nstdout: ${tail(proc._wt?.out)}\nstderr: ${tail(proc._wt?.err)}` : ''}`);
+}
+async function startTlsTarget(service, variant) {
+  const port = await freePort();
+  const proc = startProc(`testbed-${service}-${variant}-tls`, TESTBED_BIN, ['--service', service, '--variant', variant, '--tls', '--listen', `127.0.0.1:${port}`]);
+  const url = `https://127.0.0.1:${port}`;
+  await waitHttps(url + '/health', 12000, `target ${service}/${variant} tls`, proc);
   return { url, port, proc, stop: () => stopProc(proc) };
 }
 async function startReplay(wt, extraArgs = []) {
@@ -848,7 +885,7 @@ async function grpcChecks() {
   try { adata = JSON.parse(an.stdout); } catch { throw new Error(`analyze grpc stdout is not JSON: ${tail(an.stdout)}`); }
   fs.writeFileSync(analysisJson, JSON.stringify(adata, null, 2));
   const noiseFields = ((adata.noise && adata.noise.fields) || []).map((f) => f.path);
-  if (adata.stats.exchange_count !== 6) throw new Error(`analyze grpc: expected 6 exchanges, got ${adata.stats.exchange_count}`);
+  if (adata.stats.exchange_count !== 7) throw new Error(`analyze grpc: expected 7 exchanges, got ${adata.stats.exchange_count}`);
   if (!noiseFields.includes('$.trace_id') || !noiseFields.includes('$.updated_at')) {
     throw new Error(`analyze grpc: expected protobuf noise fields $.trace_id/$.updated_at, got ${JSON.stringify(noiseFields)}`);
   }
@@ -888,7 +925,8 @@ async function grpcChecks() {
     const findings = ddata.findings || [];
     const amountFinding = findings.find((f) => /(^|\.)amount$/.test(f.path || '') && String(f.a) === '12.5' && String(f.b) === '13.5');
     const decisionFinding = findings.find((f) => /(^|\.)decision$/.test(f.path || '') && String(f.a) === 'PENDING' && String(f.b) === 'APPROVED');
-    if (!amountFinding || !decisionFinding) {
+    const bidiFinding = findings.find((f) => /^\$\.grpc\.frames\[\d+\]\.(decision|amount)$/.test(f.path || ''));
+    if (!amountFinding || !decisionFinding || !bidiFinding) {
       throw new Error(`diff grpc: missing expected semantic findings; got ${JSON.stringify(findings.map((f) => `${f.category} ${f.path} ${f.a}->${f.b}`))}`);
     }
     if (!(ddata.summary.regressions > 0) || !(ddata.summary.noise_masked > 0)) {
@@ -910,6 +948,7 @@ async function grpcChecks() {
       },
       diff: {
         report: rel(reportMd), json: rel(reportJson), summary: ddata.summary,
+        bidi_frame_finding: { category: bidiFinding.category, path: bidiFinding.path, a: bidiFinding.a, b: bidiFinding.b, message: bidiFinding.message },
         junit: { file: rel(reportXml), ...parseJUnit(reportXml) },
         sarif: { file: rel(reportSarif), ...parseSarif(reportSarif) },
         findings: findings.map((f) => ({ category: f.category, path: f.path, a: f.a, b: f.b, message: f.message })),
@@ -919,6 +958,65 @@ async function grpcChecks() {
   } finally {
     await a.stop();
     await b.stop();
+  }
+
+  // 4) TLS + ALPN h2 reverse proxy: testbed grpc with --tls, proxy negotiates h2 upstream
+  log('recording TLS h2 gRPC target via reverse proxy (--insecure-upstream)');
+  const tlsTarget = await startTlsTarget('grpc', 'v1');
+  const tlsPort = await freePort();
+  const tlsProxyUrl = `http://127.0.0.1:${tlsPort}`;
+  const tlsWt = path.join(EVIDENCE, 'grpc-tls.wt');
+  for (const f of [tlsWt, tlsWt + '-wal', tlsWt + '-shm']) {
+    try { fs.unlinkSync(f); } catch {}
+  }
+  const tlsRec = startProc('record-grpc-tls', BIN, [
+    'record', '--upstream', tlsTarget.url, '--insecure-upstream', '--listen', `127.0.0.1:${tlsPort}`,
+    '--out', tlsWt, '--redact', 'hmac', '--salt-file', SALT, '--name', 'grpc-tls',
+  ]);
+  try {
+    await waitHttp(tlsProxyUrl + '/__wiretwin/health', 15000, 'record proxy grpc tls', tlsRec);
+    const scTls = runSync('scenario grpc tls', 'node', ['testbed/scenarios/run_scenarios.mjs', 'grpc', tlsProxyUrl, 'v1'], { expect: 0, timeout: 60000 });
+    fs.writeFileSync(path.join(LOGS_DIR, 'grpc-tls-scenario.log'), (scTls.stdout || '') + (scTls.stderr || ''));
+    await sleep(450);
+    const code = await stopAdmin(tlsRec, tlsProxyUrl);
+    fs.writeFileSync(path.join(LOGS_DIR, 'grpc-tls-record.log'), (tlsRec._wt.out || '') + (tlsRec._wt.err || ''));
+    if (code !== 0) throw new Error(`record grpc tls exit code ${code}`);
+    if (!fs.existsSync(tlsWt) || fs.statSync(tlsWt).size === 0) throw new Error('record grpc tls did not write session');
+  } finally {
+    await tlsTarget.stop();
+  }
+  const tlsAnalysisPath = path.join(EVIDENCE, 'grpc-tls-analysis.json');
+  const tlsAn = runSync('analyze grpc tls', BIN, ['analyze', tlsWt, '--proto', protoFile, '--json'], { expect: 0, timeout: 90000 });
+  const tlsAdata = JSON.parse(tlsAn.stdout);
+  fs.writeFileSync(tlsAnalysisPath, JSON.stringify(tlsAdata, null, 2));
+  if (tlsAdata.stats.exchange_count !== 7) throw new Error(`analyze grpc tls: expected 7 exchanges, got ${tlsAdata.stats.exchange_count}`);
+  const tlsUiPort = await freePort();
+  const tlsUi = startProc('studio-grpc-tls', BIN, ['ui', tlsWt, '--listen', `127.0.0.1:${tlsUiPort}`, '--no-replay', '--proto', protoFile]);
+  try {
+    const tlsBase = `http://127.0.0.1:${tlsUiPort}`;
+    await waitHttp(tlsBase + '/api/health', 20000, 'studio grpc tls', tlsUi);
+    const exList = (await fetchJSON(tlsBase + '/api/exchanges?limit=20')).json?.items || [];
+    const chatEx = exList.find((x) => String(x.path).includes('/Chat')) || exList[0];
+    const detail = (await fetchJSON(tlsBase + `/api/exchanges/${chatEx.id}`)).json || {};
+    const meta = detail.exchange?.meta || {};
+    if (meta.upstream_proto !== 'HTTP/2.0') {
+      throw new Error(`TLS reverse proxy did not negotiate HTTP/2 upstream: meta=${JSON.stringify(meta)}`);
+    }
+    const frames = detail.frames || [];
+    const c2s = frames.filter((f) => f.direction === 'c2s' && f.kind === 'grpc').length;
+    const s2c = frames.filter((f) => f.direction === 's2c' && f.kind === 'grpc').length;
+    if (c2s < 3 || s2c < 3) throw new Error(`TLS gRPC bidi frames missing: c2s=${c2s} s2c=${s2c}`);
+    const grpc = detail.grpc || {};
+    if (grpc.rpc !== 'Chat' || !grpc.client_streaming || !grpc.server_streaming) {
+      throw new Error(`TLS gRPC bidi schema detail unexpected: ${JSON.stringify({ rpc: grpc.rpc, client: grpc.client_streaming, server: grpc.server_streaming })}`);
+    }
+    results.grpc.tls_h2_bidi = {
+      file: rel(tlsWt), analysis: rel(tlsAnalysisPath), exchange_count: tlsAdata.stats.exchange_count,
+      chat_exchange: { seq: chatEx.seq, path: chatEx.path, meta, c2s_frames: c2s, s2c_frames: s2c, rpc: grpc.rpc, client_streaming: grpc.client_streaming, server_streaming: grpc.server_streaming },
+    };
+    fs.writeFileSync(path.join(EVIDENCE, 'grpc-tls.json'), JSON.stringify(results.grpc.tls_h2_bidi, null, 2));
+  } finally {
+    await stopProc(tlsUi);
   }
 }
 
@@ -1019,11 +1117,15 @@ async function workspaceChecks() {
   fs.copyFileSync(path.join(EVIDENCE, 'orders.wt'), ordersCopy);
   fs.copyFileSync(path.join(EVIDENCE, 'ai.wt'), aiCopy);
   const mockFile = path.join(studioDir, 'mocks.yaml');
+  const workspaceTrendDb = path.join(studioDir, 'workspace-trend.wtdb');
+  for (const f of [workspaceTrendDb, workspaceTrendDb + '-wal', workspaceTrendDb + '-shm']) { try { fs.unlinkSync(f); } catch {} }
+  runSync('workspace trend record healthy', BIN, ['baseline', 'record', '--db', workspaceTrendDb, '--report', path.join(EVIDENCE, 'orders-auth-safe-diff.json')], { expect: 0, timeout: 30000 });
+  runSync('workspace trend record degraded', BIN, ['baseline', 'record', '--db', workspaceTrendDb, '--report', path.join(EVIDENCE, 'orders-diff.json')], { expect: 0, timeout: 30000 });
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
   const target = await startTarget('orders', 'v1');
   const studio = startProc('studio-workspace', BIN, [
-    'ui', ordersCopy, '--listen', `127.0.0.1:${port}`, '--mock-file', mockFile, '--session-dir', studioDir,
+    'ui', ordersCopy, '--listen', `127.0.0.1:${port}`, '--mock-file', mockFile, '--session-dir', studioDir, '--trend-db', workspaceTrendDb,
   ]);
   try {
     await waitHttp(base + '/api/health', 20000, 'studio workspace', studio);
@@ -1031,6 +1133,11 @@ async function workspaceChecks() {
     const sessions = sessionsRes.json?.sessions || [];
     if (sessionsRes.status !== 200 || !sessions.some((x) => x.name === 'orders.wt' && x.current) || !sessions.some((x) => x.name === 'ai.wt')) {
       throw new Error(`sessions list unexpected: ${JSON.stringify(sessions)}`);
+    }
+    const trendsRes = await fetchJSON(base + '/api/trends?window=2');
+    const trendsJson = trendsRes.json || {};
+    if (trendsRes.status !== 200 || trendsJson.enabled !== true || !(trendsJson.runs?.length === 2) || !trendsJson.check?.degraded || trendsJson.check?.consecutive_degradations !== 2) {
+      throw new Error(`Studio /api/trends unexpected: ${trendsRes.status} ${tail(trendsRes.text)}`);
     }
 
     // Mock save -> hot apply to embedded replay (path template wildcard + custom status/header/body)
@@ -1048,6 +1155,11 @@ async function workspaceChecks() {
     if (!fs.existsSync(mockFile)) throw new Error('mock YAML sidecar was not written');
     const mockYaml = fs.readFileSync(mockFile, 'utf8');
     if (!mockYaml.includes('/api/v1/products/{id}') || !mockYaml.includes('mock-verify')) throw new Error('mock YAML missing saved rule');
+    const mocksExport = await fetch(base + '/api/mocks/export', { signal: AbortSignal.timeout(5000) });
+    const mocksExportText = await mocksExport.text();
+    if (mocksExport.status !== 200 || !String(mocksExport.headers.get('content-type') || '').includes('yaml') || !mocksExportText.includes('mock-verify') || !mocksExportText.includes('/api/v1/products/{id}')) {
+      throw new Error(`/api/mocks/export failed: ${mocksExport.status} ${tail(mocksExportText)}`);
+    }
     const replayInfo = (await fetchJSON(base + '/api/replay')).json || {};
     if (!replayInfo.running || !replayInfo.url) throw new Error(`embedded replay not running: ${JSON.stringify(replayInfo)}`);
     const t0 = Date.now();
@@ -1136,12 +1248,99 @@ async function workspaceChecks() {
       throw new Error(`session switch back failed: ${switchBack.status} ${tail(switchBack.text)}`);
     }
     const afterSessions = (await fetchJSON(base + '/api/sessions')).json?.sessions || [];
+
+    // Edited replay send: unchanged request + edited path, with side-by-side diff.
+    const ordersEx = (await fetchJSON(base + '/api/exchanges?limit=50')).json?.items || [];
+    const getOrder = ordersEx.find((x) => x.method === 'GET' && x.path === '/api/v1/orders/ord_1001');
+    const payOrder = ordersEx.find((x) => x.method === 'POST' && /\/pay$/.test(x.path));
+    if (!getOrder || !payOrder) throw new Error(`workspace orders exchanges missing for replay/repro: ${JSON.stringify(ordersEx.map((x) => `${x.method} ${x.path}`))}`);
+    const replayNow = (await fetchJSON(base + '/api/replay')).json || {};
+    if (!replayNow.running || !replayNow.url) throw new Error(`embedded replay not running after session switches: ${JSON.stringify(replayNow)}`);
+    const replayUrl = replayNow.url;
+    const sendSame = await fetchJSON(base + '/api/replay/send', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ exchange_id: getOrder.id, method: getOrder.method, path: getOrder.path, target: replayUrl }),
+    });
+    if (sendSame.status !== 200 || sendSame.json?.live?.status !== 200 || sendSame.json?.recorded?.status !== 200 || !sendSame.json?.side_by_side?.a || !sendSame.json?.side_by_side?.b) {
+      throw new Error(`replay/send unchanged failed: ${sendSame.status} ${tail(sendSame.text)}`);
+    }
+    const sendEdited = await fetchJSON(base + '/api/replay/send', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ exchange_id: getOrder.id, method: 'GET', path: '/api/v1/orders/ord_1002', target: replayUrl }),
+    });
+    if (sendEdited.status !== 200 || sendEdited.json?.live?.status !== 200 || !(sendEdited.json?.findings?.length > 0) || !sendEdited.json?.side_by_side?.a || !sendEdited.json?.side_by_side?.b) {
+      throw new Error(`replay/send edited failed: ${sendEdited.status} ${tail(sendEdited.text)}`);
+    }
+    if (!sendEdited.json.live.body.includes('ord_1002')) throw new Error('replay/send edited response did not come from edited path');
+
+    // Minimal reproduction bundle (zip with repro.wt, README.md, manifest.json).
+    const reproIds = [getOrder.id, payOrder.id];
+    const reproRes = await fetch(base + '/api/export/repro', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ids: reproIds, with_causal: true, name: 'verify-repro' }),
+    });
+    const reproBuf = Buffer.from(await reproRes.arrayBuffer());
+    if (reproRes.status !== 200 || !String(reproRes.headers.get('content-type') || '').includes('zip') || reproBuf.length < 4 || reproBuf[0] !== 0x50 || reproBuf[1] !== 0x4b) {
+      throw new Error(`export/repro failed: status=${reproRes.status} bytes=${reproBuf.length}`);
+    }
+    const reproPath = path.join(EVIDENCE, 'repro-bundle.zip');
+    fs.writeFileSync(reproPath, reproBuf);
+    const reproEntries = parseZipEntries(reproPath);
+    const reproNames = reproEntries.map((e) => e.name);
+    for (const need of ['repro.wt', 'README.md', 'manifest.json']) {
+      if (!reproNames.includes(need)) throw new Error(`repro zip missing ${need}: ${JSON.stringify(reproNames)}`);
+    }
+    const reproManifest = JSON.parse(readZipEntry(reproPath, 'manifest.json'));
+    if (!(reproManifest.exchange_count > reproIds.length) || !(reproManifest.causal_edges > 0) || reproManifest.with_causal !== true) {
+      throw new Error(`repro manifest unexpected: ${JSON.stringify({ count: reproManifest.exchange_count, edges: reproManifest.causal_edges, with_causal: reproManifest.with_causal })}`);
+    }
+    const reproReadme = readZipEntry(reproPath, 'README.md');
+    if (!reproReadme.includes('WireTwin minimal reproduction bundle') || !reproReadme.includes('repro.wt')) throw new Error('repro README invalid');
+
+    // Upload a .wt session through Studio API and auto-open it.
+    const uploadSource = path.join(EVIDENCE, 'orders-slice.wt');
+    const uploadFd = new FormData();
+    uploadFd.append('file', new Blob([fs.readFileSync(uploadSource)], { type: 'application/octet-stream' }), 'uploaded-slice.wt');
+    const uploadRes = await fetchJSON(base + '/api/import/wt', { method: 'POST', body: uploadFd });
+    if (uploadRes.status !== 200 || uploadRes.json?.status !== 'imported' || !uploadRes.json?.session_path || !fs.existsSync(uploadRes.json.session_path)) {
+      throw new Error(`/api/import/wt failed: ${uploadRes.status} ${tail(uploadRes.text)}`);
+    }
+    const uploadSession = (await fetchJSON(base + '/api/session')).json || {};
+    if (uploadSession.session?.name !== 'orders-slice') throw new Error(`uploaded session not opened: ${JSON.stringify(uploadSession.session)}`);
+    const uploadEx = (await fetchJSON(base + '/api/exchanges?limit=20')).json?.items || [];
+    if (uploadEx.length !== 2) throw new Error(`uploaded session expected 2 exchanges, got ${uploadEx.length}`);
+    const switchBackAfterUpload = await fetchJSON(base + '/api/session/open', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path: ordersCopy }),
+    });
+    if (switchBackAfterUpload.status !== 200 || switchBackAfterUpload.json?.session?.name !== 'orders') {
+      throw new Error(`switch back after upload failed: ${switchBackAfterUpload.status} ${tail(switchBackAfterUpload.text)}`);
+    }
+    const finalSessions = (await fetchJSON(base + '/api/sessions')).json?.sessions || [];
+    if (!finalSessions.some((x) => x.name === 'uploaded-slice.wt')) throw new Error(`uploaded session missing from sessions list: ${JSON.stringify(finalSessions.map((x) => x.name))}`);
+
     const evidence = {
       sessions_list: sessions.map((x) => ({ name: x.name, current: x.current, size: x.size })),
       mock: {
         saved: put.json, yaml_file: rel(mockFile), yaml_bytes: fs.statSync(mockFile).size,
         replay_status: mockResp.status, replay_header: mockResp.headers.get('x-wiretwin-mock'),
         replay_body: mockBody, delay_ms_observed: mockElapsed,
+        export_status: mocksExport.status, export_bytes: Buffer.byteLength(mocksExportText), export_preview: mocksExportText.split('\n').slice(0, 6).join('\n'),
+      },
+      trends: {
+        enabled: trendsJson.enabled, db: trendsJson.db, runs: trendsJson.runs?.length,
+        check: { degraded: trendsJson.check?.degraded, consecutive: trendsJson.check?.consecutive_degradations, window: trendsJson.check?.window, message: trendsJson.check?.message },
+      },
+      replay_send: {
+        same: { status: sendSame.status, live_status: sendSame.json.live.status, findings: sendSame.json.findings?.length || 0, has_side_by_side: !!(sendSame.json.side_by_side?.a && sendSame.json.side_by_side?.b) },
+        edited: { status: sendEdited.status, live_status: sendEdited.json.live.status, path: '/api/v1/orders/ord_1002', findings: sendEdited.json.findings?.length || 0, sample_finding: sendEdited.json.findings?.[0] ? { category: sendEdited.json.findings[0].category, path: sendEdited.json.findings[0].path, message: sendEdited.json.findings[0].message } : null, live_body_has_ord_1002: sendEdited.json.live.body.includes('ord_1002') },
+      },
+      repro_bundle: {
+        file: rel(reproPath), bytes: reproBuf.length, selected_ids: reproIds, entries: reproEntries,
+        manifest: { exchange_count: reproManifest.exchange_count, causal_edges: reproManifest.causal_edges, with_causal: reproManifest.with_causal, source_exchange_ids: reproManifest.source_exchange_ids },
+      },
+      import_wt: {
+        session_path: uploadRes.json.session_path, session_name: uploadSession.session?.name, exchange_count: uploadEx.length,
+        reopened_orders: switchBackAfterUpload.json.session?.name, final_sessions: finalSessions.map((x) => x.name),
       },
       har_import: { session_path: harRes.json.session_path, session_name: harSession.session?.name, exchange_count: harEx.length, har_exchange: harEx.map((x) => x.path) },
       record: {
@@ -1159,6 +1358,576 @@ async function workspaceChecks() {
   }
 }
 
+
+// ---------------- 6e. LLM/MCP semantic recording, diff, PR comment & Studio detail ----------------
+async function llmChecks() {
+  log('recording llm/MCP v1 session');
+  const target = await startTarget('llm', 'v1');
+  const port = await freePort();
+  const proxyUrl = `http://127.0.0.1:${port}`;
+  const wt = path.join(EVIDENCE, 'llm.wt');
+  for (const f of [wt, wt + '-wal', wt + '-shm']) {
+    try { fs.unlinkSync(f); } catch {}
+  }
+  const rec = startProc('record-llm', BIN, [
+    'record', '--upstream', target.url, '--listen', `127.0.0.1:${port}`,
+    '--out', wt, '--redact', 'hmac', '--salt-file', SALT, '--name', 'llm',
+  ]);
+  try {
+    await waitHttp(proxyUrl + '/__wiretwin/health', 15000, 'record proxy llm', rec);
+    const sc = runSync('scenario llm', 'node', ['testbed/scenarios/run_scenarios.mjs', 'llm', proxyUrl, 'v1'], { expect: 0, timeout: 60000 });
+    fs.writeFileSync(path.join(LOGS_DIR, 'llm-scenario.log'), (sc.stdout || '') + (sc.stderr || ''));
+    await sleep(450);
+    const code = await stopAdmin(rec, proxyUrl);
+    fs.writeFileSync(path.join(LOGS_DIR, 'llm-record.log'), (rec._wt.out || '') + (rec._wt.err || ''));
+    if (code !== 0) throw new Error(`record llm exit code ${code}`);
+    if (!fs.existsSync(wt) || fs.statSync(wt).size === 0) throw new Error('record llm did not write session');
+    results.recording.llm = {
+      file: rel(wt), bytes: fs.statSync(wt).size,
+      scenario_output: (sc.stdout || '').trim().split('\n'),
+      proxy_url: proxyUrl, target_url: target.url,
+    };
+  } finally {
+    await target.stop();
+  }
+
+  log('analyzing LLM/MCP session');
+  const analysisPath = path.join(EVIDENCE, 'llm-analysis.json');
+  const an = runSync('analyze llm', BIN, ['analyze', wt, '--json'], { expect: 0, timeout: 60000 });
+  let adata;
+  try { adata = JSON.parse(an.stdout); } catch { throw new Error(`analyze llm stdout is not JSON: ${tail(an.stdout)}`); }
+  fs.writeFileSync(analysisPath, JSON.stringify(adata, null, 2));
+  if (adata.stats.exchange_count !== 7) throw new Error(`analyze llm: expected 7 exchanges, got ${adata.stats.exchange_count}`);
+  const mcpEndpoints = (adata.endpoints || []).filter((e) => e.protocol === 'mcp');
+  const mcpTemplates = mcpEndpoints.map((e) => e.template).sort();
+  const wantTemplates = [
+    '/mcp#mcp:initialize',
+    '/mcp#mcp:tools/call:get_time',
+    '/mcp#mcp:tools/call:get_weather',
+    '/mcp#mcp:tools/list',
+  ].sort();
+  if (JSON.stringify(mcpTemplates) !== JSON.stringify(wantTemplates)) {
+    throw new Error(`analyze llm MCP virtual endpoints unexpected: ${JSON.stringify(mcpTemplates)}`);
+  }
+  const mcpEdges = (adata.edges || []).filter((e) => String(e.transform || '').startsWith('mcp:lifecycle'));
+  if (mcpEdges.length !== 3) throw new Error(`analyze llm expected 3 MCP lifecycle edges, got ${mcpEdges.length}: ${JSON.stringify(mcpEdges)}`);
+
+  log('diffing LLM/MCP v1 vs v2 (semantic findings + PR comment)');
+  const v1 = await startTarget('llm', 'v1');
+  const v2 = await startTarget('llm', 'v2');
+  const prPath = path.join(EVIDENCE, 'llm-pr-comment.md');
+  const diffJsonPath = path.join(EVIDENCE, 'llm-diff.json');
+  try {
+    const dr = runSync('diff llm pr-comment', BIN, [
+      'diff', wt, '--target-a', v1.url, '--target-b', v2.url,
+      '--report', prPath, '--format', 'pr-comment', '--json', '--rounds', '3', '--timeout', '15s',
+    ], { expect: 1, timeout: 120000 });
+    let ddata;
+    try { ddata = JSON.parse(dr.stdout); } catch { throw new Error(`diff llm stdout is not JSON: ${tail(dr.stdout)}`); }
+    fs.writeFileSync(diffJsonPath, JSON.stringify(ddata, null, 2));
+    const findings = ddata.findings || [];
+    const cats = new Set(findings.map((f) => f.category));
+    for (const want of ['TOOL_CALL_SCHEMA_DRIFT', 'FINISH_REASON_CHANGE', 'TOKEN_INFLATION']) {
+      if (!cats.has(want)) throw new Error(`diff llm missing ${want}: ${JSON.stringify([...cats])}`);
+    }
+    const toolDrift = findings.find((f) => f.category === 'TOOL_CALL_SCHEMA_DRIFT' && /llm\.tool_calls\[0\]\.name/.test(f.path || '') && String(f.a) === 'get_weather' && String(f.b) === 'lookup_weather');
+    const invalidArgs = findings.find((f) => f.category === 'TOOL_CALL_SCHEMA_DRIFT' && /llm\.tool_calls\[0\]\.arguments/.test(f.path || ''));
+    const finish = findings.find((f) => f.category === 'FINISH_REASON_CHANGE' && String(f.a) === 'tool_calls' && String(f.b) === 'length');
+    const tokens = findings.find((f) => f.category === 'TOKEN_INFLATION' && /llm\.usage\.output_tokens/.test(f.path || '') && Number(f.a) === 24 && Number(f.b) === 52);
+    const p95 = findings.find((f) => f.category === 'TOKEN_INFLATION' && /llm\.usage\.p95_output_tokens/.test(f.path || ''));
+    if (!toolDrift || !invalidArgs || !finish || !tokens || !p95) {
+      throw new Error(`diff llm expected findings incomplete: ${JSON.stringify(findings.map((f) => `${f.category} ${f.path} ${f.a}->${f.b}`))}`);
+    }
+    if (!(ddata.summary.tool_call_drifts > 0) || !(ddata.summary.finish_reason_changes > 0) || !(ddata.summary.token_inflations > 0)) {
+      throw new Error(`diff llm summary counts unexpected: ${JSON.stringify(ddata.summary)}`);
+    }
+    const prText = fs.readFileSync(prPath, 'utf8');
+    for (const needle of ['WireTwin Semantic Diff', 'REGRESSION', 'Tool drift', 'Finish', 'Token', 'Generated by WireTwin']) {
+      if (!prText.includes(needle)) throw new Error(`PR comment missing ${JSON.stringify(needle)}`);
+    }
+    if (!prText.includes('TOOL_CALL_SCHEMA_DRIFT') && !prText.includes('[TOOL CALL DRIFT]')) throw new Error('PR comment missing tool drift badge');
+    results.llm = {
+      recording: results.recording.llm,
+      analysis: {
+        file: rel(analysisPath), stats: adata.stats,
+        mcp_endpoints: mcpEndpoints.map((e) => ({ method: e.method, template: e.template, protocol: e.protocol, count: e.count })),
+        mcp_edges: mcpEdges.map((e) => ({ transform: e.transform, from: e.from_path || e.from_template, to: e.to_path, to_location: e.to_location })),
+      },
+      diff: {
+        report: rel(prPath), json: rel(diffJsonPath), summary: ddata.summary,
+        categories: [...cats].sort(),
+        tool_drift: { path: toolDrift.path, a: toolDrift.a, b: toolDrift.b, message: toolDrift.message },
+        invalid_args: { path: invalidArgs.path, message: invalidArgs.message },
+        finish: { path: finish.path, a: finish.a, b: finish.b },
+        tokens: { path: tokens.path, a: tokens.a, b: tokens.b, message: tokens.message },
+        p95_tokens: { path: p95.path, a: p95.a, b: p95.b, message: p95.message },
+      },
+      pr_comment: { file: rel(prPath), bytes: fs.statSync(prPath).size, preview: prText.split('\n').slice(0, 8).join('\n') },
+    };
+  } finally {
+    await v1.stop();
+    await v2.stop();
+  }
+
+  log('verifying Studio LLM semantic detail API');
+  const uiPort = await freePort();
+  const ui = startProc('studio-llm', BIN, ['ui', wt, '--listen', `127.0.0.1:${uiPort}`, '--no-replay']);
+  try {
+    const base = `http://127.0.0.1:${uiPort}`;
+    await waitHttp(base + '/api/health', 20000, 'studio llm', ui);
+    const items = (await fetchJSON(base + '/api/exchanges?limit=20')).json?.items || [];
+    const chatItem = items.find((x) => x.path === '/v1/chat/completions' && x.protocol === 'sse') || items.find((x) => x.path === '/v1/chat/completions');
+    const anthItem = items.find((x) => x.path === '/v1/messages');
+    if (!chatItem || !anthItem) throw new Error(`llm exchanges missing: ${JSON.stringify(items.map((x) => `${x.method} ${x.path} ${x.protocol}`))}`);
+    const chatDetail = (await fetchJSON(base + `/api/exchanges/${chatItem.id}`)).json || {};
+    const anthDetail = (await fetchJSON(base + `/api/exchanges/${anthItem.id}`)).json || {};
+    const cl = chatDetail.llm || {};
+    const al = anthDetail.llm || {};
+    if (cl.provider !== 'openai' || cl.model !== 'gpt-4o-mini' || cl.finish_reason !== 'tool_calls' || !Array.isArray(cl.tool_calls) || cl.tool_calls[0]?.name !== 'get_weather') {
+      throw new Error(`Studio chat LLM detail unexpected: ${JSON.stringify({ provider: cl.provider, model: cl.model, finish: cl.finish_reason, tool: cl.tool_calls?.[0]?.name, output: cl.output_tokens })}`);
+    }
+    if (cl.output_tokens !== 24 || cl.usage?.output_tokens !== 24 || !(cl.event_count >= 1)) {
+      throw new Error(`Studio chat LLM usage/events unexpected: ${JSON.stringify({ output: cl.output_tokens, usage: cl.usage, events: cl.event_count })}`);
+    }
+    if (al.provider !== 'anthropic' || al.finish_reason !== 'end_turn' || !String(al.thinking || '').includes('Plan the answer') || al.output_tokens !== 12) {
+      throw new Error(`Studio anthropic LLM detail unexpected: ${JSON.stringify({ provider: al.provider, finish: al.finish_reason, thinking: al.thinking, output: al.output_tokens })}`);
+    }
+    results.llm.studio_detail = {
+      chat: { exchange_seq: chatItem.seq, provider: cl.provider, protocol: cl.protocol, model: cl.model, streaming: cl.streaming, finish_reason: cl.finish_reason, output_tokens: cl.output_tokens, event_count: cl.event_count, tool_calls: cl.tool_calls.map((t) => ({ name: t.name, arguments_valid: t.arguments_valid })) },
+      anthropic: { exchange_seq: anthItem.seq, provider: al.provider, model: al.model, finish_reason: al.finish_reason, output_tokens: al.output_tokens, thinking: al.thinking, tool_calls: al.tool_calls.map((t) => t.name) },
+    };
+  } finally {
+    await stopProc(ui);
+  }
+}
+
+// ---------------- 6f. Session slice/sanitize/merge, baseline CLI & security/limits ----------------
+function parseZipEntries(zipPath) {
+  const py = `import json,sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nprint(json.dumps([{"name":i.filename,"size":i.file_size} for i in z.infolist()]))`;
+  const r = spawnSync('python', ['-c', py, zipPath], { encoding: 'utf8', windowsHide: true });
+  if (r.status !== 0) throw new Error(`zip inspect failed: ${r.stderr || r.stdout}`);
+  return JSON.parse(r.stdout);
+}
+function readZipEntry(zipPath, name) {
+  const py = `import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nsys.stdout.write(z.read(sys.argv[2]).decode("utf-8"))`;
+  const r = spawnSync('python', ['-c', py, zipPath, name], { encoding: 'utf8', windowsHide: true });
+  if (r.status !== 0) throw new Error(`zip read ${name} failed: ${r.stderr || r.stdout}`);
+  return r.stdout;
+}
+
+async function transformAndSecurityChecks() {
+  log('recording raw orders session for sanitize leak audit');
+  const target = await startTarget('orders', 'v1', ['--pii']);
+  const rawPort = await freePort();
+  const rawProxy = `http://127.0.0.1:${rawPort}`;
+  const rawWt = path.join(EVIDENCE, 'orders-raw.wt');
+  for (const f of [rawWt, rawWt + '-wal', rawWt + '-shm']) {
+    try { fs.unlinkSync(f); } catch {}
+  }
+  const rawRec = startProc('record-orders-raw', BIN, [
+    'record', '--upstream', target.url, '--listen', `127.0.0.1:${rawPort}`,
+    '--out', rawWt, '--redact', 'off', '--name', 'orders-raw',
+  ]);
+  try {
+    await waitHttp(rawProxy + '/__wiretwin/health', 15000, 'record proxy orders raw', rawRec);
+    const sc = runSync('scenario orders raw', 'node', ['testbed/scenarios/run_scenarios.mjs', 'orders', rawProxy, 'v1'], { expect: 0, timeout: 60000 });
+    fs.writeFileSync(path.join(LOGS_DIR, 'orders-raw-scenario.log'), (sc.stdout || '') + (sc.stderr || ''));
+    await sleep(450);
+    const code = await stopAdmin(rawRec, rawProxy);
+    fs.writeFileSync(path.join(LOGS_DIR, 'orders-raw-record.log'), (rawRec._wt.out || '') + (rawRec._wt.err || ''));
+    if (code !== 0) throw new Error(`record orders raw exit code ${code}`);
+    if (!fs.existsSync(rawWt) || fs.statSync(rawWt).size === 0) throw new Error('record orders raw did not write session');
+  } finally {
+    await target.stop();
+  }
+
+  // Security guards: non-loopback listen rejected without token/opt-in; token auth on record proxy.
+  log('checking listen guards, token auth and recording limits');
+  const guardPort = await freePort();
+  const guardOut = runSync('record non-loopback guard', BIN, [
+    'record', '--upstream', 'http://127.0.0.1:1', '--listen', `0.0.0.0:${guardPort}`, '--out', path.join(WORK, 'guard.wt'),
+  ], { expect: 2, timeout: 15000 });
+  const guardText = (guardOut.stdout || '') + (guardOut.stderr || '');
+  if (!/refusing non-loopback/.test(guardText) || !/--auth-token/.test(guardText)) {
+    throw new Error(`non-loopback guard message unexpected: ${tail(guardText)}`);
+  }
+  const uiGuardPort = await freePort();
+  const uiGuardOut = runSync('ui non-loopback guard', BIN, [
+    'ui', path.join(EVIDENCE, 'orders.wt'), '--listen', `0.0.0.0:${uiGuardPort}`, '--no-replay',
+  ], { expect: 2, timeout: 15000 });
+  if (!/refusing non-loopback/.test((uiGuardOut.stdout || '') + (uiGuardOut.stderr || ''))) {
+    throw new Error(`ui non-loopback guard message unexpected: ${tail((uiGuardOut.stdout || '') + (uiGuardOut.stderr || ''))}`);
+  }
+
+  const guardTarget = await startTarget('orders', 'v1');
+  let authEvidence;
+  let limitEvidence;
+  try {
+    // Token auth on record proxy.
+    const authPort = await freePort();
+    const authBase = `http://127.0.0.1:${authPort}`;
+    const authWt = path.join(WORK, 'auth-record.wt');
+    const token = 'verify-token-9f3a';
+    const authRec = startProc('record-auth', BIN, [
+      'record', '--upstream', guardTarget.url, '--listen', `127.0.0.1:${authPort}`,
+      '--out', authWt, '--redact', 'hmac', '--salt-file', SALT, '--auth-token', token, '--name', 'auth-record',
+    ]);
+    try {
+      await waitHttp(`${authBase}/__wiretwin/health?token=${encodeURIComponent(token)}`, 15000, 'record auth proxy', authRec);
+      const noTokenHealth = await fetchJSON(authBase + '/__wiretwin/health');
+      const bearerHealth = await fetchJSON(authBase + '/__wiretwin/health', { headers: { Authorization: `Bearer ${token}` } });
+      const headerHealth = await fetchJSON(authBase + '/__wiretwin/health', { headers: { 'X-WireTwin-Token': token } });
+      const noTokenProxy = await fetchJSON(authBase + '/api/v1/products/prod_basic');
+      const tokenProxy = await fetchJSON(authBase + '/api/v1/products/prod_basic', { headers: { Authorization: `Bearer ${token}` } });
+      await sleep(350);
+      const statsRes = await fetchJSON(authBase + '/__wiretwin/health?token=' + encodeURIComponent(token));
+      const code = await stopAdmin(authRec, authBase, '/__wiretwin/shutdown', { Authorization: `Bearer ${token}` });
+      if (code !== 0) throw new Error(`record auth exit code ${code}`);
+      if (noTokenHealth.status !== 401 || noTokenProxy.status !== 401) throw new Error(`auth missing rejection: health=${noTokenHealth.status} proxy=${noTokenProxy.status}`);
+      if (bearerHealth.status !== 200 || headerHealth.status !== 200 || tokenProxy.status !== 200) {
+        throw new Error(`auth token accepted failure: bearer=${bearerHealth.status} header=${headerHealth.status} proxy=${tokenProxy.status}`);
+      }
+      if (!(Number(statsRes.json?.stats?.recorded || 0) >= 1)) throw new Error(`auth record stats unexpected: ${JSON.stringify(statsRes.json)}`);
+      authEvidence = {
+        token_required: true,
+        no_token_health: noTokenHealth.status, no_token_proxy: noTokenProxy.status,
+        bearer_health: bearerHealth.status, header_health: headerHealth.status, token_proxy: tokenProxy.status,
+        recorded: statsRes.json.stats.recorded, www_authenticate: noTokenHealth.headers.get('www-authenticate') || '',
+      };
+    } finally {
+      if (authRec.exitCode === null) await stopProc(authRec);
+    }
+
+    // Recording max-exchanges limit -> 507 with X-Wiretwin-Limit header.
+    const limitPort = await freePort();
+    const limitBase = `http://127.0.0.1:${limitPort}`;
+    const limitWt = path.join(WORK, 'limit-record.wt');
+    const limitRec = startProc('record-limits', BIN, [
+      'record', '--upstream', guardTarget.url, '--listen', `127.0.0.1:${limitPort}`,
+      '--out', limitWt, '--redact', 'hmac', '--salt-file', SALT, '--max-exchanges', '2', '--name', 'limit-record',
+    ]);
+    try {
+      await waitHttp(limitBase + '/__wiretwin/health', 15000, 'record limit proxy', limitRec);
+      const statuses = [];
+      let limitHeader = '';
+      let limitBody = '';
+      for (let i = 0; i < 3; i++) {
+        const r = await fetch(limitBase + '/api/v1/products/prod_basic', { signal: AbortSignal.timeout(5000) });
+        statuses.push(r.status);
+        if (r.status === 507) {
+          limitHeader = r.headers.get('x-wiretwin-limit') || '';
+          limitBody = await r.text();
+        } else {
+          await r.text();
+        }
+      }
+      await sleep(400);
+      const health = (await fetchJSON(limitBase + '/__wiretwin/health')).json || {};
+      const code = await stopAdmin(limitRec, limitBase);
+      if (code !== 0) throw new Error(`record limits exit code ${code}`);
+      if (JSON.stringify(statuses) !== JSON.stringify([200, 200, 507])) throw new Error(`record limit statuses unexpected: ${JSON.stringify(statuses)}`);
+      if (limitHeader !== 'reached') throw new Error(`record limit header unexpected: ${JSON.stringify(limitHeader)}`);
+      if (!(health.stats?.limit_hits >= 1) || health.stats?.max_exchanges !== 2 || !(health.stats?.recorded === 2)) {
+        throw new Error(`record limit health stats unexpected: ${JSON.stringify(health)}`);
+      }
+      const an = runSync('analyze limit session', BIN, ['analyze', limitWt, '--json'], { expect: 0, timeout: 60000 });
+      const adata = JSON.parse(an.stdout);
+      if (adata.stats.exchange_count !== 2) throw new Error(`limit session exchange_count=${adata.stats.exchange_count}, want 2`);
+      limitEvidence = {
+        statuses, limit_header: limitHeader, limit_body: limitBody,
+        health_stats: health.stats, recorded_exchanges: adata.stats.exchange_count,
+      };
+    } finally {
+      if (limitRec.exitCode === null) await stopProc(limitRec);
+    }
+  } finally {
+    await guardTarget.stop();
+  }
+
+  // Studio API auth token guard.
+  let studioAuth;
+  {
+    const port = await freePort();
+    const base = `http://127.0.0.1:${port}`;
+    const token = 'studio-secret-7c1e';
+    const proc = startProc('studio-auth', BIN, [
+      'ui', path.join(EVIDENCE, 'orders.wt'), '--listen', `127.0.0.1:${port}`, '--no-replay', '--auth-token', token,
+    ]);
+    try {
+      await waitHttp(`${base}/api/health?token=${encodeURIComponent(token)}`, 20000, 'studio auth', proc);
+      const noToken = await fetchJSON(base + '/api/session');
+      const bearer = await fetchJSON(base + '/api/session', { headers: { Authorization: `Bearer ${token}` } });
+      const header = await fetchJSON(base + '/api/session', { headers: { 'X-WireTwin-Token': token } });
+      const query = await fetchJSON(base + '/api/session?token=' + encodeURIComponent(token));
+      const root = await fetch(base + '/', { signal: AbortSignal.timeout(5000) });
+      const rootText = await root.text();
+      if (noToken.status !== 401) throw new Error(`studio auth missing 401: ${noToken.status}`);
+      if (bearer.status !== 200 || header.status !== 200 || query.status !== 200) {
+        throw new Error(`studio auth accepted failure: ${bearer.status}/${header.status}/${query.status}`);
+      }
+      if (root.status !== 200 || !rootText.includes('<div id="root"')) throw new Error(`studio static root failed: ${root.status}`);
+      studioAuth = { no_token_status: noToken.status, bearer_status: bearer.status, header_status: header.status, query_status: query.status, static_root_status: root.status };
+    } finally {
+      if (proc.exitCode === null) await stopProc(proc);
+    }
+  }
+
+  // Sanitize with rules file + built-in leak redaction + audit report.
+  log('sanitizing raw session with custom rules and built-in leak redaction');
+  const rulesPath = path.join(EVIDENCE, 'sanitize-rules.json');
+  fs.writeFileSync(rulesPath, JSON.stringify({
+    regex: [{ name: 'recipient', pattern: 'WireTwin Demo', replacement: '[CUSTOMER]' }],
+    jsonpath: [{ path: '$.shipping.zip', replacement: '[ZIP]' }],
+  }, null, 2));
+  const sanWt = path.join(EVIDENCE, 'orders-sanitized.wt');
+  const sanReportPath = path.join(EVIDENCE, 'orders-sanitize-report.json');
+  for (const f of [sanWt, sanWt + '-wal', sanWt + '-shm']) {
+    try { fs.unlinkSync(f); } catch {}
+  }
+  const sanOut = runSync('sanitize orders raw', BIN, [
+    'sanitize', rawWt, '--out', sanWt, '--rules', rulesPath, '--redact-leaks', '--report', sanReportPath, '--json', '--name', 'orders-sanitized',
+  ], { expect: 0, timeout: 90000 });
+  let sanReport;
+  try { sanReport = JSON.parse(sanOut.stdout); } catch { throw new Error(`sanitize stdout not JSON: ${tail(sanOut.stdout)}`); }
+  if (sanReport.exchanges !== 15) throw new Error(`sanitize exchanges=${sanReport.exchanges}, want 15`);
+  if (!(sanReport.before?.total > 0) || sanReport.after?.total !== 0) {
+    throw new Error(`sanitize leak audit unexpected: before=${JSON.stringify(sanReport.before)} after=${JSON.stringify(sanReport.after)}`);
+  }
+  for (const leakType of ['email', 'phone', 'bank_card', 'jwt', 'api_key']) {
+    if (!(sanReport.before?.by_type?.[leakType] > 0)) throw new Error(`sanitize expected ${leakType} leak findings before: ${JSON.stringify(sanReport.before?.by_type)}`);
+  }
+  if (sanReport.rules?.regex !== 1 || sanReport.rules?.jsonpath !== 1) throw new Error(`sanitize rules count unexpected: ${JSON.stringify(sanReport.rules)}`);
+  const sanAn = runSync('analyze sanitized', BIN, ['analyze', sanWt, '--json'], { expect: 0, timeout: 60000 });
+  const sanAnalysis = JSON.parse(sanAn.stdout);
+  if (sanAnalysis.stats.exchange_count !== 15) throw new Error(`sanitized analyze exchange_count=${sanAnalysis.stats.exchange_count}`);
+
+  // Verify sanitized content via Studio detail API: custom regex/jsonpath and leak removal applied.
+  let sanInspect;
+  {
+    const port = await freePort();
+    const base = `http://127.0.0.1:${port}`;
+    const proc = startProc('studio-sanitized', BIN, ['ui', sanWt, '--listen', `127.0.0.1:${port}`, '--no-replay']);
+    try {
+      await waitHttp(base + '/api/health', 20000, 'studio sanitized', proc);
+      const items = (await fetchJSON(base + '/api/exchanges?limit=20')).json?.items || [];
+      const created = items.find((x) => x.method === 'POST' && x.path === '/api/v1/orders') || items[0];
+      const detail = (await fetchJSON(base + `/api/exchanges/${created.id}`)).json || {};
+      const bodyText = JSON.stringify(detail.response_body || {}) + JSON.stringify(detail.request_body || {});
+      if (bodyText.includes('WireTwin Demo')) throw new Error('sanitized body still contains custom regex secret');
+      if (/"zip"\s*:\s*"200000"/.test(bodyText)) throw new Error('sanitized body still contains JSONPath zip value');
+      if (!bodyText.includes('[CUSTOMER]') || !bodyText.includes('[ZIP]')) throw new Error(`sanitized body missing replacement markers: ${bodyText.slice(0, 300)}`);
+      sanInspect = { exchange_seq: created.seq, contains_customer_marker: bodyText.includes('[CUSTOMER]'), contains_zip_marker: bodyText.includes('[ZIP]'), raw_recipient_removed: !bodyText.includes('WireTwin Demo') };
+    } finally {
+      if (proc.exitCode === null) await stopProc(proc);
+    }
+  }
+
+  // Slice by endpoint + causal closure, then merge.
+  log('slicing session by endpoint with causal closure and merging');
+  const sliceWt = path.join(EVIDENCE, 'orders-slice.wt');
+  const causalWt = path.join(EVIDENCE, 'orders-slice-causal.wt');
+  const mergeWt = path.join(EVIDENCE, 'orders-merge.wt');
+  for (const wt of [sliceWt, causalWt, mergeWt]) {
+    for (const f of [wt, wt + '-wal', wt + '-shm']) { try { fs.unlinkSync(f); } catch {} }
+  }
+  const sliceOut = runSync('slice orders pay endpoint', BIN, [
+    'slice', path.join(EVIDENCE, 'orders.wt'), '--out', sliceWt, '--endpoint', '*pay*', '--name', 'orders-slice', '--force',
+  ], { expect: 0, timeout: 90000 });
+  const sliceText = (sliceOut.stdout || '') + (sliceOut.stderr || '');
+  const sliceMatch = sliceText.match(/Sliced (\d+) exchanges.*?\(session ([^,]+), (\d+) causal edges\)/);
+  if (!sliceMatch) throw new Error(`slice output unexpected: ${tail(sliceText)}`);
+  const sliceCount = Number(sliceMatch[1]);
+  const sliceEdges = Number(sliceMatch[3]);
+  if (sliceCount !== 2) throw new Error(`endpoint slice count=${sliceCount}, want 2 pay exchanges`);
+  const sliceAn = JSON.parse(runSync('analyze slice', BIN, ['analyze', sliceWt, '--json'], { expect: 0, timeout: 60000 }).stdout);
+  if (sliceAn.stats.exchange_count !== sliceCount) throw new Error(`slice analyze count=${sliceAn.stats.exchange_count}, output=${sliceCount}`);
+
+  const causalOut = runSync('slice orders pay + causal closure', BIN, [
+    'slice', path.join(EVIDENCE, 'orders.wt'), '--out', causalWt, '--endpoint', '*pay*', '--with-causal', '--name', 'orders-slice-causal', '--force',
+  ], { expect: 0, timeout: 90000 });
+  const causalText = (causalOut.stdout || '') + (causalOut.stderr || '');
+  const causalMatch = causalText.match(/Sliced (\d+) exchanges.*?\(session ([^,]+), (\d+) causal edges\)/);
+  if (!causalMatch) throw new Error(`causal slice output unexpected: ${tail(causalText)}`);
+  const causalCount = Number(causalMatch[1]);
+  const causalEdges = Number(causalMatch[3]);
+  if (!(causalCount > sliceCount) || causalCount !== 15) throw new Error(`causal slice count=${causalCount}, want full 15-exchange closure (> endpoint-only ${sliceCount})`);
+  if (!(causalEdges > 0)) throw new Error(`causal slice edges expected >0, got ${causalEdges}`);
+  const causalAn = JSON.parse(runSync('analyze causal slice', BIN, ['analyze', causalWt, '--json'], { expect: 0, timeout: 60000 }).stdout);
+  if (causalAn.stats.exchange_count !== causalCount) throw new Error(`causal slice analyze count=${causalAn.stats.exchange_count}, output=${causalCount}`);
+
+  const mergeOut = runSync('merge orders + slice', BIN, [
+    'merge', path.join(EVIDENCE, 'orders.wt'), sliceWt, '--out', mergeWt, '--name', 'orders-merge', '--force',
+  ], { expect: 0, timeout: 90000 });
+  const mergeText = (mergeOut.stdout || '') + (mergeOut.stderr || '');
+  const mergeMatch = mergeText.match(/Merged (\d+) exchanges/);
+  if (!mergeMatch) throw new Error(`merge output unexpected: ${tail(mergeText)}`);
+  const mergeCount = Number(mergeMatch[1]);
+  if (mergeCount !== 15 + sliceCount) throw new Error(`merge count=${mergeCount}, want ${15 + sliceCount}`);
+  const mergeAn = JSON.parse(runSync('analyze merge', BIN, ['analyze', mergeWt, '--json'], { expect: 0, timeout: 60000 }).stdout);
+  if (mergeAn.stats.exchange_count !== mergeCount) throw new Error(`merge analyze count=${mergeAn.stats.exchange_count}, want ${mergeCount}`);
+
+  // Baseline CLI record/check/list using real diff reports.
+  log('checking baseline trend CLI with real diff reports');
+  const trendDb = path.join(EVIDENCE, 'trend-history.wtdb');
+  for (const f of [trendDb, trendDb + '-wal', trendDb + '-shm']) { try { fs.unlinkSync(f); } catch {} }
+  const recHealthy = runSync('baseline record healthy', BIN, [
+    'baseline', 'record', '--db', trendDb, '--report', path.join(EVIDENCE, 'orders-auth-safe-diff.json'), '--json',
+  ], { expect: 0, timeout: 30000 });
+  const recDegraded = runSync('baseline record degraded', BIN, [
+    'baseline', 'record', '--db', trendDb, '--report', path.join(EVIDENCE, 'orders-diff.json'), '--json',
+  ], { expect: 0, timeout: 30000 });
+  const healthyRun = JSON.parse(recHealthy.stdout);
+  const degradedRun = JSON.parse(recDegraded.stdout);
+  if (!(degradedRun.health_score < healthyRun.health_score) || !(degradedRun.regressions > healthyRun.regressions)) {
+    throw new Error(`baseline runs not degrading: healthy=${JSON.stringify({ h: healthyRun.health_score, r: healthyRun.regressions })} degraded=${JSON.stringify({ h: degradedRun.health_score, r: degradedRun.regressions })}`);
+  }
+  const listOut = runSync('baseline list', BIN, ['baseline', 'list', '--db', trendDb, '--json'], { expect: 0, timeout: 30000 });
+  const listRuns = JSON.parse(listOut.stdout);
+  if (!Array.isArray(listRuns) || listRuns.length !== 2) throw new Error(`baseline list expected 2 runs, got ${listRuns?.length}`);
+  const chk5 = JSON.parse(runSync('baseline check window 5', BIN, ['baseline', 'check', '--db', trendDb, '--window', '5', '--json'], { expect: 0, timeout: 30000 }).stdout);
+  if (chk5.degraded || chk5.consecutive_degradations !== 2) throw new Error(`baseline check window 5 unexpected: ${JSON.stringify(chk5)}`);
+  const chk2Out = runSync('baseline check window 2', BIN, ['baseline', 'check', '--db', trendDb, '--window', '2', '--json'], { expect: 1, timeout: 30000 });
+  let chk2;
+  try { chk2 = JSON.parse(chk2Out.stdout); } catch { throw new Error(`baseline check window 2 stdout not JSON: ${tail(chk2Out.stdout)}`); }
+  if (!chk2.degraded || chk2.consecutive_degradations !== 2) throw new Error(`baseline check window 2 unexpected: ${JSON.stringify(chk2)}`);
+
+  results.security = {
+    non_loopback_guard: { record_exit: 2, record_message: tail(guardText, 300), ui_exit: 2 },
+    record_auth: authEvidence,
+    record_limits: limitEvidence,
+    studio_auth: studioAuth,
+  };
+  results.transforms = {
+    raw_session: { file: rel(rawWt), bytes: fs.statSync(rawWt).size },
+    sanitize: {
+      rules: rel(rulesPath), output: rel(sanWt), report: rel(sanReportPath),
+      exchanges: sanReport.exchanges, rules_counts: sanReport.rules,
+      before_total: sanReport.before.total, before_by_type: sanReport.before.by_type,
+      after_total: sanReport.after.total, after_by_type: sanReport.after.by_type,
+      studio_inspect: sanInspect,
+    },
+    slice: { output: rel(sliceWt), exchanges: sliceCount, causal_edges: sliceEdges, analyze_count: sliceAn.stats.exchange_count, stdout: sliceText.trim() },
+    slice_causal: { output: rel(causalWt), exchanges: causalCount, causal_edges: causalEdges, analyze_count: causalAn.stats.exchange_count, stdout: causalText.trim() },
+    merge: { output: rel(mergeWt), exchanges: mergeCount, analyze_count: mergeAn.stats.exchange_count, stdout: mergeText.trim() },
+  };
+  results.trends = {
+    db: rel(trendDb),
+    runs: listRuns.map((r) => ({ id: r.id, session_id: r.session_id, health_score: r.health_score, regressions: r.regressions, breaking: r.breaking })),
+    check_window_5: { exit_code: 0, degraded: chk5.degraded, consecutive: chk5.consecutive_degradations, message: chk5.message },
+    check_window_2: { exit_code: 1, degraded: chk2.degraded, consecutive: chk2.consecutive_degradations, message: chk2.message },
+  };
+  fs.writeFileSync(path.join(EVIDENCE, 'transforms-security.json'), JSON.stringify({ security: results.security, transforms: results.transforms, trends: results.trends }, null, 2));
+}
+
+// ---------------- 6g. Shadow backpressure + candidate stall isolation ----------------
+function startNodeServer(handler) {
+  return new Promise((resolve, reject) => {
+    const srv = http.createServer(handler);
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => resolve({ server: srv, url: `http://127.0.0.1:${srv.address().port}` }));
+  });
+}
+function closeNodeServer(s) {
+  return new Promise((resolve) => {
+    if (!s) return resolve();
+    try { s.close(() => resolve()); } catch { resolve(); }
+    setTimeout(resolve, 500);
+  });
+}
+function latencyStats(ms) {
+  const arr = [...ms].sort((a, b) => a - b);
+  const pick = (p) => arr[Math.min(arr.length - 1, Math.max(0, Math.ceil(arr.length * p) - 1))] || 0;
+  return { n: arr.length, p50_ms: pick(0.5), p95_ms: pick(0.95), p99_ms: pick(0.99), max_ms: arr[arr.length - 1] || 0, avg_ms: arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length) };
+}
+async function timedGet(url, agent) {
+  const t0 = process.hrtime.bigint();
+  const res = await fetch(url, { signal: AbortSignal.timeout(5000), headers: { Connection: 'keep-alive' } });
+  const body = await res.text();
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  if (res.status !== 200) throw new Error(`timedGet ${url} status ${res.status}`);
+  return { ms, body };
+}
+
+async function shadowIsolationChecks() {
+  log('checking shadow backpressure and candidate stall isolation');
+  const primary = await startNodeServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end('{"ok":true,"source":"primary"}');
+  });
+  const candidate = await startNodeServer((req, res) => {
+    const timer = setTimeout(() => {
+      if (!res.destroyed) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end('{"ok":true,"source":"candidate"}');
+      }
+    }, 600);
+    req.on('close', () => clearTimeout(timer));
+  });
+  const port = await freePort();
+  const base = `http://127.0.0.1:${port}`;
+  const reportMd = path.join(EVIDENCE, 'shadow-isolation-report.md');
+  const reportJson = path.join(EVIDENCE, 'shadow-isolation-report.json');
+  for (const f of [reportMd, reportJson]) { try { fs.unlinkSync(f); } catch {} }
+  const proc = startProc('shadow-isolation', BIN, [
+    'shadow', '--primary', primary.url, '--candidate', candidate.url, '--listen', `127.0.0.1:${port}`,
+    '--timeout', '3s', '--max-inflight', '2', '--max-queue', '2', '--drop-policy', 'newest',
+    '--report', reportMd, '--json', reportJson,
+  ]);
+  try {
+    await waitHttp(base + '/__wiretwin/shadow/health', 15000, 'shadow isolation', proc);
+    // Warm keep-alive connections.
+    for (let i = 0; i < 5; i++) await timedGet(primary.url + '/warm', null);
+    await sleep(100);
+    const baseSamples = [];
+    for (let i = 0; i < 40; i++) baseSamples.push((await timedGet(primary.url + '/baseline', null)).ms);
+    // Warm the shadow proxy path, then hammer while candidate is stalled 600ms.
+    for (let i = 0; i < 3; i++) await timedGet(base + '/warm', null);
+    await sleep(800);
+    const proxySamples = [];
+    const statuses = [];
+    for (let i = 0; i < 40; i++) {
+      const r = await timedGet(base + '/api/v1/items/' + i, null);
+      proxySamples.push(r.ms);
+      statuses.push(r.body.includes('"primary"') ? 'primary' : 'wrong');
+    }
+    await sleep(900);
+    const stats = (await fetchJSON(base + '/__wiretwin/shadow/stats')).json || {};
+    const sum = stats.summary || {};
+    if (!(sum.requests_forwarded === 43)) throw new Error(`shadow isolation forwarded=${sum.requests_forwarded}, want 43 (3 warmup + 40 measured)`);
+    if (!(sum.dropped >= 30)) throw new Error(`shadow isolation expected >=30 dropped under 600ms stall, got ${JSON.stringify(sum)}`);
+    if (sum.mirrored + sum.dropped !== sum.requests_forwarded) {
+      throw new Error(`shadow isolation accounting mismatch mirrored+dropped=${sum.mirrored + sum.dropped} forwarded=${sum.requests_forwarded}: ${JSON.stringify(sum)}`);
+    }
+    if (sum.mirror_errors !== 0) throw new Error(`shadow isolation mirror_errors=${sum.mirror_errors}`);
+    if (!(stats.max_inflight === 2) || !(stats.max_queue === 2) || stats.drop_policy !== 'newest') {
+      throw new Error(`shadow isolation config not reflected: ${JSON.stringify({ max_inflight: stats.max_inflight, max_queue: stats.max_queue, drop_policy: stats.drop_policy })}`);
+    }
+    if (statuses.some((s) => s !== 'primary')) throw new Error(`shadow isolation primary response corrupted: ${JSON.stringify(statuses.slice(0, 10))}`);
+    const baseStats = latencyStats(baseSamples);
+    const proxyStats = latencyStats(proxySamples);
+    const p99Delta = proxyStats.p99_ms - baseStats.p99_ms;
+    if (proxyStats.max_ms > 100) throw new Error(`shadow isolation primary latency spike under candidate stall: max=${proxyStats.max_ms.toFixed(2)}ms`);
+    const code = await stopAdmin(proc, base);
+    if (code !== 0) throw new Error(`shadow isolation exit code ${code}`);
+    const file = JSON.parse(fs.readFileSync(reportJson, 'utf8'));
+    if (file.summary.dropped !== sum.dropped || file.summary.mirrored !== sum.mirrored) {
+      throw new Error(`shadow isolation report mismatch: ${JSON.stringify(file.summary)} vs ${JSON.stringify(sum)}`);
+    }
+    results.shadow_isolation = {
+      report: rel(reportMd), json: rel(reportJson),
+      candidate_delay_ms: 600, max_inflight: 2, max_queue: 2, drop_policy: 'newest',
+      sent: 40, warmup_requests: 3, forwarded_total: sum.requests_forwarded, all_primary_ok: true, summary: sum,
+      baseline_latency: baseStats, proxy_latency: proxyStats, p99_delta_ms: p99Delta,
+      within_1ms: p99Delta < 1.0,
+    };
+  } finally {
+    if (proc.exitCode === null) await stopProc(proc);
+    await closeNodeServer(primary.server);
+    await closeNodeServer(candidate.server);
+  }
+}
+
+
 // ---------------- 7. Studio + final UI verification & screenshots ----------------
 async function uiChecks() {
   log('starting Studio instances with formal evidence');
@@ -1169,10 +1938,13 @@ async function uiChecks() {
   const uiPortAI = await freePort();
   const uiPortCollab = await freePort();
   const uiPortGrpc = await freePort();
+  const uiPortLlm = await freePort();
   const uiMocks = path.join(WORK, 'ui-mocks.yaml');
+  const uiTrendDb = path.join(WORK, 'ui-trend.wtdb');
+  for (const f of [uiTrendDb, uiTrendDb + '-wal', uiTrendDb + '-shm']) { try { fs.unlinkSync(f); } catch {} }
   const ordersUI = startProc('studio-orders', BIN, [
     'ui', path.join(EVIDENCE, 'orders.wt'), '--listen', `127.0.0.1:${uiPortOrders}`,
-    '--target-a', ordersA.url, '--target-b', ordersB.url, '--rounds', '10', '--mock-file', uiMocks,
+    '--target-a', ordersA.url, '--target-b', ordersB.url, '--rounds', '10', '--mock-file', uiMocks, '--trend-db', uiTrendDb,
   ]);
   const aiUI = startProc('studio-ai', BIN, ['ui', path.join(EVIDENCE, 'ai.wt'), '--listen', `127.0.0.1:${uiPortAI}`, '--no-replay']);
   const collabUI = startProc('studio-collab', BIN, ['ui', path.join(EVIDENCE, 'collab.wt'), '--listen', `127.0.0.1:${uiPortCollab}`, '--no-replay']);
@@ -1180,15 +1952,20 @@ async function uiChecks() {
     'ui', path.join(EVIDENCE, 'grpc.wt'), '--listen', `127.0.0.1:${uiPortGrpc}`, '--no-replay',
     '--proto', path.join(ROOT, 'testbed', 'cmd', 'testbed', 'approval.proto'),
   ]);
+  const llmUI = startProc('studio-llm-ui', BIN, [
+    'ui', path.join(EVIDENCE, 'llm.wt'), '--listen', `127.0.0.1:${uiPortLlm}`, '--no-replay',
+  ]);
   const ordersBase = `http://127.0.0.1:${uiPortOrders}`;
   const aiBase = `http://127.0.0.1:${uiPortAI}`;
   const collabBase = `http://127.0.0.1:${uiPortCollab}`;
   const grpcBase = `http://127.0.0.1:${uiPortGrpc}`;
+  const llmBase = `http://127.0.0.1:${uiPortLlm}`;
   try {
     await waitHttp(ordersBase + '/api/health', 20000, 'studio orders', ordersUI);
     await waitHttp(aiBase + '/api/health', 20000, 'studio ai', aiUI);
     await waitHttp(collabBase + '/api/health', 20000, 'studio collab', collabUI);
     await waitHttp(grpcBase + '/api/health', 20000, 'studio grpc', grpcUI);
+    await waitHttp(llmBase + '/api/health', 20000, 'studio llm', llmUI);
     let diffPayload = null;
     const t0 = Date.now();
     while (Date.now() - t0 < 90000) {
@@ -1203,11 +1980,26 @@ async function uiChecks() {
     fs.writeFileSync(studioDiffPath, JSON.stringify(diffPayload, null, 2));
     const ssum = diffPayload.result?.summary;
     if (!ssum || !(ssum.regressions > 0) || ssum.exit_code !== 1) throw new Error(`Studio diff summary unexpected: ${JSON.stringify(ssum)}`);
+    const studioTrendsRes = await fetchJSON(ordersBase + '/api/trends');
+    const studioTrends = studioTrendsRes.json || {};
+    if (studioTrendsRes.status !== 200 || !studioTrends.enabled || !(studioTrends.runs?.length >= 1)) {
+      throw new Error(`Studio diff did not auto-record trend run: ${studioTrendsRes.status} ${tail(studioTrendsRes.text)}`);
+    }
+    const latestTrend = studioTrends.runs[studioTrends.runs.length - 1];
+    if (latestTrend.regressions !== ssum.regressions || latestTrend.health_score !== ssum.health_score) {
+      throw new Error(`Studio trend latest run mismatch: ${JSON.stringify(latestTrend)} vs ${JSON.stringify({ regressions: ssum.regressions, health_score: ssum.health_score })}`);
+    }
+    results.trends.studio = {
+      db: uiTrendDb ? path.basename(uiTrendDb) : '',
+      enabled: studioTrends.enabled, runs: studioTrends.runs.length,
+      latest: { id: latestTrend.id, health_score: latestTrend.health_score, regressions: latestTrend.regressions, breaking: latestTrend.breaking },
+      check: studioTrends.check ? { degraded: studioTrends.check.degraded, consecutive: studioTrends.check.consecutive_degradations, window: studioTrends.check.window } : null,
+    };
 
     const uiOut = path.join(EVIDENCE, 'ui-verification.json');
     const ui = runSync('final UI verification', 'node', [
-      'testbed/final_ui_verify.mjs', '--orders', ordersBase, '--ai', aiBase, '--collab', collabBase, '--grpc', grpcBase,
-      '--shots', SHOTS_DIR, '--out', uiOut,
+      'testbed/final_ui_verify.mjs', '--orders', ordersBase, '--ai', aiBase, '--collab', collabBase, '--grpc', grpcBase, '--llm', llmBase,
+      '--wt-upload', path.join(EVIDENCE, 'orders-slice.wt'), '--shots', SHOTS_DIR, '--out', uiOut,
     ], { expect: 0, timeout: 180000 });
     fs.writeFileSync(path.join(LOGS_DIR, 'ui-verify.log'), (ui.stdout || '') + (ui.stderr || ''));
     const uiData = JSON.parse(fs.readFileSync(uiOut, 'utf8'));
@@ -1223,6 +2015,10 @@ async function uiChecks() {
     await stopProc(aiUI);
     await stopProc(collabUI);
     await stopProc(grpcUI);
+    await stopProc(llmUI);
+    for (const f of fs.readdirSync(EVIDENCE)) {
+      if (/^orders-slice-\d+\.wt(?:-wal|-shm)?$/.test(f)) { try { fs.unlinkSync(path.join(EVIDENCE, f)); } catch {} }
+    }
     await ordersA.stop();
     await ordersB.stop();
   }
@@ -1255,17 +2051,35 @@ function generateReport() {
   lines.push(`- **鉴权覆写 / 只读模式 / 轮次钩子 / 规则导出**：\`diff --safe-only\` 仅放行 GET/HEAD/OPTIONS 与 \`--allow-path\` 白名单（本次跳过 ${results.advanced.authSafeDiff.skipped_unsafe} 个危险交换），header/auth-hook 覆写使 ${results.advanced.authSafeDiff.requests_seen} 次请求全部通过鉴权、${results.advanced.authSafeDiff.unauthorized_requests} 次未授权；导出 \`.wiretwin-rules.yaml\` 已回灌 \`analyze --rules\` 验证。`);
   const G = results.grpc;
   if (G.analysis) {
-    lines.push(`- **gRPC Protobuf 语义解码 / Reflection**：h2c 录制 \`grpc.wt\` ${G.analysis.stats.exchange_count} 个交换（端点 \`${G.analysis.endpoint.template}\`）；\`analyze --proto approval.proto\` 推断 Protobuf 噪声字段 ${G.analysis.noise_fields.map((x) => `\`${x}\``).join(' / ')}，\`--grpc-reflect\` 从真实靶机 Server Reflection 拉取描述符并成功解码；\`diff --proto\` 检出 ${G.diff.summary.regressions} 个回归（\`$.amount\` ${G.diff.amount.a} → ${G.diff.amount.b}、\`$.decision\` ${G.diff.decision.a} → ${G.diff.decision.b}），屏蔽噪声 ${G.diff.summary.noise_masked}。`);
+    lines.push(`- **gRPC Protobuf 语义解码 / Reflection / 双向流**：h2c 录制 \`grpc.wt\` ${G.analysis.stats.exchange_count} 个交换（含 Chat 双向流 3 帧 C→S / 3 帧 S→C）；\`analyze --proto approval.proto\` 推断 Protobuf 噪声字段 ${G.analysis.noise_fields.map((x) => `\`${x}\``).join(' / ')}，\`--grpc-reflect\` 从真实靶机 Server Reflection 拉取描述符并成功解码；\`diff --proto\` 检出 ${G.diff.summary.regressions} 个回归（\`$.amount\` ${G.diff.amount.a} → ${G.diff.amount.b}、\`$.decision\` ${G.diff.decision.a} → ${G.diff.decision.b}、双向流逐帧 \`${G.diff.bidi_frame_finding.path}\` ${G.diff.bidi_frame_finding.a} → ${G.diff.bidi_frame_finding.b}），屏蔽噪声 ${G.diff.summary.noise_masked}。`);
+    if (G.tls_h2_bidi) {
+      const T = G.tls_h2_bidi;
+      lines.push(`- **TLS h2 反向代理**：gRPC 靶机启用自签 TLS + ALPN h2，录制代理 \`--insecure-upstream\` 协商 \`upstream_proto=${T.chat_exchange.meta.upstream_proto}\`，Chat 双向流记录 ${T.chat_exchange.c2s_frames} 个 C→S 帧与 ${T.chat_exchange.s2c_frames} 个 S→C 帧（\`${T.file}\`）。`);
+    }
+  }
+  if (results.llm.analysis) {
+    const L = results.llm;
+    lines.push(`- **LLM / MCP 语义**：录制 \`llm.wt\` ${L.analysis.stats.exchange_count} 个交换，\`analyze\` 推断 ${L.analysis.mcp_endpoints.length} 个 MCP 虚拟端点（\`${L.analysis.mcp_endpoints.map((e) => e.template).join('\` / \`')}\`）与 ${L.analysis.mcp_edges.length} 条 MCP 生命周期边；\`diff\` 检出 TOOL_CALL_SCHEMA_DRIFT（\`${L.diff.tool_drift.path}\`：${L.diff.tool_drift.a} → ${L.diff.tool_drift.b}，参数截断/非法 JSON）、FINISH_REASON_CHANGE（${L.diff.finish.a} → ${L.diff.finish.b}）与 TOKEN_INFLATION（${L.diff.tokens.a} → ${L.diff.tokens.b}，含 P95 ${L.diff.p95_tokens.a} → ${L.diff.p95_tokens.b}）；PR Comment 报告 \`${L.pr_comment.file}\`（${L.pr_comment.bytes} B）。`);
+  }
+  if (results.transforms.sanitize) {
+    const T = results.transforms;
+    const SEC = results.security;
+    lines.push(`- **会话 slice / sanitize / merge 与安全背压**：\`slice --endpoint '*pay*'\` 得到 ${T.slice.exchanges} 个交换、\`--with-causal\` 展开为 ${T.slice_causal.exchanges} 个交换（${T.slice_causal.causal_edges} 条因果边）；\`sanitize\` 使用 regex+JSONPath 规则与 \`--redact-leaks\` 将泄露 ${T.sanitize.before_total} → ${T.sanitize.after_total}（${JSON.stringify(T.sanitize.before_by_type)} → ${JSON.stringify(T.sanitize.after_by_type)}）；\`merge\` 合并为 ${T.merge.exchanges} 个交换。非 loopback 监听无 token 拒绝退出码 ${SEC.non_loopback_guard.record_exit}；录制代理 token 未授权 ${SEC.record_auth.no_token_proxy}、Bearer/header 通过 ${SEC.record_auth.bearer_health}/${SEC.record_auth.header_health}；\`--max-exchanges 2\` 触发 [${SEC.record_limits.statuses.join(', ')}] + \`X-Wiretwin-Limit: ${SEC.record_limits.limit_header}\`；Studio token 未授权 ${SEC.studio_auth.no_token_status}。`);
+    lines.push(`- **趋势基线与 PR Comment**：真实 diff 报告写入 \`${results.trends.db}\` 后 \`baseline check --window 5\` 退出码 0（连续退化 ${results.trends.check_window_5.consecutive}/5），\`--window 2\` 触发退出码 1（连续退化 ${results.trends.check_window_2.consecutive}/2）；Studio diff 自动写入趋势库 ${results.trends.studio?.runs ?? 0} 条 run。`);
   }
   if (results.shadow.summary) {
     const S = results.shadow;
     lines.push(`- **Live Shadow Diff**：镜像代理转发 ${S.summary.requests_forwarded}、镜像 ${S.summary.mirrored}、比较 ${S.summary.compared}，检出活跃回归 ${S.summary.active_findings}（破坏性 ${S.summary.breaking_findings}）、噪声屏蔽 ${S.summary.noise_masked}；\`--mirror-writes\` 生效，报告写入 \`${S.report}\` / \`${S.json}\`。`);
   }
+  if (results.shadow_isolation.summary) {
+    const SI = results.shadow_isolation;
+    lines.push(`- **Shadow 背压与卡死隔离**：candidate 延迟 ${SI.candidate_delay_ms}ms、\`max-inflight=${SI.max_inflight}\` / \`max-queue=${SI.max_queue}\` / \`drop-policy=${SI.drop_policy}\` 下 40 次主链路请求全部成功，mirrored=${SI.summary.mirrored}、dropped=${SI.summary.dropped}、mirror_errors=${SI.summary.mirror_errors}；主链路 P99 ${SI.baseline_latency.p99_ms.toFixed(3)}ms → ${SI.proxy_latency.p99_ms.toFixed(3)}ms（Δ ${SI.p99_delta_ms >= 0 ? '+' : ''}${SI.p99_delta_ms.toFixed(3)}ms，<1ms=${SI.within_1ms}）。`);
+  }
   if (results.workspace.file) {
     const W = results.workspace;
-    lines.push(`- **Studio 工作台**：多会话列表与切换（orders ⇄ ai，AI 会话 ${W.session_switch.ai_exchange_count} 个交换）、Mock 模板保存至 sidecar 并热应用到内嵌回放（HTTP ${W.mock.replay_status}，\`X-Wiretwin-Mock: ${W.mock.replay_header}\`，延迟 ${W.mock.delay_ms_observed}ms）、HAR 1.2 导入自动分析并打开（${W.har_import.exchange_count} 个交换）、一键录制启动/停止并自动打开（记录 ${W.record.exchange_count} 个交换，录制中切换会话返回 ${W.record.switch_conflict_status}）。`);
+    lines.push(`- **Studio 工作台**：多会话列表与切换（orders ⇄ ai，AI 会话 ${W.session_switch.ai_exchange_count} 个交换）、Mock 模板保存至 sidecar 并热应用到内嵌回放（HTTP ${W.mock.replay_status}，\`X-Wiretwin-Mock: ${W.mock.replay_header}\`，延迟 ${W.mock.delay_ms_observed}ms，YAML 导出 ${W.mock.export_bytes} B）、HAR 1.2 导入自动分析并打开（${W.har_import.exchange_count} 个交换）、.wt 上传自动打开（${W.import_wt.session_name}，${W.import_wt.exchange_count} 个交换）、一键录制启动/停止并自动打开（记录 ${W.record.exchange_count} 个交换，录制中切换会话返回 ${W.record.switch_conflict_status}）、编辑重放 Side-by-Side Diff（修改路径产生 ${W.replay_send.edited.findings} 条差异）、最小复现包 zip（${W.repro_bundle.bytes} B，${W.repro_bundle.manifest.exchange_count} 个交换 + ${W.repro_bundle.manifest.causal_edges} 条因果边）、趋势 API（${W.trends.runs} 条 run，degraded=${W.trends.check.degraded}）。`);
   }
-  lines.push(`- **Web Studio**：控制台错误 ${results.ui.console_errors.length}、页面异常 ${results.ui.page_errors.length}、外部 origin 请求 ${results.ui.external_origins.length}；截图 ${results.ui.screenshots.length} 张；噪声规则 ignore → strong → auto 三态回滚后规则清空且回归数恢复；导出面板覆盖 OpenAPI / pytest / k6 / Rules YAML 四种格式。`);
+  lines.push(`- **Web Studio**：控制台错误 ${results.ui.console_errors.length}、页面异常 ${results.ui.page_errors.length}、外部 origin 请求 ${results.ui.external_origins.length}；截图 ${results.ui.screenshots.length} 张；噪声规则 ignore → strong → auto 三态回滚后规则清空且回归数恢复；导出面板覆盖 OpenAPI / pytest / k6 / Rules YAML 四种格式；新增趋势面板、瀑布流组合筛选与多选复现导出、Copy-as-Code、编辑重放 Side-by-Side、WS 心跳折叠、LLM 语义分轨与 gRPC 双向流请求帧检查。`);
   lines.push('');
   lines.push('## 2. 录制与分析');
   lines.push('');
@@ -1388,7 +2202,7 @@ function generateReport() {
   lines.push('');
   lines.push(`证据：\`${A.replaySafe.file}\`。规则 YAML 导出与回灌：以显式规则 \`${A.rulesRoundTrip.input}\` 执行 \`export --format rules\` 生成 \`${A.rulesRoundTrip.file}\`（${A.rulesRoundTrip.bytes} B，${A.rulesRoundTrip.exported_rules} 条规则），再经 \`analyze --rules\` 成功解析（${A.rulesRoundTrip.exchange_count} 个交换，${A.rulesRoundTrip.noise_fields} 个噪声字段）。`);
   lines.push('');
-  lines.push('## 8. gRPC Protobuf 语义解码与 Live Shadow Diff');
+  lines.push('## 8. gRPC / TLS h2 / LLM·MCP 语义与 Live Shadow Diff');
   lines.push('');
   const GG = results.grpc;
   if (GG.analysis) {
@@ -1398,7 +2212,7 @@ function generateReport() {
     lines.push(`- \`analyze grpc.wt --proto ${GG.proto}\`：${GG.analysis.stats.exchange_count} 个交换、${GG.analysis.stats.endpoint_count} 个端点、${GG.analysis.stats.edge_count} 条因果边；gRPC 端点 \`${GG.analysis.endpoint.method} ${GG.analysis.endpoint.template}\`（protocol=${GG.analysis.endpoint.protocol}，count=${GG.analysis.endpoint.count}）。`);
     lines.push(`- Protobuf 语义噪声字段：${GG.analysis.noise_fields.map((x) => `\`${x}\``).join('、')}；JUnit \`${GG.analysis.junit.file}\`（${GG.analysis.junit.tests} tests / ${GG.analysis.junit.failures} failures）、SARIF \`${GG.analysis.sarif.file}\`（${GG.analysis.sarif.results} results）、JSON \`${GG.analysis.json}\`。`);
     lines.push(`- Server Reflection：对真实 h2c gRPC 靶机 \`${GG.reflection.target}\` 执行 \`analyze --grpc-reflect\`，无需本地 \`.proto\` 即拉取 FileDescriptorProto 并识别噪声字段 ${GG.reflection.noise_fields.map((x) => `\`${x}\``).join('、')}（\`${GG.reflection.file}\`）。`);
-    lines.push(`- \`diff grpc.wt --target-a v1 --target-b v2 --proto ${GG.proto}\`：退出码 1，summary regressions=${GG.diff.summary.regressions}、noise_masked=${GG.diff.summary.noise_masked}；关键语义发现 \`${esc(GG.diff.amount.category)} ${esc(GG.diff.amount.path)}: ${esc(JSON.stringify(GG.diff.amount.a))} → ${esc(JSON.stringify(GG.diff.amount.b))}\` 与 \`${esc(GG.diff.decision.category)} ${esc(GG.diff.decision.path)}: ${esc(JSON.stringify(GG.diff.decision.a))} → ${esc(JSON.stringify(GG.diff.decision.b))}\`；报告 \`${GG.diff.report}\` · \`${GG.diff.json}\` · \`${GG.diff.junit.file}\` · \`${GG.diff.sarif.file}\`。`);
+    lines.push(`- \`diff grpc.wt --target-a v1 --target-b v2 --proto ${GG.proto}\`：退出码 1，summary regressions=${GG.diff.summary.regressions}、noise_masked=${GG.diff.summary.noise_masked}；关键语义发现 \`${esc(GG.diff.amount.category)} ${esc(GG.diff.amount.path)}: ${esc(JSON.stringify(GG.diff.amount.a))} → ${esc(JSON.stringify(GG.diff.amount.b))}\`、\`${esc(GG.diff.decision.category)} ${esc(GG.diff.decision.path)}: ${esc(JSON.stringify(GG.diff.decision.a))} → ${esc(JSON.stringify(GG.diff.decision.b))}\`，以及双向流 Chat 逐帧发现 \`${esc(GG.diff.bidi_frame_finding.category)} ${esc(GG.diff.bidi_frame_finding.path)}: ${esc(JSON.stringify(GG.diff.bidi_frame_finding.a))} → ${esc(JSON.stringify(GG.diff.bidi_frame_finding.b))}\`；报告 \`${GG.diff.report}\` · \`${GG.diff.json}\` · \`${GG.diff.junit.file}\` · \`${GG.diff.sarif.file}\`。`);
     lines.push('');
     lines.push('| 类别 | 字段路径 | A | B | 消息 |');
     lines.push('| :--- | :--- | :--- | :--- | :--- |');
@@ -1407,9 +2221,35 @@ function generateReport() {
     }
     lines.push('');
   }
+  if (GG.tls_h2_bidi) {
+    const T = GG.tls_h2_bidi;
+    lines.push('### 8.2 TLS + ALPN h2 反向代理与 gRPC 双向流');
+    lines.push('');
+    lines.push(`- 靶机：testbed grpc 启用 \`--tls\` 自签证书并仅提供 ALPN h2；录制代理以 \`--insecure-upstream\` 访问 https 上游。`);
+    lines.push(`- 会话：\`${T.file}\`（${T.exchange_count} 个交换）；分析产物 \`${T.analysis}\`。`);
+    lines.push(`- 协议协商：Chat 交换 #${T.chat_exchange.seq} \`${T.chat_exchange.path}\` 的 meta 为 \`${esc(JSON.stringify(T.chat_exchange.meta))}\`，证明代理上游协商为 HTTP/2.0 且 gRPC status=0。`);
+    lines.push(`- 双向流帧：C→S ${T.chat_exchange.c2s_frames} 帧、S→C ${T.chat_exchange.s2c_frames} 帧；Studio 依据 schema 标记 \`rpc=${T.chat_exchange.rpc}\`、\`client_streaming=${T.chat_exchange.client_streaming}\`、\`server_streaming=${T.chat_exchange.server_streaming}\`。`);
+    lines.push('');
+  }
+  if (results.llm.analysis) {
+    const L = results.llm;
+    lines.push('### 8.3 LLM / MCP 语义解析、差分与 PR Comment');
+    lines.push('');
+    lines.push(`- 会话：\`${L.recording.file}\`（${L.recording.bytes} B，${L.recording.scenario_output.length} 行场景输出）；场景：${esc(L.recording.scenario_output.join(' / '))}。`);
+    lines.push(`- MCP 虚拟端点（${L.analysis.mcp_endpoints.length} 个）：${L.analysis.mcp_endpoints.map((e) => `\`${e.method} ${e.template}\``).join('、')}；MCP 生命周期边（${L.analysis.mcp_edges.length} 条）：${L.analysis.mcp_edges.map((e) => `\`${e.transform} → ${e.to}\``).join('、')}。`);
+    lines.push(`- 语义差分（v1 vs v2，rounds=${L.diff.summary.rounds}）：regressions=${L.diff.summary.regressions}、tool_call_drifts=${L.diff.summary.tool_call_drifts}、finish_reason_changes=${L.diff.summary.finish_reason_changes}、token_inflations=${L.diff.summary.token_inflations}；分类集合 \`${L.diff.categories.join(', ')}\`。`);
+    lines.push(`- 关键发现：\`${esc(L.diff.tool_drift.path)}\` ${esc(L.diff.tool_drift.a)} → ${esc(L.diff.tool_drift.b)}（${esc(L.diff.tool_drift.message)}）；\`${esc(L.diff.invalid_args.path)}\` ${esc(L.diff.invalid_args.message)}；\`${esc(L.diff.finish.path)}\` ${esc(L.diff.finish.a)} → ${esc(L.diff.finish.b)}；\`${esc(L.diff.tokens.path)}\` ${esc(L.diff.tokens.a)} → ${esc(L.diff.tokens.b)}（${esc(L.diff.tokens.message)}）；P95 \`${esc(L.diff.p95_tokens.path)}\` ${esc(L.diff.p95_tokens.a)} → ${esc(L.diff.p95_tokens.b)}。`);
+    lines.push(`- PR Comment：\`${L.pr_comment.file}\`（${L.pr_comment.bytes} B，Markdown 摘要 + Top findings，含 Tool drift / Finish / Token 指标列）。`);
+    if (L.studio_detail) {
+      const C = L.studio_detail.chat;
+      const A = L.studio_detail.anthropic;
+      lines.push(`- Studio LLM detail API：OpenAI SSE 交换 #${C.exchange_seq} provider=${C.provider} model=${C.model} finish=${C.finish_reason} output_tokens=${C.output_tokens} events=${C.event_count} tool=${C.tool_calls.map((t) => `${t.name}(valid=${t.arguments_valid})`).join(',')}；Anthropic 交换 #${A.exchange_seq} provider=${A.provider} finish=${A.finish_reason} output_tokens=${A.output_tokens} thinking=${esc(A.thinking)} tool=${A.tool_calls.join(',')}。`);
+    }
+    lines.push('');
+  }
   if (results.shadow.summary) {
     const SH = results.shadow;
-    lines.push('### 8.2 Live Shadow Diff 异步镜像对比');
+    lines.push('### 8.4 Live Shadow Diff 异步镜像对比');
     lines.push('');
     lines.push(`- 场景：主流量发往 orders v1（primary），Shadow 异步镜像到 orders v2（candidate），开启 \`--mirror-writes\`；共发送 ${SH.requests_sent} 个请求（商品读取 + 创建订单 + 订单读取）。`);
     lines.push(`- 统计：forwarded=${SH.summary.requests_forwarded}、mirrored=${SH.summary.mirrored}、compared=${SH.summary.compared}、active_findings=${SH.summary.active_findings}、breaking=${SH.summary.breaking_findings}、noise_masked=${SH.summary.noise_masked}、mirror_errors=${SH.summary.mirror_errors}。`);
@@ -1422,7 +2262,17 @@ function generateReport() {
     }
     lines.push('');
   }
-  lines.push('## 9. Studio 一键录制、多会话、HAR 导入与 Mock 热应用');
+  if (results.shadow_isolation.summary) {
+    const SI = results.shadow_isolation;
+    lines.push('### 8.5 Shadow 背压丢弃与 candidate 卡死隔离');
+    lines.push('');
+    lines.push(`- 场景：primary/candidate 为真实本地 HTTP 服务，candidate 每个响应延迟 ${SI.candidate_delay_ms}ms；Shadow 配置 \`--max-inflight ${SI.max_inflight} --max-queue ${SI.max_queue} --drop-policy ${SI.drop_policy}\`，发送 ${SI.sent} 个主链路请求（另有 ${SI.warmup_requests} 个预热请求）。`);
+    lines.push(`- 统计：forwarded=${SI.summary.requests_forwarded}、mirrored=${SI.summary.mirrored}、compared=${SI.summary.compared}、dropped=${SI.summary.dropped}、mirror_errors=${SI.summary.mirror_errors}；所有主链路响应均为 primary 且状态 200。`);
+    lines.push(`- 主链路延迟：直连 primary P50/P95/P99 = ${SI.baseline_latency.p50_ms.toFixed(3)}/${SI.baseline_latency.p95_ms.toFixed(3)}/${SI.baseline_latency.p99_ms.toFixed(3)}ms；经 Shadow P50/P95/P99 = ${SI.proxy_latency.p50_ms.toFixed(3)}/${SI.proxy_latency.p95_ms.toFixed(3)}/${SI.proxy_latency.p99_ms.toFixed(3)}ms；P99 增量 ${SI.p99_delta_ms >= 0 ? '+' : ''}${SI.p99_delta_ms.toFixed(3)}ms（<1ms 门禁=${SI.within_1ms}），最大 ${SI.proxy_latency.max_ms.toFixed(3)}ms（未出现 candidate 600ms 卡死传导）。`);
+    lines.push(`- 报告：\`${SI.report}\` · \`${SI.json}\`。`);
+    lines.push('');
+  }
+  lines.push('## 9. Studio 一键录制、多会话、HAR/.wt 导入、Mock 热应用与排障');
   lines.push('');
   if (results.workspace.file) {
     const WS = results.workspace;
@@ -1431,10 +2281,27 @@ function generateReport() {
     lines.push(`- Mock 热应用：PUT \`/api/mocks\` 保存 \`${WS.mock.saved.mocks[0].method} ${WS.mock.saved.mocks[0].path}\` 到 \`${WS.mock.yaml_file}\`（${WS.mock.yaml_bytes} B）；内嵌回放立即命中，状态 ${WS.mock.replay_status}、\`X-Wiretwin-Mock: ${WS.mock.replay_header}\`、延迟 ${WS.mock.delay_ms_observed}ms、响应体 \`${esc(WS.mock.replay_body)}\`。`);
     lines.push(`- HAR 导入：multipart 上传 HAR 1.2 → 自动分析并打开会话 \`${WS.har_import.session_name}\`（\`${WS.har_import.session_path}\`，${WS.har_import.exchange_count} 个交换）。`);
     lines.push(`- 一键录制：POST \`/api/record/start\`（upstream=${WS.record.started.upstream}，listen=${WS.record.started.listen}）→ 通过录制代理请求后 stats.recorded=${WS.record.status_while_running.stats?.recorded} → POST \`/api/record/stop\` 自动打开 \`${WS.record.session_name}\`（${WS.record.exchange_count} 个交换）；录制中切换会话被拒绝（HTTP ${WS.record.switch_conflict_status}）。`);
+    lines.push(`- 趋势 API：GET \`/api/trends?window=2\` → enabled=${WS.trends.enabled}、runs=${WS.trends.runs}、degraded=${WS.trends.check.degraded}、consecutive=${WS.trends.check.consecutive}/${WS.trends.check.window}（${esc(WS.trends.check.message)}）。`);
+    lines.push(`- 编辑重放：POST \`/api/replay/send\` 原请求 live=${WS.replay_send.same.live_status}/findings=${WS.replay_send.same.findings}；将路径改为 \`${WS.replay_send.edited.path}\` 后 live=${WS.replay_send.edited.live_status}、findings=${WS.replay_send.edited.findings}（示例：${esc(WS.replay_send.edited.sample_finding?.category || '')} \`${esc(WS.replay_send.edited.sample_finding?.path || '')}\` ${esc(WS.replay_send.edited.sample_finding?.message || '')}），响应含 \`side_by_side\`。`);
+    lines.push(`- 最小复现包：POST \`/api/export/repro\` 选中 ${WS.repro_bundle.selected_ids.length} 个请求并含因果闭包 → zip ${WS.repro_bundle.bytes} B，条目 ${WS.repro_bundle.entries.map((e) => `\`${e.name}\`(${e.size}B)`).join('、')}；manifest exchange_count=${WS.repro_bundle.manifest.exchange_count}、causal_edges=${WS.repro_bundle.manifest.causal_edges}。`);
+    lines.push(`- .wt 上传：POST \`/api/import/wt\` multipart 上传并自动打开 \`${WS.import_wt.session_name}\`（${WS.import_wt.exchange_count} 个交换），切回 ${WS.import_wt.reopened_orders}；会话列表包含 ${WS.import_wt.final_sessions.map((x) => `\`${x}\``).join('、')}。Mock YAML 导出：GET \`/api/mocks/export\` → ${WS.mock.export_status}（${WS.mock.export_bytes} B）。`);
   } else {
     lines.push('- 未采集到工作台证据。');
   }
   lines.push('');
+  if (results.transforms.sanitize) {
+    const T = results.transforms;
+    const SEC = results.security;
+    lines.push('### 9.1 会话 slice / sanitize / merge 与安全/录制上限');
+    lines.push('');
+    lines.push(`- **slice**：\`slice orders.wt --endpoint '*pay*'\` → \`${T.slice.output}\`（${T.slice.exchanges} 个交换，${T.slice.causal_edges} 条因果边）；加 \`--with-causal\` → \`${T.slice_causal.output}\`（${T.slice_causal.exchanges} 个交换，${T.slice_causal.causal_edges} 条因果边）；\`merge orders.wt orders-slice.wt\` → \`${T.merge.output}\`（${T.merge.exchanges} 个交换）。`);
+    lines.push(`- **sanitize**：\`${T.raw_session.file}\`（${T.raw_session.bytes} B，含合成 PII/密钥的未脱敏审计夹具，已由 .gitignore 排除不入库）→ \`${T.sanitize.output}\`；规则文件 \`${T.sanitize.rules}\`（regex=${T.sanitize.rules_counts.regex}、jsonpath=${T.sanitize.rules_counts.jsonpath}）+ \`--redact-leaks\`；审计报告 \`${T.sanitize.report}\`：before=${T.sanitize.before_total}（${esc(JSON.stringify(T.sanitize.before_by_type))}）→ after=${T.sanitize.after_total}（${esc(JSON.stringify(T.sanitize.after_by_type))}）；Studio 抽查确认自定义规则标记与原始收件人移除（\`${esc(JSON.stringify(T.sanitize.studio_inspect))}\`）。`);
+    lines.push(`- **安全守卫**：非 loopback 监听无 token 被拒绝（record/ui 退出码 ${SEC.non_loopback_guard.record_exit}/${SEC.non_loopback_guard.ui_exit}，消息：\`${esc(SEC.non_loopback_guard.record_message)}\`）；录制代理启用 token 后未授权 health/proxy=${SEC.record_auth.no_token_health}/${SEC.record_auth.no_token_proxy}，Bearer/header 均 200，录制 ${SEC.record_auth.recorded} 个交换；Studio 未授权=${SEC.studio_auth.no_token_status}、Bearer/header/query=${SEC.studio_auth.bearer_status}/${SEC.studio_auth.header_status}/${SEC.studio_auth.query_status}、静态资源=${SEC.studio_auth.static_root_status}。`);
+    lines.push(`- **录制上限**：\`--max-exchanges 2\` 连续 3 次请求状态 \`${SEC.record_limits.statuses.join(', ')}\`，响应头 \`X-Wiretwin-Limit: ${SEC.record_limits.limit_header}\`，health stats accepted=${SEC.record_limits.health_stats.accepted}、recorded=${SEC.record_limits.health_stats.recorded}、limit_hits=${SEC.record_limits.health_stats.limit_hits}；落库交换数 ${SEC.record_limits.recorded_exchanges}。`);
+    lines.push(`- **趋势 CLI**：\`${results.trends.db}\` 记录真实报告 run：${results.trends.runs.map((r) => `#${r.id}(health=${r.health_score}, regressions=${r.regressions}, breaking=${r.breaking})`).join(' → ')}；\`baseline check --window 5\` 退出码 ${results.trends.check_window_5.exit_code}（${esc(results.trends.check_window_5.message)}），\`--window 2\` 退出码 ${results.trends.check_window_2.exit_code}（${esc(results.trends.check_window_2.message)}）；Studio 差分自动写入趋势库 ${results.trends.studio?.runs ?? 0} 条 run（latest health=${results.trends.studio?.latest?.health_score}, regressions=${results.trends.studio?.latest?.regressions}）。`);
+    lines.push('- 说明：5 连降窗口的算法边界由 Go 单测 `TestCheckConsecutiveDegradation` 覆盖；正式 CLI 使用两份真实 diff 报告（健康自比对 + 真实回归）验证窗口 5 放行、窗口 2 告警。');
+    lines.push('');
+  }
   lines.push('## 10. Web Studio 最终验证');
   lines.push('');
   const U = results.ui;
@@ -1445,11 +2312,21 @@ function generateReport() {
   lines.push(`- 响应式：900px 移动导航可见=${U.checks.responsive?.mobile_nav_visible}；390px 横向溢出检测=${JSON.stringify(U.checks.responsive?.phone_overflow)}。`);
   lines.push(`- 规则 YAML 导出入口：差分规则面板下载链接数=${U.checks.rules_export_link}；导出面板文件列表=${JSON.stringify(U.checks.export_files)}；Rules YAML 预览含 \`rules:\`=${String(U.checks.rules_export_preview || '').includes('rules:')}。`);
   const SU = U.checks.sessions || {};
-  lines.push(`- 会话/录制/Mock 工作台 UI：会话行 ${SU.session_rows}、当前会话卡片 ${SU.current_card}、录制表单 ${SU.record_form}、HAR 拖拽区 ${SU.har_drop}、Mock 编辑器 ${SU.mock_editor}；从已录制请求预填 \`${SU.prefilled_path}\` → 保存后 API 规则数 ${SU.mocks_after_save}，内嵌回放热命中=${SU.hot_applied}；删除后规则清空。`);
+  lines.push(`- 会话/录制/Mock 工作台 UI：会话行 ${SU.session_rows}、当前会话卡片 ${SU.current_card}、录制表单 ${SU.record_form}、HAR/.wt 拖拽区 ${SU.har_drop}、Mock 编辑器 ${SU.mock_editor}；从已录制请求预填 \`${SU.prefilled_path}\` → 保存后 API 规则数 ${SU.mocks_after_save}，内嵌回放热命中=${SU.hot_applied}，Mock YAML 下载=\`${esc(SU.mock_export_download || '')}\`；删除后规则清空；.wt 上传会话=${esc(SU.upload_wt?.session_name || '')}（${SU.upload_wt?.exchange_count} 个交换，accept 含 .wt）。`);
   const SW = U.checks.session_switch || {};
   lines.push(`- UI 会话切换：切换到 ai 会话=${SW.to_ai}，切回 orders=${SW.back_orders}。`);
   const GU = U.checks.grpc || {};
-  lines.push(`- gRPC UI 面板：交换数 ${GU.exchange_items}，解码 RPC \`${GU.rpc}\`，请求/响应列 ${GU.json_columns}，WatchApprovals 逐帧解码 ${GU.watch_frames} 帧、server streaming 标记=${GU.streaming_badge}。`);
+  lines.push(`- gRPC UI 面板：交换数 ${GU.exchange_items}，解码 RPC \`${GU.rpc}\`，请求/响应列 ${GU.json_columns}，WatchApprovals 逐帧解码 ${GU.watch_frames} 帧、server streaming 标记=${GU.streaming_badge}；Chat 双向流 badges=${esc((GU.bidi?.head || '').slice(0, 100))}、请求帧区块=${GU.bidi?.request_frame_labels}、解码帧卡片=${GU.bidi?.frame_cards}。`);
+  const TR = U.checks.trends || {};
+  lines.push(`- 趋势面板 UI：历史基线行数=${TR.rows}、Sparkline=${TR.sparkline}、verdict=\`${esc(TR.verdict)}\`。`);
+  const TF = U.checks.traffic_filters || {};
+  lines.push(`- 瀑布流组合筛选与复现包：初始行 ${TF.initial_rows}；SSE 筛选 ${TF.sse_rows}；4xx-5xx ${TF.status_rows}；关键词 ${TF.keyword_rows}；仅回归 ${TF.regression_rows}；多选导出按钮 \`${esc(TF.export_button)}\`、下载文件名 \`${esc(TF.download_name)}\`、含因果闭包默认=${TF.causal_default}。`);
+  const IN = U.checks.inspector || {};
+  lines.push(`- Inspector 排障：Copy-as-Code 覆盖 curl/fetch/python/pytest（\`${esc(IN.code?.curl || '')}\` …），复制按钮=\`${esc(IN.code?.copy_button || '')}\`；编辑重放将路径改为 ord_1002 后 Side-by-Side 面板=${IN.replay?.sbs_panes}、差异=${IN.replay?.findings}、结果头部=\`${esc(IN.replay?.head || '')}\`。`);
+  const WS = U.checks.ws_stream || {};
+  lines.push(`- WS 心跳折叠：默认折叠 bubbles=${WS.bubbles}，展开心跳后 bubbles=${WS.bubbles_with_heartbeats}、heartbeat badges=${WS.heartbeat_badges}，重新折叠恢复=${WS.bubbles_refolded}；开关文案=\`${esc(WS.heartbeat_toggle || '')}\`。`);
+  const LLM = U.checks.llm || {};
+  lines.push(`- LLM 语义分轨 UI：交换数=${LLM.exchange_items}；OpenAI 面板头=\`${esc((LLM.chat?.head || '').slice(0, 120))}\`、Tool Calls=${LLM.chat?.tool_cards}（${esc(LLM.chat?.tool_name || '')}，${esc(LLM.chat?.tool_badge || '')}）、思考链=\`${esc((LLM.chat?.thinking || '').slice(0, 80))}\`、正文=\`${esc((LLM.chat?.content || '').slice(0, 60))}\`；Anthropic 面板头=\`${esc((LLM.anthropic?.head || '').slice(0, 100))}\`、tools=${esc(JSON.stringify(LLM.anthropic?.tools || []))}。`);
   lines.push(`- 内嵌回放：running=${U.checks.embedded_replay?.running}；遥测请求总数=${U.checks.chaos?.telemetry_total}，混沌分屏布局与 RPS 图表均渲染。`);
   lines.push(`- 截图（${U.screenshots.length} 张，位于 \`docs/screenshots/\`）：${U.screenshots.map((s) => `\`${s}\``).join('、')}。`);
   lines.push('');
@@ -1470,25 +2347,44 @@ function generateReport() {
   lines.push('./bin/wiretwin.exe analyze testbed/evidence/grpc.wt --proto testbed/cmd/testbed/approval.proto --json --junit testbed/evidence/grpc-analysis.xml --sarif testbed/evidence/grpc-analysis.sarif');
   lines.push('./bin/wiretwin.exe analyze testbed/evidence/grpc.wt --grpc-reflect http://127.0.0.1:<grpc-v1> --json');
   lines.push('./bin/wiretwin.exe diff testbed/evidence/grpc.wt --target-a http://127.0.0.1:<grpc-v1> --target-b http://127.0.0.1:<grpc-v2> --proto testbed/cmd/testbed/approval.proto --rounds 3 --report testbed/evidence/grpc-diff.md --json');
+  lines.push('./bin/wiretwin.exe record --upstream https://127.0.0.1:<grpc-tls-v1> --insecure-upstream --listen 127.0.0.1:<proxy> --out testbed/evidence/grpc-tls.wt --redact hmac --salt-file <tmp-salt> --name grpc-tls');
+  lines.push('node testbed/scenarios/run_scenarios.mjs grpc http://127.0.0.1:<proxy> v1');
+  lines.push('./bin/wiretwin.exe record --upstream http://127.0.0.1:<llm-v1> --listen 127.0.0.1:<proxy> --out testbed/evidence/llm.wt --redact hmac --salt-file <tmp-salt> --name llm');
+  lines.push('node testbed/scenarios/run_scenarios.mjs llm http://127.0.0.1:<proxy> v1');
+  lines.push('./bin/wiretwin.exe analyze testbed/evidence/llm.wt --json');
+  lines.push('./bin/wiretwin.exe diff testbed/evidence/llm.wt --target-a http://127.0.0.1:<llm-v1> --target-b http://127.0.0.1:<llm-v2> --rounds 3 --format pr-comment --report testbed/evidence/llm-pr-comment.md --json');
+  lines.push('./bin/wiretwin.exe record --upstream http://127.0.0.1:<orders-v1> --listen 127.0.0.1:<proxy> --out testbed/evidence/orders-raw.wt --redact off --name orders-raw');
+  lines.push('node testbed/scenarios/run_scenarios.mjs orders http://127.0.0.1:<proxy> v1');
+  lines.push('./bin/wiretwin.exe sanitize testbed/evidence/orders-raw.wt --out testbed/evidence/orders-sanitized.wt --rules testbed/evidence/sanitize-rules.json --redact-leaks --report testbed/evidence/orders-sanitize-report.json --json');
+  lines.push('./bin/wiretwin.exe slice testbed/evidence/orders.wt --out testbed/evidence/orders-slice.wt --endpoint "*pay*" --name orders-slice --force');
+  lines.push('./bin/wiretwin.exe slice testbed/evidence/orders.wt --out testbed/evidence/orders-slice-causal.wt --endpoint "*pay*" --with-causal --name orders-slice-causal --force');
+  lines.push('./bin/wiretwin.exe merge testbed/evidence/orders.wt testbed/evidence/orders-slice.wt --out testbed/evidence/orders-merge.wt --name orders-merge --force');
+  lines.push('./bin/wiretwin.exe baseline record --db testbed/evidence/trend-history.wtdb --report testbed/evidence/orders-auth-safe-diff.json');
+  lines.push('./bin/wiretwin.exe baseline record --db testbed/evidence/trend-history.wtdb --report testbed/evidence/orders-diff.json');
+  lines.push('./bin/wiretwin.exe baseline check --db testbed/evidence/trend-history.wtdb --window 5 --json');
+  lines.push('./bin/wiretwin.exe baseline check --db testbed/evidence/trend-history.wtdb --window 2 --json');
+  lines.push('./bin/wiretwin.exe record --upstream http://127.0.0.1:<orders-v1> --listen 127.0.0.1:<proxy> --out <tmp.wt> --auth-token <token> --max-exchanges 2 --redact hmac --salt-file <tmp-salt>');
   lines.push('./bin/wiretwin.exe shadow --primary http://127.0.0.1:<orders-v1> --candidate http://127.0.0.1:<orders-v2> --listen 127.0.0.1:<shadow> --mirror-writes --report testbed/evidence/shadow-report.md --json testbed/evidence/shadow-report.json');
+  lines.push('./bin/wiretwin.exe shadow --primary http://127.0.0.1:<primary> --candidate http://127.0.0.1:<slow-candidate> --listen 127.0.0.1:<shadow> --max-inflight 2 --max-queue 2 --drop-policy newest --report testbed/evidence/shadow-isolation-report.md --json testbed/evidence/shadow-isolation-report.json');
   lines.push('./bin/wiretwin.exe replay testbed/evidence/orders.wt --listen 127.0.0.1:18081 --seed 42 --mock-file <mocks.yaml>');
   lines.push('./bin/wiretwin.exe ui testbed/evidence/grpc.wt --listen 127.0.0.1:18090 --proto testbed/cmd/testbed/approval.proto');
-  lines.push('./bin/wiretwin.exe ui testbed/evidence/orders.wt --listen 127.0.0.1:18091 --mock-file <mocks.yaml>');
+  lines.push('./bin/wiretwin.exe ui testbed/evidence/llm.wt --listen 127.0.0.1:18092 --no-replay');
+  lines.push('./bin/wiretwin.exe ui testbed/evidence/orders.wt --listen 127.0.0.1:18091 --mock-file <mocks.yaml> --trend-db testbed/evidence/trend-history.wtdb');
   lines.push('./bin/loadgen.exe -url http://127.0.0.1:18081/api/v1/orders/ord_1001 -concurrency 32 -duration 5s -warmup 500ms -json');
   lines.push('node testbed/verify.mjs   # 重新生成全部正式证据、报告与 UI 截图');
   lines.push('```');
   lines.push('');
   lines.push('## 12. 正式证据文件索引');
   lines.push('');
-  lines.push('- 会话：`orders.wt`、`ai.wt`、`collab.wt`、`grpc.wt`、`noise-self.wt`（salt 仅在 OS 临时目录，不入库）');
-  lines.push('- 分析：`*-analysis.json`、`*-analysis.xml`、`*-analysis.sarif`、`grpc-analysis-reflect.json`、`noise-self-analysis.json`');
-  lines.push('- 差分：`*-diff.json`、`*-diff.md`、`*-diff.xml`、`*-diff.sarif`、`*-self-diff.*`、`noise-self-diff.*`');
-  lines.push('- 导出：`exports/<service>/openapi.yaml`、`test_wiretwin_contract.py`、`requirements.txt`、`wiretwin_load_test.js`、`.wiretwin-rules.yaml`');
-  lines.push('- 增强能力：`orders-auth-safe-diff.json`、`orders-auth-safe-diff.md`、`orders-replay-safe.json`');
-  lines.push('- gRPC / Shadow / Studio 工作台：`grpc-diff.*`、`grpc-scenario.log`、`shadow-report.md`、`shadow-report.json`、`logs/shadow.log`、`studio-workspace.json`');
+  lines.push('- 会话：`orders.wt`、`ai.wt`、`collab.wt`、`grpc.wt`、`grpc-tls.wt`、`llm.wt`、`noise-self.wt`、`orders-sanitized.wt`、`orders-slice.wt`、`orders-slice-causal.wt`、`orders-merge.wt`（salt 仅在 OS 临时目录，不入库；`orders-raw.wt` 为未脱敏合成泄露夹具，由 verify 生成但不入库）');
+  lines.push('- 分析：`*-analysis.json`、`*-analysis.xml`、`*-analysis.sarif`、`grpc-analysis-reflect.json`、`llm-analysis.json`、`noise-self-analysis.json`');
+  lines.push('- 差分：`*-diff.json`、`*-diff.md`、`*-diff.xml`、`*-diff.sarif`、`*-self-diff.*`、`noise-self-diff.*`、`llm-pr-comment.md`、`llm-diff.json`');
+  lines.push('- 导出：`exports/<service>/openapi.yaml`、`test_wiretwin_contract.py`、`requirements.txt`、`wiretwin_load_test.js`、`.wiretwin-rules.yaml`、`repro-bundle.zip`');
+  lines.push('- 增强能力：`orders-auth-safe-diff.json`、`orders-auth-safe-diff.md`、`orders-replay-safe.json`、`transforms-security.json`、`orders-sanitize-report.json`、`sanitize-rules.json`、`trend-history.wtdb`');
+  lines.push('- gRPC / TLS / LLM / Shadow / Studio 工作台：`grpc-diff.*`、`grpc-tls.*`、`grpc-tls-analysis.json`、`grpc-scenario.log`、`grpc-tls-scenario.log`、`llm-scenario.log`、`shadow-report.*`、`shadow-isolation-report.*`、`logs/shadow.log`、`studio-workspace.json`');
   lines.push('- 测试日志：`*-pytest.txt`、`*-k6-check.txt`、`logs/*`');
   lines.push('- 回放：`orders-replay-crud.json`、`orders-replay-load.json`、`orders-replay-strict.json`、`ai-chaos-trace.json`、`ai-chaos-telemetry.json`、`ai-chaos-hotupdate.json`');
-  lines.push('- Studio/UI：`orders-studio-diff.json`、`ui-verification.json`、`docs/screenshots/01..23-*.png`（含 `18-sessions.png`、`19-grpc.png`、`20-grpc-stream.png`）');
+  lines.push('- Studio/UI：`orders-studio-diff.json`、`ui-verification.json`、`docs/screenshots/01..26-*.png`（含 `18-sessions.png`、`19-grpc.png`、`20-grpc-stream.png`、`21-inspector-code.png`、`22-inspector-replay.png`、`23-collab-heartbeats.png`、`24-grpc-bidi.png`、`25-llm-panel.png`、`26-llm-anthropic.png`）');
   lines.push('');
   lines.push('> 所有数据均由 `testbed/verify.mjs` 当次真实运行采集；未使用模拟 UI 数据或硬编码测试结果。');
   lines.push('');
@@ -1527,7 +2423,10 @@ try {
   for (const s of ['orders', 'ai', 'collab']) await exportAndTest(s);
   await advancedChecks();
   await grpcChecks();
+  await llmChecks();
+  await transformAndSecurityChecks();
   await shadowChecks();
+  await shadowIsolationChecks();
   await workspaceChecks();
   await replayChecks();
   await chaosChecks();

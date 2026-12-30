@@ -1,15 +1,18 @@
 {
-  "generated_at": "2026-12-30T11:28:06.176Z",
+  "generated_at": "2026-12-30T12:56:02.870Z",
   "bases": {
-    "orders": "http://127.0.0.1:19140",
-    "ai": "http://127.0.0.1:19141",
-    "collab": "http://127.0.0.1:19142",
-    "grpc": "http://127.0.0.1:19143"
+    "orders": "http://127.0.0.1:19158",
+    "ai": "http://127.0.0.1:19159",
+    "collab": "http://127.0.0.1:19160",
+    "grpc": "http://127.0.0.1:19161",
+    "llm": "http://127.0.0.1:19162"
   },
   "screenshots": [
     "01-overview.png",
     "02-endpoints.png",
     "04-traffic.png",
+    "21-inspector-code.png",
+    "22-inspector-replay.png",
     "03-graph.png",
     "03-graph-edge.png",
     "03-graph-causal.png",
@@ -27,10 +30,14 @@
     "13-ai-sse-player.png",
     "14-ai-raw-frames.png",
     "15-ai-hex.png",
+    "23-collab-heartbeats.png",
     "16-collab-ws-player.png",
     "17-collab-ws-hex.png",
     "19-grpc.png",
-    "20-grpc-stream.png"
+    "20-grpc-stream.png",
+    "24-grpc-bidi.png",
+    "25-llm-panel.png",
+    "26-llm-anthropic.png"
   ],
   "console_errors": [],
   "page_errors": [],
@@ -38,8 +45,38 @@
   "external_origins": [],
   "checks": {
     "orders_kpi_cards": 4,
+    "trends": {
+      "rows": 1,
+      "sparkline": 1,
+      "verdict": "baseline OK: consecutive degrading runs 0 < window 5",
+      "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\ui-trend.wtdb基线稳定 · 连续退化 0/5 刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5baseline OK: consecutive degrading runs 0 < window 5#时间健"
+    },
     "endpoint_rows": 6,
     "traffic_exchange_items": 15,
+    "traffic_filters": {
+      "initial_rows": 15,
+      "sse_rows": 0,
+      "status_rows": 1,
+      "keyword_rows": 8,
+      "regression_rows": 11,
+      "export_button": "导出复现包 (2)",
+      "causal_default": true,
+      "download_name": "wiretwin-repro-orders.zip"
+    },
+    "inspector": {
+      "code": {
+        "curl": "curl -X GET 'http://127.0.0.1:19101/api/v1/orders/ord_1001' \\\n  -H 'Accept: */*'",
+        "fetch": "const res = await fetch(\"http://127.0.0.1:19101/api/v1/order",
+        "python": "import requests\n\nresp = requests.request(\n    \"GET\",\n    \"ht",
+        "pytest": "import requests\n\ndef test_get_api_v1_orders_id_1():\n    resp = requests.request(",
+        "copy_button": "复制代码"
+      },
+      "replay": {
+        "head": "录制 200 → 实际 2001.02 ms · 644 B12 条差异",
+        "sbs_panes": 2,
+        "findings": 12
+      }
+    },
     "graph_nodes": 6,
     "graph_selected_nodes": 1,
     "graph_edge_card": {
@@ -63,7 +100,7 @@
           "action": "ignore",
           "reason": "Web Studio override",
           "source": "studio",
-          "created_at": 1798630093328
+          "created_at": 1798635376168
         }
       ],
       "after_strong": {
@@ -74,7 +111,7 @@
             "action": "strong",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798630094596
+            "created_at": 1798635377452
           }
         ]
       },
@@ -98,7 +135,7 @@
     "theme_light_attr": "light",
     "embedded_replay": {
       "running": true,
-      "url": "http://127.0.0.1:47734"
+      "url": "http://127.0.0.1:60550"
     },
     "chaos": {
       "layout": 1,
@@ -108,14 +145,20 @@
       "replay_running": true
     },
     "sessions": {
-      "session_rows": 5,
+      "session_rows": 12,
       "current_card": 1,
       "record_form": 1,
       "har_drop": 1,
       "mock_editor": 1,
       "prefilled_path": "/api/v1/products/prod_tail",
       "mocks_after_save": 1,
-      "hot_applied": true
+      "hot_applied": true,
+      "mock_export_download": "wiretwin-mocks.yaml",
+      "upload_wt": {
+        "accept": ".har,.wt,.json,application/json",
+        "session_name": "orders-slice",
+        "exchange_count": 2
+      }
     },
     "responsive": {
       "mobile_nav_visible": true,
@@ -130,22 +173,53 @@
       "back_orders": "orders"
     },
     "ai_stream": {
-      "semantic_text": "你好，世界！WireTwin 流式网关工作正常。",
-      "sse_events": 8,
-      "mid_play_text": "你好，世界！",
+      "llm_head": "LLM 语义分轨gpt-wiretwinopenaichat_completionsstreamingfinish: stop",
+      "llm_metrics": "TTFT7.8 msTPOT—总耗时28.5 ms输入 Token0输出 Token0总 Token0SSE 事件7",
+      "content": "你好，世界！WireTwin 流式网关工作正常。",
+      "sse_events": 0,
+      "play_label": "暂停",
       "hex_bytes": 216
     },
     "ws_stream": {
       "bubbles": 13,
+      "heartbeat_toggle": "折叠心跳 (6)",
+      "heartbeat_toggle_visible": 1,
+      "bubbles_with_heartbeats": 19,
+      "heartbeat_badges": 6,
+      "bubbles_refolded": 13,
       "hex_bytes": 153
     },
     "grpc": {
-      "exchange_items": 6,
+      "exchange_items": 7,
       "rpc": "approval.ApprovalService / GetApproval",
       "json_columns": 2,
       "decoded_sample": "gRPC Protobufapproval.ApprovalService / GetApprovalin GetApprovalRequest · out Approval1 response frame(s)请求消息解码GetApprovalRequest1{2  \"id\": \"apr_1001\"3}响应消息解码Approval1{2  \"address\": {3    \"city\": \"Shanghai\",4    \"zip\": ",
-      "watch_frames": 2,
-      "streaming_badge": 1
+      "watch_frames": 3,
+      "streaming_badge": 1,
+      "bidi": {
+        "head": "gRPC Protobufapproval.ApprovalService / Chatin GetApprovalRequest · out Approvalserver streamingclient streaming3 response frame(s)",
+        "request_frame_labels": 1,
+        "frame_cards": 6
+      }
+    },
+    "llm": {
+      "exchange_items": 7,
+      "chat": {
+        "head": "LLM 语义分轨gpt-4o-miniopenaichat_completionsstreamingfinish: tool_calls",
+        "metrics": "TTFT1.1 msTPOT0.05 ms/tok总耗时1.1 ms输入 Token120输出 Token24总 Token144SSE 事件7",
+        "thinking": "展开 / 折叠思考链内容The user asks about weather; call the weather tool.",
+        "content": "I will check the weather.",
+        "tool_cards": 1,
+        "tool_name": "get_weather",
+        "tool_badge": "args valid JSON"
+      },
+      "anthropic": {
+        "head": "LLM 语义分轨claude-3-7-sonnetanthropicanthropic_messagesnon-streamfinish: end_turn",
+        "thinking": "展开 / 折叠思考链内容Plan the answer briefly.",
+        "tools": [
+          "get_weather"
+        ]
+      }
     }
   },
   "failures": [],

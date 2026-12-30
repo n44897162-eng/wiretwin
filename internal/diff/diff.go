@@ -34,6 +34,7 @@ type Options struct {
 	AfterRound         string
 	HookTimeout        time.Duration
 	ProtoSchema        *grpcproto.Schema
+	TokenThresholdPct  float64
 }
 
 const (
@@ -52,6 +53,9 @@ const (
 	CatWSBinary       = "WS_BINARY_CHANGE"
 	CatBinary         = "BINARY_CHANGE"
 	CatTransport      = "TRANSPORT_ERROR"
+	CatToolCallDrift  = "TOOL_CALL_SCHEMA_DRIFT"
+	CatFinishReason   = "FINISH_REASON_CHANGE"
+	CatTokenInflation = "TOKEN_INFLATION"
 )
 
 type Finding struct {
@@ -139,6 +143,9 @@ type Summary struct {
 	EncodingCorruptions int    `json:"encoding_corruptions"`
 	LatencyRegressions int     `json:"latency_regressions"`
 	TTFTRegressions    int     `json:"ttft_regressions"`
+	ToolCallDrifts     int     `json:"tool_call_drifts"`
+	FinishReasonChanges int    `json:"finish_reason_changes"`
+	TokenInflations    int     `json:"token_inflations"`
 	NoiseMasked        int     `json:"noise_masked"`
 	NoiseFields        int     `json:"noise_fields"`
 	HealthScore        int     `json:"health_score"`
@@ -156,6 +163,7 @@ type Result struct {
 	Rounds             int                `json:"rounds"`
 	LatencyThresholdMs float64            `json:"latency_threshold_ms"`
 	TTFTThresholdMs    float64            `json:"ttft_threshold_ms"`
+	TokenThresholdPct  float64            `json:"token_threshold_pct"`
 	Epsilon            float64            `json:"epsilon"`
 	Summary            Summary            `json:"summary"`
 	Comparisons        []Comparison       `json:"comparisons"`
@@ -203,6 +211,12 @@ func badgeFor(category string) string {
 		return "[BINARY CHANGE]"
 	case CatTransport:
 		return "[TRANSPORT ERROR]"
+	case CatToolCallDrift:
+		return "[TOOL CALL DRIFT]"
+	case CatFinishReason:
+		return "[FINISH REASON]"
+	case CatTokenInflation:
+		return "[TOKEN INFLATION]"
 	}
 	return "[" + strings.ReplaceAll(category, "_", " ") + "]"
 }
@@ -272,6 +286,9 @@ func normalizeOptions(opts Options) (Options, error) {
 	if opts.HookTimeout <= 0 {
 		opts.HookTimeout = 30 * time.Second
 	}
+	if opts.TokenThresholdPct <= 0 {
+		opts.TokenThresholdPct = 20
+	}
 	if opts.ExtraHeaders != nil {
 		opts.ExtraHeaders = opts.ExtraHeaders.Clone()
 	}
@@ -340,6 +357,12 @@ func Recompute(res *Result, rules []model.NoiseRule) {
 			sum.LatencyRegressions++
 		case CatTTFT:
 			sum.TTFTRegressions++
+		case CatToolCallDrift:
+			sum.ToolCallDrifts++
+		case CatFinishReason:
+			sum.FinishReasonChanges++
+		case CatTokenInflation:
+			sum.TokenInflations++
 		}
 		if f.Breaking {
 			sum.Breaking++
@@ -365,6 +388,8 @@ func Recompute(res *Result, rules []model.NoiseRule) {
 			}
 		case CatLatency, CatTTFT:
 			score -= 8
+		case CatToolCallDrift, CatFinishReason, CatTokenInflation:
+			score -= 10
 		case CatHeaderChange:
 			score -= 5
 		case CatFieldAdded:

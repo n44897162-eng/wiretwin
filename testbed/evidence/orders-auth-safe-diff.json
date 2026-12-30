@@ -1,12 +1,13 @@
 {
-  "generated_at": "2026-12-30T11:27:51Z",
-  "session_id": "sess_cda61feb9a8b76d1",
+  "generated_at": "2026-12-30T12:55:40Z",
+  "session_id": "sess_4e7f35f7ac53dc75",
   "session_name": "orders",
   "target_a": "http://127.0.0.1:19123",
   "target_b": "http://127.0.0.1:19123",
   "rounds": 2,
   "latency_threshold_ms": 5000,
   "ttft_threshold_ms": 5000,
+  "token_threshold_pct": 20,
   "epsilon": 1e-9,
   "summary": {
     "total_exchanges": 12,
@@ -21,6 +22,9 @@
     "encoding_corruptions": 0,
     "latency_regressions": 0,
     "ttft_regressions": 0,
+    "tool_call_drifts": 0,
+    "finish_reason_changes": 0,
+    "token_inflations": 0,
     "noise_masked": 0,
     "noise_fields": 3,
     "health_score": 100,
@@ -68,15 +72,15 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 2.11,
-      "median_duration_b_ms": 0.795,
+      "median_duration_a_ms": 2.266,
+      "median_duration_b_ms": 0.51,
       "samples_duration_a_ms": [
-        3.703,
-        0.517
+        4.022,
+        0.509
       ],
       "samples_duration_b_ms": [
-        0.79,
-        0.799
+        0.518,
+        0.503
       ]
     },
     {
@@ -118,14 +122,14 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.258,
+      "median_duration_a_ms": 0.257,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
+        0.512,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.514,
+        0.001,
         0.001
       ]
     },
@@ -168,15 +172,15 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.581,
+      "median_duration_a_ms": 0.375,
+      "median_duration_b_ms": 0.287,
       "samples_duration_a_ms": [
-        0.001,
+        0.749,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.571,
-        0.591
+        0.001,
+        0.572
       ]
     },
     {
@@ -218,14 +222,14 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 0.258,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.287,
       "samples_duration_a_ms": [
-        0.515,
+        0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
+        0.573,
         0.001
       ]
     },
@@ -236,7 +240,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_743aceb740f2177b52a7cb1d03502a72\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -267,15 +271,15 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.533,
+      "median_duration_a_ms": 0.258,
+      "median_duration_b_ms": 0.514,
       "samples_duration_a_ms": [
-        0.001,
+        0.515,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.517,
-        0.548
+        0.509,
+        0.518
       ]
     },
     {
@@ -319,14 +323,14 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.277,
+      "median_duration_b_ms": 0.331,
       "samples_duration_a_ms": [
         0.001,
-        0.001
+        0.552
       ],
       "samples_duration_b_ms": [
-        0.001,
+        0.661,
         0.001
       ]
     },
@@ -337,7 +341,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_743aceb740f2177b52a7cb1d03502a72\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -368,15 +372,15 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.327,
-      "median_duration_b_ms": 0.257,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.266,
       "samples_duration_a_ms": [
-        0.653,
+        0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
-        0.513
+        0.53,
+        0.001
       ]
     },
     {
@@ -421,14 +425,14 @@
         "status": "pending"
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.346,
+      "median_duration_b_ms": 0.567,
       "samples_duration_a_ms": [
         0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
-        0.691
+        0.58,
+        0.554
       ]
     },
     {
@@ -438,7 +442,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_743aceb740f2177b52a7cb1d03502a72\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -469,15 +473,15 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.256,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.274,
       "samples_duration_a_ms": [
         0.001,
-        0.511
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.001
+        0.547
       ]
     },
     {
@@ -487,7 +491,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
+      "request_preview": "{\"customer_id\":\"hm_743aceb740f2177b52a7cb1d03502a72\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -536,7 +540,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_dd29d706f318e2fe815f884b324e677f\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_743aceb740f2177b52a7cb1d03502a72\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -567,15 +571,15 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.256,
-      "median_duration_b_ms": 0.288,
+      "median_duration_a_ms": 0.257,
+      "median_duration_b_ms": 0.268,
       "samples_duration_a_ms": [
-        0.001,
-        0.51
+        0.512,
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.575
+        0.534
       ]
     },
     {
@@ -612,13 +616,13 @@
         "total": 0
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.309,
+      "median_duration_b_ms": 0.266,
       "samples_duration_a_ms": [
         0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.616,
+        0.53,
         0.001
       ]
     }
@@ -637,12 +641,12 @@
       "n_a": 4,
       "n_b": 4,
       "p50_a_ms": 0.001,
-      "p50_b_ms": 0.001,
-      "p95_a_ms": 0.001,
-      "p95_b_ms": 0.587,
-      "delta_p95_ms": 0.586,
-      "u": 6,
-      "p_value": 0.4532547047537364,
+      "p50_b_ms": 0.567,
+      "p95_a_ms": 0.469,
+      "p95_b_ms": 0.649,
+      "delta_p95_ms": 0.18,
+      "u": 2.5,
+      "p_value": 0.12409465882825223,
       "significant": false,
       "threshold_ms": 5000
     },
@@ -655,13 +659,13 @@
       "path": "/api/v1/products/prod_tail",
       "n_a": 8,
       "n_b": 8,
-      "p50_a_ms": 0.001,
-      "p50_b_ms": 0.542,
-      "p95_a_ms": 2.588,
-      "p95_b_ms": 0.796,
-      "delta_p95_ms": -1.792,
-      "u": 23.5,
-      "p_value": 0.36949292120981714,
+      "p50_a_ms": 0.255,
+      "p50_b_ms": 0.252,
+      "p95_a_ms": 2.877,
+      "p95_b_ms": 0.573,
+      "delta_p95_ms": -2.304,
+      "u": 30,
+      "p_value": 0.8663732920582183,
       "significant": false,
       "threshold_ms": 5000
     },
@@ -675,12 +679,12 @@
       "n_a": 10,
       "n_b": 10,
       "p50_a_ms": 0.001,
-      "p50_b_ms": 0.001,
-      "p95_a_ms": 0.589,
-      "p95_b_ms": 0.563,
-      "delta_p95_ms": -0.026,
-      "u": 43,
-      "p_value": 0.5642483162786271,
+      "p50_b_ms": 0.255,
+      "p95_a_ms": 0.513,
+      "p95_b_ms": 0.541,
+      "delta_p95_ms": 0.028,
+      "u": 32,
+      "p_value": 0.1206070217531803,
       "significant": false,
       "threshold_ms": 5000
     }

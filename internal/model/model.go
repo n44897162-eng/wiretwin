@@ -12,6 +12,7 @@ const (
 	ProtoWS    = "ws"
 	ProtoGRPC  = "grpc"
 	ProtoGraphQL = "graphql"
+	ProtoMCP   = "mcp"
 
 	DirC2S = "c2s"
 	DirS2C = "s2c"

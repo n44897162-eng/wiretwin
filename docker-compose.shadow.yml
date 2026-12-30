@@ -1,0 +1,64 @@
+# WireTwin shadow proxy + Studio example.
+# Usage:
+#   PRIMARY_URL=http://host.docker.internal:18101 \
+#   CANDIDATE_URL=http://host.docker.internal:18102 \
+#   docker compose -f docker-compose.shadow.yml up --build
+# The demo binds published ports to 127.0.0.1 and explicitly opts into
+# non-loopback container listeners. For remote exposure, remove
+# --allow-insecure-remote and pass --auth-token <secret> instead (Studio:
+# open http://<host>:8090/?token=<secret>).
+# On Linux hosts, make the bind mount writable by the non-root image user:
+#   mkdir -p wiretwin-data && sudo chown -R 65532:65532 wiretwin-data
+services:
+  shadow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wiretwin:local
+    command:
+      - shadow
+      - --primary
+      - ${PRIMARY_URL:-http://host.docker.internal:18101}
+      - --candidate
+      - ${CANDIDATE_URL:-http://host.docker.internal:18102}
+      - --listen
+      - 0.0.0.0:8080
+      - --allow-insecure-remote
+      - --max-inflight
+      - "8"
+      - --max-queue
+      - "64"
+      - --drop-policy
+      - newest
+      - --report
+      - /data/shadow-report.md
+      - --json
+      - /data/shadow-report.json
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./wiretwin-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  studio:
+    image: wiretwin:local
+    depends_on:
+      - shadow
+    command:
+      - ui
+      - /data/sessions/orders.wt
+      - --listen
+      - 0.0.0.0:8090
+      - --allow-insecure-remote
+      - --session-dir
+      - /data/sessions
+      - --trend-db
+      - /data/history.wtdb
+      - --no-replay
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./wiretwin-data:/data
+    profiles: ["studio"]

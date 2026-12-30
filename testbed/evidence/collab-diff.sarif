@@ -7,7 +7,7 @@
         "health_score": 50,
         "noise_masked": 9,
         "regressions": 5,
-        "session_id": "sess_0b9a65d7fd6d00b4"
+        "session_id": "sess_0aacd5b7fb5d0d2c"
       },
       "results": [
         {
@@ -20,7 +20,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_0b9a65d7fd6d00b4/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_0aacd5b7fb5d0d2c/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -44,7 +44,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_0b9a65d7fd6d00b4/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_0aacd5b7fb5d0d2c/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_0b9a65d7fd6d00b4/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_0aacd5b7fb5d0d2c/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_0b9a65d7fd6d00b4/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_0aacd5b7fb5d0d2c/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -124,7 +124,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_0b9a65d7fd6d00b4/GET%20/ws/rooms/room-1"
+                  "uri": "wiretwin://sess_0aacd5b7fb5d0d2c/GET%20/ws/rooms/room-1"
                 }
               }
             }
@@ -133,17 +133,17 @@
             "a": {
               "json": {
                 "from": "alice",
-                "nonce": "49968744-7120-495d-9971-25c72229630d",
+                "nonce": "55530704-021d-494a-8126-2bcf08e5b222",
                 "room": "room-1",
                 "seq": 3,
-                "server_time": "2026-12-30T11:27:42.5828161Z",
+                "server_time": "2026-12-30T12:55:30.6985744Z",
                 "text": "after-explode",
-                "ts": 1798630062582,
+                "ts": 1798635330698,
                 "type": "chat"
               },
-              "sha256": "444403f92b05ca12b5e38f101d7d099362d50e59a2e75520e58be4df426d0a10",
+              "sha256": "d664fe356a1d1e7febcaff5ec381af956a33eab9d00722a4a2d52e4535310e7d",
               "size": 188,
-              "text": "{\"from\":\"alice\",\"nonce\":\"49968744-7120-495d-9971-25c72229630d\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T11:27:42.5828161Z\",\"text\":\"after-explode\",\"ts\":1798630062582,\"type\":\"chat\"}",
+              "text": "{\"from\":\"alice\",\"nonce\":\"55530704-021d-494a-8126-2bcf08e5b222\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T12:55:30.6985744Z\",\"text\":\"after-explode\",\"ts\":1798635330698,\"type\":\"chat\"}",
               "type": "text"
             },
             "b": null,
@@ -255,6 +255,27 @@
               "name": "Transport Error",
               "shortDescription": {
                 "text": "WireTwin [TRANSPORT ERROR] semantic regression"
+              }
+            },
+            {
+              "id": "TOOL_CALL_SCHEMA_DRIFT",
+              "name": "Tool Call Schema Drift",
+              "shortDescription": {
+                "text": "WireTwin [TOOL CALL DRIFT] semantic regression"
+              }
+            },
+            {
+              "id": "FINISH_REASON_CHANGE",
+              "name": "Finish Reason Change",
+              "shortDescription": {
+                "text": "WireTwin [FINISH REASON] semantic regression"
+              }
+            },
+            {
+              "id": "TOKEN_INFLATION",
+              "name": "Token Inflation",
+              "shortDescription": {
+                "text": "WireTwin [TOKEN INFLATION] semantic regression"
               }
             }
           ],

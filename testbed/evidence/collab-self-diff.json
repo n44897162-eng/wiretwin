@@ -1,12 +1,13 @@
 {
-  "generated_at": "2026-12-30T11:27:47Z",
-  "session_id": "sess_0b9a65d7fd6d00b4",
+  "generated_at": "2026-12-30T12:55:35Z",
+  "session_id": "sess_0aacd5b7fb5d0d2c",
   "session_name": "collab",
   "target_a": "http://127.0.0.1:19118",
   "target_b": "http://127.0.0.1:19119",
   "rounds": 10,
   "latency_threshold_ms": 20,
   "ttft_threshold_ms": 20,
+  "token_threshold_pct": 20,
   "epsilon": 1e-9,
   "summary": {
     "total_exchanges": 1,
@@ -21,6 +22,9 @@
     "encoding_corruptions": 0,
     "latency_regressions": 0,
     "ttft_regressions": 0,
+    "tool_call_drifts": 0,
+    "finish_reason_changes": 0,
+    "token_inflations": 0,
     "noise_masked": 12,
     "noise_fields": 3,
     "health_score": 100,
@@ -43,48 +47,48 @@
         "messages": [
           {
             "json": {
-              "nonce": "2343b114-0a31-439b-8e41-7ec8a7ec9048",
+              "nonce": "3ffa6e7f-b698-45b6-93a8-3b729c791bf9",
               "room": "room-1",
               "seq": 0,
-              "server_time": "2026-12-30T11:27:47.5483439Z",
+              "server_time": "2026-12-30T12:55:35.685208Z",
               "type": "welcome",
               "user": "alice"
             },
-            "sha256": "ed8d4923ec5138884f3bbf911d0f6187b251a32828924516e2686a5815ecf09a",
-            "size": 149,
-            "text": "{\"nonce\":\"2343b114-0a31-439b-8e41-7ec8a7ec9048\",\"room\":\"room-1\",\"seq\":0,\"server_time\":\"2026-12-30T11:27:47.5483439Z\",\"type\":\"welcome\",\"user\":\"alice\"}",
+            "sha256": "dd81a7907c08b28b151a817e5a5694f46dc2b0293f55d410e654a9201772eb1b",
+            "size": 148,
+            "text": "{\"nonce\":\"3ffa6e7f-b698-45b6-93a8-3b729c791bf9\",\"room\":\"room-1\",\"seq\":0,\"server_time\":\"2026-12-30T12:55:35.685208Z\",\"type\":\"welcome\",\"user\":\"alice\"}",
             "type": "text"
           },
           {
             "json": {
-              "nonce": "214fab75-16cc-4012-8dd7-1c94a901d8ab",
+              "nonce": "2e989f22-e0aa-43f8-8345-9433702796ff",
               "room": "room-1",
               "seq": 1,
-              "server_time": "2026-12-30T11:27:47.5483439Z",
+              "server_time": "2026-12-30T12:55:35.685208Z",
               "type": "presence",
               "users": [
                 "alice"
               ]
             },
-            "sha256": "05f732e043e2c4e81e3c15fe9ce0c3156ae3dcdf6620b78d4e8d67312d1d0ddb",
-            "size": 153,
-            "text": "{\"nonce\":\"214fab75-16cc-4012-8dd7-1c94a901d8ab\",\"room\":\"room-1\",\"seq\":1,\"server_time\":\"2026-12-30T11:27:47.5483439Z\",\"type\":\"presence\",\"users\":[\"alice\"]}",
+            "sha256": "260a534b1e5aa279d70f8932aa052609127e25a686f7d2adadb1164e30f63ff2",
+            "size": 152,
+            "text": "{\"nonce\":\"2e989f22-e0aa-43f8-8345-9433702796ff\",\"room\":\"room-1\",\"seq\":1,\"server_time\":\"2026-12-30T12:55:35.685208Z\",\"type\":\"presence\",\"users\":[\"alice\"]}",
             "type": "text"
           },
           {
             "json": {
               "from": "alice",
-              "nonce": "513ab65a-b67d-4c5f-8d27-d7d857faaf19",
+              "nonce": "0c660575-4588-47cf-bc4b-be0a7e5e98d5",
               "room": "room-1",
               "seq": 2,
-              "server_time": "2026-12-30T11:27:47.5508829Z",
+              "server_time": "2026-12-30T12:55:35.6878028Z",
               "text": "hello twin",
-              "ts": 1798630067550,
+              "ts": 1798635335687,
               "type": "chat"
             },
-            "sha256": "a39a6bdb8c9674accb538d985de8649f98b5f9e64fa051538357c6389e13971d",
+            "sha256": "54f0e10733e733d1b0c507b3b71cdab22a9bdc2aa80caaeac707176f7dd7ea54",
             "size": 185,
-            "text": "{\"from\":\"alice\",\"nonce\":\"513ab65a-b67d-4c5f-8d27-d7d857faaf19\",\"room\":\"room-1\",\"seq\":2,\"server_time\":\"2026-12-30T11:27:47.5508829Z\",\"text\":\"hello twin\",\"ts\":1798630067550,\"type\":\"chat\"}",
+            "text": "{\"from\":\"alice\",\"nonce\":\"0c660575-4588-47cf-bc4b-be0a7e5e98d5\",\"room\":\"room-1\",\"seq\":2,\"server_time\":\"2026-12-30T12:55:35.6878028Z\",\"text\":\"hello twin\",\"ts\":1798635335687,\"type\":\"chat\"}",
             "type": "text"
           },
           {
@@ -97,29 +101,29 @@
             "json": {
               "code": "bad_op",
               "message": "unsupported operation: explode",
-              "nonce": "e325c0b8-2d6e-47a3-89a3-0b995b3e8ff6",
-              "server_time": "2026-12-30T11:27:47.556026Z",
+              "nonce": "7baebb22-c7b2-48e9-bb68-924bddc46d67",
+              "server_time": "2026-12-30T12:55:35.6925163Z",
               "type": "error"
             },
-            "sha256": "a345dc54de5f38fec1910c57786e8c491bfe30c3f1ab51004d6a3ea66157d358",
-            "size": 166,
-            "text": "{\"code\":\"bad_op\",\"message\":\"unsupported operation: explode\",\"nonce\":\"e325c0b8-2d6e-47a3-89a3-0b995b3e8ff6\",\"server_time\":\"2026-12-30T11:27:47.556026Z\",\"type\":\"error\"}",
+            "sha256": "9a4dae25452fc8016c709ec09ca54c547b0bdfd43bcb22cbda771895fdacf5aa",
+            "size": 167,
+            "text": "{\"code\":\"bad_op\",\"message\":\"unsupported operation: explode\",\"nonce\":\"7baebb22-c7b2-48e9-bb68-924bddc46d67\",\"server_time\":\"2026-12-30T12:55:35.6925163Z\",\"type\":\"error\"}",
             "type": "text"
           },
           {
             "json": {
               "from": "alice",
-              "nonce": "bca45d1d-64eb-4b11-a831-65e8ff921c8b",
+              "nonce": "c355ac87-e349-471b-a62c-75d19c87f6af",
               "room": "room-1",
               "seq": 3,
-              "server_time": "2026-12-30T11:27:47.5582357Z",
+              "server_time": "2026-12-30T12:55:35.6952999Z",
               "text": "after-explode",
-              "ts": 1798630067558,
+              "ts": 1798635335695,
               "type": "chat"
             },
-            "sha256": "f65993048bab453d2bef4138bb0468efe57c77b49f407f9a213ea03e88faead2",
+            "sha256": "bae89f73f7b1425530828ddbf963577528044e618b48ef3de487d45963be0974",
             "size": 188,
-            "text": "{\"from\":\"alice\",\"nonce\":\"bca45d1d-64eb-4b11-a831-65e8ff921c8b\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T11:27:47.5582357Z\",\"text\":\"after-explode\",\"ts\":1798630067558,\"type\":\"chat\"}",
+            "text": "{\"from\":\"alice\",\"nonce\":\"c355ac87-e349-471b-a62c-75d19c87f6af\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T12:55:35.6952999Z\",\"text\":\"after-explode\",\"ts\":1798635335695,\"type\":\"chat\"}",
             "type": "text"
           }
         ]
@@ -129,48 +133,48 @@
         "messages": [
           {
             "json": {
-              "nonce": "2dd68315-0939-407d-988a-8c7ebabf8d58",
+              "nonce": "b26ef32e-762c-43d3-b0ef-ea1303010edf",
               "room": "room-1",
               "seq": 0,
-              "server_time": "2026-12-30T11:27:47.5612937Z",
+              "server_time": "2026-12-30T12:55:35.6980522Z",
               "type": "welcome",
               "user": "alice"
             },
-            "sha256": "1163bfc024ada13665a5334bd4de07fc8071d0161d69a33f1d23eb91702a19a8",
+            "sha256": "06c34a86777dd85b31eec6391513d1f3f951178118c1107ce5cb212693cdd67c",
             "size": 149,
-            "text": "{\"nonce\":\"2dd68315-0939-407d-988a-8c7ebabf8d58\",\"room\":\"room-1\",\"seq\":0,\"server_time\":\"2026-12-30T11:27:47.5612937Z\",\"type\":\"welcome\",\"user\":\"alice\"}",
+            "text": "{\"nonce\":\"b26ef32e-762c-43d3-b0ef-ea1303010edf\",\"room\":\"room-1\",\"seq\":0,\"server_time\":\"2026-12-30T12:55:35.6980522Z\",\"type\":\"welcome\",\"user\":\"alice\"}",
             "type": "text"
           },
           {
             "json": {
-              "nonce": "941c737a-dc29-4486-bff1-98f9d82a4321",
+              "nonce": "6b41fc9f-299d-46ed-aa4e-58cf475c6a08",
               "room": "room-1",
               "seq": 1,
-              "server_time": "2026-12-30T11:27:47.5612937Z",
+              "server_time": "2026-12-30T12:55:35.6980522Z",
               "type": "presence",
               "users": [
                 "alice"
               ]
             },
-            "sha256": "41f94904f14f3ad9a6e1a4b178456a6bca5265e70dad15094314f242286459d3",
+            "sha256": "dc933ed4507f1280f706e16808b3c252c1834385019a99aee3bf034fafc7601e",
             "size": 153,
-            "text": "{\"nonce\":\"941c737a-dc29-4486-bff1-98f9d82a4321\",\"room\":\"room-1\",\"seq\":1,\"server_time\":\"2026-12-30T11:27:47.5612937Z\",\"type\":\"presence\",\"users\":[\"alice\"]}",
+            "text": "{\"nonce\":\"6b41fc9f-299d-46ed-aa4e-58cf475c6a08\",\"room\":\"room-1\",\"seq\":1,\"server_time\":\"2026-12-30T12:55:35.6980522Z\",\"type\":\"presence\",\"users\":[\"alice\"]}",
             "type": "text"
           },
           {
             "json": {
               "from": "alice",
-              "nonce": "f7c592f7-e3c9-431c-b499-0646ac27050a",
+              "nonce": "74c0e835-fc57-4651-9b14-9e5fe0be6edf",
               "room": "room-1",
               "seq": 2,
-              "server_time": "2026-12-30T11:27:47.5638745Z",
+              "server_time": "2026-12-30T12:55:35.7005529Z",
               "text": "hello twin",
-              "ts": 1798630067563,
+              "ts": 1798635335700,
               "type": "chat"
             },
-            "sha256": "5009098feacc168eb6709eaa89c7568ad9052070df575d700e92671d8ee7e9a2",
+            "sha256": "5eb2fb754dd525466ff3c84b1f0359cd318dbaeb429faf7aae8eb9f22a7b8bf6",
             "size": 185,
-            "text": "{\"from\":\"alice\",\"nonce\":\"f7c592f7-e3c9-431c-b499-0646ac27050a\",\"room\":\"room-1\",\"seq\":2,\"server_time\":\"2026-12-30T11:27:47.5638745Z\",\"text\":\"hello twin\",\"ts\":1798630067563,\"type\":\"chat\"}",
+            "text": "{\"from\":\"alice\",\"nonce\":\"74c0e835-fc57-4651-9b14-9e5fe0be6edf\",\"room\":\"room-1\",\"seq\":2,\"server_time\":\"2026-12-30T12:55:35.7005529Z\",\"text\":\"hello twin\",\"ts\":1798635335700,\"type\":\"chat\"}",
             "type": "text"
           },
           {
@@ -183,29 +187,29 @@
             "json": {
               "code": "bad_op",
               "message": "unsupported operation: explode",
-              "nonce": "e1d9c628-68bf-4e5c-b7dd-834247bc17a8",
-              "server_time": "2026-12-30T11:27:47.5685605Z",
+              "nonce": "0b8bed2d-d57f-42f1-8408-f9dc9ab5762b",
+              "server_time": "2026-12-30T12:55:35.7052829Z",
               "type": "error"
             },
-            "sha256": "7ceefe854a44b33abbe546d3698d1d9e85422d58f39ea5227ff5ca7f046f3469",
+            "sha256": "0ba0d1d4bff8e5072784852db661019213f0833a5198c8d63d00e925100bffb8",
             "size": 167,
-            "text": "{\"code\":\"bad_op\",\"message\":\"unsupported operation: explode\",\"nonce\":\"e1d9c628-68bf-4e5c-b7dd-834247bc17a8\",\"server_time\":\"2026-12-30T11:27:47.5685605Z\",\"type\":\"error\"}",
+            "text": "{\"code\":\"bad_op\",\"message\":\"unsupported operation: explode\",\"nonce\":\"0b8bed2d-d57f-42f1-8408-f9dc9ab5762b\",\"server_time\":\"2026-12-30T12:55:35.7052829Z\",\"type\":\"error\"}",
             "type": "text"
           },
           {
             "json": {
               "from": "alice",
-              "nonce": "a4a8d206-1453-4892-92b1-a6f9ec6fe456",
+              "nonce": "c38ca041-d97d-47d9-a779-1b097a813851",
               "room": "room-1",
               "seq": 3,
-              "server_time": "2026-12-30T11:27:47.5711753Z",
+              "server_time": "2026-12-30T12:55:35.7074935Z",
               "text": "after-explode",
-              "ts": 1798630067571,
+              "ts": 1798635335707,
               "type": "chat"
             },
-            "sha256": "e77f2ccc762c9eab7c2fcfbb766f7498462d5fc4cb5d2794af31f4ade8fbb1e9",
+            "sha256": "54d0216a31142f8c9be5d6017bc6ca825cc479656785445861a50e6f251eb8f1",
             "size": 188,
-            "text": "{\"from\":\"alice\",\"nonce\":\"a4a8d206-1453-4892-92b1-a6f9ec6fe456\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T11:27:47.5711753Z\",\"text\":\"after-explode\",\"ts\":1798630067571,\"type\":\"chat\"}",
+            "text": "{\"from\":\"alice\",\"nonce\":\"c38ca041-d97d-47d9-a779-1b097a813851\",\"room\":\"room-1\",\"seq\":3,\"server_time\":\"2026-12-30T12:55:35.7074935Z\",\"text\":\"after-explode\",\"ts\":1798635335707,\"type\":\"chat\"}",
             "type": "text"
           }
         ]
@@ -221,7 +225,7 @@
   ],
   "all_findings": [
     {
-      "id": "f_8780bca48ad1a731",
+      "id": "f_d6448f311eb15a04",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -231,9 +235,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[0].nonce",
-      "message": "value changed (noise-classified): 2343b114-0a31-439b-8e41-7ec8a7ec9048 → 2dd68315-0939-407d-988a-8c7ebabf8d58",
-      "a": "2343b114-0a31-439b-8e41-7ec8a7ec9048",
-      "b": "2dd68315-0939-407d-988a-8c7ebabf8d58",
+      "message": "value changed (noise-classified): 3ffa6e7f-b698-45b6-93a8-3b729c791bf9 → b26ef32e-762c-43d3-b0ef-ea1303010edf",
+      "a": "3ffa6e7f-b698-45b6-93a8-3b729c791bf9",
+      "b": "b26ef32e-762c-43d3-b0ef-ea1303010edf",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -241,7 +245,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_b815e33a34aeaf4d",
+      "id": "f_d8a184fe26b1b5ae",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -251,9 +255,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[0].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5483439Z → 2026-12-30T11:27:47.5612937Z",
-      "a": "2026-12-30T11:27:47.5483439Z",
-      "b": "2026-12-30T11:27:47.5612937Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.685208Z → 2026-12-30T12:55:35.6980522Z",
+      "a": "2026-12-30T12:55:35.685208Z",
+      "b": "2026-12-30T12:55:35.6980522Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -261,7 +265,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_4c4607572f4754cb",
+      "id": "f_91080b80581f0964",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -271,9 +275,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[1].nonce",
-      "message": "value changed (noise-classified): 214fab75-16cc-4012-8dd7-1c94a901d8ab → 941c737a-dc29-4486-bff1-98f9d82a4321",
-      "a": "214fab75-16cc-4012-8dd7-1c94a901d8ab",
-      "b": "941c737a-dc29-4486-bff1-98f9d82a4321",
+      "message": "value changed (noise-classified): 2e989f22-e0aa-43f8-8345-9433702796ff → 6b41fc9f-299d-46ed-aa4e-58cf475c6a08",
+      "a": "2e989f22-e0aa-43f8-8345-9433702796ff",
+      "b": "6b41fc9f-299d-46ed-aa4e-58cf475c6a08",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -281,7 +285,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_dbc54d728cf00048",
+      "id": "f_90d5bde4733e0f95",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -291,9 +295,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[1].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5483439Z → 2026-12-30T11:27:47.5612937Z",
-      "a": "2026-12-30T11:27:47.5483439Z",
-      "b": "2026-12-30T11:27:47.5612937Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.685208Z → 2026-12-30T12:55:35.6980522Z",
+      "a": "2026-12-30T12:55:35.685208Z",
+      "b": "2026-12-30T12:55:35.6980522Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -301,7 +305,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_61811730a973c0a5",
+      "id": "f_79ca5eb25bb02491",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -311,9 +315,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[2].nonce",
-      "message": "value changed (noise-classified): 513ab65a-b67d-4c5f-8d27-d7d857faaf19 → f7c592f7-e3c9-431c-b499-0646ac27050a",
-      "a": "513ab65a-b67d-4c5f-8d27-d7d857faaf19",
-      "b": "f7c592f7-e3c9-431c-b499-0646ac27050a",
+      "message": "value changed (noise-classified): 0c660575-4588-47cf-bc4b-be0a7e5e98d5 → 74c0e835-fc57-4651-9b14-9e5fe0be6edf",
+      "a": "0c660575-4588-47cf-bc4b-be0a7e5e98d5",
+      "b": "74c0e835-fc57-4651-9b14-9e5fe0be6edf",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -321,7 +325,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_88aa481092a134c8",
+      "id": "f_7e2979556dbe422d",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -331,9 +335,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[2].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5508829Z → 2026-12-30T11:27:47.5638745Z",
-      "a": "2026-12-30T11:27:47.5508829Z",
-      "b": "2026-12-30T11:27:47.5638745Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.6878028Z → 2026-12-30T12:55:35.7005529Z",
+      "a": "2026-12-30T12:55:35.6878028Z",
+      "b": "2026-12-30T12:55:35.7005529Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -341,7 +345,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_2e1f4ef6b732b07e",
+      "id": "f_d3cdf3c49beb0c89",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -351,9 +355,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[2].ts",
-      "message": "value changed (noise-classified): 1798630067550 → 1798630067563",
-      "a": 1798630067550,
-      "b": 1798630067563,
+      "message": "value changed (noise-classified): 1798635335687 → 1798635335700",
+      "a": 1798635335687,
+      "b": 1798635335700,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -361,7 +365,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_20903b1450f98982",
+      "id": "f_bfb2166580cac26d",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -371,9 +375,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[4].nonce",
-      "message": "value changed (noise-classified): e325c0b8-2d6e-47a3-89a3-0b995b3e8ff6 → e1d9c628-68bf-4e5c-b7dd-834247bc17a8",
-      "a": "e325c0b8-2d6e-47a3-89a3-0b995b3e8ff6",
-      "b": "e1d9c628-68bf-4e5c-b7dd-834247bc17a8",
+      "message": "value changed (noise-classified): 7baebb22-c7b2-48e9-bb68-924bddc46d67 → 0b8bed2d-d57f-42f1-8408-f9dc9ab5762b",
+      "a": "7baebb22-c7b2-48e9-bb68-924bddc46d67",
+      "b": "0b8bed2d-d57f-42f1-8408-f9dc9ab5762b",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -381,7 +385,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_67c0a7742a45c9a9",
+      "id": "f_9ccb13d83b5309ae",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -391,9 +395,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[4].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.556026Z → 2026-12-30T11:27:47.5685605Z",
-      "a": "2026-12-30T11:27:47.556026Z",
-      "b": "2026-12-30T11:27:47.5685605Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.6925163Z → 2026-12-30T12:55:35.7052829Z",
+      "a": "2026-12-30T12:55:35.6925163Z",
+      "b": "2026-12-30T12:55:35.7052829Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -401,7 +405,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_8e29183c5a6da322",
+      "id": "f_d11620e8c760e445",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -411,9 +415,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[5].nonce",
-      "message": "value changed (noise-classified): bca45d1d-64eb-4b11-a831-65e8ff921c8b → a4a8d206-1453-4892-92b1-a6f9ec6fe456",
-      "a": "bca45d1d-64eb-4b11-a831-65e8ff921c8b",
-      "b": "a4a8d206-1453-4892-92b1-a6f9ec6fe456",
+      "message": "value changed (noise-classified): c355ac87-e349-471b-a62c-75d19c87f6af → c38ca041-d97d-47d9-a779-1b097a813851",
+      "a": "c355ac87-e349-471b-a62c-75d19c87f6af",
+      "b": "c38ca041-d97d-47d9-a779-1b097a813851",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -421,7 +425,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ab4c6d5210140735",
+      "id": "f_28387ebb1c6e1990",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -431,9 +435,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[5].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5582357Z → 2026-12-30T11:27:47.5711753Z",
-      "a": "2026-12-30T11:27:47.5582357Z",
-      "b": "2026-12-30T11:27:47.5711753Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.6952999Z → 2026-12-30T12:55:35.7074935Z",
+      "a": "2026-12-30T12:55:35.6952999Z",
+      "b": "2026-12-30T12:55:35.7074935Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -441,7 +445,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bb849d3a827b7bcf",
+      "id": "f_d6b512a0c44ae755",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -451,9 +455,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.ws[5].ts",
-      "message": "value changed (noise-classified): 1798630067558 → 1798630067571",
-      "a": 1798630067558,
-      "b": 1798630067571,
+      "message": "value changed (noise-classified): 1798635335695 → 1798635335707",
+      "a": 1798635335695,
+      "b": 1798635335707,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -464,7 +468,7 @@
   "findings": [],
   "masked": [
     {
-      "id": "f_8780bca48ad1a731",
+      "id": "f_d6448f311eb15a04",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -474,9 +478,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[0].nonce",
-      "message": "value changed (noise-classified): 2343b114-0a31-439b-8e41-7ec8a7ec9048 → 2dd68315-0939-407d-988a-8c7ebabf8d58",
-      "a": "2343b114-0a31-439b-8e41-7ec8a7ec9048",
-      "b": "2dd68315-0939-407d-988a-8c7ebabf8d58",
+      "message": "value changed (noise-classified): 3ffa6e7f-b698-45b6-93a8-3b729c791bf9 → b26ef32e-762c-43d3-b0ef-ea1303010edf",
+      "a": "3ffa6e7f-b698-45b6-93a8-3b729c791bf9",
+      "b": "b26ef32e-762c-43d3-b0ef-ea1303010edf",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -484,7 +488,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_b815e33a34aeaf4d",
+      "id": "f_d8a184fe26b1b5ae",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -494,9 +498,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[0].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5483439Z → 2026-12-30T11:27:47.5612937Z",
-      "a": "2026-12-30T11:27:47.5483439Z",
-      "b": "2026-12-30T11:27:47.5612937Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.685208Z → 2026-12-30T12:55:35.6980522Z",
+      "a": "2026-12-30T12:55:35.685208Z",
+      "b": "2026-12-30T12:55:35.6980522Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -504,7 +508,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_4c4607572f4754cb",
+      "id": "f_91080b80581f0964",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -514,9 +518,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[1].nonce",
-      "message": "value changed (noise-classified): 214fab75-16cc-4012-8dd7-1c94a901d8ab → 941c737a-dc29-4486-bff1-98f9d82a4321",
-      "a": "214fab75-16cc-4012-8dd7-1c94a901d8ab",
-      "b": "941c737a-dc29-4486-bff1-98f9d82a4321",
+      "message": "value changed (noise-classified): 2e989f22-e0aa-43f8-8345-9433702796ff → 6b41fc9f-299d-46ed-aa4e-58cf475c6a08",
+      "a": "2e989f22-e0aa-43f8-8345-9433702796ff",
+      "b": "6b41fc9f-299d-46ed-aa4e-58cf475c6a08",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -524,7 +528,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_dbc54d728cf00048",
+      "id": "f_90d5bde4733e0f95",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -534,9 +538,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[1].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5483439Z → 2026-12-30T11:27:47.5612937Z",
-      "a": "2026-12-30T11:27:47.5483439Z",
-      "b": "2026-12-30T11:27:47.5612937Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.685208Z → 2026-12-30T12:55:35.6980522Z",
+      "a": "2026-12-30T12:55:35.685208Z",
+      "b": "2026-12-30T12:55:35.6980522Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -544,7 +548,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_61811730a973c0a5",
+      "id": "f_79ca5eb25bb02491",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -554,9 +558,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[2].nonce",
-      "message": "value changed (noise-classified): 513ab65a-b67d-4c5f-8d27-d7d857faaf19 → f7c592f7-e3c9-431c-b499-0646ac27050a",
-      "a": "513ab65a-b67d-4c5f-8d27-d7d857faaf19",
-      "b": "f7c592f7-e3c9-431c-b499-0646ac27050a",
+      "message": "value changed (noise-classified): 0c660575-4588-47cf-bc4b-be0a7e5e98d5 → 74c0e835-fc57-4651-9b14-9e5fe0be6edf",
+      "a": "0c660575-4588-47cf-bc4b-be0a7e5e98d5",
+      "b": "74c0e835-fc57-4651-9b14-9e5fe0be6edf",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -564,7 +568,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_88aa481092a134c8",
+      "id": "f_7e2979556dbe422d",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -574,9 +578,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[2].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5508829Z → 2026-12-30T11:27:47.5638745Z",
-      "a": "2026-12-30T11:27:47.5508829Z",
-      "b": "2026-12-30T11:27:47.5638745Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.6878028Z → 2026-12-30T12:55:35.7005529Z",
+      "a": "2026-12-30T12:55:35.6878028Z",
+      "b": "2026-12-30T12:55:35.7005529Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -584,7 +588,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_2e1f4ef6b732b07e",
+      "id": "f_d3cdf3c49beb0c89",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -594,9 +598,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[2].ts",
-      "message": "value changed (noise-classified): 1798630067550 → 1798630067563",
-      "a": 1798630067550,
-      "b": 1798630067563,
+      "message": "value changed (noise-classified): 1798635335687 → 1798635335700",
+      "a": 1798635335687,
+      "b": 1798635335700,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -604,7 +608,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_20903b1450f98982",
+      "id": "f_bfb2166580cac26d",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -614,9 +618,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[4].nonce",
-      "message": "value changed (noise-classified): e325c0b8-2d6e-47a3-89a3-0b995b3e8ff6 → e1d9c628-68bf-4e5c-b7dd-834247bc17a8",
-      "a": "e325c0b8-2d6e-47a3-89a3-0b995b3e8ff6",
-      "b": "e1d9c628-68bf-4e5c-b7dd-834247bc17a8",
+      "message": "value changed (noise-classified): 7baebb22-c7b2-48e9-bb68-924bddc46d67 → 0b8bed2d-d57f-42f1-8408-f9dc9ab5762b",
+      "a": "7baebb22-c7b2-48e9-bb68-924bddc46d67",
+      "b": "0b8bed2d-d57f-42f1-8408-f9dc9ab5762b",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -624,7 +628,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_67c0a7742a45c9a9",
+      "id": "f_9ccb13d83b5309ae",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -634,9 +638,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[4].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.556026Z → 2026-12-30T11:27:47.5685605Z",
-      "a": "2026-12-30T11:27:47.556026Z",
-      "b": "2026-12-30T11:27:47.5685605Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.6925163Z → 2026-12-30T12:55:35.7052829Z",
+      "a": "2026-12-30T12:55:35.6925163Z",
+      "b": "2026-12-30T12:55:35.7052829Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -644,7 +648,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_8e29183c5a6da322",
+      "id": "f_d11620e8c760e445",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -654,9 +658,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[5].nonce",
-      "message": "value changed (noise-classified): bca45d1d-64eb-4b11-a831-65e8ff921c8b → a4a8d206-1453-4892-92b1-a6f9ec6fe456",
-      "a": "bca45d1d-64eb-4b11-a831-65e8ff921c8b",
-      "b": "a4a8d206-1453-4892-92b1-a6f9ec6fe456",
+      "message": "value changed (noise-classified): c355ac87-e349-471b-a62c-75d19c87f6af → c38ca041-d97d-47d9-a779-1b097a813851",
+      "a": "c355ac87-e349-471b-a62c-75d19c87f6af",
+      "b": "c38ca041-d97d-47d9-a779-1b097a813851",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -664,7 +668,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ab4c6d5210140735",
+      "id": "f_28387ebb1c6e1990",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -674,9 +678,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[5].server_time",
-      "message": "value changed (noise-classified): 2026-12-30T11:27:47.5582357Z → 2026-12-30T11:27:47.5711753Z",
-      "a": "2026-12-30T11:27:47.5582357Z",
-      "b": "2026-12-30T11:27:47.5711753Z",
+      "message": "value changed (noise-classified): 2026-12-30T12:55:35.6952999Z → 2026-12-30T12:55:35.7074935Z",
+      "a": "2026-12-30T12:55:35.6952999Z",
+      "b": "2026-12-30T12:55:35.7074935Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -684,7 +688,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bb849d3a827b7bcf",
+      "id": "f_d6b512a0c44ae755",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -694,9 +698,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.ws[5].ts",
-      "message": "value changed (noise-classified): 1798630067558 → 1798630067571",
-      "a": 1798630067558,
-      "b": 1798630067571,
+      "message": "value changed (noise-classified): 1798635335695 → 1798635335707",
+      "a": 1798635335695,
+      "b": 1798635335707,
       "breaking": true,
       "latency": false,
       "noise_classified": true,

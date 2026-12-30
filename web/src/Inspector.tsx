@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Badge, EmptyState, ErrorPanel, JsonCode, MethodBadge, Skeleton, StatusBadge } from './components';
+import { useEffect, useMemo, useState } from 'react';
+import { apiPost } from './api';
+import { Badge, CopyButton, EmptyState, ErrorPanel, JsonCode, MethodBadge, Skeleton, StatusBadge } from './components';
+import { JsonCompareTree } from './JsonCompare';
 import { IconClose, IconEndpoints, IconGraph, IconTraffic } from './icons';
 import type { GraphSelection } from './views/GraphView';
-import type { DiffFinding, EndpointInfo, ExchangeDetail, ExchangeItem, NoiseRule, SessionInfo } from './types';
+import type { DiffFinding, EndpointInfo, ExchangeDetail, ExchangeItem, NoiseRule, ReplaySendResponse, SessionInfo } from './types';
 import { badgeTone, compactValue, fmtBytes, fmtClock, fmtDateTime, fmtMs, isObject, prettyValue, protocolTone } from './util';
 
 interface Props {
@@ -22,12 +24,13 @@ interface Props {
   onOpenGraph: () => void;
 }
 
-type ExTab = 'overview' | 'request' | 'response' | 'frames';
+type ExTab = 'overview' | 'request' | 'response' | 'frames' | 'code' | 'replay';
 
 export function Inspector(props: Props) {
   const { sessionInfo, graphSelection, finding, selectedExchange, exchangeDetail, exchangeLoading, exchangeError, selectedEndpoint, rules, onRetryExchange, onToggleNoise, onClose, onOpenTraffic, onOpenGraph } = props;
   const [tab, setTab] = useState<ExTab>('overview');
   const [pendingNoise, setPendingNoise] = useState(false);
+  const [hideHeartbeat, setHideHeartbeat] = useState(true);
 
   useEffect(() => {
     setTab('overview');
@@ -68,6 +71,8 @@ export function Inspector(props: Props) {
               <button className={tab === 'request' ? 'active' : ''} onClick={() => setTab('request')}>请求</button>
               <button className={tab === 'response' ? 'active' : ''} onClick={() => setTab('response')}>响应</button>
               <button className={tab === 'frames' ? 'active' : ''} onClick={() => setTab('frames')}>分帧 {exchangeDetail ? `(${exchangeDetail.frames.length})` : ''}</button>
+              <button className={tab === 'code' ? 'active' : ''} onClick={() => setTab('code')}>代码</button>
+              <button className={tab === 'replay' ? 'active' : ''} onClick={() => setTab('replay')}>编辑重放</button>
             </div>
             {exchangeLoading ? (
               <div className="insp-skeleton"><Skeleton height={60} radius={10} /><Skeleton height={160} radius={10} /><Skeleton height={90} radius={10} /></div>
@@ -78,26 +83,9 @@ export function Inspector(props: Props) {
                 {tab === 'overview' && <ExchangeOverview detail={exchangeDetail} />}
                 {tab === 'request' && <BodySection title="请求体" body={exchangeDetail.request_body} headers={exchangeDetail.exchange.request_headers} contentType={exchangeDetail.exchange.request_content_type} />}
                 {tab === 'response' && <BodySection title="响应体" body={exchangeDetail.response_body} headers={exchangeDetail.exchange.response_headers} contentType={exchangeDetail.exchange.response_content_type} trailers={exchangeDetail.exchange.trailers} />}
-                {tab === 'frames' && (
-                  exchangeDetail.frames.length === 0 ? (
-                    <EmptyState title="该交换没有流式分帧" description="只有 SSE 与 WebSocket 请求会产生逐帧记录。" />
-                  ) : (
-                    <div className="insp-frames">
-                      {exchangeDetail.frames.map((f, i) => (
-                        <div className="insp-frame" key={`${f.id}-${i}`}>
-                          <div className="insp-frame-head">
-                            <span className="mono">#{f.seq}</span>
-                            <span className={`dir-badge dir-${f.direction}`}>{f.direction === 'c2s' ? 'C→S' : 'S→C'}</span>
-                            <Badge tone="info">{f.kind}</Badge>
-                            <span className="mono muted">{fmtBytes(f.data_size)}</span>
-                            <span className="mono muted">{(f.offset_us / 1000).toFixed(2)} ms</span>
-                          </div>
-                          <pre className="insp-frame-text mono">{f.text ? f.text.slice(0, 400) : '（binary）'}</pre>
-                        </div>
-                      ))}
-                    </div>
-                  )
-                )}
+                {tab === 'frames' && <FramesSection detail={exchangeDetail} hideHeartbeat={hideHeartbeat} onToggleHeartbeat={setHideHeartbeat} />}
+                {tab === 'code' && <CodeSnippets detail={exchangeDetail} />}
+                {tab === 'replay' && <ReplayEditor detail={exchangeDetail} />}
               </>
             ) : (
               <div className="muted small">暂无详情数据</div>
@@ -132,6 +120,19 @@ function ExchangeOverview({ detail }: { detail: ExchangeDetail }) {
         <div><span>分帧数</span><b>{ex.frame_count}</b></div>
       </div>
       {ex.error && <div className="inline-error">错误：{ex.error}</div>}
+      {detail.llm?.detected && (
+        <div className="insp-llm-summary">
+          <div className="section-label">LLM 语义摘要</div>
+          <div className="detail-grid">
+            <div><span>Provider / Model</span><b className="mono small">{detail.llm.provider} / {detail.llm.model || '—'}</b></div>
+            <div><span>Finish</span><b className="mono small">{detail.llm.finish_reason || '—'}</b></div>
+            <div><span>TTFT / TPOT</span><b className="mono small">{detail.llm.ttft_ms !== undefined ? fmtMs(detail.llm.ttft_ms) : '—'} / {detail.llm.tpot_ms !== undefined ? `${detail.llm.tpot_ms.toFixed(2)} ms/tok` : '—'}</b></div>
+            <div><span>Tokens (in/out/total)</span><b className="mono small">{detail.llm.usage.input_tokens}/{detail.llm.usage.output_tokens}/{detail.llm.usage.total_tokens}</b></div>
+            <div><span>Tool Calls</span><b className="mono small">{detail.llm.tool_calls?.length || 0}</b></div>
+            <div><span>SSE 事件</span><b className="mono small">{detail.llm.event_count}</b></div>
+          </div>
+        </div>
+      )}
       <div className="section-label">请求头</div>
       <HeaderList headers={ex.request_headers} />
       <div className="section-label">响应头</div>
@@ -184,6 +185,256 @@ function BodySection({ title, body, headers, contentType, trailers }: { title: s
           <div className="section-label">Trailers</div>
           <HeaderList headers={trailers} />
         </>
+      )}
+    </div>
+  );
+}
+
+function isHeartbeatFrame(f: { meta?: Record<string, unknown> }): boolean {
+  return !!(f.meta && typeof f.meta === 'object' && (f.meta as Record<string, unknown>).heartbeat);
+}
+
+function FramesSection({ detail, hideHeartbeat, onToggleHeartbeat }: { detail: ExchangeDetail; hideHeartbeat: boolean; onToggleHeartbeat: (v: boolean) => void }) {
+  const frames = detail.frames || [];
+  const hbCount = frames.filter(isHeartbeatFrame).length;
+  const shown = hideHeartbeat && hbCount > 0 ? frames.filter((f) => !isHeartbeatFrame(f)) : frames;
+  if (frames.length === 0) {
+    return <EmptyState title="该交换没有流式分帧" description="只有 SSE、WebSocket 与 gRPC 流式请求会产生逐帧记录。" />;
+  }
+  return (
+    <div className="insp-frames">
+      {hbCount > 0 && (
+        <label className="inline-check small insp-heartbeat-toggle">
+          <input type="checkbox" checked={hideHeartbeat} onChange={(e) => onToggleHeartbeat(e.target.checked)} /> 折叠心跳帧（{hbCount} 个 ping/pong 或重复小消息）
+        </label>
+      )}
+      {shown.map((f, i) => (
+        <div className="insp-frame" key={`${f.id}-${i}`}>
+          <div className="insp-frame-head">
+            <span className="mono">#{f.seq}</span>
+            <span className={`dir-badge dir-${f.direction}`}>{f.direction === 'c2s' ? 'C→S' : 'S→C'}</span>
+            <Badge tone="info">{f.kind}</Badge>
+            {isHeartbeatFrame(f) && <Badge tone="warn">heartbeat</Badge>}
+            <span className="mono muted">{fmtBytes(f.data_size)}</span>
+            <span className="mono muted">{(f.offset_us / 1000).toFixed(2)} ms</span>
+          </div>
+          <pre className="insp-frame-text mono">{f.text ? f.text.slice(0, 400) : '（binary）'}</pre>
+        </div>
+      ))}
+      {shown.length === 0 && <div className="muted small">全部帧均为心跳帧，已折叠。</div>}
+    </div>
+  );
+}
+
+function parseHeaderLines(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  text.split(/\r?\n/).forEach((line) => {
+    const i = line.indexOf(':');
+    if (i <= 0) return;
+    const k = line.slice(0, i).trim();
+    const v = line.slice(i + 1).trim();
+    if (k) out[k] = v;
+  });
+  return out;
+}
+
+function requestHeaderLines(headers?: Record<string, string[]>): [string, string][] {
+  if (!headers) return [];
+  const out: [string, string][] = [];
+  Object.entries(headers).forEach(([k, vals]) => {
+    const lk = k.toLowerCase();
+    if (lk === 'content-length' || lk === 'host' || lk === 'accept-encoding' || lk === 'connection') return;
+    (vals || []).forEach((v) => out.push([k, v]));
+  });
+  return out;
+}
+
+function requestURLOf(detail: ExchangeDetail): string {
+  const ex = detail.exchange;
+  if (ex.url) return ex.url;
+  const q = ex.query ? `?${ex.query}` : '';
+  return `${ex.scheme || 'http'}://${ex.host || '127.0.0.1'}${ex.path || '/'}${q}`;
+}
+
+function shQuote(s: string): string {
+  return "'" + s.replace(/'/g, "'\\''") + "'";
+}
+
+function buildCodeSnippet(detail: ExchangeDetail, format: 'curl' | 'fetch' | 'python' | 'pytest'): string {
+  const ex = detail.exchange;
+  const method = ex.method;
+  const url = requestURLOf(detail);
+  const hdrs = requestHeaderLines(ex.request_headers);
+  const body = detail.request_body.text || '';
+  const headerObj: Record<string, string> = {};
+  hdrs.forEach(([k, v]) => { headerObj[k] = v; });
+  if (format === 'curl') {
+    const lines = [`curl -X ${method} ${shQuote(url)}`];
+    hdrs.forEach(([k, v]) => lines.push(`  -H ${shQuote(`${k}: ${v}`)}`));
+    if (body) lines.push(`  --data-raw ${shQuote(body)}`);
+    return lines.join(' \\\n');
+  }
+  if (format === 'fetch') {
+    return `const res = await fetch(${JSON.stringify(url)}, {\n  method: ${JSON.stringify(method)},\n  headers: ${JSON.stringify(headerObj, null, 2).replace(/\n/g, '\n  ')},\n${body ? `  body: ${JSON.stringify(body)},\n` : ''}});\nconst data = await res.json();\nconsole.log(res.status, data);`;
+  }
+  const pyHeaders = JSON.stringify(headerObj, null, 2).replace(/true/g, 'True').replace(/false/g, 'False');
+  const call = `requests.request(\n    ${JSON.stringify(method)},\n    ${JSON.stringify(url)},\n    headers=${pyHeaders.replace(/\n/g, '\n    ')},\n${body ? `    data=${JSON.stringify(body)},\n` : ''})`;
+  if (format === 'python') {
+    return `import requests\n\nresp = ${call}\nprint(resp.status_code)\nprint(resp.text)`;
+  }
+  const isJson = detail.response_body.kind === 'json';
+  return `import requests\n\ndef test_${String(ex.method + '_' + (ex.template || ex.path)).replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase()}():\n    resp = ${call.replace(/\n/g, '\n    ')}\n    assert resp.status_code == ${ex.status}\n${isJson ? '    assert resp.json() is not None\n' : '    assert resp.text is not None\n'}`;
+}
+
+function CodeSnippets({ detail }: { detail: ExchangeDetail }) {
+  const [format, setFormat] = useState<'curl' | 'fetch' | 'python' | 'pytest'>('curl');
+  const code = useMemo(() => buildCodeSnippet(detail, format), [detail, format]);
+  return (
+    <div className="insp-section code-snippets">
+      <div className="code-toolbar">
+        <div className="code-tabs">
+          {(['curl', 'fetch', 'python', 'pytest'] as const).map((f) => (
+            <button key={f} className={`chip ${format === f ? 'chip-active' : ''}`} onClick={() => setFormat(f)}>{f}</button>
+          ))}
+        </div>
+        <CopyButton text={code} label="复制代码" className="btn btn-sm btn-ghost" />
+      </div>
+      <pre className="raw-pre mono code-snippet">{code}</pre>
+      <div className="insp-tip">Copy-as-Code 基于当前录制请求生成，可直接粘贴到终端、浏览器控制台、Python 脚本或 pytest 回归用例中复现该请求。</div>
+    </div>
+  );
+}
+
+function ReplayEditor({ detail }: { detail: ExchangeDetail }) {
+  const ex = detail.exchange;
+  const [method, setMethod] = useState(ex.method);
+  const [path, setPath] = useState(ex.path);
+  const [query, setQuery] = useState(ex.query || '');
+  const [headersText, setHeadersText] = useState(requestHeaderLines(ex.request_headers).map(([k, v]) => `${k}: ${v}`).join('\n'));
+  const [bodyText, setBodyText] = useState(detail.request_body.text || '');
+  const [target, setTarget] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ReplaySendResponse | null>(null);
+
+  useEffect(() => {
+    setMethod(ex.method);
+    setPath(ex.path);
+    setQuery(ex.query || '');
+    setHeadersText(requestHeaderLines(ex.request_headers).map(([k, v]) => `${k}: ${v}`).join('\n'));
+    setBodyText(detail.request_body.text || '');
+    setResult(null);
+    setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detail.exchange.id]);
+
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await apiPost<ReplaySendResponse>('/api/replay/send', {
+        exchange_id: ex.id,
+        method,
+        path,
+        query,
+        headers: parseHeaderLines(headersText),
+        body: bodyText,
+        target: target.trim() || undefined,
+      });
+      setResult(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changedPaths = useMemo(() => {
+    const set = new Set<string>();
+    (result?.findings || []).forEach((f) => { if (f.path?.startsWith('$')) set.add(f.path); });
+    return set;
+  }, [result]);
+
+  return (
+    <div className="insp-section replay-editor">
+      <div className="replay-editor-head">
+        <b>编辑并重发单个请求</b>
+        <span className="muted small">发送到 Target A 或内嵌回放，立即与录制响应做 Side-by-Side Diff</span>
+      </div>
+      <div className="form-row">
+        <label className="form-field narrow">
+          <span>方法</span>
+          <select className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
+            {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </label>
+        <label className="form-field grow">
+          <span>路径</span>
+          <input className="input mono" value={path} onChange={(e) => setPath(e.target.value)} />
+        </label>
+      </div>
+      <label className="form-field">
+        <span>Query String</span>
+        <input className="input mono" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="page=1&limit=20" />
+      </label>
+      <label className="form-field">
+        <span>目标覆盖（可选，默认 Target A / 内嵌回放）</span>
+        <input className="input mono" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="http://127.0.0.1:18101" />
+      </label>
+      <label className="form-field">
+        <span>请求头（每行 Name: Value）</span>
+        <textarea className="input mono" rows={4} value={headersText} onChange={(e) => setHeadersText(e.target.value)} />
+      </label>
+      <label className="form-field">
+        <span>请求体</span>
+        <textarea className="input mono" rows={6} value={bodyText} onChange={(e) => setBodyText(e.target.value)} />
+      </label>
+      <div className="replay-editor-actions">
+        <button className="btn btn-primary" disabled={busy} onClick={() => { void send(); }}>{busy ? '发送中…' : '发送并对比'}</button>
+      </div>
+      {error && <div className="inline-error">重发失败：{error}</div>}
+      {result && (
+        <div className="replay-result">
+          <div className="replay-result-head">
+            <Badge tone={result.live.status === result.recorded.status ? 'ok' : 'bad'}>录制 {result.recorded.status} → 实际 {result.live.status}</Badge>
+            <span className="mono muted small">{result.live.duration_ms.toFixed(2)} ms · {fmtBytes(result.live.size)}</span>
+            <Badge tone={result.findings.length === 0 ? 'ok' : 'bad'}>{result.findings.length === 0 ? '响应一致' : `${result.findings.length} 条差异`}</Badge>
+          </div>
+          {result.findings.length > 0 && (
+            <div className="replay-findings">
+              {result.findings.map((f, i) => (
+                <div className="replay-finding" key={`${f.id || i}`}>
+                  <Badge tone={badgeTone(f)}>{f.badge}</Badge>
+                  <span className="mono small">{f.path}</span>
+                  <span className="small">{f.message}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {result.side_by_side && result.side_by_side.a_json && result.side_by_side.b_json ? (
+            <div className="replay-sbs">
+              <div className="replay-sbs-pane">
+                <div className="section-label">录制响应（A）</div>
+                <JsonCompareTree value={result.side_by_side.a} changed={changedPaths} side="a" />
+              </div>
+              <div className="replay-sbs-pane">
+                <div className="section-label">重发响应（B）</div>
+                <JsonCompareTree value={result.side_by_side.b} changed={changedPaths} side="b" />
+              </div>
+            </div>
+          ) : (
+            <div className="replay-sbs">
+              <div className="replay-sbs-pane">
+                <div className="section-label">录制响应（A）</div>
+                <pre className="raw-pre mono">{result.recorded.body || '（二进制或无响应体）'}</pre>
+              </div>
+              <div className="replay-sbs-pane">
+                <div className="section-label">重发响应（B）</div>
+                <pre className="raw-pre mono">{result.live.body || '（二进制或无响应体）'}</pre>
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

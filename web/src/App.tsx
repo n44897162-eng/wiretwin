@@ -542,6 +542,9 @@ export default function App() {
             onRetryDetail={() => setDetailReloadKey((k) => k + 1)}
             endpointFilter={endpointFilter}
             onClearEndpointFilter={() => { setEndpointFilter(null); setSelectedEndpointKey(null); }}
+            findings={diffPayload?.result?.findings || []}
+            maskedFindings={diffPayload?.result?.masked || []}
+            notify={notify}
           />
         );
       case 'diff':

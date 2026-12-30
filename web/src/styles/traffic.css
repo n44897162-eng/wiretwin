@@ -787,3 +787,138 @@
   font-style: italic;
 }
 
+
+
+/* ---------- waterfall combined filters / repro export ---------- */
+.wf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin: 0 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+.wf-filters .input {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.wf-min-dur { width: 96px; }
+.wf-keyword { flex: 1 1 180px; min-width: 140px; }
+.wf-check {
+  margin: 0 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.stream-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.heartbeat-toggle {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-2);
+}
+
+/* ---------- LLM semantic tracks ---------- */
+.llm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.llm-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.llm-model { font-weight: 650; color: var(--text); }
+.llm-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+.llm-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+.llm-metrics span { color: var(--muted); font-size: 11px; }
+.llm-metrics b { font-family: var(--mono); font-size: 13px; color: var(--text); }
+.llm-tracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.llm-track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+.llm-content-head { margin-top: 4px; }
+.llm-content {
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--code-bg);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.llm-thinking {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  padding: 6px 8px;
+}
+.llm-thinking summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 11.5px;
+  user-select: none;
+}
+.llm-thinking pre { margin-top: 8px; max-height: 260px; overflow: auto; }
+.tool-call-list { display: flex; flex-direction: column; gap: 8px; }
+.tool-call-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  padding: 8px 10px;
+}
+.tool-call-card.invalid { border-color: var(--bad); }
+.tool-call-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tool-call-name { font-weight: 650; color: var(--text); }
+.tool-call-args { margin: 0; max-height: 180px; overflow: auto; }
+@media (max-width: 960px) {
+  .llm-tracks { grid-template-columns: 1fr; }
+}

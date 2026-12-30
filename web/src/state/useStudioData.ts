@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiGet } from '../api';
+import { apiGet, authToken } from '../api';
 import type {
   ChaosConfig, DiffPayload, EndpointsPayload, ExchangeItem, ExchangesPayload, FSMGraph, LogEntry, Overview,
   ReplayInfo, SessionInfo, TelemetryEnvelope,
@@ -132,7 +132,8 @@ export function useStudioData(): StudioDataState {
       if (closed) return;
       try {
         const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-        ws = new WebSocket(`${proto}://${window.location.host}/ws/telemetry`);
+        const token = authToken();
+        ws = new WebSocket(`${proto}://${window.location.host}/ws/telemetry${token ? `?token=${encodeURIComponent(token)}` : ''}`);
       } catch {
         reconnectTimer = window.setTimeout(connect, 3000);
         return;

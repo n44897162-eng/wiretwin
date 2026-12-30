@@ -1,8 +1,13 @@
 package main
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	_ "embed"
 	"encoding/base64"
 	"encoding/binary"
@@ -12,6 +17,8 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math/big"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -93,6 +100,7 @@ type order struct {
 
 type ordersSvc struct {
 	v2      bool
+	pii     bool
 	mu      sync.Mutex
 	seq     int64
 	orders  map[string]*order
@@ -104,8 +112,8 @@ func newOrdersSvc(v2 bool) *ordersSvc {
 	return &ordersSvc{
 		v2: v2, seq: 1000, orders: map[string]*order{},
 		product: map[string]map[string]any{
-			"prod_tail":  {"id": "prod_tail", "name": "Tail Latency Widget", "price": 99.0, "currency": "CNY", "stock": 42, "rating": 4.8, "tags": []string{"widget", "latency"}},
-			"prod_basic": {"id": "prod_basic", "name": "Basic Causality Cable", "price": 49.5, "currency": "CNY", "stock": 120, "rating": 4.6, "tags": []string{"cable", "basic"}},
+			"prod_tail":   {"id": "prod_tail", "name": "Tail Latency Widget", "price": 99.0, "currency": "CNY", "stock": 42, "rating": 4.8, "tags": []string{"widget", "latency"}},
+			"prod_basic":  {"id": "prod_basic", "name": "Basic Causality Cable", "price": 49.5, "currency": "CNY", "stock": 120, "rating": 4.6, "tags": []string{"cable", "basic"}},
 			"prod_bundle": {"id": "prod_bundle", "name": "WireTwin Starter Bundle", "price": 129.5, "currency": "CNY", "stock": 30, "rating": 4.9, "tags": []string{"bundle", "starter"}},
 		},
 	}
@@ -346,6 +354,17 @@ func (s *ordersSvc) getProduct(w http.ResponseWriter, r *http.Request, id string
 		out[k] = v
 	}
 	out["meta"] = newMeta()
+	if s.pii {
+		out["contact"] = map[string]any{
+			"email": "support@wiretwin.test",
+			"phone": "+8613800138000",
+			"card":  "4111111111111111",
+		}
+		out["debug"] = map[string]any{
+			"api_key": "sk-wiretwin1234567890abcdef",
+			"jwt":     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ3aXJldHdpbiJ9.abcdefghijklmnop",
+		}
+	}
 	writeJSON(w, 200, out)
 }
 
@@ -677,6 +696,8 @@ func (s *collabSvc) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				payload = payload[:len(payload)-16]
 			}
 			_ = client.sendBinary(payload)
+		case "ping":
+			_ = client.sendText(map[string]any{"type": "pong"})
 		case "explode":
 			_ = client.sendText(map[string]any{
 				"type": "error", "code": "bad_op", "message": "unsupported operation: explode",
@@ -772,6 +793,56 @@ func (s *grpcSvc) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Grpc-Message", "unimplemented")
 		return
 	}
+	if method.Name == "Chat" {
+		w.Header().Set("Content-Type", "application/grpc")
+		w.Header().Set("Trailer", "Grpc-Status, Grpc-Message")
+		w.WriteHeader(http.StatusOK)
+		fl, _ := w.(http.Flusher)
+		if fl != nil {
+			fl.Flush()
+		}
+		for {
+			hdr := make([]byte, 5)
+			if _, err := io.ReadFull(r.Body, hdr); err != nil {
+				break
+			}
+			n := binary.BigEndian.Uint32(hdr[1:5])
+			if n > 1<<20 {
+				break
+			}
+			payload := make([]byte, n)
+			if _, err := io.ReadFull(r.Body, payload); err != nil {
+				break
+			}
+			reqMsg, err := grpcproto.DecodeMessage(method.Input, payload)
+			if err != nil {
+				continue
+			}
+			id, _ := reqMsg["id"].(string)
+			if id == "" {
+				id = "apr_chat"
+			}
+			msg := s.approval(id)
+			if s.v2 {
+				msg["decision"] = "REJECTED"
+			} else {
+				msg["decision"] = "APPROVED"
+			}
+			raw, err := grpcproto.EncodeMessage(method.Output, msg)
+			if err != nil {
+				break
+			}
+			time.Sleep(2 * time.Millisecond)
+			if _, err := w.Write(grpcproto.JoinFrames([][]byte{raw})); err != nil {
+				break
+			}
+			if fl != nil {
+				fl.Flush()
+			}
+		}
+		w.Header().Set("Grpc-Status", "0")
+		return
+	}
 	body, _ := io.ReadAll(r.Body)
 	frames, err := grpcproto.SplitFrames(body)
 	if err != nil || len(frames) == 0 {
@@ -834,22 +905,247 @@ func (s *grpcSvc) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Grpc-Status", "0")
 }
 
+// ---------------- LLM + MCP testbed service ----------------
+
+type llmSvc struct {
+	v2 bool
+}
+
+func (s *llmSvc) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/health" {
+		writeJSON(w, 200, map[string]any{"status": "ok", "service": "llm", "variant": map[bool]string{true: "v2", false: "v1"}[s.v2]})
+		return
+	}
+	switch r.URL.Path {
+	case "/v1/chat/completions":
+		s.chatCompletions(w, r)
+	case "/v1/messages":
+		s.anthropicMessages(w, r)
+	case "/mcp":
+		s.mcp(w, r)
+	default:
+		writeJSON(w, 404, map[string]any{"error": "not_found", "path": r.URL.Path})
+	}
+}
+
+func (s *llmSvc) toolName() string {
+	if s.v2 {
+		return "lookup_weather"
+	}
+	return "get_weather"
+}
+
+func (s *llmSvc) toolArgs() string {
+	if s.v2 {
+		return `{"city":"Shanghai"` // truncated/invalid JSON to simulate token-limit cut
+	}
+	return `{"city":"Shanghai","unit":"celsius"}`
+}
+
+func (s *llmSvc) finishReason() string {
+	if s.v2 {
+		return "length"
+	}
+	return "tool_calls"
+}
+
+func (s *llmSvc) outputTokens() int {
+	if s.v2 {
+		return 52
+	}
+	return 24
+}
+
+func (s *llmSvc) chatCompletions(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Model  string `json:"model"`
+		Stream bool   `json:"stream"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	model := req.Model
+	if model == "" {
+		model = "gpt-4o-mini"
+	}
+	args := s.toolArgs()
+	if !req.Stream {
+		writeJSON(w, 200, map[string]any{
+			"id": "chatcmpl-wiretwin", "object": "chat.completion", "model": model,
+			"choices": []any{map[string]any{
+				"index": 0, "finish_reason": s.finishReason(),
+				"message": map[string]any{
+					"role": "assistant", "content": "I will check the weather.",
+					"reasoning_content": "The user asks about weather; call the weather tool.",
+					"tool_calls": []any{map[string]any{
+						"id": "call_weather_1", "type": "function",
+						"function": map[string]any{"name": s.toolName(), "arguments": args},
+					}},
+				},
+			}},
+			"usage": map[string]any{"prompt_tokens": 120, "completion_tokens": s.outputTokens(), "total_tokens": 120 + s.outputTokens()},
+		})
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.WriteHeader(200)
+	fl, _ := w.(http.Flusher)
+	emit := func(v any) {
+		b, _ := json.Marshal(v)
+		_, _ = fmt.Fprintf(w, "data: %s\n\n", b)
+		if fl != nil {
+			fl.Flush()
+		}
+	}
+	emit(map[string]any{"id": "chatcmpl-wiretwin", "object": "chat.completion.chunk", "model": model,
+		"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"role": "assistant", "reasoning_content": "The user asks about weather; "}}}})
+	emit(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"reasoning_content": "call the weather tool."}}}})
+	emit(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"content": "I will check the weather."}}}})
+	half := len(args) / 2
+	emit(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": "call_weather_1", "type": "function", "function": map[string]any{"name": s.toolName(), "arguments": args[:half]}}}}}}})
+	emit(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{"tool_calls": []any{map[string]any{"index": 0, "function": map[string]any{"arguments": args[half:]}}}}}}})
+	emit(map[string]any{"choices": []any{map[string]any{"index": 0, "delta": map[string]any{}, "finish_reason": s.finishReason()}}})
+	emit(map[string]any{"choices": []any{}, "usage": map[string]any{"prompt_tokens": 120, "completion_tokens": s.outputTokens(), "total_tokens": 120 + s.outputTokens()}})
+	_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+	if fl != nil {
+		fl.Flush()
+	}
+}
+
+func (s *llmSvc) anthropicMessages(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Model    string `json:"model"`
+		Stream   bool   `json:"stream"`
+		Messages []any  `json:"messages"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	model := req.Model
+	if model == "" {
+		model = "claude-3-7-sonnet"
+	}
+	stop := "end_turn"
+	if s.v2 {
+		stop = "max_tokens"
+	}
+	writeJSON(w, 200, map[string]any{
+		"id": "msg_wiretwin", "type": "message", "role": "assistant", "model": model,
+		"content": []any{
+			map[string]any{"type": "thinking", "thinking": "Plan the answer briefly."},
+			map[string]any{"type": "text", "text": "WireTwin Anthropic response."},
+			map[string]any{"type": "tool_use", "id": "toolu_1", "name": s.toolName(), "input": map[string]any{"city": "Shanghai"}},
+		},
+		"stop_reason": stop,
+		"usage":       map[string]any{"input_tokens": 60, "output_tokens": s.outputTokens() / 2, "cache_read_input_tokens": 10},
+	})
+}
+
+func (s *llmSvc) mcp(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, 405, map[string]any{"jsonrpc": "2.0", "error": map[string]any{"code": -32600, "message": "POST required"}})
+		return
+	}
+	var req struct {
+		JSONRPC string         `json:"jsonrpc"`
+		ID      any            `json:"id"`
+		Method  string         `json:"method"`
+		Params  map[string]any `json:"params"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Method == "" {
+		writeJSON(w, 400, map[string]any{"jsonrpc": "2.0", "id": req.ID, "error": map[string]any{"code": -32700, "message": "parse error"}})
+		return
+	}
+	var result any
+	switch req.Method {
+	case "initialize":
+		result = map[string]any{"protocolVersion": "2025-03-26", "capabilities": map[string]any{"tools": map[string]any{"listChanged": true}}, "serverInfo": map[string]any{"name": "wiretwin-mcp", "version": "1.0.0"}}
+	case "notifications/initialized":
+		result = map[string]any{}
+	case "tools/list":
+		result = map[string]any{"tools": []any{
+			map[string]any{"name": "get_weather", "description": "Get city weather", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"city": map[string]any{"type": "string"}}}},
+			map[string]any{"name": "get_time", "description": "Get time in timezone", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"tz": map[string]any{"type": "string"}}}},
+		}}
+	case "tools/call":
+		name, _ := req.Params["name"].(string)
+		args, _ := req.Params["arguments"].(map[string]any)
+		city, _ := args["city"].(string)
+		tz, _ := args["tz"].(string)
+		switch name {
+		case "get_weather":
+			if city == "" {
+				city = "Shanghai"
+			}
+			result = map[string]any{"content": []any{map[string]any{"type": "text", "text": city + ": sunny 24C"}}}
+		case "get_time":
+			if tz == "" {
+				tz = "UTC"
+			}
+			result = map[string]any{"content": []any{map[string]any{"type": "text", "text": tz + " 12:00"}}}
+		default:
+			result = map[string]any{"isError": true, "content": []any{map[string]any{"type": "text", "text": "unknown tool " + name}}}
+		}
+	default:
+		resp := map[string]any{"jsonrpc": "2.0", "id": req.ID, "error": map[string]any{"code": -32601, "message": "method not found"}}
+		writeJSON(w, 200, resp)
+		return
+	}
+	resp := map[string]any{"jsonrpc": "2.0", "id": req.ID, "result": result}
+	if r.URL.Query().Get("stream") == "1" {
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.WriteHeader(200)
+		b, _ := json.Marshal(resp)
+		_, _ = fmt.Fprintf(w, "event: message\ndata: %s\n\n", b)
+		return
+	}
+	writeJSON(w, 200, resp)
+}
+
+func selfSignedCert() (tls.Certificate, error) {
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	serial, _ := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 128))
+	now := time.Now()
+	tmpl := &x509.Certificate{
+		SerialNumber: serial,
+		Subject:      pkix.Name{CommonName: "localhost", Organization: []string{"WireTwin Testbed"}},
+		NotBefore:    now.Add(-time.Hour),
+		NotAfter:     now.AddDate(0, 0, 7),
+		KeyUsage:     x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		DNSNames:     []string{"localhost"},
+		IPAddresses:  []net.IP{net.ParseIP("127.0.0.1"), net.ParseIP("::1")},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	if err != nil {
+		return tls.Certificate{}, err
+	}
+	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}, nil
+}
+
 func main() {
-	service := flag.String("service", "orders", "orders|ai|collab|grpc")
+	service := flag.String("service", "orders", "orders|ai|collab|grpc|llm")
 	variant := flag.String("variant", "v1", "v1|v2")
 	listen := flag.String("listen", "127.0.0.1:18101", "listen address")
+	useTLS := flag.Bool("tls", false, "serve HTTPS with ALPN h2 using a self-signed certificate")
+	pii := flag.Bool("pii", false, "include synthetic PII/secret fixtures in product responses (sanitize audit)")
 	flag.Parse()
 	v2 := strings.EqualFold(*variant, "v2")
 	var h http.Handler
 	switch *service {
 	case "orders":
-		h = newOrdersSvc(v2)
+		svc := newOrdersSvc(v2)
+		svc.pii = *pii
+		h = svc
 	case "ai":
 		h = &aiSvc{v2: v2}
 	case "collab":
 		h = newCollabSvc(v2)
 	case "grpc":
 		h = h2c.NewHandler(newGrpcSvc(v2), &http2.Server{})
+	case "llm":
+		h = &llmSvc{v2: v2}
 	default:
 		log.Fatalf("unknown service %q", *service)
 	}
@@ -860,7 +1156,31 @@ func main() {
 		<-sig
 		_ = srv.Close()
 	}()
-	fmt.Printf("WireTwin testbed service=%s variant=%s listen=http://%s\n", *service, *variant, *listen)
+	scheme := "http"
+	if *useTLS {
+		scheme = "https"
+		cert, err := selfSignedCert()
+		if err != nil {
+			log.Fatalf("generate self-signed cert: %v", err)
+		}
+		if err := http2.ConfigureServer(srv, &http2.Server{}); err != nil {
+			log.Fatalf("configure http2: %v", err)
+		}
+		ln, err := tls.Listen("tcp", *listen, &tls.Config{
+			Certificates: []tls.Certificate{cert},
+			NextProtos:   []string{"h2", "http/1.1"},
+			MinVersion:   tls.VersionTLS12,
+		})
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf("WireTwin testbed service=%s variant=%s listen=%s://%s\n", *service, *variant, scheme, *listen)
+		if err := srv.Serve(ln); err != nil && err != http.ErrServerClosed {
+			log.Fatal(err)
+		}
+		return
+	}
+	fmt.Printf("WireTwin testbed service=%s variant=%s listen=%s://%s\n", *service, *variant, scheme, *listen)
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatal(err)
 	}

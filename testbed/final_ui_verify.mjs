@@ -18,10 +18,11 @@ const ordersBase = (args.orders || '').replace(/\/+$/, '');
 const aiBase = (args.ai || '').replace(/\/+$/, '');
 const collabBase = (args.collab || '').replace(/\/+$/, '');
 const grpcBase = (args.grpc || '').replace(/\/+$/, '');
+const llmBase = (args.llm || '').replace(/\/+$/, '');
 const shotsDir = args.shots || 'docs/screenshots';
 const outFile = args.out || 'testbed/evidence/ui-verification.json';
-if (!ordersBase || !aiBase || !collabBase || !grpcBase) {
-  console.error('usage: final_ui_verify.mjs --orders <url> --ai <url> --collab <url> --grpc <url> --shots <dir> --out <json>');
+if (!ordersBase || !aiBase || !collabBase || !grpcBase || !llmBase) {
+  console.error('usage: final_ui_verify.mjs --orders <url> --ai <url> --collab <url> --grpc <url> --llm <url> --shots <dir> --out <json>');
   process.exit(2);
 }
 fs.mkdirSync(shotsDir, { recursive: true });
@@ -30,10 +31,10 @@ fs.mkdirSync(path.dirname(outFile), { recursive: true });
 const exe = fs.existsSync('C:/Program Files/Google/Chrome/Application/chrome.exe')
   ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
   : 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const allowedOrigins = new Set([new URL(ordersBase).origin, new URL(aiBase).origin, new URL(collabBase).origin, new URL(grpcBase).origin]);
+const allowedOrigins = new Set([new URL(ordersBase).origin, new URL(aiBase).origin, new URL(collabBase).origin, new URL(grpcBase).origin, new URL(llmBase).origin]);
 const report = {
   generated_at: new Date().toISOString(),
-  bases: { orders: ordersBase, ai: aiBase, collab: collabBase, grpc: grpcBase },
+  bases: { orders: ordersBase, ai: aiBase, collab: collabBase, grpc: grpcBase, llm: llmBase },
   screenshots: [],
   console_errors: [],
   page_errors: [],
@@ -76,6 +77,7 @@ async function waitRule(base, predicate, label, timeout = 6000) {
 
 const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--disable-gpu'] });
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+ctx.setDefaultTimeout(10000);
 function track(page, label) {
   page.on('console', (m) => {
     if (m.type() === 'error') report.console_errors.push(`${label}@${stage}: ${m.text()}`);
@@ -101,6 +103,17 @@ try {
   const kpis = await page.locator('.kpi-card').allTextContents();
   report.checks.orders_kpi_cards = kpis.length;
   check(kpis.length >= 4, `expected >=4 KPI cards, got ${kpis.length}`);
+  mark('trends');
+  await page.waitForSelector('.trend-panel', { timeout: 15000 });
+  await page.waitForTimeout(500);
+  const trendText = ((await page.locator('.trend-panel').textContent().catch(() => '')) || '').trim();
+  const trendRows = await page.locator('.trend-table tbody tr').count();
+  const trendSpark = await page.locator('.trend-spark svg').count();
+  const trendVerdict = ((await page.locator('.trend-verdict').textContent().catch(() => '')) || '').trim();
+  report.checks.trends = { rows: trendRows, sparkline: trendSpark, verdict: trendVerdict, text_sample: trendText.slice(0, 220) };
+  check(trendText.includes('历史基线'), `trend panel missing baseline history text: ${trendText.slice(0, 120)}`);
+  check(trendRows >= 1, `trend panel expected >=1 run row, got ${trendRows}`);
+  check(trendSpark > 0, 'trend panel sparkline not rendered');
   await shot(page, '01-overview.png');
 
   // Endpoints
@@ -122,6 +135,104 @@ try {
   const exchangeItems = await page.locator('.exchange-item').count();
   report.checks.traffic_exchange_items = exchangeItems;
   check(exchangeItems >= 10, `expected >=10 exchanges in orders traffic, got ${exchangeItems}`);
+
+  // Waterfall combined filters + multi-select repro export
+  mark('traffic-filters');
+  const initialRows = await page.locator('.wf-row').count();
+  const protoSel = page.locator('.wf-filters select[aria-label="协议筛选"]');
+  await protoSel.selectOption('sse');
+  await page.waitForTimeout(300);
+  const sseRows = await page.locator('.wf-row').count();
+  check(sseRows === 0, `SSE filter on orders expected 0 rows, got ${sseRows}`);
+  await page.locator('.wf-filters button', { hasText: '重置筛选' }).click();
+  await page.waitForTimeout(300);
+  const statusSel = page.locator('.wf-filters select[aria-label="状态码筛选"]');
+  await statusSel.selectOption('4xx5xx');
+  await page.waitForTimeout(300);
+  const statusRows = await page.locator('.wf-row').count();
+  check(statusRows >= 1 && statusRows < initialRows, `4xx-5xx filter unexpected rows: ${statusRows}/${initialRows}`);
+  await page.locator('.wf-filters button', { hasText: '重置筛选' }).click();
+  await page.waitForTimeout(250);
+  const kwInput = page.locator('.wf-filters input[aria-label="正文关键词"]');
+  await kwInput.fill('prod_tail');
+  await page.waitForTimeout(350);
+  const kwRows = await page.locator('.wf-row').count();
+  check(kwRows >= 1 && kwRows < initialRows, `keyword filter unexpected rows: ${kwRows}/${initialRows}`);
+  await page.locator('.wf-filters button', { hasText: '重置筛选' }).click();
+  await page.waitForTimeout(250);
+  const regFilter = page.locator('.wf-filters label', { hasText: '仅回归' }).locator('input');
+  await regFilter.check();
+  await page.waitForTimeout(350);
+  const regRows = await page.locator('.wf-row').count();
+  check(regRows >= 1 && regRows < initialRows, `regression filter unexpected rows: ${regRows}/${initialRows}`);
+  await page.locator('.wf-filters button', { hasText: '重置筛选' }).click();
+  await page.waitForTimeout(250);
+  await page.locator('.wf-row .wf-check').nth(0).check();
+  await page.locator('.wf-row .wf-check').nth(1).check();
+  await page.waitForTimeout(200);
+  const exportReproBtn = page.locator('.view-head-actions button', { hasText: '导出复现包' });
+  const exportReproText = ((await exportReproBtn.textContent().catch(() => '')) || '').trim();
+  check(exportReproText.includes('(2)'), `multi-select export button expected (2), got ${exportReproText}`);
+  const causalChecked = await page.locator('.view-head-actions label input').isChecked();
+  check(causalChecked, 'causal closure checkbox should be checked by default');
+  const reproDlPromise = page.waitForEvent('download', { timeout: 10000 });
+  await exportReproBtn.click();
+  const reproDl = await reproDlPromise;
+  const reproDlName = reproDl.suggestedFilename();
+  check(reproDlName.includes('wiretwin-repro') && reproDlName.endsWith('.zip'), `unexpected repro download filename: ${reproDlName}`);
+  await reproDl.cancel().catch(() => {});
+  await page.locator('.wf-row .wf-check').nth(0).uncheck();
+  await page.locator('.wf-row .wf-check').nth(1).uncheck();
+  await page.waitForTimeout(200);
+  report.checks.traffic_filters = { initial_rows: initialRows, sse_rows: sseRows, status_rows: statusRows, keyword_rows: kwRows, regression_rows: regRows, export_button: exportReproText, causal_default: causalChecked, download_name: reproDlName };
+
+  // Inspector: Copy-as-Code + edited replay side-by-side diff
+  mark('inspector-code');
+  const orderGetItem = page.locator('.exchange-item', { hasText: '/api/v1/orders/{id_1}' }).first();
+  check((await orderGetItem.count()) > 0, 'orders GET exchange item missing in sidebar');
+  if ((await orderGetItem.count()) > 0) await orderGetItem.click();
+  await page.waitForTimeout(500);
+  const insp = page.locator('.inspector');
+  await insp.locator('.insp-tabs button', { hasText: '代码' }).click();
+  await page.waitForSelector('.code-snippets', { timeout: 5000 });
+  const curlSnippet = ((await page.locator('.code-snippet').textContent().catch(() => '')) || '').trim();
+  check(curlSnippet.includes('curl -X GET'), `curl snippet unexpected: ${curlSnippet.slice(0, 80)}`);
+  await page.locator('.code-tabs .chip', { hasText: 'fetch' }).click();
+  await page.waitForTimeout(200);
+  const fetchSnippet = ((await page.locator('.code-snippet').textContent().catch(() => '')) || '').trim();
+  check(fetchSnippet.includes('await fetch('), 'fetch snippet missing await fetch');
+  await page.locator('.code-tabs .chip', { hasText: 'python' }).click();
+  await page.waitForTimeout(200);
+  const pySnippet = ((await page.locator('.code-snippet').textContent().catch(() => '')) || '').trim();
+  check(pySnippet.includes('import requests'), 'python snippet missing import requests');
+  await page.locator('.code-tabs .chip', { hasText: 'pytest' }).click();
+  await page.waitForTimeout(200);
+  const pytestSnippet = ((await page.locator('.code-snippet').textContent().catch(() => '')) || '').trim();
+  check(pytestSnippet.includes('def test_'), 'pytest snippet missing test function');
+  const copyCodeBtn = ((await page.locator('.code-toolbar button', { hasText: '复制代码' }).textContent().catch(() => '')) || '').trim();
+  check(copyCodeBtn.includes('复制代码'), 'copy-as-code button missing');
+  await shot(page, '21-inspector-code.png');
+
+  mark('inspector-replay');
+  await insp.locator('.insp-tabs button', { hasText: '编辑重放' }).click();
+  await page.waitForSelector('.replay-editor', { timeout: 5000 });
+  const replayPathInput = page.locator('.replay-editor .form-field.grow input');
+  await replayPathInput.fill('/api/v1/orders/ord_1002');
+  await page.locator('.replay-editor-actions button', { hasText: '发送并对比' }).click();
+  await page.waitForSelector('.replay-result', { timeout: 15000 });
+  await page.waitForTimeout(400);
+  const replayHeadText = ((await page.locator('.replay-result-head').textContent().catch(() => '')) || '').trim();
+  const replaySbsPanes = await page.locator('.replay-sbs-pane').count();
+  const replayFindingCards = await page.locator('.replay-finding').count();
+  report.checks.inspector = { code: { curl: curlSnippet.slice(0, 80), fetch: fetchSnippet.slice(0, 60), python: pySnippet.slice(0, 60), pytest: pytestSnippet.slice(0, 80), copy_button: copyCodeBtn }, replay: { head: replayHeadText, sbs_panes: replaySbsPanes, findings: replayFindingCards } };
+  check(replaySbsPanes === 2, `replay side-by-side panes expected 2, got ${replaySbsPanes}`);
+  check(replayFindingCards > 0, 'edited replay expected at least one diff finding');
+  check(replayHeadText.includes('200'), `replay result status text unexpected: ${replayHeadText}`);
+  await page.locator('.replay-result').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(250);
+  await shot(page, '22-inspector-replay.png');
+  // Switch back to a clean selection/tab for later views
+  await insp.locator('.insp-tabs button', { hasText: '概览' }).click().catch(() => {});
 
   // Graph
   mark('graph');
@@ -331,9 +442,19 @@ try {
     await rr.text();
   }
   check(mockHotApplied, 'saved mock template was not hot-applied to embedded replay');
+  mark('sessions-export');
+  const mockExportBtn = page.locator('.mock-panel .view-head-actions button', { hasText: '导出 YAML' });
+  check((await mockExportBtn.count()) > 0, 'mock YAML export button missing');
+  const mockDlPromise = page.waitForEvent('download', { timeout: 10000 });
+  await mockExportBtn.click();
+  const mockDl = await mockDlPromise;
+  const mockDlName = mockDl.suggestedFilename();
+  check(/^\.?wiretwin-mocks\.yaml$/.test(mockDlName) || mockDlName.includes('wiretwin-mocks.yaml'), `unexpected mock export filename: ${mockDlName}`);
+  await mockDl.cancel().catch(() => {});
   report.checks.sessions = {
     session_rows: sessionRows, current_card: currentCard, record_form: recordForm, har_drop: harDrop,
     mock_editor: mockEditor, prefilled_path: mockPath, mocks_after_save: savedMocks.length, hot_applied: mockHotApplied,
+    mock_export_download: mockDlName,
   };
   await page.evaluate(() => { const el = document.querySelector('.main-scroll'); if (el) el.scrollTo(0, 0); });
   await page.waitForTimeout(300);
@@ -342,6 +463,24 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.mock-row').length === 0, null, { timeout: 10000 });
   const afterDeleteMocks = (await getJSON(ordersBase + '/api/mocks')).json?.mocks || [];
   check(afterDeleteMocks.length === 0, `mock delete did not clean up: ${JSON.stringify(afterDeleteMocks)}`);
+  mark('sessions-upload');
+  const uploadInput = page.locator('.har-drop input[type="file"]');
+  const acceptAttr = (await uploadInput.getAttribute('accept')) || '';
+  check(acceptAttr.includes('.wt'), `upload input accept missing .wt: ${acceptAttr}`);
+  if (args['wt-upload'] && fs.existsSync(args['wt-upload'])) {
+    await uploadInput.setInputFiles(args['wt-upload']);
+    await page.waitForFunction(() => (document.querySelector('.session-current-name')?.textContent || '').includes('orders-slice'), null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const uploadInfo = (await getJSON(ordersBase + '/api/session')).json || {};
+    const uploadExCount = (await getJSON(ordersBase + '/api/exchanges?limit=20')).json?.items?.length || 0;
+    report.checks.sessions.upload_wt = { accept: acceptAttr, session_name: uploadInfo.session?.name, exchange_count: uploadExCount };
+    check(String(uploadInfo.session?.name || '').includes('orders-slice'), `UI .wt upload did not open session: ${JSON.stringify(uploadInfo.session)}`);
+    check(uploadExCount === 2, `UI .wt upload expected 2 exchanges, got ${uploadExCount}`);
+    const backRow = page.locator('.session-row', { hasText: 'orders.wt' }).first();
+    await backRow.locator('button', { hasText: '打开' }).click();
+    await page.waitForFunction(() => (document.querySelector('.session-current-name')?.textContent || '').includes('orders'), null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+  }
   await page.locator('.rail-btn[aria-label="会话总览"]').click();
   await page.waitForTimeout(500);
 
@@ -402,16 +541,22 @@ try {
   await aiPage.waitForTimeout(800);
   await aiPage.locator('.stream-panel').scrollIntoViewIfNeeded();
   await aiPage.waitForTimeout(350);
+  await aiPage.waitForSelector('.llm-panel', { timeout: 10000 });
   await shot(aiPage, '13-ai-sse-player.png');
-  const aiSemantic = ((await aiPage.locator('.semantic-text').textContent().catch(() => '')) || '').trim();
+  const aiLlmHead = ((await aiPage.locator('.llm-head').textContent().catch(() => '')) || '').trim();
+  const aiLlmMetrics = ((await aiPage.locator('.llm-metrics').textContent().catch(() => '')) || '').trim();
+  const aiLlmContent = ((await aiPage.locator('.llm-content').textContent().catch(() => '')) || '').trim();
   const aiEvents = await aiPage.locator('.sse-event').count();
-  report.checks.ai_stream = { semantic_text: aiSemantic, sse_events: aiEvents };
-  check(aiSemantic.length > 0 && aiEvents > 0, 'AI SSE player did not render semantic text/events');
-  await aiPage.locator('.player-controls .icon-btn.primary').click();
-  await aiPage.waitForTimeout(450);
-  const aiMid = ((await aiPage.locator('.semantic-text').textContent().catch(() => '')) || '').trim();
-  report.checks.ai_stream.mid_play_text = aiMid;
-  await aiPage.locator('.player-controls .icon-btn.primary').click();
+  const aiPlayBtn = aiPage.locator('.player-controls .icon-btn.primary');
+  await aiPlayBtn.click();
+  await aiPage.waitForTimeout(350);
+  const aiPlayingLabel = (await aiPlayBtn.getAttribute('aria-label').catch(() => '')) || '';
+  await aiPlayBtn.click().catch(() => {});
+  report.checks.ai_stream = { llm_head: aiLlmHead, llm_metrics: aiLlmMetrics.slice(0, 200), content: aiLlmContent, sse_events: aiEvents, play_label: aiPlayingLabel };
+  check(aiLlmHead.includes('LLM 语义分轨') && aiLlmHead.includes('openai'), `AI LLM semantic head unexpected: ${aiLlmHead}`);
+  check(aiLlmContent.length > 0, 'AI LLM semantic panel rendered no content');
+  check(aiLlmMetrics.includes('输入 Token') && aiLlmMetrics.includes('输出 Token') && aiLlmMetrics.includes('SSE 事件'), `AI LLM metrics missing token/event fields: ${aiLlmMetrics.slice(0, 120)}`);
+  check(aiPlayingLabel === '暂停', `AI player play button did not toggle to 暂停, got ${aiPlayingLabel}`);
   await aiPage.locator('.stream-tabs button', { hasText: '原始帧视图' }).click();
   await aiPage.waitForTimeout(300);
   await shot(aiPage, '14-ai-raw-frames.png');
@@ -441,8 +586,31 @@ try {
   await wsPage.locator('.stream-panel').scrollIntoViewIfNeeded();
   await wsPage.waitForTimeout(350);
   const wsBubbles = await wsPage.locator('.ws-bubble').count();
-  report.checks.ws_stream = { bubbles: wsBubbles };
+  const hbToggle = wsPage.locator('.heartbeat-toggle');
+  const hbToggleCount = await hbToggle.count();
+  const hbToggleText = ((await hbToggle.textContent().catch(() => '')) || '').trim();
+  report.checks.ws_stream = { bubbles: wsBubbles, heartbeat_toggle: hbToggleText, heartbeat_toggle_visible: hbToggleCount };
   check(wsBubbles > 0, 'WS player rendered no message bubbles');
+  check(hbToggleCount > 0, 'WS heartbeat fold toggle missing');
+  let wsExpanded = wsBubbles;
+  let wsHeartbeatBadges = 0;
+  if (hbToggleCount > 0) {
+    check(await hbToggle.locator('input').isChecked(), 'WS heartbeat toggle should default to folded');
+    await hbToggle.locator('input').uncheck();
+    await wsPage.waitForTimeout(400);
+    wsExpanded = await wsPage.locator('.ws-bubble').count();
+    wsHeartbeatBadges = await wsPage.locator('.ws-bubble .badge', { hasText: '心跳' }).count();
+    check(wsExpanded > wsBubbles, `expanding WS heartbeats did not add bubbles (${wsBubbles} -> ${wsExpanded})`);
+    check(wsHeartbeatBadges >= 1, `expanded WS bubbles missing heartbeat badges: ${wsHeartbeatBadges}`);
+    report.checks.ws_stream.bubbles_with_heartbeats = wsExpanded;
+    report.checks.ws_stream.heartbeat_badges = wsHeartbeatBadges;
+    await shot(wsPage, '23-collab-heartbeats.png');
+    await hbToggle.locator('input').check();
+    await wsPage.waitForTimeout(350);
+    const wsRefolded = await wsPage.locator('.ws-bubble').count();
+    report.checks.ws_stream.bubbles_refolded = wsRefolded;
+    check(wsRefolded === wsBubbles, `refolding WS heartbeats did not restore bubbles (${wsRefolded} vs ${wsBubbles})`);
+  }
   await shot(wsPage, '16-collab-ws-player.png');
   let binaryBubble = wsPage.locator('.ws-bubble').filter({ hasText: 'binary' }).first();
   if ((await binaryBubble.count()) === 0) {
@@ -469,7 +637,7 @@ try {
   await grpcPage.waitForTimeout(650);
   const grpcItems = await grpcPage.locator('.exchange-item').count();
   report.checks.grpc = { exchange_items: grpcItems };
-  check(grpcItems >= 6, `expected >=6 gRPC exchanges, got ${grpcItems}`);
+  check(grpcItems >= 7, `expected >=7 gRPC exchanges, got ${grpcItems}`);
   await grpcPage.locator('.exchange-item').first().click();
   await grpcPage.waitForSelector('.grpc-panel', { timeout: 10000 });
   await grpcPage.waitForTimeout(600);
@@ -494,7 +662,81 @@ try {
   check(grpcFrames >= 2, `expected >=2 decoded frames for WatchApprovals, got ${grpcFrames}`);
   check(streamingBadge > 0, 'server streaming badge missing in gRPC panel');
   await shot(grpcPage, '20-grpc-stream.png');
+
+  mark('grpc-bidi');
+  const chatItem = grpcPage.locator('.exchange-item', { hasText: 'Chat' }).first();
+  check((await chatItem.count()) > 0, 'Chat bidi gRPC exchange missing from sidebar');
+  if ((await chatItem.count()) > 0) {
+    await chatItem.click();
+    await grpcPage.waitForTimeout(800);
+    await grpcPage.waitForSelector('.grpc-panel', { timeout: 10000 });
+    const bidiHead = ((await grpcPage.locator('.grpc-head').textContent().catch(() => '')) || '').trim();
+    const bidiReqFrames = await grpcPage.locator('.grpc-frames .section-label', { hasText: '请求帧' }).count();
+    const bidiFrameCards = await grpcPage.locator('.grpc-frame').count();
+    report.checks.grpc.bidi = { head: bidiHead, request_frame_labels: bidiReqFrames, frame_cards: bidiFrameCards };
+    check(bidiHead.includes('client streaming') && bidiHead.includes('server streaming'), `Chat bidi badges missing: ${bidiHead}`);
+    check(bidiReqFrames > 0, 'Chat bidi request frames section missing');
+    check(bidiFrameCards >= 6, `Chat bidi expected >=6 decoded frames, got ${bidiFrameCards}`);
+    await shot(grpcPage, '24-grpc-bidi.png');
+  }
   await grpcPage.close();
+
+  // ---------------- LLM semantic tracks (tool calls / reasoning / metrics) ----------------
+  mark('llm');
+  const llmPage = await ctx.newPage();
+  track(llmPage, 'llm');
+  await llmPage.goto(llmBase, { waitUntil: 'networkidle' });
+  await llmPage.waitForSelector('.kpi-card', { timeout: 20000 });
+  await llmPage.waitForTimeout(500);
+  await llmPage.locator('.rail-btn[aria-label="瀑布流与流"]').click();
+  await llmPage.waitForTimeout(650);
+  const llmItems = await llmPage.locator('.exchange-item').count();
+  check(llmItems >= 7, `expected >=7 LLM/MCP exchanges, got ${llmItems}`);
+  const llmChatItem = llmPage.locator('.exchange-item', { hasText: '/v1/chat/completions' }).first();
+  check((await llmChatItem.count()) > 0, 'LLM chat exchange missing');
+  if ((await llmChatItem.count()) > 0) {
+    await llmChatItem.click();
+    await llmPage.waitForSelector('.llm-panel', { timeout: 10000 });
+    await llmPage.waitForTimeout(500);
+    const chatHead = ((await llmPage.locator('.llm-head').textContent().catch(() => '')) || '').trim();
+    const chatMetrics = ((await llmPage.locator('.llm-metrics').textContent().catch(() => '')) || '').trim();
+    const chatThinking = ((await llmPage.locator('.llm-thinking').textContent().catch(() => '')) || '').trim();
+    const chatContent = ((await llmPage.locator('.llm-content').textContent().catch(() => '')) || '').trim();
+    const toolCards = await llmPage.locator('.tool-call-card').count();
+    const toolName = ((await llmPage.locator('.tool-call-name').first().textContent().catch(() => '')) || '').trim();
+    const toolBadge = ((await llmPage.locator('.tool-call-card .badge').first().textContent().catch(() => '')) || '').trim();
+    report.checks.llm = {
+      exchange_items: llmItems,
+      chat: { head: chatHead, metrics: chatMetrics.slice(0, 220), thinking: chatThinking.slice(0, 160), content: chatContent, tool_cards: toolCards, tool_name: toolName, tool_badge: toolBadge },
+    };
+    check(chatHead.includes('LLM 语义分轨') && chatHead.includes('gpt-4o-mini') && chatHead.includes('openai') && chatHead.includes('finish: tool_calls'), `LLM chat head unexpected: ${chatHead}`);
+    check(chatMetrics.includes('输入 Token') && chatMetrics.includes('输出 Token') && chatMetrics.includes('SSE 事件'), 'LLM chat metrics missing token/event fields');
+    check(chatThinking.includes('The user asks about weather'), `LLM chat thinking missing: ${chatThinking.slice(0, 100)}`);
+    check(chatContent.includes('I will check the weather'), `LLM chat content missing: ${chatContent.slice(0, 100)}`);
+    check(toolCards >= 1 && toolName === 'get_weather', `LLM chat tool call unexpected: cards=${toolCards} name=${toolName}`);
+    check(toolBadge.includes('args valid JSON'), `LLM chat tool args badge unexpected: ${toolBadge}`);
+    await llmPage.locator('.llm-panel').scrollIntoViewIfNeeded();
+    await llmPage.waitForTimeout(250);
+    await shot(llmPage, '25-llm-panel.png');
+  }
+  const llmAnthItem = llmPage.locator('.exchange-item', { hasText: '/v1/messages' }).first();
+  check((await llmAnthItem.count()) > 0, 'Anthropic LLM exchange missing');
+  if ((await llmAnthItem.count()) > 0) {
+    await llmAnthItem.click();
+    await llmPage.waitForSelector('.llm-panel', { timeout: 10000 });
+    await llmPage.waitForTimeout(600);
+    const anthHead = ((await llmPage.locator('.llm-head').textContent().catch(() => '')) || '').trim();
+    const anthThinking = ((await llmPage.locator('.llm-thinking').textContent().catch(() => '')) || '').trim();
+    const anthTools = await llmPage.locator('.tool-call-name').allTextContents();
+    report.checks.llm.anthropic = { head: anthHead, thinking: anthThinking.slice(0, 160), tools: anthTools };
+    check(anthHead.includes('anthropic') && anthHead.includes('finish: end_turn'), `LLM anthropic head unexpected: ${anthHead}`);
+    check(anthThinking.includes('Plan the answer'), `LLM anthropic thinking missing: ${anthThinking.slice(0, 100)}`);
+    check(anthTools.some((t) => t.includes('get_weather')), `LLM anthropic tool call missing: ${JSON.stringify(anthTools)}`);
+    await llmPage.locator('.llm-panel').scrollIntoViewIfNeeded();
+    await llmPage.waitForTimeout(250);
+    await shot(llmPage, '26-llm-anthropic.png');
+  }
+  await llmPage.close();
 
   report.origins = [...new Set(report.external_origins)];
   check(report.console_errors.length === 0, `console errors: ${report.console_errors.join('; ')}`);

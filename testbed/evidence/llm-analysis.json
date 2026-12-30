@@ -1,0 +1,456 @@
+{
+  "session_id": "sess_b4c1a0372c4047c3",
+  "generated_at": "2026-12-30T12:55:43Z",
+  "endpoints": [
+    {
+      "key": "POST /mcp#mcp:initialize",
+      "method": "POST",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "mcp",
+      "count": 1,
+      "exchange_ids": [
+        4
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "content_types": [
+        "application/json"
+      ],
+      "avg_duration_ms": 0.000001,
+      "p95_duration_ms": 0.000001,
+      "error_count": 0
+    },
+    {
+      "key": "POST /mcp#mcp:tools/call:get_time",
+      "method": "POST",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "mcp",
+      "count": 1,
+      "exchange_ids": [
+        7
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "content_types": [
+        "application/json"
+      ],
+      "avg_duration_ms": 0.5089,
+      "p95_duration_ms": 0.5089,
+      "error_count": 0
+    },
+    {
+      "key": "POST /mcp#mcp:tools/call:get_weather",
+      "method": "POST",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "mcp",
+      "count": 1,
+      "exchange_ids": [
+        6
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "content_types": [
+        "application/json"
+      ],
+      "avg_duration_ms": 0.5138,
+      "p95_duration_ms": 0.5138,
+      "error_count": 0
+    },
+    {
+      "key": "POST /mcp#mcp:tools/list",
+      "method": "POST",
+      "template": "/mcp#mcp:tools/list",
+      "protocol": "mcp",
+      "count": 1,
+      "exchange_ids": [
+        5
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "content_types": [
+        "text/event-stream"
+      ],
+      "avg_duration_ms": 0.000001,
+      "p95_duration_ms": 0.000001,
+      "error_count": 0
+    },
+    {
+      "key": "POST /v1/chat/completions",
+      "method": "POST",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "count": 2,
+      "exchange_ids": [
+        1,
+        2
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "content_types": [
+        "application/json",
+        "text/event-stream"
+      ],
+      "avg_duration_ms": 0.5413005,
+      "p95_duration_ms": 1.02847005,
+      "error_count": 0
+    },
+    {
+      "key": "POST /v1/messages",
+      "method": "POST",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "count": 1,
+      "exchange_ids": [
+        3
+      ],
+      "status_codes": [
+        200
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "content_types": [
+        "application/json"
+      ],
+      "avg_duration_ms": 0.5141,
+      "p95_duration_ms": 0.5141,
+      "error_count": 0
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_6fe6681540d9d184",
+      "from_exchange": 1,
+      "to_exchange": 2,
+      "from_template": "/v1/chat/completions",
+      "to_template": "/v1/chat/completions",
+      "from_path": "$.sse[0].model",
+      "to_location": "body",
+      "to_path": "body:$.model",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "gpt-4o-mini"
+    },
+    {
+      "id": "edge_dcebc5dbc8efa5f5",
+      "from_exchange": 1,
+      "to_exchange": 6,
+      "from_template": "/v1/chat/completions",
+      "to_template": "/mcp#mcp:tools/call:get_weather",
+      "from_path": "$.sse[3].choices[0].delta.tool_calls[0].function.name",
+      "to_location": "body",
+      "to_path": "body:$.params.name",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "get_weather"
+    },
+    {
+      "id": "edge_05f6b350db355e09",
+      "from_exchange": 2,
+      "to_exchange": 6,
+      "from_template": "/v1/chat/completions",
+      "to_template": "/mcp#mcp:tools/call:get_weather",
+      "from_path": "$.choices[0].message.tool_calls[0].function.name",
+      "to_location": "body",
+      "to_path": "body:$.params.name",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "get_weather"
+    },
+    {
+      "id": "edge_9101c2e043c16455",
+      "from_exchange": 3,
+      "to_exchange": 6,
+      "from_template": "/v1/messages",
+      "to_template": "/mcp#mcp:tools/call:get_weather",
+      "from_path": "$.content[2].input.city",
+      "to_location": "body",
+      "to_path": "body:$.params.arguments.city",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "Shanghai"
+    },
+    {
+      "id": "edge_c3a2e2c7b11e4111",
+      "from_exchange": 3,
+      "to_exchange": 6,
+      "from_template": "/v1/messages",
+      "to_template": "/mcp#mcp:tools/call:get_weather",
+      "from_path": "$.content[2].name",
+      "to_location": "body",
+      "to_path": "body:$.params.name",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "get_weather"
+    },
+    {
+      "id": "edge_0fb793127e7178fa",
+      "from_exchange": 5,
+      "to_exchange": 6,
+      "from_template": "/mcp#mcp:tools/list",
+      "to_template": "/mcp#mcp:tools/call:get_weather",
+      "from_path": "body",
+      "to_location": "body",
+      "to_path": "body:$.params.name",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "get_weather"
+    },
+    {
+      "id": "edge_00e15e1239497610",
+      "from_exchange": 5,
+      "to_exchange": 7,
+      "from_template": "/mcp#mcp:tools/list",
+      "to_template": "/mcp#mcp:tools/call:get_time",
+      "from_path": "body",
+      "to_location": "body",
+      "to_path": "body:$.params.name",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "get_time"
+    },
+    {
+      "id": "mcp-4-5",
+      "from_exchange": 4,
+      "to_exchange": 5,
+      "from_template": "/mcp#mcp:initialize",
+      "to_template": "/mcp#mcp:tools/list",
+      "from_path": "/mcp",
+      "to_location": "mcp:tools/list",
+      "to_path": "tools/list",
+      "transform": "mcp:lifecycle:initialize->tools/list",
+      "confidence": 1,
+      "session_match": true
+    },
+    {
+      "id": "mcp-5-6",
+      "from_exchange": 5,
+      "to_exchange": 6,
+      "from_template": "/mcp#mcp:tools/list",
+      "to_template": "/mcp#mcp:tools/call:get_weather",
+      "from_path": "/mcp",
+      "to_location": "mcp:tools/call",
+      "to_path": "tools/call:get_weather",
+      "transform": "mcp:lifecycle:tools/list->tools/call",
+      "confidence": 1,
+      "session_match": true
+    },
+    {
+      "id": "mcp-5-7",
+      "from_exchange": 5,
+      "to_exchange": 7,
+      "from_template": "/mcp#mcp:tools/list",
+      "to_template": "/mcp#mcp:tools/call:get_time",
+      "from_path": "/mcp",
+      "to_location": "mcp:tools/call",
+      "to_path": "tools/call:get_time",
+      "transform": "mcp:lifecycle:tools/list->tools/call",
+      "confidence": 1,
+      "session_match": true
+    }
+  ],
+  "fsm": {
+    "states": [
+      {
+        "id": "POST /mcp#mcp:initialize",
+        "method": "POST",
+        "template": "/mcp#mcp:initialize",
+        "protocol": "mcp",
+        "name": "POST /mcp#mcp:initialize",
+        "count": 1,
+        "in_degree": 0,
+        "out_degree": 1,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /mcp#mcp:tools/call:get_time",
+        "method": "POST",
+        "template": "/mcp#mcp:tools/call:get_time",
+        "protocol": "mcp",
+        "name": "POST /mcp#mcp:tools/call:get_time",
+        "count": 1,
+        "in_degree": 2,
+        "out_degree": 0,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /mcp#mcp:tools/call:get_weather",
+        "method": "POST",
+        "template": "/mcp#mcp:tools/call:get_weather",
+        "protocol": "mcp",
+        "name": "POST /mcp#mcp:tools/call:get_weather",
+        "count": 1,
+        "in_degree": 6,
+        "out_degree": 0,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /mcp#mcp:tools/list",
+        "method": "POST",
+        "template": "/mcp#mcp:tools/list",
+        "protocol": "mcp",
+        "name": "POST /mcp#mcp:tools/list",
+        "count": 1,
+        "in_degree": 1,
+        "out_degree": 4,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /v1/chat/completions",
+        "method": "POST",
+        "template": "/v1/chat/completions",
+        "protocol": "sse",
+        "name": "POST /v1/chat/completions",
+        "count": 2,
+        "in_degree": 0,
+        "out_degree": 2,
+        "status_codes": [
+          200
+        ]
+      },
+      {
+        "id": "POST /v1/messages",
+        "method": "POST",
+        "template": "/v1/messages",
+        "protocol": "http",
+        "name": "POST /v1/messages",
+        "count": 1,
+        "in_degree": 0,
+        "out_degree": 2,
+        "status_codes": [
+          200
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "id": "tr_6f780a9f19c8",
+        "from": "POST /mcp#mcp:initialize",
+        "to": "POST /mcp#mcp:tools/list",
+        "count": 1,
+        "mappings": [
+          "/mcp -> tools/list"
+        ],
+        "guarded": false
+      },
+      {
+        "id": "tr_249088f8248e",
+        "from": "POST /mcp#mcp:tools/list",
+        "to": "POST /mcp#mcp:tools/call:get_time",
+        "count": 2,
+        "mappings": [
+          "body -> body:$.params.name",
+          "/mcp -> tools/call:get_time"
+        ],
+        "guarded": false
+      },
+      {
+        "id": "tr_c7a8cc9a2d3e",
+        "from": "POST /mcp#mcp:tools/list",
+        "to": "POST /mcp#mcp:tools/call:get_weather",
+        "count": 2,
+        "mappings": [
+          "body -> body:$.params.name",
+          "/mcp -> tools/call:get_weather"
+        ],
+        "guarded": false
+      },
+      {
+        "id": "tr_ef45174fc236",
+        "from": "POST /v1/chat/completions",
+        "to": "POST /mcp#mcp:tools/call:get_weather",
+        "count": 2,
+        "mappings": [
+          "$.sse[3].choices[0].delta.tool_calls[0].function.name -> body:$.params.name",
+          "$.choices[0].message.tool_calls[0].function.name -> body:$.params.name"
+        ],
+        "guarded": false
+      },
+      {
+        "id": "tr_948204c36b11",
+        "from": "POST /v1/messages",
+        "to": "POST /mcp#mcp:tools/call:get_weather",
+        "count": 2,
+        "mappings": [
+          "$.content[2].input.city -> body:$.params.arguments.city",
+          "$.content[2].name -> body:$.params.name"
+        ],
+        "guarded": false
+      }
+    ],
+    "cycles": [],
+    "guards": [],
+    "broken_edges": [
+      {
+        "id": "edge_6fe6681540d9d184",
+        "from_exchange": 1,
+        "to_exchange": 2,
+        "from_template": "/v1/chat/completions",
+        "to_template": "/v1/chat/completions",
+        "from_path": "$.sse[0].model",
+        "to_location": "body",
+        "to_path": "body:$.model",
+        "transform": "direct",
+        "confidence": 1,
+        "session_match": false,
+        "sample_value": "gpt-4o-mini"
+      }
+    ]
+  },
+  "noise": {
+    "fields": [],
+    "headers": [
+      "date",
+      "etag",
+      "x-request-id",
+      "x-runtime",
+      "x-trace-id"
+    ]
+  },
+  "stats": {
+    "exchange_count": 7,
+    "endpoint_count": 6,
+    "edge_count": 10,
+    "state_count": 6,
+    "transition_count": 5,
+    "cycle_count": 0,
+    "noise_field_count": 0,
+    "avg_latency_ms": 0.3742004285714286,
+    "p95_latency_ms": 0.9120499999999996
+  }
+}

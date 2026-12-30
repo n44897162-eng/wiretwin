@@ -154,6 +154,7 @@ export interface ExchangeItem {
   started_at_ns: number;
   response_content_type?: string;
   summary: string;
+  preview?: string;
 }
 
 export interface ExchangesPayload {
@@ -190,6 +191,44 @@ export interface GrpcFrameDecoded {
   compressed: boolean;
   length: number;
   message?: unknown;
+  error?: string;
+}
+
+export interface LLMToolCall {
+  index: number;
+  id?: string;
+  type?: string;
+  name: string;
+  arguments_raw?: string;
+  arguments?: unknown;
+  arguments_valid: boolean;
+}
+
+export interface LLMUsage {
+  input_tokens: number;
+  output_tokens: number;
+  total_tokens: number;
+  cache_read_tokens?: number;
+  cache_write_tokens?: number;
+  reasoning_tokens?: number;
+}
+
+export interface LLMDetail {
+  detected: boolean;
+  provider: string;
+  protocol: string;
+  model?: string;
+  streaming: boolean;
+  thinking?: string;
+  content?: string;
+  tool_calls?: LLMToolCall[];
+  finish_reason?: string;
+  usage: LLMUsage;
+  event_count: number;
+  ttft_ms?: number;
+  duration_ms?: number;
+  tpot_ms?: number;
+  output_tokens?: number;
   error?: string;
 }
 
@@ -235,6 +274,7 @@ export interface ExchangeDetail {
   response_body: BodyView;
   frames: FrameDetail[];
   grpc?: GrpcDetail;
+  llm?: LLMDetail;
 }
 
 export interface DiffFinding {
@@ -317,6 +357,9 @@ export interface DiffSummary {
   encoding_corruptions: number;
   latency_regressions: number;
   ttft_regressions: number;
+  tool_call_drifts?: number;
+  finish_reason_changes?: number;
+  token_inflations?: number;
   noise_masked: number;
   noise_fields: number;
   health_score: number;
@@ -508,4 +551,55 @@ export interface MockRule {
 export interface MocksPayload {
   mocks: MockRule[];
   file: string;
+}
+
+export interface TrendRun {
+  id: number;
+  created_at: number;
+  session_id: string;
+  session_name: string;
+  target_a: string;
+  target_b: string;
+  report_path?: string;
+  health_score: number;
+  regressions: number;
+  breaking: number;
+  type_drifts: number;
+  schema_breaks: number;
+  value_changes: number;
+  latency_regressions: number;
+  ttft_regressions: number;
+  tool_call_drifts: number;
+  finish_reason_changes: number;
+  token_inflations: number;
+  noise_masked: number;
+  exit_code: number;
+}
+
+export interface TrendCheck {
+  degraded: boolean;
+  consecutive_degradations: number;
+  window: number;
+  runs: number;
+  latest_health: number;
+  delta_health: number;
+  delta_regressions: number;
+  message: string;
+}
+
+export interface TrendsPayload {
+  enabled: boolean;
+  db: string;
+  runs: TrendRun[];
+  check: TrendCheck;
+}
+
+export interface ReplaySendResponse {
+  exchange_id: number;
+  target: string;
+  request: { method: string; url: string; headers: Record<string, string[]>; body: string };
+  recorded: { status: number; headers: Record<string, string[]>; size: number; body?: string; body_base64?: string };
+  live: { status: number; headers: Record<string, string[]>; size: number; duration_ms: number; body?: string; body_base64?: string };
+  findings: DiffFinding[];
+  side_by_side?: { a: unknown; b: unknown; a_json: boolean; b_json: boolean };
 }

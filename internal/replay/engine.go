@@ -30,10 +30,20 @@ type Response struct {
 	JSON        any
 	IsSSE       bool
 	SSEFrames   [][]byte
+	IsGRPC      bool
+	GRPCFrames  []GRPCFrameRec
+	Trailers    model.Headers
 	Protocol    string
 	Template    string
 	EndpointKey string
 	Fallback    string
+}
+
+type GRPCFrameRec struct {
+	Direction string
+	OffsetUs  int64
+	Payload   []byte
+	Meta      map[string]any
 }
 
 type routeSeg struct {
@@ -50,6 +60,7 @@ type sampleResp struct {
 	jsonVal      any
 	jsonMap      map[string]any
 	frames       [][]byte
+	grpcFrames   []GRPCFrameRec
 	wsFrames     []WSFrameRec
 	sseFrames    [][]byte
 	sseBody      []byte
@@ -676,6 +687,12 @@ func (e *Engine) loadSample(ex *model.Exchange) (*sampleResp, error) {
 				}
 				continue
 			}
+			if ex.Protocol == model.ProtoGRPC {
+				if f.Kind == model.FrameGRPC {
+					sr.grpcFrames = append(sr.grpcFrames, GRPCFrameRec{Direction: f.Direction, OffsetUs: f.OffsetUs, Payload: payload, Meta: f.Meta})
+				}
+				continue
+			}
 			if ex.Protocol == model.ProtoWS {
 				opcode := 0
 				if v, ok := f.Meta["opcode"].(float64); ok {
@@ -1030,18 +1047,21 @@ func jsonResponse(status int, v any, headers model.Headers) *Response {
 }
 
 func (e *Engine) HandleRequest(r *http.Request) *Response {
-	var body []byte
-	if r.Body != nil && r.Body != http.NoBody {
-		body, _ = io.ReadAll(io.LimitReader(r.Body, 8<<20))
-	}
 	method := strings.ToUpper(r.Method)
 	path := r.URL.Path
 	if path == "" {
 		path = "/"
 	}
 	trimmedPath := strings.TrimSuffix(path, "/")
+	readBody := func() []byte {
+		if r.Body == nil || r.Body == http.NoBody {
+			return nil
+		}
+		body, _ := io.ReadAll(io.LimitReader(r.Body, 8<<20))
+		return body
+	}
 	if method == http.MethodPost && strings.HasSuffix(trimmedPath, "/graphql") {
-		return e.handleGraphQL(r, body)
+		return e.handleGraphQL(r, readBody())
 	}
 	rt, params := e.matchRoute(method, path)
 	if rt == nil {
@@ -1055,6 +1075,10 @@ func (e *Engine) HandleRequest(r *http.Request) *Response {
 	if rt.protocol == model.ProtoSSE {
 		return e.serveSSE(rt)
 	}
+	if rt.protocol == model.ProtoGRPC {
+		return e.serveGRPC(rt, nil)
+	}
+	body := readBody()
 	if method == http.MethodGet {
 		e.mu.RLock()
 		defer e.mu.RUnlock()
@@ -1131,6 +1155,42 @@ func (e *Engine) serveSSE(rt *route) *Response {
 		h = headersForSample(sample, nil)
 	}
 	return &Response{Status: sample.status, Headers: h, Body: sample.sseBody, IsSSE: true, SSEFrames: sample.sseFrames, Protocol: model.ProtoSSE, Template: rt.template, EndpointKey: rt.key}
+}
+
+func (e *Engine) serveGRPC(rt *route, reqBody []byte) *Response {
+	sample := rt.success
+	if sample == nil {
+		sample = rt.canonical
+	}
+	if sample == nil {
+		sample = rt.samples[0]
+	}
+	body := sample.body
+	if len(body) == 0 {
+		var joined bytes.Buffer
+		for _, f := range sample.grpcFrames {
+			if f.Direction == model.DirS2C {
+				joined.Write(f.Payload)
+			}
+		}
+		body = joined.Bytes()
+	}
+	h := headersForSample(sample, nil)
+	if h.Get("Content-Type") == "" {
+		h.Set("Content-Type", "application/grpc")
+	}
+	var trailers model.Headers
+	if sample.ex != nil && len(sample.ex.Trailers) > 0 {
+		trailers = sample.ex.Trailers.Clone()
+	}
+	if len(trailers) == 0 {
+		trailers = model.Headers{"Grpc-Status": {"0"}}
+	}
+	return &Response{
+		Status: sample.status, Headers: h, Body: body, IsGRPC: true,
+		GRPCFrames: append([]GRPCFrameRec(nil), sample.grpcFrames...), Trailers: trailers,
+		Protocol: model.ProtoGRPC, Template: rt.template, EndpointKey: rt.key,
+	}
 }
 
 func headersForSample(sample *sampleResp, subst map[string]string) model.Headers {

@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-30T11:27:29.137Z",
+  "started_at": "2026-12-30T12:55:17.292Z",
   "environment": {
     "os": "win32 10.0.26200 (x64)",
     "node": "v24.16.0",
@@ -46,10 +46,11 @@
     },
     "collab": {
       "file": "testbed/evidence/collab.wt",
-      "bytes": 86016,
+      "bytes": 94208,
       "scenario_output": [
-        "collab scenario (v1) OK: 7 steps",
+        "collab scenario (v1) OK: 8 steps",
         "  welcome user=alice seq=0",
+        "  heartbeat ping/pong x3",
         "  presence seq=1",
         "  chat seq=2 text=hello twin",
         "  snapshot binary bytes=153",
@@ -62,18 +63,35 @@
     },
     "grpc": {
       "file": "testbed/evidence/grpc.wt",
-      "bytes": 94208,
+      "bytes": 102400,
       "scenario_output": [
-        "grpc scenario (v1) OK: 6 exchanges",
+        "grpc scenario (v1) OK: 7 exchanges",
         "  GetApproval#1 id=apr_1001 decision=1 amount=12.5",
         "  GetApproval#2 id=apr_1001 decision=1 amount=12.5",
         "  GetApproval#3 id=apr_1001 decision=1 amount=12.5",
         "  GetApproval#4 id=apr_1001 decision=1 amount=12.5",
         "  CreateApproval id=apr_2001 decision=1",
-        "  WatchApprovals frames=2 decisions=1,2"
+        "  WatchApprovals frames=2 decisions=1,2",
+        "  Chat bidi frames=3 ids=apr_bidi_1,apr_bidi_2,apr_bidi_3 decision=2"
       ],
       "proxy_url": "http://127.0.0.1:19126",
       "target_url": "http://127.0.0.1:19125"
+    },
+    "llm": {
+      "file": "testbed/evidence/llm.wt",
+      "bytes": 106496,
+      "scenario_output": [
+        "llm scenario (v1) OK: 7 exchanges",
+        "  chat stream 200 tool=get_weather finish=tool_calls events=8",
+        "  chat json 200 tool=get_weather finish=tool_calls",
+        "  anthropic 200 stop_reason=end_turn",
+        "  mcp initialize 200 protocol=2025-03-26",
+        "  mcp tools/list 200 stream=true tools=2",
+        "  mcp tools/call:get_weather 200",
+        "  mcp tools/call:get_time 200"
+      ],
+      "proxy_url": "http://127.0.0.1:19134",
+      "target_url": "http://127.0.0.1:19133"
     }
   },
   "analysis": {
@@ -90,7 +108,7 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 2,
-        "bytes": 1738
+        "bytes": 1748
       },
       "stats": {
         "exchange_count": 15,
@@ -100,8 +118,8 @@
         "transition_count": 14,
         "cycle_count": 1,
         "noise_field_count": 14,
-        "avg_latency_ms": 1.5658555555555556,
-        "p95_latency_ms": 3.08242
+        "avg_latency_ms": 0.9423937333333333,
+        "p95_latency_ms": 2.929059999999999
       },
       "noise_fields": [
         "$.cancelled_at",
@@ -140,7 +158,7 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 1,
-        "bytes": 1404
+        "bytes": 1405
       },
       "stats": {
         "exchange_count": 4,
@@ -150,8 +168,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 2,
-        "avg_latency_ms": 26.999975,
-        "p95_latency_ms": 28.53855
+        "avg_latency_ms": 26.665775,
+        "p95_latency_ms": 28.495125
       },
       "noise_fields": [
         "$.sse[*].created",
@@ -188,8 +206,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 0,
-        "avg_latency_ms": 52.5139,
-        "p95_latency_ms": 52.5139
+        "avg_latency_ms": 48.5294,
+        "p95_latency_ms": 48.5294
       },
       "noise_fields": [],
       "noise_headers": []
@@ -210,7 +228,10 @@
         "encoding_corruptions": 0,
         "latency_regressions": 1,
         "ttft_regressions": 0,
-        "noise_masked": 109,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
+        "noise_masked": 113,
         "noise_fields": 18,
         "health_score": 0,
         "exit_code": 1,
@@ -229,11 +250,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.521,
-          "p95_b_ms": 0.546,
-          "delta_p95_ms": 0.025,
-          "u": 46.5,
-          "p_value": 0.7797908993695718,
+          "p95_a_ms": 0.54,
+          "p95_b_ms": 0.937,
+          "delta_p95_ms": 0.397,
+          "u": 48,
+          "p_value": 0.8981634712670733,
           "significant": false,
           "threshold_ms": 20
         },
@@ -246,13 +267,13 @@
           "path": "/api/v1/orders/ord_1002",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.001,
+          "p50_a_ms": 0.257,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.286,
-          "p95_b_ms": 0.522,
-          "delta_p95_ms": 0.236,
-          "u": 39.5,
-          "p_value": 0.27955935309331603,
+          "p95_a_ms": 0.555,
+          "p95_b_ms": 0.516,
+          "delta_p95_ms": -0.038,
+          "u": 36,
+          "p_value": 0.23113699116473269,
           "significant": false,
           "threshold_ms": 20
         },
@@ -267,11 +288,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.528,
-          "p95_b_ms": 0.527,
-          "delta_p95_ms": -0.001,
+          "p95_a_ms": 0.604,
+          "p95_b_ms": 0.774,
+          "delta_p95_ms": 0.17,
           "u": 46,
-          "p_value": 0.7280505911468842,
+          "p_value": 0.7652270127615587,
           "significant": false,
           "threshold_ms": 20
         },
@@ -284,13 +305,13 @@
           "path": "/api/v1/orders/ord_1002/cancel",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.256,
+          "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.516,
-          "p95_b_ms": 0.285,
-          "delta_p95_ms": -0.23,
-          "u": 32.5,
-          "p_value": 0.1131136264389,
+          "p95_a_ms": 0.513,
+          "p95_b_ms": 0.514,
+          "delta_p95_ms": 0.001,
+          "u": 50,
+          "p_value": 1,
           "significant": false,
           "threshold_ms": 20
         },
@@ -305,11 +326,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.28,
-          "p95_b_ms": 0.518,
-          "delta_p95_ms": 0.238,
-          "u": 33,
-          "p_value": 0.10116105881500478,
+          "p95_a_ms": 0.283,
+          "p95_b_ms": 0.511,
+          "delta_p95_ms": 0.229,
+          "u": 41.5,
+          "p_value": 0.3870125548724477,
           "significant": false,
           "threshold_ms": 20
         },
@@ -322,13 +343,13 @@
           "path": "/api/v1/orders",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.513,
+          "p50_a_ms": 0.51,
           "p50_b_ms": 0.512,
-          "p95_a_ms": 0.571,
-          "p95_b_ms": 0.55,
-          "delta_p95_ms": -0.021,
-          "u": 47,
-          "p_value": 0.8489805089481078,
+          "p95_a_ms": 0.662,
+          "p95_b_ms": 0.535,
+          "delta_p95_ms": -0.127,
+          "u": 43,
+          "p_value": 0.6156417277942268,
           "significant": false,
           "threshold_ms": 20
         },
@@ -343,11 +364,11 @@
           "n_b": 20,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.52,
-          "p95_b_ms": 0.529,
-          "delta_p95_ms": 0.009,
-          "u": 174,
-          "p_value": 0.3643917174070074,
+          "p95_a_ms": 0.553,
+          "p95_b_ms": 0.56,
+          "delta_p95_ms": 0.008,
+          "u": 175,
+          "p_value": 0.4459648172551115,
           "significant": false,
           "threshold_ms": 20
         },
@@ -360,16 +381,16 @@
           "path": "/api/v1/products/prod_tail",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 2.665,
-          "p50_b_ms": 47.784,
-          "p95_a_ms": 3.203,
-          "p95_b_ms": 48.152,
-          "delta_p95_ms": 44.949,
+          "p50_a_ms": 2.671,
+          "p50_b_ms": 47.918,
+          "p95_a_ms": 3.171,
+          "p95_b_ms": 48.338,
+          "delta_p95_ms": 45.166,
           "u": 0,
-          "p_value": 1.4345794938237464e-14,
+          "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_bb832fac1bfad34e"
+          "finding_id": "f_9f2f84eb2db917db"
         },
         {
           "id": "f_45a0eb7cca8e6eed",
@@ -382,11 +403,11 @@
           "n_b": 50,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.576,
-          "p95_b_ms": 0.534,
-          "delta_p95_ms": -0.042,
-          "u": 1183,
-          "p_value": 0.5935522756946825,
+          "p95_a_ms": 0.56,
+          "p95_b_ms": 0.525,
+          "delta_p95_ms": -0.035,
+          "u": 1176,
+          "p_value": 0.5221635006892109,
           "significant": false,
           "threshold_ms": 20
         },
@@ -399,13 +420,13 @@
           "path": "/api/v1/orders/{id_1}/cancel",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.256,
+          "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.516,
-          "p95_b_ms": 0.285,
-          "delta_p95_ms": -0.23,
-          "u": 32.5,
-          "p_value": 0.1131136264389,
+          "p95_a_ms": 0.513,
+          "p95_b_ms": 0.514,
+          "delta_p95_ms": 0.001,
+          "u": 50,
+          "p_value": 1,
           "significant": false,
           "threshold_ms": 20
         },
@@ -420,11 +441,11 @@
           "n_b": 20,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.52,
-          "p95_b_ms": 0.523,
-          "delta_p95_ms": 0.003,
-          "u": 160.5,
-          "p_value": 0.1653746629857269,
+          "p95_a_ms": 0.529,
+          "p95_b_ms": 0.571,
+          "delta_p95_ms": 0.042,
+          "u": 180.5,
+          "p_value": 0.5261031362311437,
           "significant": false,
           "threshold_ms": 20
         }
@@ -442,10 +463,10 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 32,
-        "bytes": 27087
+        "bytes": 27812
       },
       "active_findings": 32,
-      "masked_findings": 109
+      "masked_findings": 113
     },
     "ai": {
       "summary": {
@@ -461,7 +482,10 @@
         "encoding_corruptions": 1,
         "latency_regressions": 1,
         "ttft_regressions": 1,
-        "noise_masked": 20,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
+        "noise_masked": 19,
         "noise_fields": 6,
         "health_score": 48,
         "exit_code": 1,
@@ -478,16 +502,16 @@
           "path": "/v1/chat/completions",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 26.927,
-          "p50_b_ms": 81.044,
-          "p95_a_ms": 28.145,
-          "p95_b_ms": 84.24,
-          "delta_p95_ms": 56.095,
+          "p50_a_ms": 26.884,
+          "p50_b_ms": 80.867,
+          "p95_a_ms": 27.726,
+          "p95_b_ms": 84.531,
+          "delta_p95_ms": 56.805,
           "u": 0,
           "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_6f5078d393d6ee92"
+          "finding_id": "f_f1727f6dd8ccaec5"
         },
         {
           "id": "f_f9dce594575c969c",
@@ -498,16 +522,16 @@
           "path": "/v1/chat/completions",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 6.755,
-          "p50_b_ms": 66.971,
-          "p95_a_ms": 7.152,
-          "p95_b_ms": 67.586,
-          "delta_p95_ms": 60.433,
+          "p50_a_ms": 6.727,
+          "p50_b_ms": 66.962,
+          "p95_a_ms": 7.112,
+          "p95_b_ms": 67.448,
+          "delta_p95_ms": 60.336,
           "u": 0,
-          "p_value": 1.435085306393683e-14,
+          "p_value": 1.4345794938237464e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_a59b8c3c6789d4dd"
+          "finding_id": "f_bc690c5acfd2afdf"
         }
       ],
       "json": "testbed/evidence/ai-diff.json",
@@ -523,10 +547,10 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 6,
-        "bytes": 8209
+        "bytes": 8933
       },
       "active_findings": 6,
-      "masked_findings": 20
+      "masked_findings": 19
     },
     "collab": {
       "summary": {
@@ -542,6 +566,9 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
         "noise_masked": 9,
         "noise_fields": 3,
         "health_score": 50,
@@ -563,7 +590,7 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 5,
-        "bytes": 8237
+        "bytes": 8961
       },
       "active_findings": 5,
       "masked_findings": 9
@@ -597,7 +624,7 @@
         "service": "orders",
         "name": "prod_tail 商品 +45ms 尾延迟退化",
         "pass": true,
-        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +44.9ms (A 3.2ms → B 48.2ms, p=0.0000, n=40/40) (Mann-Whitney p=1.43e-14, ΔP95=+44.9ms, n=40/40)"
+        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +45.2ms (A 3.2ms → B 48.3ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔP95=+45.2ms, n=40/40)"
       },
       {
         "id": 5,
@@ -627,7 +654,7 @@
         "service": "ai",
         "name": "首字延迟 TTFT 退化 +60ms",
         "pass": true,
-        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.4ms (A 7.2ms → B 67.6ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔTTFT=+60.4ms, n=40/40)"
+        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.3ms (A 7.1ms → B 67.4ms, p=0.0000, n=40/40) (Mann-Whitney p=1.43e-14, ΔTTFT=+60.3ms, n=40/40)"
       },
       {
         "id": 9,
@@ -677,7 +704,10 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
-        "noise_masked": 79,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
+        "noise_masked": 78,
         "noise_fields": 8,
         "health_score": 100,
         "exit_code": 0,
@@ -704,7 +734,10 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
-        "noise_masked": 119,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
+        "noise_masked": 121,
         "noise_fields": 18,
         "health_score": 100,
         "exit_code": 0,
@@ -729,6 +762,9 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
         "noise_masked": 20,
         "noise_fields": 6,
         "health_score": 100,
@@ -754,6 +790,9 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
         "noise_masked": 12,
         "noise_fields": 3,
         "health_score": 100,
@@ -780,7 +819,7 @@
       },
       "k6": {
         "syntax_check": "passed",
-        "bytes": 19842,
+        "bytes": 19846,
         "log": "testbed/evidence/orders-k6-check.txt"
       },
       "rules": {
@@ -826,7 +865,7 @@
       },
       "k6": {
         "syntax_check": "passed",
-        "bytes": 5207,
+        "bytes": 5273,
         "log": "testbed/evidence/collab-k6-check.txt"
       },
       "rules": {
@@ -887,23 +926,23 @@
           "pass": true,
           "detail": {
             "status": 409,
-            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798630049704,\"request_id\":\"336e01b6-9510-4ece-a143-010463739af4\",\"timestamp\":\"2026-12-30T11:27:29.7042708Z\",\""
+            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798635317807,\"request_id\":\"3ef6650a-168b-4502-a6e4-74efddafb616\",\"timestamp\":\"2026-12-30T12:55:17.8079336Z\",\""
           }
         }
       ]
     },
     "load": {
       "file": "testbed/evidence/orders-replay-load.json",
-      "requests": 348391,
+      "requests": 353135,
       "errors": 0,
-      "duration_s": 5.0000407,
-      "rps": 69677.63282406882,
+      "duration_s": 5.0003335,
+      "rps": 70622.2894932908,
       "concurrency": 32,
-      "p50_ms": 0.532,
-      "p95_ms": 1.086,
-      "p99_ms": 1.455,
-      "max_ms": 5.135,
-      "target": "http://127.0.0.1:19135/api/v1/orders/ord_1001"
+      "p50_ms": 0.531,
+      "p95_ms": 1.085,
+      "p99_ms": 1.473,
+      "max_ms": 5.254,
+      "target": "http://127.0.0.1:19153/api/v1/orders/ord_1001"
     },
     "strict": {
       "file": "testbed/evidence/orders-replay-strict.json",
@@ -1034,6 +1073,9 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
         "noise_masked": 0,
         "noise_fields": 3,
         "health_score": 100,
@@ -1150,7 +1192,7 @@
         },
         "request_overrides": 2,
         "safe_only": true,
-        "session_id": "sess_cda61feb9a8b76d1",
+        "session_id": "sess_4e7f35f7ac53dc75",
         "status": "ok"
       }
     }
@@ -1159,15 +1201,16 @@
     "proto": "testbed/cmd/testbed/approval.proto",
     "recording": {
       "file": "testbed/evidence/grpc.wt",
-      "bytes": 94208,
+      "bytes": 102400,
       "scenario_output": [
-        "grpc scenario (v1) OK: 6 exchanges",
+        "grpc scenario (v1) OK: 7 exchanges",
         "  GetApproval#1 id=apr_1001 decision=1 amount=12.5",
         "  GetApproval#2 id=apr_1001 decision=1 amount=12.5",
         "  GetApproval#3 id=apr_1001 decision=1 amount=12.5",
         "  GetApproval#4 id=apr_1001 decision=1 amount=12.5",
         "  CreateApproval id=apr_2001 decision=1",
-        "  WatchApprovals frames=2 decisions=1,2"
+        "  WatchApprovals frames=2 decisions=1,2",
+        "  Chat bidi frames=3 ids=apr_bidi_1,apr_bidi_2,apr_bidi_3 decision=2"
       ],
       "proxy_url": "http://127.0.0.1:19126",
       "target_url": "http://127.0.0.1:19125"
@@ -1185,18 +1228,18 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 1,
-        "bytes": 1398
+        "bytes": 1420
       },
       "stats": {
-        "exchange_count": 6,
-        "endpoint_count": 3,
+        "exchange_count": 7,
+        "endpoint_count": 4,
         "edge_count": 0,
-        "state_count": 3,
+        "state_count": 4,
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 2,
-        "avg_latency_ms": 1.5595,
-        "p95_latency_ms": 2.49577
+        "avg_latency_ms": 1.7358004285714286,
+        "p95_latency_ms": 6.968969999999995
       },
       "noise_fields": [
         "$.trace_id",
@@ -1204,7 +1247,7 @@
       ],
       "endpoint": {
         "method": "POST",
-        "template": "/approval.ApprovalService/CreateApproval",
+        "template": "/approval.ApprovalService/Chat",
         "protocol": "grpc",
         "count": 1
       }
@@ -1215,14 +1258,14 @@
         "$.trace_id",
         "$.updated_at"
       ],
-      "exchange_count": 6,
+      "exchange_count": 7,
       "file": "testbed/evidence/grpc-analysis-reflect.json"
     },
     "diff": {
       "report": "testbed/evidence/grpc-diff.md",
       "json": "testbed/evidence/grpc-diff.json",
       "summary": {
-        "total_exchanges": 6,
+        "total_exchanges": 7,
         "regressions": 14,
         "breaking": 14,
         "value_changes": 14,
@@ -1234,25 +1277,35 @@
         "encoding_corruptions": 0,
         "latency_regressions": 0,
         "ttft_regressions": 0,
-        "noise_masked": 12,
-        "noise_fields": 4,
+        "tool_call_drifts": 0,
+        "finish_reason_changes": 0,
+        "token_inflations": 0,
+        "noise_masked": 10,
+        "noise_fields": 3,
         "health_score": 0,
         "exit_code": 1,
         "rounds": 3,
         "p_value_threshold": 0.05
       },
+      "bidi_frame_finding": {
+        "category": "VALUE_CHANGE",
+        "path": "$.grpc.frames[0].amount",
+        "a": 12.5,
+        "b": 13.5,
+        "message": "numeric value changed: 12.5 → 13.5"
+      },
       "junit": {
         "file": "testbed/evidence/grpc-diff.xml",
-        "tests": 7,
+        "tests": 8,
         "failures": 6,
-        "bytes": 3227
+        "bytes": 3383
       },
       "sarif": {
         "file": "testbed/evidence/grpc-diff.sarif",
         "version": "2.1.0",
         "runs": 1,
         "results": 14,
-        "bytes": 13542
+        "bytes": 14362
       },
       "findings": [
         {
@@ -1327,28 +1380,28 @@
         },
         {
           "category": "VALUE_CHANGE",
-          "path": "$[0].amount",
+          "path": "$.grpc.frames[0].amount",
           "a": 12.5,
           "b": 13.5,
           "message": "numeric value changed: 12.5 → 13.5"
         },
         {
           "category": "VALUE_CHANGE",
-          "path": "$[0].decision",
+          "path": "$.grpc.frames[0].decision",
           "a": "PENDING",
           "b": "APPROVED",
           "message": "value changed: PENDING → APPROVED"
         },
         {
           "category": "VALUE_CHANGE",
-          "path": "$[1].amount",
+          "path": "$.grpc.frames[1].amount",
           "a": 12.5,
           "b": 13.5,
           "message": "numeric value changed: 12.5 → 13.5"
         },
         {
           "category": "VALUE_CHANGE",
-          "path": "$[1].decision",
+          "path": "$.grpc.frames[1].decision",
           "a": "APPROVED",
           "b": "REJECTED",
           "message": "value changed: APPROVED → REJECTED"
@@ -1396,6 +1449,385 @@
         "severity": "high",
         "source": "semantic"
       }
+    },
+    "tls_h2_bidi": {
+      "file": "testbed/evidence/grpc-tls.wt",
+      "analysis": "testbed/evidence/grpc-tls-analysis.json",
+      "exchange_count": 7,
+      "chat_exchange": {
+        "seq": 7,
+        "path": "/approval.ApprovalService/Chat",
+        "meta": {
+          "client_proto": "HTTP/2.0",
+          "grpc_status": "0",
+          "upstream_proto": "HTTP/2.0"
+        },
+        "c2s_frames": 3,
+        "s2c_frames": 3,
+        "rpc": "Chat",
+        "client_streaming": true,
+        "server_streaming": true
+      }
+    }
+  },
+  "llm": {
+    "recording": {
+      "file": "testbed/evidence/llm.wt",
+      "bytes": 106496,
+      "scenario_output": [
+        "llm scenario (v1) OK: 7 exchanges",
+        "  chat stream 200 tool=get_weather finish=tool_calls events=8",
+        "  chat json 200 tool=get_weather finish=tool_calls",
+        "  anthropic 200 stop_reason=end_turn",
+        "  mcp initialize 200 protocol=2025-03-26",
+        "  mcp tools/list 200 stream=true tools=2",
+        "  mcp tools/call:get_weather 200",
+        "  mcp tools/call:get_time 200"
+      ],
+      "proxy_url": "http://127.0.0.1:19134",
+      "target_url": "http://127.0.0.1:19133"
+    },
+    "analysis": {
+      "file": "testbed/evidence/llm-analysis.json",
+      "stats": {
+        "exchange_count": 7,
+        "endpoint_count": 6,
+        "edge_count": 10,
+        "state_count": 6,
+        "transition_count": 5,
+        "cycle_count": 0,
+        "noise_field_count": 0,
+        "avg_latency_ms": 0.3742004285714286,
+        "p95_latency_ms": 0.9120499999999996
+      },
+      "mcp_endpoints": [
+        {
+          "method": "POST",
+          "template": "/mcp#mcp:initialize",
+          "protocol": "mcp",
+          "count": 1
+        },
+        {
+          "method": "POST",
+          "template": "/mcp#mcp:tools/call:get_time",
+          "protocol": "mcp",
+          "count": 1
+        },
+        {
+          "method": "POST",
+          "template": "/mcp#mcp:tools/call:get_weather",
+          "protocol": "mcp",
+          "count": 1
+        },
+        {
+          "method": "POST",
+          "template": "/mcp#mcp:tools/list",
+          "protocol": "mcp",
+          "count": 1
+        }
+      ],
+      "mcp_edges": [
+        {
+          "transform": "mcp:lifecycle:initialize->tools/list",
+          "from": "/mcp",
+          "to": "tools/list",
+          "to_location": "mcp:tools/list"
+        },
+        {
+          "transform": "mcp:lifecycle:tools/list->tools/call",
+          "from": "/mcp",
+          "to": "tools/call:get_weather",
+          "to_location": "mcp:tools/call"
+        },
+        {
+          "transform": "mcp:lifecycle:tools/list->tools/call",
+          "from": "/mcp",
+          "to": "tools/call:get_time",
+          "to_location": "mcp:tools/call"
+        }
+      ]
+    },
+    "diff": {
+      "report": "testbed/evidence/llm-pr-comment.md",
+      "json": "testbed/evidence/llm-diff.json",
+      "summary": {
+        "total_exchanges": 7,
+        "regressions": 24,
+        "breaking": 24,
+        "value_changes": 10,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "tool_call_drifts": 5,
+        "finish_reason_changes": 3,
+        "token_inflations": 6,
+        "noise_masked": 17,
+        "noise_fields": 4,
+        "health_score": 0,
+        "exit_code": 1,
+        "rounds": 3,
+        "p_value_threshold": 0.05
+      },
+      "categories": [
+        "FINISH_REASON_CHANGE",
+        "TOKEN_INFLATION",
+        "TOOL_CALL_SCHEMA_DRIFT",
+        "VALUE_CHANGE"
+      ],
+      "tool_drift": {
+        "path": "llm.tool_calls[0].name",
+        "a": "get_weather",
+        "b": "lookup_weather",
+        "message": "tool name changed: \"get_weather\" → \"lookup_weather\""
+      },
+      "invalid_args": {
+        "path": "llm.tool_calls[0].arguments",
+        "message": "tool call arguments JSON truncated/invalid in B"
+      },
+      "finish": {
+        "path": "llm.finish_reason",
+        "a": "tool_calls",
+        "b": "length"
+      },
+      "tokens": {
+        "path": "llm.usage.output_tokens",
+        "a": 24,
+        "b": 52,
+        "message": "output token usage increased by 116.7% (A 24 → B 52, threshold 20.0%)"
+      },
+      "p95_tokens": {
+        "path": "llm.usage.p95_output_tokens",
+        "a": 24,
+        "b": 52,
+        "message": "P95 output token usage increased by 116.7% (A P95 24 → B P95 52, threshold 20.0%)"
+      }
+    },
+    "pr_comment": {
+      "file": "testbed/evidence/llm-pr-comment.md",
+      "bytes": 2870,
+      "preview": "## WireTwin Semantic Diff — ❌ REGRESSION (health 0/100)\n\n**llm** `http://127.0.0.1:19135` → `http://127.0.0.1:19136` · session `sess_b4c1a0372c4047c3` · 3 rounds\n\n| Regressions | Breaking | Type drift | Schema break | Value | Latency | TTFT | Tool drift | Finish | Token ↑ | Noise masked |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| **24** | 24 | 0 | 0 | 10 | 0 | 0 | 5 | 3 | 6 | 17 |\n"
+    },
+    "studio_detail": {
+      "chat": {
+        "exchange_seq": 1,
+        "provider": "openai",
+        "protocol": "chat_completions",
+        "model": "gpt-4o-mini",
+        "streaming": true,
+        "finish_reason": "tool_calls",
+        "output_tokens": 24,
+        "event_count": 7,
+        "tool_calls": [
+          {
+            "name": "get_weather",
+            "arguments_valid": true
+          }
+        ]
+      },
+      "anthropic": {
+        "exchange_seq": 3,
+        "provider": "anthropic",
+        "model": "claude-3-7-sonnet",
+        "finish_reason": "end_turn",
+        "output_tokens": 12,
+        "thinking": "Plan the answer briefly.",
+        "tool_calls": [
+          "get_weather"
+        ]
+      }
+    }
+  },
+  "transforms": {
+    "raw_session": {
+      "file": "testbed/evidence/orders-raw.wt",
+      "bytes": 122880
+    },
+    "sanitize": {
+      "rules": "testbed/evidence/sanitize-rules.json",
+      "output": "testbed/evidence/orders-sanitized.wt",
+      "report": "testbed/evidence/orders-sanitize-report.json",
+      "exchanges": 15,
+      "rules_counts": {
+        "jsonpath": 1,
+        "regex": 1
+      },
+      "before_total": 44,
+      "before_by_type": {
+        "api_key": 8,
+        "bank_card": 12,
+        "email": 8,
+        "jwt": 8,
+        "phone": 8
+      },
+      "after_total": 0,
+      "after_by_type": {},
+      "studio_inspect": {
+        "exchange_seq": 5,
+        "contains_customer_marker": true,
+        "contains_zip_marker": true,
+        "raw_recipient_removed": true
+      }
+    },
+    "slice": {
+      "output": "testbed/evidence/orders-slice.wt",
+      "exchanges": 2,
+      "causal_edges": 0,
+      "analyze_count": 2,
+      "stdout": "Sliced 2 exchanges into orders-slice (session sess_b158d031b9a20c98, 0 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice.wt"
+    },
+    "slice_causal": {
+      "output": "testbed/evidence/orders-slice-causal.wt",
+      "exchanges": 15,
+      "causal_edges": 61,
+      "analyze_count": 15,
+      "stdout": "Sliced 15 exchanges into orders-slice-causal (session sess_5f872039f7f80388, 61 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice-causal.wt"
+    },
+    "merge": {
+      "output": "testbed/evidence/orders-merge.wt",
+      "exchanges": 17,
+      "analyze_count": 17,
+      "stdout": "Merged 17 exchanges from 2 sessions into orders-merge (session sess_4f79e4d6b45e3edb, 75 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-merge.wt"
+    }
+  },
+  "security": {
+    "non_loopback_guard": {
+      "record_exit": 2,
+      "record_message": "wiretwin record: refusing non-loopback listen address \"0.0.0.0:19140\": pass --auth-token <token> or explicitly opt in with --allow-insecure-remote\n",
+      "ui_exit": 2
+    },
+    "record_auth": {
+      "token_required": true,
+      "no_token_health": 401,
+      "no_token_proxy": 401,
+      "bearer_health": 200,
+      "header_health": 200,
+      "token_proxy": 200,
+      "recorded": 1,
+      "www_authenticate": "Bearer realm=\"wiretwin\""
+    },
+    "record_limits": {
+      "statuses": [
+        200,
+        200,
+        507
+      ],
+      "limit_header": "reached",
+      "limit_body": "{\"error\":\"recording_limit_reached\",\"message\":\"configured max-size or max-exchanges limit reached\"}",
+      "health_stats": {
+        "accepted": 2,
+        "errors": 0,
+        "inflight": 0,
+        "limit_hits": 1,
+        "max_exchanges": 2,
+        "max_size": 0,
+        "recorded": 2,
+        "session_id": "sess_c6322dbc92d25ee9",
+        "stored_bytes": 617
+      },
+      "recorded_exchanges": 2
+    },
+    "studio_auth": {
+      "no_token_status": 401,
+      "bearer_status": 200,
+      "header_status": 200,
+      "query_status": 200,
+      "static_root_status": 200
+    }
+  },
+  "shadow_isolation": {
+    "report": "testbed/evidence/shadow-isolation-report.md",
+    "json": "testbed/evidence/shadow-isolation-report.json",
+    "candidate_delay_ms": 600,
+    "max_inflight": 2,
+    "max_queue": 2,
+    "drop_policy": "newest",
+    "sent": 40,
+    "warmup_requests": 3,
+    "forwarded_total": 43,
+    "all_primary_ok": true,
+    "summary": {
+      "requests_forwarded": 43,
+      "mirrored": 6,
+      "compared": 4,
+      "skipped_unsafe": 0,
+      "skipped_sampled": 0,
+      "dropped": 37,
+      "mirror_errors": 0,
+      "mismatches": 4,
+      "active_findings": 4,
+      "noise_masked": 4,
+      "breaking_findings": 4,
+      "mirror_writes": false
+    },
+    "baseline_latency": {
+      "n": 40,
+      "p50_ms": 0.3159,
+      "p95_ms": 0.6584,
+      "p99_ms": 1.2115,
+      "max_ms": 1.2115,
+      "avg_ms": 0.3752350000000001
+    },
+    "proxy_latency": {
+      "n": 40,
+      "p50_ms": 0.3895,
+      "p95_ms": 0.8972,
+      "p99_ms": 1.3421,
+      "max_ms": 1.3421,
+      "avg_ms": 0.4775975
+    },
+    "p99_delta_ms": 0.13060000000000005,
+    "within_1ms": true
+  },
+  "trends": {
+    "db": "testbed/evidence/trend-history.wtdb",
+    "runs": [
+      {
+        "id": 1,
+        "session_id": "sess_4e7f35f7ac53dc75",
+        "health_score": 100,
+        "regressions": 0,
+        "breaking": 0
+      },
+      {
+        "id": 2,
+        "session_id": "sess_4e7f35f7ac53dc75",
+        "health_score": 0,
+        "regressions": 32,
+        "breaking": 24
+      }
+    ],
+    "check_window_5": {
+      "exit_code": 0,
+      "degraded": false,
+      "consecutive": 2,
+      "message": "baseline OK: consecutive degrading runs 2 < window 5"
+    },
+    "check_window_2": {
+      "exit_code": 1,
+      "degraded": true,
+      "consecutive": 2,
+      "message": "consecutive degradation detected: 2 runs >= window 2"
+    },
+    "studio": {
+      "db": "ui-trend.wtdb",
+      "enabled": true,
+      "runs": 1,
+      "latest": {
+        "id": 1,
+        "health_score": 0,
+        "regressions": 32,
+        "breaking": 24
+      },
+      "check": {
+        "degraded": false,
+        "consecutive": 0,
+        "window": 5
+      }
     }
   },
   "shadow": {
@@ -1413,7 +1845,7 @@
       "mirror_errors": 0,
       "mismatches": 6,
       "active_findings": 9,
-      "noise_masked": 126,
+      "noise_masked": 137,
       "breaking_findings": 9,
       "mirror_writes": true
     },
@@ -1487,9 +1919,9 @@
         "mirrored": 4,
         "mismatches": 4,
         "errors": 0,
-        "avg_latency_a_ms": 0.388,
-        "avg_latency_b_ms": 0.256,
-        "avg_delta_ms": -0.131,
+        "avg_latency_a_ms": 0.386,
+        "avg_latency_b_ms": 0.384,
+        "avg_delta_ms": -0.001,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1499,9 +1931,9 @@
         "mirrored": 3,
         "mismatches": 0,
         "errors": 0,
-        "avg_latency_a_ms": 2.762,
-        "avg_latency_b_ms": 3.102,
-        "avg_delta_ms": 0.34,
+        "avg_latency_a_ms": 2.812,
+        "avg_latency_b_ms": 3.357,
+        "avg_delta_ms": 0.545,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1511,9 +1943,9 @@
         "mirrored": 3,
         "mismatches": 0,
         "errors": 0,
-        "avg_latency_a_ms": 2.556,
-        "avg_latency_b_ms": 2.666,
-        "avg_delta_ms": 0.11,
+        "avg_latency_a_ms": 2.824,
+        "avg_latency_b_ms": 2.598,
+        "avg_delta_ms": -0.225,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1523,9 +1955,9 @@
         "mirrored": 3,
         "mismatches": 0,
         "errors": 0,
-        "avg_latency_a_ms": 2.787,
-        "avg_latency_b_ms": 48.219,
-        "avg_delta_ms": 45.432,
+        "avg_latency_a_ms": 2.87,
+        "avg_latency_b_ms": 48.127,
+        "avg_delta_ms": 45.257,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1535,15 +1967,15 @@
         "mirrored": 2,
         "mismatches": 2,
         "errors": 0,
-        "avg_latency_a_ms": 0,
+        "avg_latency_a_ms": 0.26,
         "avg_latency_b_ms": 0.252,
-        "avg_delta_ms": 0.252,
+        "avg_delta_ms": -0.007,
         "last_status_a": 201,
         "last_status_b": 201
       }
     ],
-    "report_bytes": 34096,
-    "json_bytes": 83507
+    "report_bytes": 36796,
+    "json_bytes": 89336
   },
   "workspace": {
     "file": "testbed/evidence/studio-workspace.json",
@@ -1561,11 +1993,11 @@
     ],
     "mock": {
       "saved": {
-        "file": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\mocks.yaml",
+        "file": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\mocks.yaml",
         "mocks": [
           {
             "id": "mock-verify",
-            "session_id": "sess_cda61feb9a8b76d1",
+            "session_id": "sess_4e7f35f7ac53dc75",
             "method": "GET",
             "path": "/api/v1/products/{id}",
             "status": 209,
@@ -1576,21 +2008,99 @@
             "body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
             "delay_ms": 12,
             "enabled": true,
-            "updated_at": 1798630075536
+            "updated_at": 1798635351807
           }
         ],
         "replay_running": true,
         "status": "saved"
       },
-      "yaml_file": "C:/Users/Lenovo/AppData/Local/Temp/wiretwin-verify-UfzRId/studio/mocks.yaml",
+      "yaml_file": "C:/Users/Lenovo/AppData/Local/Temp/wiretwin-verify-rf1PB1/studio/mocks.yaml",
       "yaml_bytes": 347,
       "replay_status": 209,
       "replay_header": "mock-verify",
       "replay_body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
-      "delay_ms_observed": 14
+      "delay_ms_observed": 14,
+      "export_status": 200,
+      "export_bytes": 347,
+      "export_preview": "mocks:\n    - id: mock-verify\n      session_id: sess_4e7f35f7ac53dc75\n      method: GET\n      path: /api/v1/products/{id}\n      status: 209"
+    },
+    "trends": {
+      "enabled": true,
+      "db": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\workspace-trend.wtdb",
+      "runs": 2,
+      "check": {
+        "degraded": true,
+        "consecutive": 2,
+        "window": 2,
+        "message": "consecutive degradation detected: 2 runs >= window 2"
+      }
+    },
+    "replay_send": {
+      "same": {
+        "status": 200,
+        "live_status": 200,
+        "findings": 0,
+        "has_side_by_side": true
+      },
+      "edited": {
+        "status": 200,
+        "live_status": 200,
+        "path": "/api/v1/orders/ord_1002",
+        "findings": 10,
+        "sample_finding": {
+          "category": "VALUE_CHANGE",
+          "path": "$.created_at",
+          "message": "value changed (noise-classified): 2026-12-30T12:55:17.801195Z → 2026-12-30T12:55:17.8042981Z"
+        },
+        "live_body_has_ord_1002": true
+      }
+    },
+    "repro_bundle": {
+      "file": "testbed/evidence/repro-bundle.zip",
+      "bytes": 24745,
+      "selected_ids": [
+        6,
+        7
+      ],
+      "entries": [
+        {
+          "name": "repro.wt",
+          "size": 180224
+        },
+        {
+          "name": "README.md",
+          "size": 1360
+        },
+        {
+          "name": "manifest.json",
+          "size": 3636
+        }
+      ],
+      "manifest": {
+        "exchange_count": 15,
+        "causal_edges": 61,
+        "with_causal": true,
+        "source_exchange_ids": [
+          6,
+          7
+        ]
+      }
+    },
+    "import_wt": {
+      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\uploaded-slice.wt",
+      "session_name": "orders-slice",
+      "exchange_count": 2,
+      "reopened_orders": "orders",
+      "final_sessions": [
+        "orders.wt",
+        "uploaded-slice.wt",
+        "studio-rec-verify.wt",
+        "har-verify.wt",
+        "ai.wt"
+      ]
     },
     "har_import": {
-      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\har-verify.wt",
+      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\har-verify.wt",
       "session_name": "har-verify",
       "exchange_count": 1,
       "har_exchange": [
@@ -1599,31 +2109,36 @@
     },
     "record": {
       "started": {
-        "listen": "127.0.0.1:47666",
+        "listen": "127.0.0.1:60485",
         "name": "studio-rec-verify",
-        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\studio-rec-verify.wt",
         "running": true,
-        "session_id": "sess_0ce45d1fc961ecbe",
+        "session_id": "sess_4489d2b54ff4e27a",
         "status": "recording",
-        "upstream": "http://127.0.0.1:19134",
-        "url": "http://127.0.0.1:47666"
+        "upstream": "http://127.0.0.1:19152",
+        "url": "http://127.0.0.1:60485"
       },
       "status_while_running": {
         "error": "",
-        "listen": "127.0.0.1:47666",
+        "listen": "127.0.0.1:60485",
         "name": "studio-rec-verify",
-        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\studio-rec-verify.wt",
         "running": true,
-        "session_id": "sess_0ce45d1fc961ecbe",
-        "started_at": 1798630075589,
+        "session_id": "sess_4489d2b54ff4e27a",
+        "started_at": 1798635351863,
         "stats": {
+          "accepted": 0,
           "errors": 0,
           "inflight": 0,
+          "limit_hits": 0,
+          "max_exchanges": 0,
+          "max_size": 0,
           "recorded": 1,
-          "session_id": "sess_0ce45d1fc961ecbe"
+          "session_id": "sess_4489d2b54ff4e27a",
+          "stored_bytes": 309
         },
-        "upstream": "http://127.0.0.1:19134",
-        "url": "http://127.0.0.1:47666"
+        "upstream": "http://127.0.0.1:19152",
+        "url": "http://127.0.0.1:60485"
       },
       "stop": {
         "replay": {
@@ -1647,17 +2162,17 @@
           },
           "running": true,
           "seed": 42,
-          "url": "http://127.0.0.1:47669"
+          "url": "http://127.0.0.1:60488"
         },
         "running": false,
         "session": {
-          "id": "sess_0ce45d1fc961ecbe",
+          "id": "sess_4489d2b54ff4e27a",
           "name": "studio-rec-verify",
           "source": "studio-record",
-          "created_at": 1798630075589,
-          "updated_at": 1798630075589
+          "created_at": 1798635351863,
+          "updated_at": 1798635351863
         },
-        "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-UfzRId\\studio\\studio-rec-verify.wt",
+        "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\studio\\studio-rec-verify.wt",
         "stopped": true
       },
       "session_name": "studio-rec-verify",
@@ -1698,6 +2213,8 @@
       "01-overview.png",
       "02-endpoints.png",
       "04-traffic.png",
+      "21-inspector-code.png",
+      "22-inspector-replay.png",
       "03-graph.png",
       "03-graph-edge.png",
       "03-graph-causal.png",
@@ -1715,18 +2232,52 @@
       "13-ai-sse-player.png",
       "14-ai-raw-frames.png",
       "15-ai-hex.png",
+      "23-collab-heartbeats.png",
       "16-collab-ws-player.png",
       "17-collab-ws-hex.png",
       "19-grpc.png",
-      "20-grpc-stream.png"
+      "20-grpc-stream.png",
+      "24-grpc-bidi.png",
+      "25-llm-panel.png",
+      "26-llm-anthropic.png"
     ],
     "console_errors": [],
     "page_errors": [],
     "external_origins": [],
     "checks": {
       "orders_kpi_cards": 4,
+      "trends": {
+        "rows": 1,
+        "sparkline": 1,
+        "verdict": "baseline OK: consecutive degrading runs 0 < window 5",
+        "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-rf1PB1\\ui-trend.wtdb基线稳定 · 连续退化 0/5 刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5baseline OK: consecutive degrading runs 0 < window 5#时间健"
+      },
       "endpoint_rows": 6,
       "traffic_exchange_items": 15,
+      "traffic_filters": {
+        "initial_rows": 15,
+        "sse_rows": 0,
+        "status_rows": 1,
+        "keyword_rows": 8,
+        "regression_rows": 11,
+        "export_button": "导出复现包 (2)",
+        "causal_default": true,
+        "download_name": "wiretwin-repro-orders.zip"
+      },
+      "inspector": {
+        "code": {
+          "curl": "curl -X GET 'http://127.0.0.1:19101/api/v1/orders/ord_1001' \\\n  -H 'Accept: */*'",
+          "fetch": "const res = await fetch(\"http://127.0.0.1:19101/api/v1/order",
+          "python": "import requests\n\nresp = requests.request(\n    \"GET\",\n    \"ht",
+          "pytest": "import requests\n\ndef test_get_api_v1_orders_id_1():\n    resp = requests.request(",
+          "copy_button": "复制代码"
+        },
+        "replay": {
+          "head": "录制 200 → 实际 2001.02 ms · 644 B12 条差异",
+          "sbs_panes": 2,
+          "findings": 12
+        }
+      },
       "graph_nodes": 6,
       "graph_selected_nodes": 1,
       "graph_edge_card": {
@@ -1750,7 +2301,7 @@
             "action": "ignore",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798630093328
+            "created_at": 1798635376168
           }
         ],
         "after_strong": {
@@ -1761,7 +2312,7 @@
               "action": "strong",
               "reason": "Web Studio override",
               "source": "studio",
-              "created_at": 1798630094596
+              "created_at": 1798635377452
             }
           ]
         },
@@ -1785,7 +2336,7 @@
       "theme_light_attr": "light",
       "embedded_replay": {
         "running": true,
-        "url": "http://127.0.0.1:47734"
+        "url": "http://127.0.0.1:60550"
       },
       "chaos": {
         "layout": 1,
@@ -1795,14 +2346,20 @@
         "replay_running": true
       },
       "sessions": {
-        "session_rows": 5,
+        "session_rows": 12,
         "current_card": 1,
         "record_form": 1,
         "har_drop": 1,
         "mock_editor": 1,
         "prefilled_path": "/api/v1/products/prod_tail",
         "mocks_after_save": 1,
-        "hot_applied": true
+        "hot_applied": true,
+        "mock_export_download": "wiretwin-mocks.yaml",
+        "upload_wt": {
+          "accept": ".har,.wt,.json,application/json",
+          "session_name": "orders-slice",
+          "exchange_count": 2
+        }
       },
       "responsive": {
         "mobile_nav_visible": true,
@@ -1817,22 +2374,53 @@
         "back_orders": "orders"
       },
       "ai_stream": {
-        "semantic_text": "你好，世界！WireTwin 流式网关工作正常。",
-        "sse_events": 8,
-        "mid_play_text": "你好，世界！",
+        "llm_head": "LLM 语义分轨gpt-wiretwinopenaichat_completionsstreamingfinish: stop",
+        "llm_metrics": "TTFT7.8 msTPOT—总耗时28.5 ms输入 Token0输出 Token0总 Token0SSE 事件7",
+        "content": "你好，世界！WireTwin 流式网关工作正常。",
+        "sse_events": 0,
+        "play_label": "暂停",
         "hex_bytes": 216
       },
       "ws_stream": {
         "bubbles": 13,
+        "heartbeat_toggle": "折叠心跳 (6)",
+        "heartbeat_toggle_visible": 1,
+        "bubbles_with_heartbeats": 19,
+        "heartbeat_badges": 6,
+        "bubbles_refolded": 13,
         "hex_bytes": 153
       },
       "grpc": {
-        "exchange_items": 6,
+        "exchange_items": 7,
         "rpc": "approval.ApprovalService / GetApproval",
         "json_columns": 2,
         "decoded_sample": "gRPC Protobufapproval.ApprovalService / GetApprovalin GetApprovalRequest · out Approval1 response frame(s)请求消息解码GetApprovalRequest1{2  \"id\": \"apr_1001\"3}响应消息解码Approval1{2  \"address\": {3    \"city\": \"Shanghai\",4    \"zip\": ",
-        "watch_frames": 2,
-        "streaming_badge": 1
+        "watch_frames": 3,
+        "streaming_badge": 1,
+        "bidi": {
+          "head": "gRPC Protobufapproval.ApprovalService / Chatin GetApprovalRequest · out Approvalserver streamingclient streaming3 response frame(s)",
+          "request_frame_labels": 1,
+          "frame_cards": 6
+        }
+      },
+      "llm": {
+        "exchange_items": 7,
+        "chat": {
+          "head": "LLM 语义分轨gpt-4o-miniopenaichat_completionsstreamingfinish: tool_calls",
+          "metrics": "TTFT1.1 msTPOT0.05 ms/tok总耗时1.1 ms输入 Token120输出 Token24总 Token144SSE 事件7",
+          "thinking": "展开 / 折叠思考链内容The user asks about weather; call the weather tool.",
+          "content": "I will check the weather.",
+          "tool_cards": 1,
+          "tool_name": "get_weather",
+          "tool_badge": "args valid JSON"
+        },
+        "anthropic": {
+          "head": "LLM 语义分轨claude-3-7-sonnetanthropicanthropic_messagesnon-streamfinish: end_turn",
+          "thinking": "展开 / 折叠思考链内容Plan the answer briefly.",
+          "tools": [
+            "get_weather"
+          ]
+        }
       }
     },
     "studio_diff_summary": {
@@ -1848,7 +2436,10 @@
       "encoding_corruptions": 0,
       "latency_regressions": 1,
       "ttft_regressions": 0,
-      "noise_masked": 118,
+      "tool_call_drifts": 0,
+      "finish_reason_changes": 0,
+      "token_inflations": 0,
+      "noise_masked": 130,
       "noise_fields": 18,
       "health_score": 0,
       "exit_code": 1,
@@ -1857,5 +2448,5 @@
     },
     "studio_diff_file": "testbed/evidence/orders-studio-diff.json"
   },
-  "finished_at": "2026-12-30T11:28:44.911Z"
+  "finished_at": "2026-12-30T12:56:54.660Z"
 }

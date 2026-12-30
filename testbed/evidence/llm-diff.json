@@ -1,0 +1,2526 @@
+{
+  "generated_at": "2026-12-30T12:55:44Z",
+  "session_id": "sess_b4c1a0372c4047c3",
+  "session_name": "llm",
+  "target_a": "http://127.0.0.1:19135",
+  "target_b": "http://127.0.0.1:19136",
+  "rounds": 3,
+  "latency_threshold_ms": 20,
+  "ttft_threshold_ms": 20,
+  "token_threshold_pct": 20,
+  "epsilon": 1e-9,
+  "summary": {
+    "total_exchanges": 7,
+    "regressions": 24,
+    "breaking": 24,
+    "value_changes": 10,
+    "type_drifts": 0,
+    "schema_breaks": 0,
+    "field_additions": 0,
+    "status_changes": 0,
+    "header_changes": 0,
+    "encoding_corruptions": 0,
+    "latency_regressions": 0,
+    "ttft_regressions": 0,
+    "tool_call_drifts": 5,
+    "finish_reason_changes": 3,
+    "token_inflations": 6,
+    "noise_masked": 17,
+    "noise_fields": 4,
+    "health_score": 0,
+    "exit_code": 1,
+    "rounds": 3,
+    "p_value_threshold": 0.05
+  },
+  "comparisons": [
+    {
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": "The user asks about weather; call the weather tool.I will check the weather.",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "models": [
+            "gpt-4o-mini"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": [],
+          "usage": {
+            "completion_tokens": 24,
+            "prompt_tokens": 120,
+            "total_tokens": 144
+          }
+        }
+      },
+      "b_body": {
+        "content": "The user asks about weather; call the weather tool.I will check the weather.",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "length"
+          ],
+          "models": [
+            "gpt-4o-mini"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": [],
+          "usage": {
+            "completion_tokens": 52,
+            "prompt_tokens": 120,
+            "total_tokens": 172
+          }
+        }
+      },
+      "a_text": "The user asks about weather; call the weather tool.I will check the weather.",
+      "b_text": "The user asks about weather; call the weather tool.I will check the weather.",
+      "has_stream": true,
+      "stream_done_a": true,
+      "stream_done_b": true,
+      "median_duration_a_ms": 0.512,
+      "median_duration_b_ms": 0.517,
+      "median_ttft_a_ms": 0.512,
+      "median_ttft_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        4.141,
+        0.001,
+        0.512
+      ],
+      "samples_duration_b_ms": [
+        0.517,
+        0.576,
+        0.514
+      ],
+      "samples_ttft_a_ms": [
+        3.622,
+        0.001,
+        0.512
+      ],
+      "samples_ttft_b_ms": [
+        0.517,
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "message": {
+              "content": "I will check the weather.",
+              "reasoning_content": "The user asks about weather; call the weather tool.",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+                    "name": "get_weather"
+                  },
+                  "id": "__wt_id_call_weather___wt_id_1____",
+                  "type": "function"
+                }
+              ]
+            }
+          }
+        ],
+        "id": "__wt_id_chatcmpl-wiretwin__",
+        "model": "gpt-__wt_id_4__o-mini",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 24,
+          "prompt_tokens": 120,
+          "total_tokens": 144
+        }
+      },
+      "b_body": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "message": {
+              "content": "I will check the weather.",
+              "reasoning_content": "The user asks about weather; call the weather tool.",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"city\":\"Shanghai\"",
+                    "name": "lookup_weather"
+                  },
+                  "id": "__wt_id_call_weather___wt_id_1____",
+                  "type": "function"
+                }
+              ]
+            }
+          }
+        ],
+        "id": "__wt_id_chatcmpl-wiretwin__",
+        "model": "gpt-__wt_id_4__o-mini",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 52,
+          "prompt_tokens": 120,
+          "total_tokens": 172
+        }
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.518,
+      "samples_duration_a_ms": [
+        0.515,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.517,
+        0.519,
+        0.518
+      ],
+      "noise_paths": [
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": [
+          {
+            "thinking": "Plan the answer briefly.",
+            "type": "thinking"
+          },
+          {
+            "text": "WireTwin Anthropic response.",
+            "type": "text"
+          },
+          {
+            "id": "__wt_id_toolu___wt_id_1____",
+            "input": {
+              "city": "Shanghai"
+            },
+            "name": "get_weather",
+            "type": "tool_use"
+          }
+        ],
+        "id": "__wt_id_msg_wiretwin__",
+        "model": "claude-__wt_id_3__-7-sonnet",
+        "role": "assistant",
+        "stop_reason": "end_turn",
+        "type": "message",
+        "usage": {
+          "cache_read_input_tokens": 10,
+          "input_tokens": 60,
+          "output_tokens": 12
+        }
+      },
+      "b_body": {
+        "content": [
+          {
+            "thinking": "Plan the answer briefly.",
+            "type": "thinking"
+          },
+          {
+            "text": "WireTwin Anthropic response.",
+            "type": "text"
+          },
+          {
+            "id": "__wt_id_toolu___wt_id_1____",
+            "input": {
+              "city": "Shanghai"
+            },
+            "name": "lookup_weather",
+            "type": "tool_use"
+          }
+        ],
+        "id": "__wt_id_msg_wiretwin__",
+        "model": "claude-__wt_id_3__-7-sonnet",
+        "role": "assistant",
+        "stop_reason": "max_tokens",
+        "type": "message",
+        "usage": {
+          "cache_read_input_tokens": 10,
+          "input_tokens": 60,
+          "output_tokens": 26
+        }
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.513,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.513,
+        0.514,
+        0.001
+      ],
+      "noise_paths": [
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "id": "__wt_id_1__",
+        "jsonrpc": "2.0",
+        "result": {
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "protocolVersion": "2025-0__wt_id_3__-26",
+          "serverInfo": {
+            "name": "wiretwin-mcp",
+            "version": "__wt_id_1__.0.0"
+          }
+        }
+      },
+      "b_body": {
+        "id": "__wt_id_1__",
+        "jsonrpc": "2.0",
+        "result": {
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "protocolVersion": "2025-0__wt_id_3__-26",
+          "serverInfo": {
+            "name": "wiretwin-mcp",
+            "version": "__wt_id_1__.0.0"
+          }
+        }
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.516,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.518,
+        0.001,
+        0.516
+      ],
+      "noise_paths": [
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Runtime",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 5,
+      "exchange_id": 5,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/list",
+      "protocol": "sse",
+      "request_preview": "{\"id\":2,\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{}}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": "",
+        "done": false,
+        "events": 1,
+        "meta": {
+          "errors": null,
+          "extra": {
+            "jsonrpc": "2.0",
+            "result": {
+              "tools": [
+                {
+                  "description": "Get city weather",
+                  "inputSchema": {
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "name": "get_weather"
+                },
+                {
+                  "description": "Get time in timezone",
+                  "inputSchema": {
+                    "properties": {
+                      "tz": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "name": "get_time"
+                }
+              ]
+            }
+          },
+          "finish_reasons": [],
+          "models": [],
+          "objects": [],
+          "roles": [],
+          "stop_reasons": [],
+          "types": [
+            "message"
+          ]
+        }
+      },
+      "b_body": {
+        "content": "",
+        "done": false,
+        "events": 1,
+        "meta": {
+          "errors": null,
+          "extra": {
+            "jsonrpc": "2.0",
+            "result": {
+              "tools": [
+                {
+                  "description": "Get city weather",
+                  "inputSchema": {
+                    "properties": {
+                      "city": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "name": "get_weather"
+                },
+                {
+                  "description": "Get time in timezone",
+                  "inputSchema": {
+                    "properties": {
+                      "tz": {
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "name": "get_time"
+                }
+              ]
+            }
+          },
+          "finish_reasons": [],
+          "models": [],
+          "objects": [],
+          "roles": [],
+          "stop_reasons": [],
+          "types": [
+            "message"
+          ]
+        }
+      },
+      "has_stream": true,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "median_ttft_a_ms": 0.001,
+      "median_ttft_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.001,
+        0.513,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "samples_ttft_a_ms": [
+        0.001,
+        0.513,
+        0.001
+      ],
+      "samples_ttft_b_ms": [
+        0.001,
+        0.001,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "id": "__wt_id_3__",
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "Shanghai: sunny 2__wt_id_4__C",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "b_body": {
+        "id": "__wt_id_3__",
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "Shanghai: sunny 2__wt_id_4__C",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "median_duration_a_ms": 0.513,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.513,
+        0.001,
+        0.515
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.001,
+        0.001
+      ],
+      "noise_paths": [
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "id": "__wt_id_4__",
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "UTC __wt_id_1__2:00",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "b_body": {
+        "id": "__wt_id_4__",
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "UTC __wt_id_1__2:00",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
+      "samples_duration_a_ms": [
+        0.51,
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.551,
+        0.001
+      ],
+      "noise_paths": [
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Runtime",
+        "header:X-Trace-Id"
+      ]
+    }
+  ],
+  "all_findings": [
+    {
+      "id": "f_804f210444078a4d",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.stream.usage.completion_tokens",
+      "message": "numeric value changed: 24 → 52",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_dc09702fb8ec671f",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.stream.usage.total_tokens",
+      "message": "numeric value changed: 144 → 172",
+      "a": 144,
+      "b": 172,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_5ef6e469638315b7",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].name",
+      "message": "tool name changed: \"get_weather\" → \"lookup_weather\"",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_d79e0baf85f07df1",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].arguments",
+      "message": "tool call arguments JSON truncated/invalid in B",
+      "a": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+      "b": "{\"city\":\"Shanghai\"",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_f19c4ed101310800",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "FINISH_REASON_CHANGE",
+      "badge": "[FINISH REASON]",
+      "path": "llm.finish_reason",
+      "message": "finish_reason changed: tool_calls → length",
+      "a": "tool_calls",
+      "b": "length",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_d5da29e1cb8ffcaa",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.output_tokens",
+      "message": "output token usage increased by 116.7% (A 24 → B 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_9860204c2c38a4cc",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.p95_output_tokens",
+      "message": "P95 output token usage increased by 116.7% (A P95 24 → B P95 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_aca35e9955fdcaa8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"c72bbfe5-cecd-__wt_id_4__e52-9b5e-__wt_id_1__7f0d22576da\""
+      ],
+      "b": [
+        "\"b6987ff0-560f-__wt_id_4__ced-9__wt_id_4__6f-__wt_id_3__fd870ed66f7\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ea8422a8285575b8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "__wt_id_4__f5226bb-c05f-__wt_id_4____wt_id_3__67-adec-__wt_id_4__c__wt_id_1__59d8__wt_id_3__ef22"
+      ],
+      "b": [
+        "9cd9cd9a-6b0d-__wt_id_4__f79-a__wt_id_3__b8-59ad50__wt_id_1__a250f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e9c02f9ee8c0082d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "96c892ed-f5__wt_id_3__5-__wt_id_4__a58-97__wt_id_1__7-0__wt_id_4__f5a6d__wt_id_3__758__wt_id_3__"
+      ],
+      "b": [
+        "7850d__wt_id_4__5f-26__wt_id_3__a-__wt_id_4__5af-8__wt_id_4__67-__wt_id_3__e56__wt_id_3__2b__wt_id_3____wt_id_4__25f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e0d01cbdb3e3741f",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.choices[0].finish_reason",
+      "message": "value changed: tool_calls → length",
+      "a": "tool_calls",
+      "b": "length",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_1df4b2e2cc30d76e",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.choices[0].message.tool_calls[id=__wt_id_call_weather___wt_id_1____].function.arguments",
+      "message": "value changed: {\"city\":\"Shanghai\",\"unit\":\"celsius\"} → {\"city\":\"Shanghai\"",
+      "a": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+      "b": "{\"city\":\"Shanghai\"",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_139e8825ffd5833c",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.choices[0].message.tool_calls[id=__wt_id_call_weather___wt_id_1____].function.name",
+      "message": "value changed: get_weather → lookup_weather",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f19a0f157c834d5d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.usage.completion_tokens",
+      "message": "numeric value changed: 24 → 52",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ba1f31d471944d7f",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.usage.total_tokens",
+      "message": "numeric value changed: 144 → 172",
+      "a": 144,
+      "b": 172,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_fc57f368a6dac02a",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].name",
+      "message": "tool name changed: \"get_weather\" → \"lookup_weather\"",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_6e0f57244e4b64c8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].arguments",
+      "message": "tool call arguments JSON truncated/invalid in B",
+      "a": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+      "b": "{\"city\":\"Shanghai\"",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_660aa2b12ecc36d4",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "FINISH_REASON_CHANGE",
+      "badge": "[FINISH REASON]",
+      "path": "llm.finish_reason",
+      "message": "finish_reason changed: tool_calls → length",
+      "a": "tool_calls",
+      "b": "length",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_e4930aff7b0a928d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.output_tokens",
+      "message": "output token usage increased by 116.7% (A 24 → B 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_91201113a2596210",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.p95_output_tokens",
+      "message": "P95 output token usage increased by 116.7% (A P95 24 → B P95 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_4f0e8326864a8b28",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"b5b5__wt_id_1__d85-70ba-__wt_id_4__005-9__wt_id_3__e__wt_id_1__-259dafea__wt_id_3____wt_id_1__f8\""
+      ],
+      "b": [
+        "\"ed6a0c7__wt_id_4__-b__wt_id_3__fc-__wt_id_4__f0c-9ca6-eb__wt_id_1__f070f0ecd\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_46d7d4b0a68e9f86",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "6__wt_id_3__66__wt_id_4__295-db05-__wt_id_4____wt_id_1__27-9__wt_id_1__6__wt_id_1__-a60096955872"
+      ],
+      "b": [
+        "ace8b2fe-e667-__wt_id_4____wt_id_4__a8-82__wt_id_3__9-50c05__wt_id_1__ac5c7e"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_55ad499135e73ec1",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "__wt_id_4____wt_id_1__855a7d-98dd-__wt_id_4__5__wt_id_3____wt_id_3__-b20d-0a27cf65ec9__wt_id_3__"
+      ],
+      "b": [
+        "5d2adb__wt_id_4__9-fa9f-__wt_id_4__85f-bec5-__wt_id_3__d97fd87850d"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_7f329219cce6af37",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.content[2].name",
+      "message": "value changed: get_weather → lookup_weather",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ae17107ed184831d",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.stop_reason",
+      "message": "value changed: end_turn → max_tokens",
+      "a": "end_turn",
+      "b": "max_tokens",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d1707d58b5fb2d10",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.usage.output_tokens",
+      "message": "numeric value changed: 12 → 26",
+      "a": 12,
+      "b": 26,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_78989f811c1f6950",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].name",
+      "message": "tool name changed: \"get_weather\" → \"lookup_weather\"",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_87a19b847bff7a4e",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "FINISH_REASON_CHANGE",
+      "badge": "[FINISH REASON]",
+      "path": "llm.finish_reason",
+      "message": "finish_reason changed: end_turn → max_tokens",
+      "a": "end_turn",
+      "b": "max_tokens",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_e5936b34545f069a",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.output_tokens",
+      "message": "output token usage increased by 116.7% (A 12 → B 26, threshold 20.0%)",
+      "a": 12,
+      "b": 26,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_0f3273dc42a83928",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.p95_output_tokens",
+      "message": "P95 output token usage increased by 116.7% (A P95 12 → B P95 26, threshold 20.0%)",
+      "a": 12,
+      "b": 26,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_101581cbdb3dfbc0",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"c06e9a9a-dc89-__wt_id_4__8fd-8ec7-fb05ced90__wt_id_3____wt_id_1__0\""
+      ],
+      "b": [
+        "\"5f__wt_id_3____wt_id_3____wt_id_1____wt_id_3__00-f66b-__wt_id_4__5__wt_id_3__b-a8b2-dad5__wt_id_3____wt_id_1____wt_id_3__c7f__wt_id_3__e\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_38b089cd182fbec9",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "0dcb29b__wt_id_3__-66df-__wt_id_4__b__wt_id_1__5-a9f6-79__wt_id_1____wt_id_1__bf72__wt_id_1__7__wt_id_1__5"
+      ],
+      "b": [
+        "097__wt_id_4__d9ae-e2__wt_id_1____wt_id_4__-__wt_id_4__7__wt_id_4__e-a5d5-682565e5__wt_id_1____wt_id_1__6b"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9d0b10896305bf7b",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.25"
+      ],
+      "b": [
+        "0.__wt_id_4__5"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ede6c666788edf5e",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "a57797__wt_id_4__5-e98__wt_id_4__-__wt_id_4__b6a-bdaa-e0a0fd__wt_id_1____wt_id_1__dafd"
+      ],
+      "b": [
+        "aae60__wt_id_3____wt_id_1__2-__wt_id_4__be5-__wt_id_4__df9-888b-__wt_id_1__a__wt_id_4__b__wt_id_4__a__wt_id_3____wt_id_3__7e50"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_c520298ae33a17cb",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"2af2bb0c-af60-__wt_id_4__9__wt_id_1____wt_id_4__-9ada-2ce__wt_id_4__22fa__wt_id_3__226\""
+      ],
+      "b": [
+        "\"c9e8d9__wt_id_1__5-80dd-__wt_id_4____wt_id_4__d__wt_id_4__-8__wt_id_4__7b-__wt_id_4__c5cfc8f97e__wt_id_1__\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_555683dbbd3de4b0",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "208__wt_id_3__ac__wt_id_1__f-__wt_id_4____wt_id_3__c__wt_id_3__-__wt_id_4__52e-90bb-92fc__wt_id_1__75fcfb6"
+      ],
+      "b": [
+        "5f__wt_id_4__dbb59-__wt_id_1__fe5-__wt_id_4__d__wt_id_1__2-9ea2-2e06e0798__wt_id_1__0d"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_eae0577b20e62615",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "5cb__wt_id_3__5b26-__wt_id_3__5__wt_id_4____wt_id_4__-__wt_id_4__c__wt_id_4__5-aeaf-6b6ffc__wt_id_4__cb958"
+      ],
+      "b": [
+        "__wt_id_1__d__wt_id_3__dc0fd-b57c-__wt_id_4__c06-8789-a__wt_id_4__e9d5dbb85e"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_2e7f975d3d7e5d26",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"0a0e2df9-8792-__wt_id_4__d50-85df-d0__wt_id_4__0ddddf2__wt_id_4__e\""
+      ],
+      "b": [
+        "\"b5e2__wt_id_3__6ff-5__wt_id_3____wt_id_3__b-__wt_id_4__598-87f__wt_id_1__-0ede__wt_id_3__cb__wt_id_4__afca\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_1682efae1d2532b0",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "f57d2__wt_id_4__0b-d6e6-__wt_id_4__687-9__wt_id_3__ca-5a9__wt_id_1____wt_id_3__7b__wt_id_1__fe__wt_id_3__e"
+      ],
+      "b": [
+        "89__wt_id_1__d65ff-600a-__wt_id_4__e5f-bb57-f09a6e9ea__wt_id_1__6__wt_id_4__"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ecb23b7dd0b290c8",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.__wt_id_4__5"
+      ],
+      "b": [
+        "0.__wt_id_3__5"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f79459e40bf97ccb",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "d5876__wt_id_4__80-5072-__wt_id_4____wt_id_4__6d-ad__wt_id_4____wt_id_3__-ea8860c2b5__wt_id_1__9"
+      ],
+      "b": [
+        "0d96056__wt_id_1__-2__wt_id_4__d8-__wt_id_4__c6e-b__wt_id_3____wt_id_4__2-5588__wt_id_4__d__wt_id_4__9db__wt_id_3____wt_id_1__"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "findings": [
+    {
+      "id": "f_804f210444078a4d",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.stream.usage.completion_tokens",
+      "message": "numeric value changed: 24 → 52",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_dc09702fb8ec671f",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.stream.usage.total_tokens",
+      "message": "numeric value changed: 144 → 172",
+      "a": 144,
+      "b": 172,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f19c4ed101310800",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "FINISH_REASON_CHANGE",
+      "badge": "[FINISH REASON]",
+      "path": "llm.finish_reason",
+      "message": "finish_reason changed: tool_calls → length",
+      "a": "tool_calls",
+      "b": "length",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_d79e0baf85f07df1",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].arguments",
+      "message": "tool call arguments JSON truncated/invalid in B",
+      "a": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+      "b": "{\"city\":\"Shanghai\"",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_5ef6e469638315b7",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].name",
+      "message": "tool name changed: \"get_weather\" → \"lookup_weather\"",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_d5da29e1cb8ffcaa",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.output_tokens",
+      "message": "output token usage increased by 116.7% (A 24 → B 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_9860204c2c38a4cc",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.p95_output_tokens",
+      "message": "P95 output token usage increased by 116.7% (A P95 24 → B P95 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e0d01cbdb3e3741f",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.choices[0].finish_reason",
+      "message": "value changed: tool_calls → length",
+      "a": "tool_calls",
+      "b": "length",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_1df4b2e2cc30d76e",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.choices[0].message.tool_calls[id=__wt_id_call_weather___wt_id_1____].function.arguments",
+      "message": "value changed: {\"city\":\"Shanghai\",\"unit\":\"celsius\"} → {\"city\":\"Shanghai\"",
+      "a": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+      "b": "{\"city\":\"Shanghai\"",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_139e8825ffd5833c",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.choices[0].message.tool_calls[id=__wt_id_call_weather___wt_id_1____].function.name",
+      "message": "value changed: get_weather → lookup_weather",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f19a0f157c834d5d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.usage.completion_tokens",
+      "message": "numeric value changed: 24 → 52",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ba1f31d471944d7f",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.usage.total_tokens",
+      "message": "numeric value changed: 144 → 172",
+      "a": 144,
+      "b": 172,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_660aa2b12ecc36d4",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "FINISH_REASON_CHANGE",
+      "badge": "[FINISH REASON]",
+      "path": "llm.finish_reason",
+      "message": "finish_reason changed: tool_calls → length",
+      "a": "tool_calls",
+      "b": "length",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_6e0f57244e4b64c8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].arguments",
+      "message": "tool call arguments JSON truncated/invalid in B",
+      "a": "{\"city\":\"Shanghai\",\"unit\":\"celsius\"}",
+      "b": "{\"city\":\"Shanghai\"",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_fc57f368a6dac02a",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].name",
+      "message": "tool name changed: \"get_weather\" → \"lookup_weather\"",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_e4930aff7b0a928d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.output_tokens",
+      "message": "output token usage increased by 116.7% (A 24 → B 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_91201113a2596210",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.p95_output_tokens",
+      "message": "P95 output token usage increased by 116.7% (A P95 24 → B P95 52, threshold 20.0%)",
+      "a": 24,
+      "b": 52,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_7f329219cce6af37",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.content[2].name",
+      "message": "value changed: get_weather → lookup_weather",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ae17107ed184831d",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.stop_reason",
+      "message": "value changed: end_turn → max_tokens",
+      "a": "end_turn",
+      "b": "max_tokens",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d1707d58b5fb2d10",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.usage.output_tokens",
+      "message": "numeric value changed: 12 → 26",
+      "a": 12,
+      "b": 26,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_87a19b847bff7a4e",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "FINISH_REASON_CHANGE",
+      "badge": "[FINISH REASON]",
+      "path": "llm.finish_reason",
+      "message": "finish_reason changed: end_turn → max_tokens",
+      "a": "end_turn",
+      "b": "max_tokens",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_78989f811c1f6950",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "TOOL_CALL_SCHEMA_DRIFT",
+      "badge": "[TOOL CALL DRIFT]",
+      "path": "llm.tool_calls[0].name",
+      "message": "tool name changed: \"get_weather\" → \"lookup_weather\"",
+      "a": "get_weather",
+      "b": "lookup_weather",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_e5936b34545f069a",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.output_tokens",
+      "message": "output token usage increased by 116.7% (A 12 → B 26, threshold 20.0%)",
+      "a": 12,
+      "b": 26,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
+      "id": "f_0f3273dc42a83928",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "TOKEN_INFLATION",
+      "badge": "[TOKEN INFLATION]",
+      "path": "llm.usage.p95_output_tokens",
+      "message": "P95 output token usage increased by 116.7% (A P95 12 → B P95 26, threshold 20.0%)",
+      "a": 12,
+      "b": 26,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "masked": [
+    {
+      "id": "f_aca35e9955fdcaa8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"c72bbfe5-cecd-__wt_id_4__e52-9b5e-__wt_id_1__7f0d22576da\""
+      ],
+      "b": [
+        "\"b6987ff0-560f-__wt_id_4__ced-9__wt_id_4__6f-__wt_id_3__fd870ed66f7\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ea8422a8285575b8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "__wt_id_4__f5226bb-c05f-__wt_id_4____wt_id_3__67-adec-__wt_id_4__c__wt_id_1__59d8__wt_id_3__ef22"
+      ],
+      "b": [
+        "9cd9cd9a-6b0d-__wt_id_4__f79-a__wt_id_3__b8-59ad50__wt_id_1__a250f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e9c02f9ee8c0082d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "96c892ed-f5__wt_id_3__5-__wt_id_4__a58-97__wt_id_1__7-0__wt_id_4__f5a6d__wt_id_3__758__wt_id_3__"
+      ],
+      "b": [
+        "7850d__wt_id_4__5f-26__wt_id_3__a-__wt_id_4__5af-8__wt_id_4__67-__wt_id_3__e56__wt_id_3__2b__wt_id_3____wt_id_4__25f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_4f0e8326864a8b28",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"b5b5__wt_id_1__d85-70ba-__wt_id_4__005-9__wt_id_3__e__wt_id_1__-259dafea__wt_id_3____wt_id_1__f8\""
+      ],
+      "b": [
+        "\"ed6a0c7__wt_id_4__-b__wt_id_3__fc-__wt_id_4__f0c-9ca6-eb__wt_id_1__f070f0ecd\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_46d7d4b0a68e9f86",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "6__wt_id_3__66__wt_id_4__295-db05-__wt_id_4____wt_id_1__27-9__wt_id_1__6__wt_id_1__-a60096955872"
+      ],
+      "b": [
+        "ace8b2fe-e667-__wt_id_4____wt_id_4__a8-82__wt_id_3__9-50c05__wt_id_1__ac5c7e"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_55ad499135e73ec1",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "__wt_id_4____wt_id_1__855a7d-98dd-__wt_id_4__5__wt_id_3____wt_id_3__-b20d-0a27cf65ec9__wt_id_3__"
+      ],
+      "b": [
+        "5d2adb__wt_id_4__9-fa9f-__wt_id_4__85f-bec5-__wt_id_3__d97fd87850d"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_101581cbdb3dfbc0",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"c06e9a9a-dc89-__wt_id_4__8fd-8ec7-fb05ced90__wt_id_3____wt_id_1__0\""
+      ],
+      "b": [
+        "\"5f__wt_id_3____wt_id_3____wt_id_1____wt_id_3__00-f66b-__wt_id_4__5__wt_id_3__b-a8b2-dad5__wt_id_3____wt_id_1____wt_id_3__c7f__wt_id_3__e\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_38b089cd182fbec9",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "0dcb29b__wt_id_3__-66df-__wt_id_4__b__wt_id_1__5-a9f6-79__wt_id_1____wt_id_1__bf72__wt_id_1__7__wt_id_1__5"
+      ],
+      "b": [
+        "097__wt_id_4__d9ae-e2__wt_id_1____wt_id_4__-__wt_id_4__7__wt_id_4__e-a5d5-682565e5__wt_id_1____wt_id_1__6b"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9d0b10896305bf7b",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.25"
+      ],
+      "b": [
+        "0.__wt_id_4__5"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ede6c666788edf5e",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:initialize",
+      "protocol": "http",
+      "request_preview": "{\"id\":1,\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"clientInfo\":{\"name\":\"scenario\",\"version\":\"1\"},\"protocolVersion\":\"2025-03-26\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "a57797__wt_id_4__5-e98__wt_id_4__-__wt_id_4__b6a-bdaa-e0a0fd__wt_id_1____wt_id_1__dafd"
+      ],
+      "b": [
+        "aae60__wt_id_3____wt_id_1__2-__wt_id_4__be5-__wt_id_4__df9-888b-__wt_id_1__a__wt_id_4__b__wt_id_4__a__wt_id_3____wt_id_3__7e50"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_c520298ae33a17cb",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"2af2bb0c-af60-__wt_id_4__9__wt_id_1____wt_id_4__-9ada-2ce__wt_id_4__22fa__wt_id_3__226\""
+      ],
+      "b": [
+        "\"c9e8d9__wt_id_1__5-80dd-__wt_id_4____wt_id_4__d__wt_id_4__-8__wt_id_4__7b-__wt_id_4__c5cfc8f97e__wt_id_1__\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_555683dbbd3de4b0",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "208__wt_id_3__ac__wt_id_1__f-__wt_id_4____wt_id_3__c__wt_id_3__-__wt_id_4__52e-90bb-92fc__wt_id_1__75fcfb6"
+      ],
+      "b": [
+        "5f__wt_id_4__dbb59-__wt_id_1__fe5-__wt_id_4__d__wt_id_1__2-9ea2-2e06e0798__wt_id_1__0d"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_eae0577b20e62615",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_weather",
+      "protocol": "http",
+      "request_preview": "{\"id\":3,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"city\":\"Shanghai\"},\"name\":\"get_weather\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "5cb__wt_id_3__5b26-__wt_id_3__5__wt_id_4____wt_id_4__-__wt_id_4__c__wt_id_4__5-aeaf-6b6ffc__wt_id_4__cb958"
+      ],
+      "b": [
+        "__wt_id_1__d__wt_id_3__dc0fd-b57c-__wt_id_4__c06-8789-a__wt_id_4__e9d5dbb85e"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_2e7f975d3d7e5d26",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"0a0e2df9-8792-__wt_id_4__d50-85df-d0__wt_id_4__0ddddf2__wt_id_4__e\""
+      ],
+      "b": [
+        "\"b5e2__wt_id_3__6ff-5__wt_id_3____wt_id_3__b-__wt_id_4__598-87f__wt_id_1__-0ede__wt_id_3__cb__wt_id_4__afca\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_1682efae1d2532b0",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "f57d2__wt_id_4__0b-d6e6-__wt_id_4__687-9__wt_id_3__ca-5a9__wt_id_1____wt_id_3__7b__wt_id_1__fe__wt_id_3__e"
+      ],
+      "b": [
+        "89__wt_id_1__d65ff-600a-__wt_id_4__e5f-bb57-f09a6e9ea__wt_id_1__6__wt_id_4__"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ecb23b7dd0b290c8",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.__wt_id_4__5"
+      ],
+      "b": [
+        "0.__wt_id_3__5"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f79459e40bf97ccb",
+      "exchange_seq": 7,
+      "exchange_id": 7,
+      "method": "POST",
+      "request_path": "/mcp",
+      "template": "/mcp#mcp:tools/call:get_time",
+      "protocol": "http",
+      "request_preview": "{\"id\":4,\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"tz\":\"UTC\"},\"name\":\"get_time\"}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "d5876__wt_id_4__80-5072-__wt_id_4____wt_id_4__6d-ad__wt_id_4____wt_id_3__-ea8860c2b5__wt_id_1__9"
+      ],
+      "b": [
+        "0d96056__wt_id_1__-2__wt_id_4__d8-__wt_id_4__c6e-b__wt_id_3____wt_id_4__2-5588__wt_id_4__d__wt_id_4__9db__wt_id_3____wt_id_1__"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "latency": [
+    {
+      "id": "f_e3acd1254e51dac4",
+      "scope": "concrete",
+      "kind": "latency",
+      "method": "POST",
+      "template": "/mcp#mcp:initialize",
+      "path": "/mcp",
+      "n_a": 12,
+      "n_b": 12,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.001,
+      "p95_a_ms": 0.514,
+      "p95_b_ms": 0.533,
+      "delta_p95_ms": 0.019,
+      "u": 72,
+      "p_value": 1,
+      "significant": false,
+      "threshold_ms": 20
+    },
+    {
+      "id": "f_dc0dc8ff22ea6d70",
+      "scope": "template",
+      "kind": "latency",
+      "method": "POST",
+      "template": "/v1/chat/completions",
+      "path": "/v1/chat/completions",
+      "n_a": 6,
+      "n_b": 6,
+      "p50_a_ms": 0.257,
+      "p50_b_ms": 0.518,
+      "p95_a_ms": 3.234,
+      "p95_b_ms": 0.562,
+      "delta_p95_ms": -2.673,
+      "u": 7,
+      "p_value": 0.08984076945930673,
+      "significant": false,
+      "threshold_ms": 20
+    }
+  ],
+  "noise_fields": [],
+  "noise_headers": [
+    "date",
+    "etag",
+    "x-request-id",
+    "x-runtime",
+    "x-trace-id"
+  ],
+  "rules": [],
+  "notes": [
+    "SSE comparison recombines logical delta text; different chunk boundaries with identical text and metadata produce no regression.",
+    "Latency regression requires Mann-Whitney U p < 0.05 and P95 delta >= threshold.",
+    "Generated resource IDs are mapped per round and normalized before semantic comparison.",
+    "Noise-classified differences are masked unless overridden by a strong rule; ignore/strong rules are applied live."
+  ]
+}

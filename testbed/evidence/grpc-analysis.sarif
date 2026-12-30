@@ -3,18 +3,18 @@
   "runs": [
     {
       "properties": {
-        "generated_at": "2026-12-30T11:27:53Z",
-        "session_id": "sess_ecfdc684dd79fd5e",
+        "generated_at": "2026-12-30T12:55:41Z",
+        "session_id": "sess_66606b17453c5688",
         "stats": {
-          "exchange_count": 6,
-          "endpoint_count": 3,
+          "exchange_count": 7,
+          "endpoint_count": 4,
           "edge_count": 0,
-          "state_count": 3,
+          "state_count": 4,
           "transition_count": 0,
           "cycle_count": 0,
           "noise_field_count": 2,
-          "avg_latency_ms": 1.5595,
-          "p95_latency_ms": 2.49577
+          "avg_latency_ms": 1.7358004285714286,
+          "p95_latency_ms": 6.968969999999995
         }
       },
       "results": [
@@ -22,7 +22,7 @@
           "ruleId": "ANALYSIS_SUMMARY",
           "level": "note",
           "message": {
-            "text": "WireTwin analyzed 6 exchanges → 3 endpoints, 0 causal edges, 0 FSM transitions, 0 cycles guarded."
+            "text": "WireTwin analyzed 7 exchanges → 4 endpoints, 0 causal edges, 0 FSM transitions, 0 cycles guarded."
           }
         }
       ],

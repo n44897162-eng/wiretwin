@@ -10,6 +10,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net"
@@ -160,6 +161,7 @@ type capturedFrame struct {
 	Direction string
 	Kind      string
 	OffsetUs  int64
+	Seq       int64
 	Payload   []byte
 	Meta      map[string]any
 }
@@ -172,27 +174,109 @@ type recordJob struct {
 }
 
 type Recorder struct {
-	store      *storage.Store
-	sessionID  string
-	upstream   *url.URL
-	redactor   *redact.Redactor
-	ca         *CA
-	transport  *http.Transport
-	wsTransport *http.Transport
-	h2c        *http2.Transport
-	jobs       chan recordJob
-	wg         sync.WaitGroup
-	closed     atomic.Bool
-	recorded   atomic.Int64
-	errors     atomic.Int64
-	inflight   atomic.Int64
-	closeOnce  sync.Once
-	sendMu     sync.RWMutex
+	store        *storage.Store
+	sessionID    string
+	upstream     *url.URL
+	redactor     *redact.Redactor
+	ca           *CA
+	transport    *http.Transport
+	wsTransport  *http.Transport
+	h2c          *http2.Transport
+	jobs         chan recordJob
+	wg           sync.WaitGroup
+	closed       atomic.Bool
+	recorded     atomic.Int64
+	accepted     atomic.Int64
+	errors       atomic.Int64
+	inflight     atomic.Int64
+	storedBytes  atomic.Int64
+	limitHits    atomic.Int64
+	maxSize      int64
+	maxExchanges int64
+	closeOnce    sync.Once
+	sendMu       sync.RWMutex
 }
 
 type RecorderOption func(*Recorder)
 
 func WithCA(ca *CA) RecorderOption { return func(r *Recorder) { r.ca = ca } }
+
+// WithUpstreamTLSConfig overrides TLS settings used when dialing HTTPS/WSS upstreams.
+func WithUpstreamTLSConfig(cfg *tls.Config) RecorderOption {
+	return func(r *Recorder) {
+		if cfg == nil {
+			return
+		}
+		r.transport.TLSClientConfig = cfg.Clone()
+		r.wsTransport.TLSClientConfig = cfg.Clone()
+	}
+}
+
+// WithLimits caps a recording session by stored body bytes and/or exchange count.
+// Zero disables the corresponding limit. Requests beyond a limit are rejected with 507.
+func WithLimits(maxSize int64, maxExchanges int) RecorderOption {
+	return func(r *Recorder) {
+		r.maxSize = maxSize
+		r.maxExchanges = int64(maxExchanges)
+	}
+}
+
+// ParseByteSize parses sizes such as "500MB", "10MiB", "2GB" or plain bytes.
+func ParseByteSize(raw string) (int64, error) {
+	s := strings.ToUpper(strings.TrimSpace(raw))
+	if s == "" {
+		return 0, nil
+	}
+	mult := int64(1)
+	for _, suf := range []struct {
+		s string
+		m int64
+	}{{"KIB", 1024}, {"MIB", 1024 * 1024}, {"GIB", 1024 * 1024 * 1024}, {"KB", 1000}, {"MB", 1000 * 1000}, {"GB", 1000 * 1000 * 1000}, {"B", 1}} {
+		if strings.HasSuffix(s, suf.s) {
+			s = strings.TrimSpace(strings.TrimSuffix(s, suf.s))
+			mult = suf.m
+			break
+		}
+	}
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil || v < 0 {
+		return 0, fmt.Errorf("invalid size %q", raw)
+	}
+	return int64(v * float64(mult)), nil
+}
+
+func (r *Recorder) withinLimits() bool {
+	if r.maxExchanges > 0 && r.accepted.Load() >= r.maxExchanges {
+		return false
+	}
+	if r.maxSize > 0 && r.storedBytes.Load() >= r.maxSize {
+		return false
+	}
+	return true
+}
+
+func (r *Recorder) acquireExchangeSlot() bool {
+	if r.maxExchanges <= 0 {
+		return true
+	}
+	for {
+		cur := r.accepted.Load()
+		if cur >= r.maxExchanges {
+			return false
+		}
+		if r.accepted.CompareAndSwap(cur, cur+1) {
+			return true
+		}
+	}
+}
+
+func (r *Recorder) rejectLimit(w http.ResponseWriter) {
+	r.limitHits.Add(1)
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Wiretwin-Limit", "reached")
+	w.WriteHeader(http.StatusInsufficientStorage)
+	_, _ = w.Write([]byte(`{"error":"recording_limit_reached","message":"configured max-size or max-exchanges limit reached"}`))
+}
 
 func NewRecorder(store *storage.Store, sessionID string, upstream *url.URL, red *redact.Redactor, opts ...RecorderOption) *Recorder {
 	dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
@@ -241,10 +325,14 @@ func NewRecorder(store *storage.Store, sessionID string, upstream *url.URL, red 
 	return r
 }
 
-func (r *Recorder) SessionID() string { return r.sessionID }
+func (r *Recorder) SessionID() string     { return r.sessionID }
 func (r *Recorder) Store() *storage.Store { return r.store }
 func (r *Recorder) Stats() map[string]any {
-	return map[string]any{"session_id": r.sessionID, "recorded": r.recorded.Load(), "errors": r.errors.Load(), "inflight": r.inflight.Load()}
+	return map[string]any{
+		"session_id": r.sessionID, "recorded": r.recorded.Load(), "accepted": r.accepted.Load(), "errors": r.errors.Load(),
+		"inflight": r.inflight.Load(), "stored_bytes": r.storedBytes.Load(), "limit_hits": r.limitHits.Load(),
+		"max_size": r.maxSize, "max_exchanges": r.maxExchanges,
+	}
 }
 
 func (r *Recorder) Close() {
@@ -294,6 +382,9 @@ func (r *Recorder) worker() {
 		}
 		job.reqSpool.Cleanup()
 		job.respSpool.Cleanup()
+		if job.ex != nil {
+			r.storedBytes.Add(job.ex.RequestBodySize + job.ex.ResponseBodySize)
+		}
 		r.recorded.Add(1)
 		r.inflight.Add(-1)
 	}
@@ -333,6 +424,15 @@ func (r *Recorder) persistJob(job recordJob) error {
 	}
 	ex.ResponsePreview = respPreview
 
+	if ex.Protocol == model.ProtoWS {
+		if n := markWSHeartbeats(job.frames); n > 0 {
+			if ex.Meta == nil {
+				ex.Meta = map[string]any{}
+			}
+			ex.Meta["heartbeat_frames"] = n
+			ex.Meta["heartbeat"] = true
+		}
+	}
 	for _, cf := range job.frames {
 		payload := r.redactor.RedactFrame(cf.Kind, cf.Payload)
 		hash := ""
@@ -359,6 +459,54 @@ func (r *Recorder) persistJob(job recordJob) error {
 	}
 	ex.FrameCount = len(ex.Frames)
 	return r.store.CreateExchange(ex)
+}
+
+// markWSHeartbeats flags ping/pong control frames and high-frequency duplicate
+// small text/binary frames (>=3 occurrences, <=64 bytes) as heartbeat noise.
+func markWSHeartbeats(frames []capturedFrame) int {
+	type sig struct {
+		dir  string
+		kind string
+		data string
+	}
+	counts := map[sig]int{}
+	for i := range frames {
+		f := &frames[i]
+		switch f.Kind {
+		case model.FramePing, model.FramePong:
+			continue
+		case model.FrameText, model.FrameBinary:
+			if len(f.Payload) == 0 || len(f.Payload) > 64 {
+				continue
+			}
+			counts[sig{f.Direction, f.Kind, string(f.Payload)}]++
+		}
+	}
+	marked := 0
+	for i := range frames {
+		f := &frames[i]
+		kind := ""
+		switch f.Kind {
+		case model.FramePing:
+			kind = "ping"
+		case model.FramePong:
+			kind = "pong"
+		case model.FrameText, model.FrameBinary:
+			if len(f.Payload) > 0 && len(f.Payload) <= 64 && counts[sig{f.Direction, f.Kind, string(f.Payload)}] >= 3 {
+				kind = "duplicate_small"
+			}
+		}
+		if kind == "" {
+			continue
+		}
+		if f.Meta == nil {
+			f.Meta = map[string]any{}
+		}
+		f.Meta["heartbeat"] = true
+		f.Meta["heartbeat_kind"] = kind
+		marked++
+	}
+	return marked
 }
 
 func truncateString(s string, max int) string {
@@ -533,24 +681,37 @@ func (r *Recorder) recordedRequestURL(req *http.Request, query string) (scheme, 
 }
 
 func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
+	if !r.withinLimits() {
+		r.rejectLimit(w)
+		return
+	}
 	started := time.Now()
 	target, err := r.targetURL(req)
 	if err != nil {
 		http.Error(w, `{"error":"bad_target","message":`+strconv.Quote(err.Error())+`}`, http.StatusBadGateway)
 		return
 	}
+	isGRPC := strings.HasPrefix(codec.MediaType(req.Header.Get("Content-Type")), "application/grpc")
+	var frameSeq atomic.Int64
 	var reqSpool *spool
-	if req.Body != nil && req.ContentLength != 0 {
-		sp, err := spoolFromReader(req.Body)
-		_ = req.Body.Close()
-		if err != nil {
-			http.Error(w, `{"error":"request_read_failed"}`, http.StatusBadRequest)
-			return
-		}
-		reqSpool = sp
-	}
-	if reqSpool == nil {
+	var reqFrames []capturedFrame
+	var reqFramesMu sync.Mutex
+	var reqDone chan struct{}
+	if isGRPC {
 		reqSpool = newSpool()
+	} else {
+		if req.Body != nil && req.ContentLength != 0 {
+			sp, err := spoolFromReader(req.Body)
+			_ = req.Body.Close()
+			if err != nil {
+				http.Error(w, `{"error":"request_read_failed"}`, http.StatusBadRequest)
+				return
+			}
+			reqSpool = sp
+		}
+		if reqSpool == nil {
+			reqSpool = newSpool()
+		}
 	}
 
 	outURL := *target
@@ -560,7 +721,56 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 		http.Error(w, `{"error":"bad_request"}`, http.StatusBadRequest)
 		return
 	}
-	if reqSpool.size > 0 {
+	var reqPipeW *io.PipeWriter
+	if isGRPC {
+		pr, pw := io.Pipe()
+		reqPipeW = pw
+		outReq.Body = pr
+		outReq.ContentLength = -1
+		reqDone = make(chan struct{})
+		body := req.Body
+		if body == nil {
+			body = http.NoBody
+		}
+		go func() {
+			defer close(reqDone)
+			defer pw.Close()
+			p := newGRPCParser(model.DirC2S)
+			buf := make([]byte, 32*1024)
+			for {
+				n, rerr := body.Read(buf)
+				if n > 0 {
+					_ = reqSpool.write(buf[:n])
+					offUs := time.Since(started).Microseconds()
+					fs := p.Feed(buf[:n], offUs)
+					for i := range fs {
+						fs[i].Seq = frameSeq.Add(1)
+					}
+					reqFramesMu.Lock()
+					reqFrames = append(reqFrames, fs...)
+					reqFramesMu.Unlock()
+					if _, werr := pw.Write(buf[:n]); werr != nil {
+						return
+					}
+				}
+				if rerr == io.EOF {
+					fs := p.Flush()
+					for i := range fs {
+						fs[i].Seq = frameSeq.Add(1)
+					}
+					reqFramesMu.Lock()
+					reqFrames = append(reqFrames, fs...)
+					reqFramesMu.Unlock()
+					_ = reqSpool.finish()
+					return
+				}
+				if rerr != nil {
+					_ = pw.CloseWithError(rerr)
+					return
+				}
+			}
+		}()
+	} else if reqSpool.size > 0 {
 		rc, err := reqSpool.Open()
 		if err != nil {
 			reqSpool.Cleanup()
@@ -573,8 +783,19 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 	outReq.Header = cloneHeader(req.Header)
 	stripHopHeaders(outReq.Header)
 	outReq.Header.Del("Content-Length")
-	if strings.HasPrefix(codec.MediaType(req.Header.Get("Content-Type")), "application/grpc") {
+	if isGRPC {
 		outReq.Header.Set("Te", "trailers")
+	}
+	finishReq := func() {
+		if reqDone == nil {
+			return
+		}
+		_ = req.Body.Close()
+		if reqPipeW != nil {
+			_ = reqPipeW.Close()
+		}
+		<-reqDone
+		reqDone = nil
 	}
 	outReq.Host = target.Host
 	xff := req.Header.Get("X-Forwarded-For")
@@ -621,12 +842,18 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 		ex.Meta["client_proto"] = req.Proto
 	}
 
+	if !r.acquireExchangeSlot() {
+		reqSpool.Cleanup()
+		r.rejectLimit(w)
+		return
+	}
 	tr := http.RoundTripper(r.transport)
 	if (r.upstream != nil && r.upstream.Scheme == "h2c") || target.Scheme == "h2c" {
 		tr = r.h2c
 	}
 	resp, err := tr.RoundTrip(outReq)
 	if err != nil {
+		finishReq()
 		ex.Error = "upstream_error: " + err.Error()
 		ex.Status = 0
 		ex.DurationNs = time.Since(started).Nanoseconds()
@@ -666,6 +893,10 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 	ex.Status = resp.StatusCode
 	ex.ResponseContentType = respCT
 	ex.ResponseHeaders = model.HeadersFromHTTP(resp.Header)
+	if ex.Meta == nil {
+		ex.Meta = map[string]any{}
+	}
+	ex.Meta["upstream_proto"] = resp.Proto
 
 	streaming := protocol == model.ProtoSSE || protocol == model.ProtoGRPC
 	trailerKeys := map[string]bool{}
@@ -742,7 +973,11 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 				}
 			}
 			if grpcP != nil {
-				frames = append(frames, grpcP.Feed(buf[:n], offUs)...)
+				fs := grpcP.Feed(buf[:n], offUs)
+				for i := range fs {
+					fs[i].Seq = frameSeq.Add(1)
+				}
+				frames = append(frames, fs...)
 			}
 		}
 		if rerr == io.EOF {
@@ -761,7 +996,11 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 		}
 	}
 	if grpcP != nil {
-		frames = append(frames, grpcP.Flush()...)
+		fs := grpcP.Flush()
+		for i := range fs {
+			fs[i].Seq = frameSeq.Add(1)
+		}
+		frames = append(frames, fs...)
 	}
 	_ = respSpool.finish()
 
@@ -774,8 +1013,14 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 		ex.TTFTNs = 0
 	} else {
 		ex.TTFTNs = firstByte.Sub(started).Nanoseconds()
+		if ex.TTFTNs <= 0 {
+			ex.TTFTNs = 1
+		}
 	}
 	ex.DurationNs = time.Since(started).Nanoseconds()
+	if ex.DurationNs <= 0 {
+		ex.DurationNs = 1
+	}
 
 	if clientErr == nil && upstreamErr == nil {
 		for k, vv := range resp.Trailer {
@@ -788,6 +1033,24 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 	}
+	finishReq()
+	if isGRPC {
+		reqFramesMu.Lock()
+		frames = append(append([]capturedFrame(nil), reqFrames...), frames...)
+		reqFramesMu.Unlock()
+		sort.SliceStable(frames, func(i, j int) bool {
+			if frames[i].Seq != frames[j].Seq {
+				return frames[i].Seq < frames[j].Seq
+			}
+			return frames[i].OffsetUs < frames[j].OffsetUs
+		})
+		if v := resp.Trailer.Get("Grpc-Status"); v != "" {
+			ex.Meta["grpc_status"] = v
+		}
+		if v := resp.Trailer.Get("Grpc-Message"); v != "" {
+			ex.Meta["grpc_message"] = v
+		}
+	}
 	r.enqueue(recordJob{ex: ex, reqSpool: reqSpool, respSpool: respSpool, frames: frames})
 	if clientErr == nil && upstreamErr != nil {
 		panic(http.ErrAbortHandler)
@@ -795,12 +1058,18 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 }
 
 type grpcParser struct {
-	buf     []byte
-	index   int
-	started bool
+	buf       []byte
+	index     int
+	direction string
 }
 
-func newGRPCParser() *grpcParser { return &grpcParser{} }
+func newGRPCParser(direction ...string) *grpcParser {
+	dir := model.DirS2C
+	if len(direction) > 0 && direction[0] != "" {
+		dir = direction[0]
+	}
+	return &grpcParser{direction: dir}
+}
 
 func (g *grpcParser) Feed(chunk []byte, offUs int64) []capturedFrame {
 	g.buf = append(g.buf, chunk...)
@@ -819,7 +1088,7 @@ func (g *grpcParser) Feed(chunk []byte, offUs int64) []capturedFrame {
 		g.buf = g.buf[5+length:]
 		meta := map[string]any{"compressed": compressed != 0, "message_length": length, "index": g.index}
 		g.index++
-		out = append(out, capturedFrame{Direction: model.DirS2C, Kind: model.FrameGRPC, OffsetUs: offUs, Payload: raw, Meta: meta})
+		out = append(out, capturedFrame{Direction: g.direction, Kind: model.FrameGRPC, OffsetUs: offUs, Payload: raw, Meta: meta})
 	}
 	return out
 }
@@ -830,7 +1099,7 @@ func (g *grpcParser) Flush() []capturedFrame {
 	}
 	raw := append([]byte(nil), g.buf...)
 	g.buf = g.buf[:0]
-	return []capturedFrame{{Direction: model.DirS2C, Kind: model.FrameGRPC, Payload: raw, Meta: map[string]any{"truncated": true}}}
+	return []capturedFrame{{Direction: g.direction, Kind: model.FrameGRPC, Payload: raw, Meta: map[string]any{"truncated": true}}}
 }
 
 // ---- WebSocket proxy ----
@@ -872,6 +1141,10 @@ func wsToHTTP(u *url.URL) string {
 }
 
 func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
+	if !r.withinLimits() {
+		r.rejectLimit(w)
+		return
+	}
 	started := time.Now()
 	target, err := r.wsTarget(req)
 	if err != nil {
@@ -908,6 +1181,10 @@ func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
 		Meta:           map[string]any{},
 	}
 
+	if !r.acquireExchangeSlot() {
+		r.rejectLimit(w)
+		return
+	}
 	resp, err := r.wsTransport.RoundTrip(upReq)
 	if err != nil {
 		ex.Error = "upstream_error: " + err.Error()
@@ -1098,11 +1375,14 @@ type singleConnListener struct {
 	accepted bool
 	done     chan struct{}
 	once     sync.Once
+	closeFn  func()
 	mu       sync.Mutex
 }
 
 func newSingleConnListener(c net.Conn) *singleConnListener {
-	return &singleConnListener{conn: c, done: make(chan struct{})}
+	l := &singleConnListener{conn: c, done: make(chan struct{})}
+	l.closeFn = func() { l.once.Do(func() { close(l.done) }) }
+	return l
 }
 
 func (l *singleConnListener) Accept() (net.Conn, error) {
@@ -1110,7 +1390,7 @@ func (l *singleConnListener) Accept() (net.Conn, error) {
 	if !l.accepted {
 		l.accepted = true
 		l.mu.Unlock()
-		return &notifyConn{Conn: l.conn, closeFn: func() { l.once.Do(func() { close(l.done) }) }}, nil
+		return l.conn, nil
 	}
 	l.mu.Unlock()
 	<-l.done
@@ -1118,7 +1398,9 @@ func (l *singleConnListener) Accept() (net.Conn, error) {
 }
 
 func (l *singleConnListener) Close() error {
-	l.once.Do(func() { close(l.done) })
+	if l.closeFn != nil {
+		l.closeFn()
+	}
 	return nil
 }
 
@@ -1180,15 +1462,22 @@ func (r *Recorder) handleConnect(w http.ResponseWriter, req *http.Request) {
 		}
 		return origGet(hello)
 	}
-	tlsConn := tls.Server(conn, tlsCfg)
-	ln := newSingleConnListener(tlsConn)
+	tlsCfg.NextProtos = []string{"h2", "http/1.1"}
+	done := make(chan struct{})
+	var doneOnce sync.Once
+	notifyRaw := &notifyConn{Conn: conn, closeFn: func() { doneOnce.Do(func() { close(done) }) }}
+	tlsConn := tls.Server(notifyRaw, tlsCfg)
+	ln := &singleConnListener{conn: tlsConn, done: done, closeFn: func() { doneOnce.Do(func() { close(done) }) }}
 	srv := &http.Server{
 		Handler:           http.HandlerFunc(r.serve),
 		ReadHeaderTimeout: 15 * time.Second,
 		ErrorLog:          log.New(io.Discard, "", 0),
 	}
+	if err := http2.ConfigureServer(srv, &http2.Server{}); err != nil {
+		tlsConn.Close()
+		return
+	}
 	go func() {
 		_ = srv.Serve(ln)
 	}()
 }
-

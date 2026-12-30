@@ -1,12 +1,12 @@
 {
-  "requests": 348391,
+  "requests": 353135,
   "errors": 0,
-  "duration_s": 5.0000407,
-  "rps": 69677.63282406882,
+  "duration_s": 5.0003335,
+  "rps": 70622.2894932908,
   "concurrency": 32,
-  "p50_ms": 0.532,
-  "p95_ms": 1.086,
-  "p99_ms": 1.455,
-  "max_ms": 5.135,
-  "target": "http://127.0.0.1:19135/api/v1/orders/ord_1001"
+  "p50_ms": 0.531,
+  "p95_ms": 1.085,
+  "p99_ms": 1.473,
+  "max_ms": 5.254,
+  "target": "http://127.0.0.1:19153/api/v1/orders/ord_1001"
 }

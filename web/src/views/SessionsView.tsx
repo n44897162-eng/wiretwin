@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { apiGet, apiPost, apiPut, apiUpload } from '../api';
+import { apiDownload, apiGet, apiPost, apiPut, apiUpload } from '../api';
 import { Badge, EmptyState, ErrorPanel } from '../components';
 import { IconCheck, IconCopy, IconRefresh, IconTerminal, IconTraffic } from '../icons';
 import type { ExchangeDetail, ExchangeItem, MockRule, MocksPayload, RecordStatus, SessionEntry, SessionInfo, SessionsPayload } from '../types';
@@ -183,6 +183,37 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     } finally {
       setHarBusy(false);
       if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const uploadWT = async (file: File) => {
+    setHarBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      await apiUpload('/api/import/wt', fd);
+      notify(`.wt 会话已上传并打开：${file.name}`, 'ok');
+      await onSessionChanged();
+      await Promise.all([loadSessions(), loadMocks()]);
+    } catch (err) {
+      notify('上传 .wt 会话失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+    } finally {
+      setHarBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  const uploadFile = async (file: File) => {
+    if (/\.wt$/i.test(file.name)) await uploadWT(file);
+    else await uploadHAR(file);
+  };
+
+  const exportMocksYAML = async () => {
+    try {
+      await apiDownload('/api/mocks/export', undefined, '.wiretwin-mocks.yaml');
+      notify('Mock YAML 已导出', 'ok');
+    } catch (err) {
+      notify('导出 Mock YAML 失败：' + (err instanceof Error ? err.message : String(err)), 'error');
     }
   };
 
@@ -413,8 +444,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
 
           <div className="panel-head compact">
             <div>
-              <h3>导入 HAR</h3>
-              <span className="panel-sub">拖入 .har 文件或点击选择，自动解析并打开新会话。</span>
+              <h3>导入 HAR / 上传 .wt</h3>
+              <span className="panel-sub">拖入 .har 或 .wt 文件，自动解析并打开新会话。</span>
             </div>
           </div>
           <div
@@ -425,7 +456,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
               e.preventDefault();
               setDragOver(false);
               const f = e.dataTransfer.files?.[0];
-              if (f) void uploadHAR(f);
+              if (f) void uploadFile(f);
             }}
             onClick={() => fileRef.current?.click()}
             role="button"
@@ -434,10 +465,10 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
           >
             <IconTraffic size={22} />
             <div>
-              <b>{harBusy ? '正在导入 HAR…' : '拖入 HAR 文件到这里，或点击选择'}</b>
-              <div className="muted small">支持 HAR 1.2，最大 64MB；导入后自动分析并切换会话。</div>
+              <b>{harBusy ? '正在上传 / 导入…' : '拖入 HAR 或 .wt 会话文件到这里，或点击选择'}</b>
+              <div className="muted small">支持 HAR 1.2（最大 64MB）与 WireTwin .wt 会话（最大 256MB）；导入后自动分析并切换会话。</div>
             </div>
-            <input ref={fileRef} type="file" accept=".har,.json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadHAR(f); }} />
+            <input ref={fileRef} type="file" accept=".har,.wt,.json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); }} />
           </div>
         </section>
       </div>
@@ -452,6 +483,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
           </div>
           <div className="view-head-actions">
             <button className="btn btn-ghost btn-sm" disabled={mockBusy} onClick={() => { void loadMocks(); }}><IconRefresh size={14} /> 刷新</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => { void exportMocksYAML(); }}><IconCopy size={14} /> 导出 YAML</button>
           </div>
         </div>
         {mocksErr && <ErrorPanel title="Mock 规则加载失败" message={mocksErr} onRetry={() => { void loadMocks(); }} />}

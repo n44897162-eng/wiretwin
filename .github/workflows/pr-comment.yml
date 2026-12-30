@@ -1,0 +1,75 @@
+name: PR Semantic Diff Comment
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  semantic-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build Studio + binaries
+        run: |
+          (cd web && npm ci && npm run build)
+          mkdir -p bin
+          CGO_ENABLED=0 go build -trimpath -o bin/wiretwin ./cmd/wiretwin
+          CGO_ENABLED=0 go build -trimpath -o bin/testbed ./testbed/cmd/testbed
+
+      - name: Start v1/v2 targets and run semantic diff
+        id: diff
+        run: |
+          ./bin/testbed --service orders --variant v1 --listen 127.0.0.1:18101 >/tmp/v1.log 2>&1 &
+          ./bin/testbed --service orders --variant v2 --listen 127.0.0.1:18102 >/tmp/v2.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:18101/health >/dev/null && curl -sf http://127.0.0.1:18102/health >/dev/null; then break; fi
+            sleep 0.25
+          done
+          set +e
+          ./bin/wiretwin diff testbed/evidence/orders.wt \
+            --target-a http://127.0.0.1:18101 \
+            --target-b http://127.0.0.1:18102 \
+            --rounds 3 \
+            --format pr-comment \
+            --report pr-comment.md
+          code=$?
+          set -e
+          echo "exit_code=${code}" >> "$GITHUB_OUTPUT"
+          test -s pr-comment.md
+
+      - name: Post sticky PR comment
+        if: always() && github.event_name == 'pull_request'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: wiretwin-semantic-diff
+          path: pr-comment.md
+
+      - name: Upload diff report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiretwin-pr-comment
+          path: pr-comment.md
+          if-no-files-found: warn
+
+      - name: Enforce regression gate
+        if: steps.diff.outputs.exit_code != '0'
+        run: |
+          echo "WireTwin semantic diff detected regressions (exit ${{ steps.diff.outputs.exit_code }})"
+          exit 1

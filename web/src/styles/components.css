@@ -554,3 +554,25 @@ select {
   to { transform: rotate(360deg); }
 }
 
+
+
+/* ---------- shared compact controls (troubleshooting views) ---------- */
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.inline-check input[type='checkbox'] {
+  accent-color: var(--accent);
+  margin: 0;
+}
+.input-sm {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+}

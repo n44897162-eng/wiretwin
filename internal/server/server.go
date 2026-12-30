@@ -32,6 +32,7 @@ import (
 	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
+	"wiretwin/internal/netguard"
 	"wiretwin/internal/replay"
 	"wiretwin/internal/storage"
 )
@@ -52,6 +53,8 @@ type Options struct {
 	ProtoFiles         []string
 	ProtoDirs          []string
 	ReflectURL         string
+	AuthToken          string
+	TrendDB            string
 }
 
 type LogEntry struct {
@@ -106,6 +109,9 @@ type Studio struct {
 	reflectURL  string
 	mockFileOption string
 	sessionDirs []string
+	authToken  string
+	trendDB    string
+	trend      *trendState
 
 	mocksMu   sync.RWMutex
 	mocks     []model.MockRule
@@ -213,7 +219,12 @@ func New(store *storage.Store, opts Options) (*Studio, error) {
 		protoFiles: append([]string(nil), opts.ProtoFiles...), protoDirs: append([]string(nil), opts.ProtoDirs...),
 		reflectURL: opts.ReflectURL, mockFileOption: opts.MockFile,
 		sessionDirs: append([]string(nil), opts.SessionDirs...),
-		mocks: mocks, mockFile: mockFile,
+		mocks: mocks, mockFile: mockFile, authToken: strings.TrimSpace(opts.AuthToken), trendDB: strings.TrimSpace(opts.TrendDB),
+	}
+	if ts, terr := openTrend(opts.TrendDB); terr != nil {
+		return nil, fmt.Errorf("open trend db: %w", terr)
+	} else {
+		s.trend = ts
 	}
 	if mockErr != nil {
 		s.log("warn", "mock", "load mock templates failed: "+mockErr.Error())
@@ -256,6 +267,8 @@ func (s *Studio) Close() {
 			_ = st.Close()
 		}
 	}
+	closeTrend(s.trend)
+	s.trend = nil
 }
 
 func (s *Studio) SessionID() string { return s.sessionID }
@@ -277,13 +290,18 @@ func writeErr(w http.ResponseWriter, status int, msg string) {
 
 func (s *Studio) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
+	if s.authToken != "" && (strings.HasPrefix(p, "/api/") || p == "/ws/telemetry") && !netguard.RequestAuthorized(r, s.authToken) {
+		w.Header().Set("WWW-Authenticate", `Bearer realm="wiretwin"`)
+		writeErr(w, http.StatusUnauthorized, "unauthorized: send Authorization: Bearer <token> or X-WireTwin-Token")
+		return
+	}
 	if p == "/ws/telemetry" {
 		s.handleTelemetryWS(w, r)
 		return
 	}
 	if strings.HasPrefix(p, "/api/") {
 		switch p {
-		case "/api/session/open", "/api/import/har", "/api/record/start", "/api/record/stop":
+		case "/api/session/open", "/api/import/har", "/api/import/wt", "/api/record/start", "/api/record/stop":
 			s.handleAPI(w, r)
 			return
 		}
@@ -308,6 +326,8 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		s.handleSessionOpen(w, r)
 	case p == "/api/import/har" && r.Method == http.MethodPost:
 		s.handleImportHAR(w, r)
+	case p == "/api/import/wt" && r.Method == http.MethodPost:
+		s.handleImportWT(w, r)
 	case p == "/api/record/status" && r.Method == http.MethodGet:
 		s.handleRecordStatus(w, r)
 	case p == "/api/record/start" && r.Method == http.MethodPost:
@@ -318,6 +338,8 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		s.handleMocksGet(w, r)
 	case p == "/api/mocks" && (r.Method == http.MethodPost || r.Method == http.MethodPut):
 		s.handleMocksSave(w, r)
+	case p == "/api/mocks/export" && r.Method == http.MethodGet:
+		s.handleMocksExport(w, r)
 	case p == "/api/overview" && r.Method == http.MethodGet:
 		s.handleOverview(w, r)
 	case p == "/api/exchanges" && r.Method == http.MethodGet:
@@ -356,6 +378,10 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, s.replayInfo())
+	case p == "/api/replay/send" && r.Method == http.MethodPost:
+		s.handleReplaySend(w, r)
+	case p == "/api/trends" && r.Method == http.MethodGet:
+		s.handleTrends(w, r)
 	case p == "/api/replay/chaos" && (r.Method == http.MethodPut || r.Method == http.MethodPost):
 		s.handleChaosUpdate(w, r)
 	case p == "/api/replay/chaos" && r.Method == http.MethodGet:
@@ -364,6 +390,8 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, s.telemetryEnvelope())
 	case p == "/api/export" && r.Method == http.MethodPost:
 		s.handleExportJSON(w, r)
+	case p == "/api/export/repro" && r.Method == http.MethodPost:
+		s.handleExportRepro(w, r)
 	case strings.HasPrefix(p, "/api/export/") && strings.HasSuffix(p, "/download") && r.Method == http.MethodGet:
 		format := strings.TrimSuffix(strings.TrimPrefix(p, "/api/export/"), "/download")
 		s.handleExportZip(w, r, format)
@@ -496,6 +524,7 @@ func (s *Studio) runDiff() error {
 		return err
 	}
 	s.diffRes = res
+	s.recordTrendRun(res)
 	s.diffStatus = "done"
 	s.diffLastRun = time.Now()
 	s.log("info", "diff", fmt.Sprintf("diff completed: %d regressions (%d breaking), %d noise masked, health %d", res.Summary.Regressions, res.Summary.Breaking, res.Summary.NoiseMasked, res.Summary.HealthScore))
@@ -659,6 +688,7 @@ func (s *Studio) handleExchanges(w http.ResponseWriter, r *http.Request) {
 			"request_body_size": ex.RequestBodySize, "response_body_size": ex.ResponseBodySize, "frame_count": ex.FrameCount,
 			"started_at_ns": ex.StartedAtNs, "response_content_type": ex.ResponseContentType,
 			"summary": strings.TrimSpace(ex.Method + " " + ex.Path),
+			"preview": previewSnippet(ex.RequestPreview + " " + ex.ResponsePreview),
 		})
 	}
 	total := len(items)
@@ -800,6 +830,9 @@ func (s *Studio) handleExchangeDetail(w http.ResponseWriter, r *http.Request, id
 	}
 	if ex.Protocol == model.ProtoGRPC {
 		out["grpc"] = s.grpcDetail(ex)
+	}
+	if ld := s.llmDetail(ex); ld != nil {
+		out["llm"] = ld
 	}
 	writeJSON(w, http.StatusOK, out)
 }

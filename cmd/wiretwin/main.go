@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,13 +30,16 @@ import (
 	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
+	"wiretwin/internal/netguard"
 	"wiretwin/internal/proxy"
 	"wiretwin/internal/redact"
 	"wiretwin/internal/replay"
 	"wiretwin/internal/reqopt"
 	"wiretwin/internal/server"
+	"wiretwin/internal/sessionops"
 	"wiretwin/internal/shadow"
 	"wiretwin/internal/storage"
+	"wiretwin/internal/trend"
 )
 
 const version = "1.0.0"
@@ -61,7 +65,11 @@ Commands:
   analyze               Infer URL clusters, causal graph, FSM and noise fields
   replay                Run the stateful digital-twin replay server with deterministic chaos
   diff                  Replay against target A/B and compute semantic + statistical regression diff
+  baseline              Record diff runs into a trend SQLite DB and check consecutive degradation
   shadow                Live shadow proxy: mirror traffic asynchronously to a candidate and compare
+  slice                 Extract selected exchanges (with optional causal closure) into a new session
+  sanitize              Apply custom regex/JSONPath redaction rules and audit secrets/PII leaks
+  merge                 Merge multiple sessions chronologically into one session
   export                Generate OpenAPI 3.1, pytest, k6 or noise-rules YAML artifacts
   ui                    Launch the embedded offline Web Studio
   version               Print version
@@ -109,7 +117,7 @@ const diffHelp = `Usage: wiretwin diff <session.wt> --target-a <url> --target-b 
   --target-a <url>       Baseline target URL
   --target-b <url>       Candidate target URL
   --report <file>        Report output path ("-" for stdout)
-  --format <fmt>         md (default) | json | junit | sarif (inferred from --report extension)
+  --format <fmt>         md (default) | json | junit | sarif | pr-comment (inferred from --report extension)
   --rules <file>         Noise rule overrides (.wiretwin-rules.yaml)
   --rounds <n>           Sampling rounds per exchange (default 10)
   --latency-threshold-ms <ms>  P95 latency delta threshold (default 20)
@@ -171,6 +179,59 @@ const shadowHelp = `Usage: wiretwin shadow --primary <url> --candidate <url> --l
   --fail-on-diff         Exit 1 when active findings were observed
 `
 
+const sliceHelp = `Usage: wiretwin slice <session.wt> --out <sliced.wt> [flags]
+  --out <file>           Output session database
+  --id <n>               Exchange id to include (repeatable)
+  --endpoint <glob>      Endpoint key/template/path glob to include (repeatable)
+  --from <time>          Include exchanges at/after RFC3339 or Unix timestamp
+  --to <time>            Include exchanges at/before RFC3339 or Unix timestamp
+  --with-causal          Include full causal closure connected to selected exchanges
+  --name <name>          Session name
+  --session <id>         Session id inside the database (default: latest)
+  --force                Overwrite existing output file
+`
+
+const sanitizeHelp = `Usage: wiretwin sanitize <session.wt> --out <sanitized.wt> [flags]
+  --out <file>           Output sanitized session database
+  --regex <pattern>      Custom regex to redact (repeatable)
+  --jsonpath <path>      JSONPath to redact in JSON bodies (repeatable, e.g. $.user.email)
+  --rules <file>         YAML/JSON rules file (regex + jsonpath lists)
+  --replacement <text>   Replacement text (default [REDACTED])
+  --redact-leaks         Also mask built-in JWT/API key/email/phone/bank card leaks
+  --report <file>        Write JSON leak audit report
+  --json                 Print JSON report to stdout
+  --name <name>          Session name
+  --session <id>         Session id inside the database (default: latest)
+  --force                Overwrite existing output file
+`
+
+const mergeHelp = `Usage: wiretwin merge <a.wt> <b.wt> [...] --out <merged.wt> [flags]
+  --out <file>           Output merged session database
+  --name <name>          Session name
+  --force                Overwrite existing output file
+`
+
+const baselineHelp = `Usage:
+  wiretwin baseline record --db <history.wtdb> --report <diff.json> [flags]
+  wiretwin baseline check --db <history.wtdb> [--window 5] [--report <current.json>] [--json]
+  wiretwin baseline list --db <history.wtdb> [--limit 20] [--json]
+
+baseline record flags:
+  --db <file>            Trend SQLite database (default history.wtdb)
+  --report <file>        diff --format json report ("-" for stdin)
+  --session <id>         Session id override
+  --target-a <url>       Baseline target override
+  --target-b <url>       Candidate target override
+
+baseline check flags:
+  --db <file>            Trend SQLite database
+  --window <n>           Consecutive degrading runs required to fail (default 5)
+  --report <file>        Optional current diff JSON report to evaluate without recording
+  --json                 Print machine-readable result
+
+Exit codes: 0 = baseline OK, 1 = consecutive degradation detected, 2 = configuration/runtime error.
+`
+
 const caHelp = `Usage:
   wiretwin ca init [--dir <ca-dir>]
   wiretwin ca export [--dir <ca-dir>] [--out <pem-file>]
@@ -199,6 +260,14 @@ func run(args []string) int {
 				fmt.Print(diffHelp)
 			case "shadow":
 				fmt.Print(shadowHelp)
+			case "baseline":
+				fmt.Print(baselineHelp)
+			case "slice":
+				fmt.Print(sliceHelp)
+			case "sanitize":
+				fmt.Print(sanitizeHelp)
+			case "merge":
+				fmt.Print(mergeHelp)
 			case "export":
 				fmt.Print(exportHelp)
 			case "ui":
@@ -230,6 +299,14 @@ func run(args []string) int {
 		err = cmdDiff(args[1:])
 	case "shadow":
 		err = cmdShadow(args[1:])
+	case "baseline":
+		err = cmdBaseline(args[1:])
+	case "slice":
+		err = cmdSlice(args[1:])
+	case "sanitize":
+		err = cmdSanitize(args[1:])
+	case "merge":
+		err = cmdMerge(args[1:])
 	case "export":
 		err = cmdExport(args[1:])
 	case "ui":
@@ -379,6 +456,11 @@ func cmdRecord(args []string) error {
 	name := fs.String("name", "", "session name")
 	caDir := fs.String("ca-dir", "", "MITM CA directory")
 	saltFile := fs.String("salt-file", "", "HMAC salt file")
+	maxSize := fs.String("max-size", "", "maximum stored body bytes (e.g. 500MB)")
+	maxExchanges := fs.Int("max-exchanges", 0, "maximum recorded exchanges (0 = unlimited)")
+	authToken := fs.String("auth-token", "", "require Bearer/header token on all endpoints")
+	allowInsecure := fs.Bool("allow-insecure-remote", false, "allow non-loopback listen without auth token")
+	insecureUpstream := fs.Bool("insecure-upstream", false, "skip upstream TLS certificate verification (local test targets)")
 	if _, err := parseFlags(fs, args, recordHelp); err != nil {
 		return err
 	}
@@ -441,7 +523,18 @@ func cmdRecord(args []string) error {
 	if err != nil {
 		return &exitErr{Code: 2, Msg: err.Error()}
 	}
-	rec := proxy.NewRecorder(st, sess.ID, upstreamURL, red, proxy.WithCA(ca))
+	if err := netguard.ValidateListen(*listen, *authToken, *allowInsecure); err != nil {
+		return &exitErr{Code: 2, Msg: "wiretwin record: " + err.Error()}
+	}
+	maxBytes, err := proxy.ParseByteSize(*maxSize)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("invalid --max-size: %v", err)}
+	}
+	recOpts := []proxy.RecorderOption{proxy.WithCA(ca), proxy.WithLimits(maxBytes, *maxExchanges)}
+	if *insecureUpstream {
+		recOpts = append(recOpts, proxy.WithUpstreamTLSConfig(&tls.Config{InsecureSkipVerify: true}))
+	}
+	rec := proxy.NewRecorder(st, sess.ID, upstreamURL, red, recOpts...)
 	ln, err := listenOrSuggest(*listen)
 	if err != nil {
 		return err
@@ -473,7 +566,8 @@ func cmdRecord(args []string) error {
 		go triggerShutdown()
 	})
 	mux.Handle("/", rec.Handler())
-	srv := &http.Server{Handler: h2c.NewHandler(mux, &http2.Server{}), ReadHeaderTimeout: 15 * time.Second}
+	recordHandler := h2c.NewHandler(netguard.WrapAuth(mux, *authToken), &http2.Server{})
+	srv := &http.Server{Handler: recordHandler, ReadHeaderTimeout: 15 * time.Second}
 	go func() {
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "wiretwin record: server error:", err)
@@ -600,6 +694,8 @@ func cmdReplay(args []string) error {
 	safeOnly := fs.Bool("safe-only", false, "reject mutating methods")
 	allowPaths := fs.StringArray("allow-path", nil, "allowed path patterns in safe-only mode")
 	mockFile := fs.String("mock-file", "", "mock response templates YAML")
+	authToken := fs.String("auth-token", "", "require Bearer/header token on all endpoints")
+	allowInsecure := fs.Bool("allow-insecure-remote", false, "allow non-loopback listen without auth token")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, replayHelp)
 	if err != nil {
@@ -607,6 +703,9 @@ func cmdReplay(args []string) error {
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin replay: <session.wt> is required\n\n" + replayHelp}
+	}
+	if err := netguard.ValidateListen(*listen, *authToken, *allowInsecure); err != nil {
+		return &exitErr{Code: 2, Msg: "wiretwin replay: " + err.Error()}
 	}
 	st, err := openStore(pos[0])
 	if err != nil {
@@ -652,7 +751,8 @@ func cmdReplay(args []string) error {
 	var once sync.Once
 	trigger := func() { once.Do(func() { close(shutdownCh) }) }
 	srv.SetShutdown(trigger)
-	hs := &http.Server{Handler: srv.Handler(), ReadHeaderTimeout: 10 * time.Second}
+	replayHandler := h2c.NewHandler(netguard.WrapAuth(srv.Handler(), *authToken), &http2.Server{})
+	hs := &http.Server{Handler: replayHandler, ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		if err := hs.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "wiretwin replay: server error:", err)
@@ -692,10 +792,10 @@ func inferFormat(report, explicit string) (string, error) {
 		}
 	}
 	switch f {
-	case "md", "markdown", "json", "junit", "xml", "sarif":
+	case "md", "markdown", "json", "junit", "xml", "sarif", "pr-comment", "pr_comment", "github":
 		return f, nil
 	}
-	return "", &exitErr{Code: 2, Msg: fmt.Sprintf("unsupported report format %q (want md, json, junit or sarif)", explicit)}
+	return "", &exitErr{Code: 2, Msg: fmt.Sprintf("unsupported report format %q (want md, json, junit, sarif or pr-comment)", explicit)}
 }
 
 func cmdDiff(args []string) error {
@@ -711,6 +811,7 @@ func cmdDiff(args []string) error {
 	rounds := fs.Int("rounds", 10, "rounds")
 	latTh := fs.Float64("latency-threshold-ms", 20, "p95 latency threshold ms")
 	ttftTh := fs.Float64("ttft-threshold-ms", 20, "p95 ttft threshold ms")
+	tokenTh := fs.Float64("token-threshold-pct", 20, "token usage inflation threshold percent")
 	epsilon := fs.Float64("epsilon", 1e-9, "float epsilon")
 	timeout := fs.Duration("timeout", 15*time.Second, "request timeout")
 	headerFlags := fs.StringArray("header", nil, "extra request header")
@@ -763,7 +864,7 @@ func cmdDiff(args []string) error {
 	}
 	res, err := diff.Run(st, sess.ID, diff.Options{
 		SessionID: sess.ID, TargetA: *targetA, TargetB: *targetB, Rounds: *rounds,
-		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, Epsilon: *epsilon, Timeout: *timeout, Rules: rules,
+		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, TokenThresholdPct: *tokenTh, Epsilon: *epsilon, Timeout: *timeout, Rules: rules,
 		ExtraHeaders: extraHeaders, SafeOnly: *safeOnly, AllowPaths: *allowPaths,
 		BeforeRound: *beforeRound, AfterRound: *afterRound, ProtoSchema: schema,
 	})
@@ -828,6 +929,11 @@ func cmdShadow(args []string) error {
 	sampleRate := fs.Float64("sample-rate", 1, "mirror sampling rate 0..1")
 	timeout := fs.Duration("timeout", 10*time.Second, "upstream timeout")
 	maxBody := fs.Int64("max-body-bytes", 8<<20, "maximum body bytes")
+	maxInflight := fs.Int("max-inflight", 4, "maximum concurrent candidate mirror requests")
+	maxQueue := fs.Int("max-queue", 512, "maximum queued mirror requests")
+	dropPolicy := fs.String("drop-policy", "newest", "queue overflow policy: newest|oldest")
+	authToken := fs.String("auth-token", "", "require Bearer/header token on all endpoints")
+	allowInsecure := fs.Bool("allow-insecure-remote", false, "allow non-loopback listen without auth token")
 	rulesFile := fs.String("rules", "", "noise rules YAML")
 	headerFlags := fs.StringArray("header", nil, "extra request header")
 	report := fs.String("report", "", "markdown report path")
@@ -841,6 +947,9 @@ func cmdShadow(args []string) error {
 	if strings.TrimSpace(*primary) == "" || strings.TrimSpace(*candidate) == "" {
 		return &exitErr{Code: 2, Msg: "wiretwin shadow: --primary and --candidate are required\n\n" + shadowHelp}
 	}
+	if err := netguard.ValidateListen(*listen, *authToken, *allowInsecure); err != nil {
+		return &exitErr{Code: 2, Msg: "wiretwin shadow: " + err.Error()}
+	}
 	rules, err := diff.DiscoverRules(*rulesFile, "")
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("load rules: %v", err)}
@@ -852,6 +961,7 @@ func cmdShadow(args []string) error {
 	proxySrv, err := shadow.New(shadow.Config{
 		PrimaryURL: *primary, CandidateURL: *candidate, MirrorWrites: *mirrorWrites, SampleRate: *sampleRate,
 		Timeout: *timeout, MaxBodyBytes: *maxBody, Rules: rules, ExtraHeaders: extraHeaders,
+		MaxInflight: *maxInflight, MaxQueue: *maxQueue, DropPolicy: *dropPolicy,
 		ReportPath: *report, JSONPath: *jsonPath, FailOnDiff: *failOnDiff,
 	})
 	if err != nil {
@@ -894,7 +1004,7 @@ func cmdShadow(args []string) error {
 		go trigger()
 	})
 	mux.Handle("/", proxySrv.Handler())
-	hs := &http.Server{Handler: mux, ReadHeaderTimeout: 15 * time.Second}
+	hs := &http.Server{Handler: netguard.WrapAuth(mux, *authToken), ReadHeaderTimeout: 15 * time.Second}
 	go func() {
 		if err := hs.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			fmt.Fprintln(os.Stderr, "wiretwin shadow: server error:", err)
@@ -920,6 +1030,360 @@ func cmdShadow(args []string) error {
 	if *failOnDiff && snap.Summary.ActiveFindings > 0 {
 		return &exitErr{Code: 1, Silent: true}
 	}
+	return nil
+}
+
+func cmdBaseline(args []string) error {
+	if len(args) == 0 {
+		return &exitErr{Code: 2, Msg: "wiretwin baseline: subcommand required (record|check|list)\n\n" + baselineHelp}
+	}
+	sub := args[0]
+	fs := pflag.NewFlagSet("baseline "+sub, pflag.ContinueOnError)
+	dbPath := fs.String("db", "history.wtdb", "trend sqlite database")
+	reportPath := fs.String("report", "", "diff JSON report path")
+	sessionID := fs.String("session", "", "session id override")
+	targetA := fs.String("target-a", "", "target A override")
+	targetB := fs.String("target-b", "", "target B override")
+	window := fs.Int("window", 5, "consecutive degrading runs to fail")
+	limit := fs.Int("limit", 20, "number of runs to list")
+	asJSON := fs.Bool("json", false, "print JSON")
+	if _, err := parseFlags(fs, args[1:], baselineHelp); err != nil {
+		return err
+	}
+	if strings.TrimSpace(*dbPath) == "" {
+		return &exitErr{Code: 2, Msg: "wiretwin baseline: --db is required"}
+	}
+	switch sub {
+	case "record":
+		if *reportPath == "" {
+			return &exitErr{Code: 2, Msg: "wiretwin baseline record: --report <diff.json> is required"}
+		}
+		var data []byte
+		var err error
+		if *reportPath == "-" {
+			data, err = io.ReadAll(os.Stdin)
+		} else {
+			data, err = os.ReadFile(*reportPath)
+		}
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("read report: %v", err)}
+		}
+		run, err := trend.RunFromDiffJSON(data)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: err.Error()}
+		}
+		if *sessionID != "" {
+			run.SessionID = *sessionID
+		}
+		if *targetA != "" {
+			run.TargetA = *targetA
+		}
+		if *targetB != "" {
+			run.TargetB = *targetB
+		}
+		if *reportPath != "-" {
+			run.ReportPath = *reportPath
+		}
+		ts, err := trend.Open(*dbPath)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("open trend db: %v", err)}
+		}
+		defer ts.Close()
+		rec, err := ts.Record(run)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("record baseline: %v", err)}
+		}
+		if *asJSON {
+			b, _ := json.MarshalIndent(rec, "", "  ")
+			fmt.Println(string(b))
+			return nil
+		}
+		fmt.Printf("Baseline run #%d recorded into %s\n  session: %s · health=%d/100 · regressions=%d (breaking=%d)\n  targets: %s -> %s\n",
+			rec.ID, *dbPath, rec.SessionID, rec.HealthScore, rec.Regressions, rec.Breaking, rec.TargetA, rec.TargetB)
+		return nil
+	case "check":
+		ts, err := trend.Open(*dbPath)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("open trend db: %v", err)}
+		}
+		defer ts.Close()
+		history, err := ts.History(500)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("read history: %v", err)}
+		}
+		if *reportPath != "" {
+			var data []byte
+			var rerr error
+			if *reportPath == "-" {
+				data, rerr = io.ReadAll(os.Stdin)
+			} else {
+				data, rerr = os.ReadFile(*reportPath)
+			}
+			if rerr != nil {
+				return &exitErr{Code: 2, Msg: fmt.Sprintf("read report: %v", rerr)}
+			}
+			cur, perr := trend.RunFromDiffJSON(data)
+			if perr != nil {
+				return &exitErr{Code: 2, Msg: perr.Error()}
+			}
+			history = append(history, cur)
+		}
+		res := trend.Check(history, *window)
+		if *asJSON {
+			b, _ := json.MarshalIndent(res, "", "  ")
+			fmt.Println(string(b))
+		} else {
+			fmt.Printf("Baseline check: %s\n  runs=%d · consecutive_degradations=%d · window=%d · latest_health=%d · delta_health=%+d · delta_regressions=%+d\n",
+				res.Message, res.Runs, res.Consecutive, res.Window, res.LatestHealth, res.DeltaHealth, res.DeltaRegress)
+		}
+		if res.Degraded {
+			return &exitErr{Code: 1, Msg: "baseline check failed: " + res.Message}
+		}
+		return nil
+	case "list":
+		ts, err := trend.Open(*dbPath)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("open trend db: %v", err)}
+		}
+		defer ts.Close()
+		runs, err := ts.History(*limit)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("read history: %v", err)}
+		}
+		if *asJSON {
+			b, _ := json.MarshalIndent(runs, "", "  ")
+			fmt.Println(string(b))
+			return nil
+		}
+		if len(runs) == 0 {
+			fmt.Println("No baseline runs recorded.")
+			return nil
+		}
+		for _, r := range runs {
+			fmt.Printf("#%d %s health=%d/100 regressions=%d breaking=%d session=%s targets=%s -> %s\n",
+				r.ID, time.UnixMilli(r.CreatedAt).Format(time.RFC3339), r.HealthScore, r.Regressions, r.Breaking, r.SessionID, r.TargetA, r.TargetB)
+		}
+		return nil
+	default:
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("wiretwin baseline: unknown subcommand %q (want record|check|list)", sub)}
+	}
+}
+
+func openNewStore(path string, force bool) (*storage.Store, error) {
+	if _, err := os.Stat(path); err == nil {
+		if !force {
+			return nil, &exitErr{Code: 2, Msg: fmt.Sprintf("output %s already exists (use --force to overwrite)", path)}
+		}
+		for _, suffix := range []string{"", "-wal", "-shm"} {
+			_ = os.Remove(path + suffix)
+		}
+	}
+	st, err := storage.Open(path)
+	if err != nil {
+		return nil, &exitErr{Code: 2, Msg: fmt.Sprintf("open output store: %v", err)}
+	}
+	return st, nil
+}
+
+func parseFlexibleTime(raw string) (*time.Time, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	for _, layout := range []string{time.RFC3339Nano, time.RFC3339, "2006-01-02T15:04:05", "2006-01-02 15:04:05", "2006-01-02"} {
+		if t, err := time.ParseInLocation(layout, raw, time.Local); err == nil {
+			return &t, nil
+		}
+	}
+	if n, err := strconv.ParseInt(raw, 10, 64); err == nil {
+		if n > 1e12 {
+			t := time.UnixMilli(n)
+			return &t, nil
+		}
+		t := time.Unix(n, 0)
+		return &t, nil
+	}
+	return nil, fmt.Errorf("invalid time %q (use RFC3339 or Unix timestamp)", raw)
+}
+
+func cmdSlice(args []string) error {
+	fs := pflag.NewFlagSet("slice", pflag.ContinueOnError)
+	out := fs.String("out", "", "output session path")
+	ids := fs.Int64Slice("id", nil, "exchange id to include (repeatable)")
+	endpoints := fs.StringArray("endpoint", nil, "endpoint glob to include (repeatable)")
+	from := fs.String("from", "", "include exchanges at/after time")
+	to := fs.String("to", "", "include exchanges at/before time")
+	withCausal := fs.Bool("with-causal", false, "include causal closure")
+	name := fs.String("name", "", "session name")
+	sessionID := fs.String("session", "", "session id (default: latest)")
+	force := fs.Bool("force", false, "overwrite existing output")
+	pos, err := parseFlags(fs, args, sliceHelp)
+	if err != nil {
+		return err
+	}
+	if len(pos) == 0 || *out == "" {
+		return &exitErr{Code: 2, Msg: "wiretwin slice: <session.wt> and --out are required\n\n" + sliceHelp}
+	}
+	src, err := openStore(pos[0])
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	sess, err := resolveSession(src, *sessionID)
+	if err != nil {
+		return err
+	}
+	fromT, err := parseFlexibleTime(*from)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: err.Error()}
+	}
+	toT, err := parseFlexibleTime(*to)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: err.Error()}
+	}
+	dst, err := openNewStore(*out, *force)
+	if err != nil {
+		return err
+	}
+	defer dst.Close()
+	newSess, analysis, count, err := sessionops.Slice(src, sess.ID, dst, sessionops.SliceOptions{
+		IDs: *ids, Endpoints: *endpoints, From: fromT, To: toT, WithCausal: *withCausal, Name: *name,
+	})
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("slice: %v", err)}
+	}
+	_ = dst.Checkpoint()
+	edgeCount := 0
+	if analysis != nil {
+		edgeCount = len(analysis.Edges)
+	}
+	fmt.Printf("Sliced %d exchanges into %s (session %s, %d causal edges)\n  output: %s\n", count, newSess.Name, newSess.ID, edgeCount, *out)
+	return nil
+}
+
+func cmdSanitize(args []string) error {
+	fs := pflag.NewFlagSet("sanitize", pflag.ContinueOnError)
+	out := fs.String("out", "", "output sanitized session path")
+	regexFlags := fs.StringArray("regex", nil, "custom regex to redact (repeatable)")
+	jsonpathFlags := fs.StringArray("jsonpath", nil, "JSONPath to redact (repeatable)")
+	rulesFile := fs.String("rules", "", "YAML/JSON rules file")
+	replacement := fs.String("replacement", "[REDACTED]", "replacement text")
+	redactLeaks := fs.Bool("redact-leaks", false, "redact built-in secret/PII patterns")
+	reportFile := fs.String("report", "", "write JSON leak audit report")
+	asJSON := fs.Bool("json", false, "print JSON report")
+	name := fs.String("name", "", "session name")
+	sessionID := fs.String("session", "", "session id (default: latest)")
+	force := fs.Bool("force", false, "overwrite existing output")
+	pos, err := parseFlags(fs, args, sanitizeHelp)
+	if err != nil {
+		return err
+	}
+	if len(pos) == 0 || *out == "" {
+		return &exitErr{Code: 2, Msg: "wiretwin sanitize: <session.wt> and --out are required\n\n" + sanitizeHelp}
+	}
+	var rules sessionops.SanitizeRules
+	rules.Replacement = *replacement
+	rules.RedactLeaks = *redactLeaks
+	if *rulesFile != "" {
+		rf, rerr := sessionops.ParseRulesFile(*rulesFile)
+		if rerr != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("load rules: %v", rerr)}
+		}
+		rules.Regex = append(rules.Regex, rf.Regex...)
+		rules.JSONPath = append(rules.JSONPath, rf.JSONPath...)
+	}
+	for i, pat := range *regexFlags {
+		if strings.TrimSpace(pat) == "" {
+			continue
+		}
+		rules.Regex = append(rules.Regex, sessionops.RegexRule{Name: fmt.Sprintf("cli-regex-%d", i+1), Pattern: pat})
+	}
+	for _, p := range *jsonpathFlags {
+		if strings.TrimSpace(p) == "" {
+			continue
+		}
+		rules.JSONPath = append(rules.JSONPath, sessionops.JSONPathRule{Path: p})
+	}
+	if len(rules.Regex) == 0 && len(rules.JSONPath) == 0 && !rules.RedactLeaks {
+		return &exitErr{Code: 2, Msg: "wiretwin sanitize: " + sessionops.ErrNoRules.Error()}
+	}
+	src, err := openStore(pos[0])
+	if err != nil {
+		return err
+	}
+	defer src.Close()
+	sess, err := resolveSession(src, *sessionID)
+	if err != nil {
+		return err
+	}
+	dst, err := openNewStore(*out, *force)
+	if err != nil {
+		return err
+	}
+	defer dst.Close()
+	newSess, report, err := sessionops.Sanitize(src, sess.ID, dst, *name, rules)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("sanitize: %v", err)}
+	}
+	_ = dst.Checkpoint()
+	reportBytes, _ := json.MarshalIndent(report, "", "  ")
+	if *reportFile != "" {
+		if err := os.WriteFile(*reportFile, reportBytes, 0o644); err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("write report: %v", err)}
+		}
+	}
+	if *asJSON {
+		fmt.Println(string(reportBytes))
+	} else {
+		fmt.Printf("Sanitized %d exchanges into %s (session %s)\n  rules: regex=%d jsonpath=%d redact_leaks=%v\n  leaks before: %d %v\n  leaks after:  %d %v\n  output: %s\n",
+			report.Exchanges, newSess.Name, newSess.ID, report.Rules["regex"], report.Rules["jsonpath"], *redactLeaks,
+			report.Before.Total, report.Before.ByType, report.After.Total, report.After.ByType, *out)
+	}
+	return nil
+}
+
+func cmdMerge(args []string) error {
+	fs := pflag.NewFlagSet("merge", pflag.ContinueOnError)
+	out := fs.String("out", "", "output merged session path")
+	name := fs.String("name", "", "session name")
+	force := fs.Bool("force", false, "overwrite existing output")
+	pos, err := parseFlags(fs, args, mergeHelp)
+	if err != nil {
+		return err
+	}
+	if len(pos) < 2 || *out == "" {
+		return &exitErr{Code: 2, Msg: "wiretwin merge: at least two input sessions and --out are required\n\n" + mergeHelp}
+	}
+	var inputs []sessionops.MergeInput
+	var closers []*storage.Store
+	defer func() {
+		for _, st := range closers {
+			_ = st.Close()
+		}
+	}()
+	for _, p := range pos {
+		st, oerr := openStore(p)
+		if oerr != nil {
+			return oerr
+		}
+		closers = append(closers, st)
+		inputs = append(inputs, sessionops.MergeInput{Store: st})
+	}
+	dst, err := openNewStore(*out, *force)
+	if err != nil {
+		return err
+	}
+	defer dst.Close()
+	sess, analysis, count, err := sessionops.Merge(inputs, dst, *name)
+	if err != nil {
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("merge: %v", err)}
+	}
+	_ = dst.Checkpoint()
+	edgeCount := 0
+	if analysis != nil {
+		edgeCount = len(analysis.Edges)
+	}
+	fmt.Printf("Merged %d exchanges from %d sessions into %s (session %s, %d causal edges)\n  output: %s\n", count, len(inputs), sess.Name, sess.ID, edgeCount, *out)
 	return nil
 }
 
@@ -993,6 +1457,9 @@ func cmdUI(args []string) error {
 	grpcReflect := fs.String("grpc-reflect", "", "gRPC server reflection target URL")
 	mockFile := fs.String("mock-file", "", "mock response templates YAML (default: session sidecar)")
 	sessionDirs := fs.StringArray("session-dir", nil, "additional directories to scan for .wt sessions")
+	authToken := fs.String("auth-token", "", "require Bearer/header token on API/WS endpoints")
+	allowInsecure := fs.Bool("allow-insecure-remote", false, "allow non-loopback listen without auth token")
+	trendDB := fs.String("trend-db", "", "baseline history SQLite database")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, uiHelp)
 	if err != nil {
@@ -1000,6 +1467,9 @@ func cmdUI(args []string) error {
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin ui: <session.wt> is required\n\n" + uiHelp}
+	}
+	if err := netguard.ValidateListen(*listen, *authToken, *allowInsecure); err != nil {
+		return &exitErr{Code: 2, Msg: "wiretwin ui: " + err.Error()}
 	}
 	st, err := openStore(pos[0])
 	if err != nil {
@@ -1023,6 +1493,7 @@ func cmdUI(args []string) error {
 		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, NoReplay: *noReplay, ProtoSchema: schema,
 		SessionPath: pos[0], MockFile: *mockFile, SessionDirs: *sessionDirs,
 		ProtoFiles: *protoFiles, ProtoDirs: *protoDirs, ReflectURL: *grpcReflect,
+		AuthToken: *authToken, TrendDB: *trendDB,
 	})
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("start studio: %v", err)}
