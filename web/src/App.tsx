@@ -5,7 +5,7 @@ import { Badge, EmptyState, ErrorBoundary, ErrorPanel, MethodBadge, StatusBadge 
 import { ExportModal } from './ExportModal';
 import { GuideModal } from './GuideModal';
 import {
-  IconActivity, IconChaos, IconCheck, IconCommand, IconDiff, IconEndpoints, IconExport, IconGraph, IconHelp, IconMenu,
+  IconActivity, IconChaos, IconCheck, IconCommand, IconDiff, IconEndpoints, IconExport, IconGraph, IconHelp, IconLanguage, IconMenu,
   IconMoon, IconOverview, IconPanelLeft, IconPanelRight, IconRefresh, IconSearch, IconSun, IconTerminal, IconTraffic,
 } from './icons';
 import { Inspector } from './Inspector';
@@ -26,15 +26,16 @@ import { useStudioData } from './state/useStudioData';
 import { Topbar } from './components/Topbar';
 import { Sidebar } from './components/Sidebar';
 import { Dock } from './components/Dock';
+import { getLang, setLang, t, useLang } from './i18n';
 
 const VIEWS: { key: ViewKey; label: string; short: string; icon: (p: { size?: number }) => JSX.Element }[] = [
-  { key: 'overview', label: '会话总览', short: '总览', icon: IconOverview },
-  { key: 'endpoints', label: '端点目录', short: '端点', icon: IconEndpoints },
-  { key: 'graph', label: '因果图谱', short: '图谱', icon: IconGraph },
-  { key: 'traffic', label: '瀑布流与流', short: '流量', icon: IconTraffic },
-  { key: 'diff', label: '语义差分', short: '差分', icon: IconDiff },
-  { key: 'chaos', label: '混沌与遥测', short: '混沌', icon: IconChaos },
-  { key: 'sessions', label: '会话、录制与 Mock', short: '会话', icon: IconTerminal },
+  { key: 'overview', label: "会话总览", short: "总览", icon: IconOverview },
+  { key: 'endpoints', label: "端点目录", short: "端点", icon: IconEndpoints },
+  { key: 'graph', label: "因果图谱", short: "图谱", icon: IconGraph },
+  { key: 'traffic', label: "瀑布流与流", short: "流量", icon: IconTraffic },
+  { key: 'diff', label: "语义差分", short: "差分", icon: IconDiff },
+  { key: 'chaos', label: "混沌与遥测", short: "混沌", icon: IconChaos },
+  { key: 'sessions', label: "会话、录制与 Mock", short: "会话", icon: IconTerminal },
 ];
 
 interface LayoutState {
@@ -84,6 +85,7 @@ function loadTheme(): Theme {
 }
 
 export default function App() {
+  const lang = useLang();
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [view, setView] = useState<ViewKey>('overview');
   const [layout, setLayout] = useState<LayoutState>(loadLayout);
@@ -283,7 +285,7 @@ export default function App() {
     const tb = (b ?? diffPayload?.targets.b ?? sessionInfo?.targets.b ?? '').trim();
     const rd = rounds ?? diffPayload?.rounds ?? sessionInfo?.rounds ?? 10;
     if (!ta || !tb) {
-      const msg = '请填写 Target A 与 Target B 地址';
+      const msg = t("请填写 Target A 与 Target B 地址");
       setDiffActionError(msg);
       notify(msg, 'error');
       return;
@@ -294,12 +296,12 @@ export default function App() {
       const res = await apiPost<DiffPayload>('/api/diff/run', { target_a: ta, target_b: tb, rounds: rd });
       setDiffPayload(res);
       const sum = res.result?.summary;
-      notify(sum ? `差分完成：${sum.regressions} 条回归（${sum.breaking} 破坏性），${sum.noise_masked} 条噪声屏蔽` : '差分完成', 'ok');
+      notify(sum ? t("差分完成：{0} 条回归（{1} 破坏性），{2} 条噪声屏蔽", [sum.regressions, sum.breaking, sum.noise_masked]) : t("差分完成"), 'ok');
       await Promise.all([refreshOverview(), refreshSession(), refreshLogs()]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setDiffActionError(msg);
-      notify('差分失败：' + msg, 'error');
+      notify(t("差分失败：") + msg, 'error');
     } finally {
       setBusy('');
     }
@@ -310,13 +312,13 @@ export default function App() {
       const res = await apiPost<{ rules: NoiseRule[]; diff: DiffPayload }>('/api/noise', { path, action });
       setDiffPayload(res.diff);
       setSessionInfo((prev) => (prev ? { ...prev, rules: res.rules, health_score: res.diff.result?.summary.health_score ?? prev.health_score } : prev));
-      const label = action === 'ignore' ? '已标记为噪声' : action === 'strong' ? '已取消噪声（强校验）' : '已恢复自动分类';
-      notify(`${label}：${path} → ${res.diff.result?.summary.regressions ?? 0} 条活跃回归`, 'ok');
+      const label = action === 'ignore' ? t("已标记为噪声") : action === 'strong' ? t("已取消噪声（强校验）") : t("已恢复自动分类");
+      notify(t("{0}：{1} → {2} 条活跃回归", [label, path, res.diff.result?.summary.regressions ?? 0]), 'ok');
       await Promise.all([refreshOverview(), refreshSession(), refreshLogs()]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setDiffActionError(msg);
-      notify('噪声规则更新失败：' + msg, 'error');
+      notify(t("噪声规则更新失败：") + msg, 'error');
     }
   };
 
@@ -332,10 +334,10 @@ export default function App() {
       } catch {
         /* ignore */
       }
-      notify(action === 'start' ? '内嵌回放已启动' : action === 'stop' ? '内嵌回放已停止' : '内嵌回放已重启', 'ok');
+      notify(action === 'start' ? t("内嵌回放已启动") : action === 'stop' ? t("内嵌回放已停止") : t("内嵌回放已重启"), 'ok');
       await refreshLogs();
     } catch (err) {
-      notify('回放操作失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("回放操作失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     } finally {
       setBusy('');
     }
@@ -348,10 +350,10 @@ export default function App() {
       setChaosData({ config: res.config, yaml: res.yaml });
       setTelemetry(res.telemetry);
       setReplayInfo((prev) => ({ running: res.running, url: prev?.url || res.telemetry?.replay_url || '', chaos: res.config, seed: res.config.seed }));
-      notify(res.running ? '混沌配置已热更新到运行中的回放' : '混沌配置已应用', 'ok');
+      notify(res.running ? t("混沌配置已热更新到运行中的回放") : t("混沌配置已应用"), 'ok');
       await refreshLogs();
     } catch (err) {
-      notify('应用混沌配置失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("应用混沌配置失败：") + (err instanceof Error ? err.message : String(err)), 'error');
       throw err;
     } finally {
       setBusy('');
@@ -460,38 +462,47 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [paletteOpen, exportOpen, guideOpen, layout.rightOpen, layout.leftOpen, graphSelection, isNarrow, mobileSidebarOpen]);
 
+  const localizedViews = useMemo(
+    () => VIEWS.map((v) => ({ ...v, label: t(v.label), short: t(v.short) })),
+    [lang],
+  );
+  const toggleLang = useCallback(() => {
+    setLang(getLang() === 'zh' ? 'en' : 'zh');
+  }, []);
+
   const paletteItems: PaletteItem[] = useMemo(() => {
-    const items: PaletteItem[] = VIEWS.map((v) => {
+    const items: PaletteItem[] = localizedViews.map((v) => {
       const Icon = v.icon;
-      return { id: `view-${v.key}`, section: '视图', label: `切换到 ${v.label}`, hint: v.key, icon: <Icon size={15} />, run: () => setView(v.key) };
+      return { id: `view-${v.key}`, section: t("视图"), label: t("切换到 {0}", [v.label]), hint: v.key, icon: <Icon size={15} />, run: () => setView(v.key) };
     });
     endpoints.forEach((e) => {
       items.push({
         id: `ep-${e.key}`,
-        section: '端点',
+        section: t("端点"),
         label: `${e.method} ${e.template}`,
-        hint: `${e.count} 次 · ${e.protocol.toUpperCase()}`,
+        hint: t("{0} 次 · {1}", [e.count, e.protocol.toUpperCase()]),
         icon: <IconEndpoints size={15} />,
         run: () => { sidebarSelectEndpoint(e.key); },
       });
     });
     items.push(
-      { id: 'guide', section: '操作', label: '打开功能指南 / 快速上手', hint: 'Guide · ?', icon: <IconHelp size={15} />, run: () => setGuideOpen(true) },
-      { id: 'theme', section: '操作', label: theme === 'dark' ? '切换到浅色主题' : '切换到暗色主题', hint: 'Theme', icon: theme === 'dark' ? <IconSun size={15} /> : <IconMoon size={15} />, run: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) },
-      { id: 'export-openapi', section: '操作', label: '导出 OpenAPI 3.1 契约', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('openapi') },
-      { id: 'export-pytest', section: '操作', label: '导出 pytest 回归脚本', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('pytest') },
-      { id: 'export-k6', section: '操作', label: '导出 k6 压测脚本', hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('k6') },
-      { id: 'sessions', section: '操作', label: '打开会话 / 录制 / Mock 工作台', hint: 'Workspace', icon: <IconTerminal size={15} />, run: () => setView('sessions') },
-      { id: 'run-diff', section: '操作', label: '发起差分回归', hint: 'Diff', icon: <IconDiff size={15} />, run: () => { setView('diff'); void runDiff(); } },
-      { id: 'replay', section: '操作', label: replayInfo?.running ? '停止内嵌回放' : '启动内嵌回放', hint: 'Replay', icon: <IconActivity size={15} />, run: () => { void replayAction(replayInfo?.running ? 'stop' : 'start'); } },
-      { id: 'toggle-left', section: '操作', label: layout.leftOpen ? '收起左侧资源树' : '展开左侧资源树', icon: <IconPanelLeft size={15} />, run: () => toggleLeftPanel() },
-      { id: 'toggle-right', section: '操作', label: layout.rightOpen ? '收起右侧检查器' : '展开右侧检查器', icon: <IconPanelRight size={15} />, run: () => setLayout((l) => ({ ...l, rightOpen: !l.rightOpen })) },
-      { id: 'toggle-dock', section: '操作', label: layout.dockOpen ? '收起底部 Dock' : '展开底部 Dock', icon: <IconTerminal size={15} />, run: () => setLayout((l) => ({ ...l, dockOpen: !l.dockOpen })) },
-      { id: 'focus-search', section: '操作', label: '聚焦资源树搜索', hint: '/', icon: <IconSearch size={15} />, run: () => { if (window.innerWidth < 1024) setMobileSidebarOpen(true); else setLayout((l) => ({ ...l, leftOpen: true })); window.setTimeout(() => searchRef.current?.focus(), 0); } },
-      { id: 'refresh', section: '操作', label: '刷新全部会话数据', hint: 'Refresh', icon: <IconRefresh size={15} />, run: () => { void loadAll(); } },
+      { id: 'guide', section: t("操作"), label: t("打开功能指南 / 快速上手"), hint: 'Guide · ?', icon: <IconHelp size={15} />, run: () => setGuideOpen(true) },
+      { id: 'lang', section: t("操作"), label: lang === 'zh' ? t("切换到英文界面") : t("切换到中文界面"), hint: lang === 'zh' ? 'English' : '中文', icon: <IconLanguage size={15} />, run: toggleLang },
+      { id: 'theme', section: t("操作"), label: theme === 'dark' ? t("切换到浅色主题") : t("切换到暗色主题"), hint: 'Theme', icon: theme === 'dark' ? <IconSun size={15} /> : <IconMoon size={15} />, run: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) },
+      { id: 'export-openapi', section: t("操作"), label: t("导出 OpenAPI 3.1 契约"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('openapi') },
+      { id: 'export-pytest', section: t("操作"), label: t("导出 pytest 回归脚本"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('pytest') },
+      { id: 'export-k6', section: t("操作"), label: t("导出 k6 压测脚本"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('k6') },
+      { id: 'sessions', section: t("操作"), label: t("打开会话 / 录制 / Mock 工作台"), hint: 'Workspace', icon: <IconTerminal size={15} />, run: () => setView('sessions') },
+      { id: 'run-diff', section: t("操作"), label: t("发起差分回归"), hint: 'Diff', icon: <IconDiff size={15} />, run: () => { setView('diff'); void runDiff(); } },
+      { id: 'replay', section: t("操作"), label: replayInfo?.running ? t("停止内嵌回放") : t("启动内嵌回放"), hint: 'Replay', icon: <IconActivity size={15} />, run: () => { void replayAction(replayInfo?.running ? 'stop' : 'start'); } },
+      { id: 'toggle-left', section: t("操作"), label: layout.leftOpen ? t("收起左侧资源树") : t("展开左侧资源树"), icon: <IconPanelLeft size={15} />, run: () => toggleLeftPanel() },
+      { id: 'toggle-right', section: t("操作"), label: layout.rightOpen ? t("收起右侧检查器") : t("展开右侧检查器"), icon: <IconPanelRight size={15} />, run: () => setLayout((l) => ({ ...l, rightOpen: !l.rightOpen })) },
+      { id: 'toggle-dock', section: t("操作"), label: layout.dockOpen ? t("收起底部 Dock") : t("展开底部 Dock"), icon: <IconTerminal size={15} />, run: () => setLayout((l) => ({ ...l, dockOpen: !l.dockOpen })) },
+      { id: 'focus-search', section: t("操作"), label: t("聚焦资源树搜索"), hint: '/', icon: <IconSearch size={15} />, run: () => { if (window.innerWidth < 1024) setMobileSidebarOpen(true); else setLayout((l) => ({ ...l, leftOpen: true })); window.setTimeout(() => searchRef.current?.focus(), 0); } },
+      { id: 'refresh', section: t("操作"), label: t("刷新全部会话数据"), hint: 'Refresh', icon: <IconRefresh size={15} />, run: () => { void loadAll(); } },
     );
     return items;
-  }, [endpoints, theme, replayInfo?.running, layout.leftOpen, layout.rightOpen, layout.dockOpen, loadAll]);
+  }, [endpoints, theme, lang, localizedViews, toggleLang, replayInfo?.running, layout.leftOpen, layout.rightOpen, layout.dockOpen, loadAll]);
 
   const renderView = () => {
     switch (view) {
@@ -613,9 +624,9 @@ export default function App() {
       <div className="fatal-screen">
         <div className="fatal-card">
           <div className="brand-mark big">WT</div>
-          <h1>WireTwin Studio 无法连接后端</h1>
+          <h1>{t("WireTwin Studio 无法连接后端")}</h1>
           <p>{fatalError}</p>
-          <button className="btn btn-primary" onClick={() => { void loadAll(); }}><IconRefresh size={15} /> 重试连接</button>
+          <button className="btn btn-primary" onClick={() => { void loadAll(); }}><IconRefresh size={15} /> {t(" 重试连接")}</button>
         </div>
       </div>
     );
@@ -623,14 +634,14 @@ export default function App() {
 
   const health = sessionInfo?.health_score ?? overview?.kpis.health_score ?? 100;
   const runningReplay = !!(replayInfo?.running ?? sessionInfo?.replay_running);
-  const currentView = VIEWS.find((v) => v.key === view)!;
+  const currentView = localizedViews.find((v) => v.key === view)!;
 
   return (
     <div className={`app-shell ${layout.leftOpen ? '' : 'left-closed'} ${layout.rightOpen ? '' : 'right-closed'} ${layout.dockOpen ? '' : 'dock-closed'}`} style={shellStyle}>
-      <aside className="icon-rail" aria-label="主导航">
+      <aside className="icon-rail" aria-label={t("主导航")}>
         <div className="rail-logo" title="WireTwin Studio"><span>WT</span></div>
         <nav className="rail-nav">
-          {VIEWS.map((v) => {
+          {localizedViews.map((v) => {
             const Icon = v.icon;
             return (
               <button key={v.key} className={`rail-btn ${view === v.key ? 'active' : ''}`} onClick={() => setView(v.key)} title={v.label} aria-label={v.label}>
@@ -641,17 +652,21 @@ export default function App() {
           })}
         </nav>
         <div className="rail-bottom">
-          <button className="rail-btn" onClick={() => setGuideOpen(true)} title="功能指南 (?)" aria-label="功能指南">
+          <button className="rail-btn" onClick={() => setGuideOpen(true)} title={t("功能指南 (?)")} aria-label={t("功能指南")}>
             <IconHelp size={18} />
-            <span>指南</span>
+            <span>{t("指南")}</span>
           </button>
-          <button className="rail-btn" onClick={() => setPaletteOpen(true)} title="命令面板 (Ctrl/⌘+K)" aria-label="命令面板">
+          <button className="rail-btn" onClick={() => setPaletteOpen(true)} title={t("命令面板 (Ctrl/⌘+K)")} aria-label={t("命令面板")}>
             <IconCommand size={18} />
-            <span>命令</span>
+            <span>{t("命令")}</span>
           </button>
-          <button className="rail-btn" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} title="切换暗/浅主题" aria-label="切换主题">
+          <button className="rail-btn" onClick={toggleLang} title={t("切换界面语言")} aria-label={t("切换界面语言")}>
+            <IconLanguage size={18} />
+            <span>{lang === 'zh' ? 'EN' : '中文'}</span>
+          </button>
+          <button className="rail-btn" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))} title={t("切换暗/浅主题")} aria-label={t("切换主题")}>
             {theme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
-            <span>主题</span>
+            <span>{t("主题")}</span>
           </button>
         </div>
       </aside>
@@ -678,8 +693,8 @@ export default function App() {
           dockOpen={layout.dockOpen}
         />
 
-        <nav className="mobile-nav" aria-label="移动端导航">
-          {VIEWS.map((v) => {
+        <nav className="mobile-nav" aria-label={t("移动端导航")}>
+          {localizedViews.map((v) => {
             const Icon = v.icon;
             return (
               <button key={v.key} className={`mobile-nav-btn ${view === v.key ? 'active' : ''}`} onClick={() => setView(v.key)}>
@@ -715,7 +730,7 @@ export default function App() {
             open={isNarrow ? mobileSidebarOpen : layout.leftOpen}
           />
 
-          <div className="resizer resizer-left" onPointerDown={(e) => startResize('left', e)} title="拖拽调整资源树宽度" />
+          <div className="resizer resizer-left" onPointerDown={(e) => startResize('left', e)} title={t("拖拽调整资源树宽度")} />
 
           <main className="main-area">
             <div className="main-scroll">
@@ -723,10 +738,10 @@ export default function App() {
             </div>
           </main>
 
-          <div className="resizer resizer-right" onPointerDown={(e) => startResize('right', e)} title="拖拽调整检查器宽度" />
+          <div className="resizer resizer-right" onPointerDown={(e) => startResize('right', e)} title={t("拖拽调整检查器宽度")} />
 
           <div className={`inspector-wrap ${layout.rightOpen ? 'open' : ''}`}>
-            <ErrorBoundary key={`inspector-${selectedFinding?.id || ''}-${selectedExchangeId ?? ''}-${selectedEndpointKey || ''}-${graphSelection?.title || ''}`} label="属性检查器">
+            <ErrorBoundary key={`inspector-${selectedFinding?.id || ''}-${selectedExchangeId ?? ''}-${selectedEndpointKey || ''}-${graphSelection?.title || ''}`} label={t("属性检查器")}>
               <Inspector
                 sessionInfo={sessionInfo}
                 graphSelection={graphSelection}
@@ -748,7 +763,7 @@ export default function App() {
           {layout.rightOpen && <div className="inspector-backdrop" onClick={() => setLayout((l) => ({ ...l, rightOpen: false }))} />}
         </div>
 
-        <div className="dock-resizer" onPointerDown={(e) => startResize('dock', e)} title="拖拽调整底部 Dock 高度" />
+        <div className="dock-resizer" onPointerDown={(e) => startResize('dock', e)} title={t("拖拽调整底部 Dock 高度")} />
         <Dock
           logs={logs}
           exchanges={exchanges}

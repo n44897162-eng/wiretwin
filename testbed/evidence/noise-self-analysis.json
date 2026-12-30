@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_313acbac428643d9",
-  "generated_at": "2026-12-30T13:32:59Z",
+  "session_id": "sess_8c76e26d0485aade",
+  "generated_at": "2026-12-30T14:35:12Z",
   "endpoints": [
     {
       "key": "GET /api/v1/products/prod_tail",
@@ -26,8 +26,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 2.55207,
-      "p95_duration_ms": 3.037185,
+      "avg_duration_ms": 2.58524,
+      "p95_duration_ms": 2.84704,
       "error_count": 0
     }
   ],
@@ -111,7 +111,7 @@
     "transition_count": 0,
     "cycle_count": 0,
     "noise_field_count": 4,
-    "avg_latency_ms": 2.55207,
-    "p95_latency_ms": 3.037185
+    "avg_latency_ms": 2.58524,
+    "p95_latency_ms": 2.84704
   }
 }

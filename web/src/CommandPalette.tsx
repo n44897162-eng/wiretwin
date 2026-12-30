@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { IconCommand, IconSearch } from './icons';
+import { t } from './i18n';
 
 export interface PaletteItem {
   id: string;
@@ -65,15 +66,15 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
 
   return (
     <div className="palette-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label="命令面板" onKeyDown={onKeyDown}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t("命令面板")} onKeyDown={onKeyDown}>
         <div className="palette-input-row">
           <IconSearch size={18} />
-          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="跳转端点、切换视图、切换主题或执行导出…" aria-label="命令面板搜索" />
-          <span className="kbd-hint"><kbd>Esc</kbd> 关闭</span>
+          <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("跳转端点、切换视图、切换主题或执行导出…")} aria-label={t("命令面板搜索")} />
+          <span className="kbd-hint"><kbd>Esc</kbd> {t(" 关闭")}</span>
         </div>
         <div className="palette-list" ref={listRef}>
           {filtered.length === 0 ? (
-            <div className="palette-empty">没有匹配的命令或端点。</div>
+            <div className="palette-empty">{t("没有匹配的命令或端点。")}</div>
           ) : (
             sections.map(([section, entries]) => (
               <div key={section} className="palette-section">
@@ -95,9 +96,9 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
           )}
         </div>
         <div className="palette-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-          <span><kbd>Enter</kbd> 执行</span>
-          <span><kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> 随时呼出</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> {t(" 选择")}</span>
+          <span><kbd>Enter</kbd> {t(" 执行")}</span>
+          <span><kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> {t(" 随时呼出")}</span>
         </div>
       </div>
     </div>

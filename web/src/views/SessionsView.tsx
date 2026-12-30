@@ -4,6 +4,7 @@ import { Badge, EmptyState, ErrorPanel } from '../components';
 import { IconCheck, IconCopy, IconRefresh, IconTerminal, IconTraffic } from '../icons';
 import type { ExchangeDetail, ExchangeItem, MockRule, MocksPayload, RecordStatus, SessionEntry, SessionInfo, SessionsPayload } from '../types';
 import { fmtBytes, fmtClock } from '../util';
+import { t } from '../i18n';
 
 interface Props {
   sessionInfo: SessionInfo | null;
@@ -133,17 +134,17 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   const openSession = async (path: string) => {
     if (opening) return;
     if (record.running) {
-      notify('录制进行中，请先停止录制再切换会话', 'error');
+      notify(t("录制进行中，请先停止录制再切换会话"), 'error');
       return;
     }
     setOpening(path);
     try {
       await apiPost('/api/session/open', { path });
-      notify(`已切换会话：${path.split(/[\\/]/).pop()}`, 'ok');
+      notify(t("已切换会话：{0}", [path.split(/[\\/]/).pop()]), 'ok');
       await onSessionChanged();
       await Promise.all([loadSessions(), loadMocks()]);
     } catch (err) {
-      notify('切换会话失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("切换会话失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     } finally {
       setOpening(null);
     }
@@ -151,7 +152,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
 
   const startRecording = async () => {
     if (!recUpstream.trim()) {
-      notify('请填写上游地址（例如 http://127.0.0.1:18101）', 'error');
+      notify(t("请填写上游地址（例如 http://127.0.0.1:18101）"), 'error');
       return;
     }
     setRecBusy(true);
@@ -161,11 +162,11 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
         name: recName.trim(), upstream: recUpstream.trim(), listen: recListen.trim() || '127.0.0.1:0', redact: recRedact,
       });
       setRecord(res);
-      notify(`录制已启动：${res.url || ''}`, 'ok');
+      notify(t("录制已启动：{0}", [res.url || '']), 'ok');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setRecError(msg);
-      notify('启动录制失败：' + msg, 'error');
+      notify(t("启动录制失败：") + msg, 'error');
     } finally {
       setRecBusy(false);
     }
@@ -178,12 +179,12 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       const res = await apiPost<{ stopped: boolean; session_path?: string }>('/api/record/stop');
       await loadRecord();
       if (res.stopped) {
-        notify('录制已停止并打开新会话', 'ok');
+        notify(t("录制已停止并打开新会话"), 'ok');
         await onSessionChanged();
         await Promise.all([loadSessions(), loadMocks()]);
       }
     } catch (err) {
-      notify('停止录制失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("停止录制失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     } finally {
       setRecBusy(false);
     }
@@ -196,11 +197,11 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       fd.append('file', file, file.name);
       fd.append('name', file.name.replace(/\.har$/i, '') || 'har-import');
       await apiUpload('/api/import/har', fd);
-      notify(`HAR 已导入并打开：${file.name}`, 'ok');
+      notify(t("HAR 已导入并打开：{0}", [file.name]), 'ok');
       await onSessionChanged();
       await Promise.all([loadSessions(), loadMocks()]);
     } catch (err) {
-      notify('导入 HAR 失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("导入 HAR 失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     } finally {
       setHarBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -213,11 +214,11 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       const fd = new FormData();
       fd.append('file', file, file.name);
       await apiUpload('/api/import/wt', fd);
-      notify(`.wt 会话已上传并打开：${file.name}`, 'ok');
+      notify(t(".wt 会话已上传并打开：{0}", [file.name]), 'ok');
       await onSessionChanged();
       await Promise.all([loadSessions(), loadMocks()]);
     } catch (err) {
-      notify('上传 .wt 会话失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("上传 .wt 会话失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     } finally {
       setHarBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -226,7 +227,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
 
   const uploadFile = async (file: File) => {
     if (record.running) {
-      notify('录制进行中，请先停止录制再导入会话', 'error');
+      notify(t("录制进行中，请先停止录制再导入会话"), 'error');
       if (fileRef.current) fileRef.current.value = '';
       return;
     }
@@ -235,16 +236,16 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     } else if (/\.(har|json)$/i.test(file.name)) {
       await uploadHAR(file);
     } else {
-      notify('仅支持导入 .har 或 .wt 文件', 'error');
+      notify(t("仅支持导入 .har 或 .wt 文件"), 'error');
     }
   };
 
   const exportMocksYAML = async () => {
     try {
       await apiDownload('/api/mocks/export', undefined, '.wiretwin-mocks.yaml');
-      notify('Mock YAML 已导出', 'ok');
+      notify(t("Mock YAML 已导出"), 'ok');
     } catch (err) {
-      notify('导出 Mock YAML 失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("导出 Mock YAML 失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     }
   };
 
@@ -258,7 +259,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       notify(message, 'ok');
       return true;
     } catch (err) {
-      notify('保存 Mock 模板失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("保存 Mock 模板失败：") + (err instanceof Error ? err.message : String(err)), 'error');
       return false;
     } finally {
       setMockBusy(false);
@@ -290,17 +291,17 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   const saveMock = async () => {
     const path = mockPath.trim();
     if (!path) {
-      notify('Mock 路径不能为空', 'error');
+      notify(t("Mock 路径不能为空"), 'error');
       return;
     }
     const status = Number(mockStatus);
     if (!Number.isInteger(status) || status < 100 || status > 599) {
-      notify('状态码需为 100–599 的整数', 'error');
+      notify(t("状态码需为 100–599 的整数"), 'error');
       return;
     }
     const delay = Number(mockDelay);
     if (!Number.isFinite(delay) || delay < 0 || delay > 60000) {
-      notify('延迟需为 0–60000 ms 的数字', 'error');
+      notify(t("延迟需为 0–60000 ms 的数字"), 'error');
       return;
     }
     const rule: MockRule = {
@@ -314,19 +315,19 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       enabled: mockEnabled,
     };
     const next = editingId ? mocks.map((m) => (m.id === editingId ? { ...m, ...rule } : m)) : [...mocks, rule];
-    const ok = await persistMocks(next, editingId ? 'Mock 模板已更新并热应用' : 'Mock 模板已创建并热应用');
+    const ok = await persistMocks(next, editingId ? t("Mock 模板已更新并热应用") : t("Mock 模板已创建并热应用"));
     if (ok) resetMockForm();
   };
 
   const deleteMock = async (id?: string) => {
     if (!id) return;
-    await persistMocks(mocks.filter((m) => m.id !== id), 'Mock 模板已删除');
+    await persistMocks(mocks.filter((m) => m.id !== id), t("Mock 模板已删除"));
     if (editingId === id) resetMockForm();
   };
 
   const toggleMock = async (m: MockRule) => {
     if (!m.id) return;
-    await persistMocks(mocks.map((x) => (x.id === m.id ? { ...x, enabled: !x.enabled } : x)), m.enabled ? 'Mock 已停用' : 'Mock 已启用');
+    await persistMocks(mocks.map((x) => (x.id === m.id ? { ...x, enabled: !x.enabled } : x)), m.enabled ? t("Mock 已停用") : t("Mock 已启用"));
   };
 
   const prefillFromExchange = async () => {
@@ -342,9 +343,9 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       setMockBody(detail.response_body.text || '');
       setMockDelay('0');
       setMockEnabled(true);
-      notify(`已从 #${ex.seq} ${ex.method} ${ex.template || ex.path} 载入响应模板`, 'info');
+      notify(t("已从 #{0} {1} {2} 载入响应模板", [ex.seq, ex.method, ex.template || ex.path]), 'info');
     } catch (err) {
-      notify('载入请求模板失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      notify(t("载入请求模板失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     }
   };
 
@@ -363,9 +364,9 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
         ta.remove();
         if (!copied) throw new Error('copy command rejected');
       }
-      notify('已复制：' + text, 'ok');
+      notify(t("已复制：") + text, 'ok');
     } catch {
-      notify('复制失败，请手动选择文本', 'error');
+      notify(t("复制失败，请手动选择文本"), 'error');
     }
   };
 
@@ -377,11 +378,11 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       <div className="view-head">
         <div>
           <div className="eyebrow">RECORD · SWITCH · MOCK</div>
-          <h1>会话、录制与 Mock 工作台</h1>
-          <p className="view-sub">一键开始/停止录制、拖入 HAR 导入、切换多个 <span className="mono">.wt</span> 会话，并把任意接口响应保存为可视化 Mock 模板（写入 <span className="mono">.wiretwin-mocks.yaml</span> 并热更新到回放）。</p>
+          <h1>{t("会话、录制与 Mock 工作台")}</h1>
+          <p className="view-sub">{t("一键开始/停止录制、拖入 HAR 导入、切换多个 ")}<span className="mono">.wt</span> {t(" 会话，并把任意接口响应保存为可视化 Mock 模板（写入 ")}<span className="mono">.wiretwin-mocks.yaml</span> {t(" 并热更新到回放）。")}</p>
         </div>
         <div className="view-head-actions">
-          <button className="btn btn-ghost btn-sm" onClick={() => { void Promise.all([loadSessions(), loadMocks(), loadRecord()]); }}><IconRefresh size={14} /> 刷新</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => { void Promise.all([loadSessions(), loadMocks(), loadRecord()]); }}><IconRefresh size={14} /> {t(" 刷新")}</button>
         </div>
       </div>
 
@@ -389,8 +390,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
         <section className="panel sessions-panel">
           <div className="panel-head">
             <div>
-              <h3>当前会话</h3>
-              <span className="panel-sub">{sessionInfo?.session.name || '加载中…'} · {sessionInfo?.analysis_summary.exchange_count ?? 0} exchanges · {sessionInfo?.analysis_summary.endpoint_count ?? 0} endpoints</span>
+              <h3>{t("当前会话")}</h3>
+              <span className="panel-sub">{sessionInfo?.session.name || t("加载中…")} · {sessionInfo?.analysis_summary.exchange_count ?? 0} exchanges · {sessionInfo?.analysis_summary.endpoint_count ?? 0} endpoints</span>
             </div>
             <Badge tone="info">{sessionInfo?.session.source || '—'}</Badge>
           </div>
@@ -398,21 +399,21 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
             <div className="session-current-icon"><IconTerminal size={18} /></div>
             <div className="session-current-info">
               <div className="session-current-name">{sessionInfo?.session.name || '—'}</div>
-              <div className="mono muted small session-path" title={currentPath}>{currentPath || '（未知路径）'}</div>
+              <div className="mono muted small session-path" title={currentPath}>{currentPath || t("（未知路径）")}</div>
             </div>
           </div>
           <div className="panel-head compact">
             <div>
-              <h3>会话文件</h3>
-              <span className="panel-sub">扫描当前会话目录与 --session-dir 中的 .wt 文件，点击即切换（含分析、回放与 Mock 热重载）。</span>
+              <h3>{t("会话文件")}</h3>
+              <span className="panel-sub">{t("扫描当前会话目录与 --session-dir 中的 .wt 文件，点击即切换（含分析、回放与 Mock 热重载）。")}</span>
             </div>
           </div>
           {sessionsErr ? (
-            <ErrorPanel title="会话列表加载失败" message={sessionsErr} onRetry={() => { void loadSessions(); }} />
+            <ErrorPanel title={t("会话列表加载失败")} message={sessionsErr} onRetry={() => { void loadSessions(); }} />
           ) : sessionsLoading && sessions.length === 0 ? (
-            <EmptyState title="正在扫描会话…" description="读取 .wt 会话文件。" />
+            <EmptyState title={t("正在扫描会话…")} description={t("读取 .wt 会话文件。")} />
           ) : sessions.length === 0 ? (
-            <EmptyState icon={<IconTerminal size={22} />} title="没有发现 .wt 会话" description="使用下方录制或拖入 HAR 创建第一个会话。" />
+            <EmptyState icon={<IconTerminal size={22} />} title={t("没有发现 .wt 会话")} description={t("使用下方录制或拖入 HAR 创建第一个会话。")} />
           ) : (
             <div className="session-list">
               {sessions.map((s) => (
@@ -420,7 +421,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                   <div className="session-row-main">
                     <div className="session-row-name">
                       {s.name}
-                      {s.current && <Badge tone="ok">当前</Badge>}
+                      {s.current && <Badge tone="ok">{t("当前")}</Badge>}
                     </div>
                     <div className="mono muted tiny session-row-path" title={s.path}>{s.path}</div>
                   </div>
@@ -430,7 +431,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                     disabled={s.current || !!opening || record.running}
                     onClick={() => { void openSession(s.path); }}
                   >
-                    {opening === s.path ? '打开中…' : s.current ? '已打开' : '打开'}
+                    {opening === s.path ? t("打开中…") : s.current ? t("已打开") : t("打开")}
                   </button>
                 </div>
               ))}
@@ -441,65 +442,65 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
         <section className="panel sessions-panel">
           <div className="panel-head">
             <div>
-              <h3>一键录制</h3>
-              <span className="panel-sub">在 Studio 内启动录制代理，停止后自动保存为 .wt 并切换过去。</span>
+              <h3>{t("一键录制")}</h3>
+              <span className="panel-sub">{t("在 Studio 内启动录制代理，停止后自动保存为 .wt 并切换过去。")}</span>
             </div>
-            {record.running ? <Badge tone="ok">录制中</Badge> : <Badge tone="neutral">空闲</Badge>}
+            {record.running ? <Badge tone="ok">{t("录制中")}</Badge> : <Badge tone="neutral">{t("空闲")}</Badge>}
           </div>
           {record.running ? (
             <div className="record-running">
               <div className="record-url-row">
-                <span className="section-label">录制代理地址</span>
+                <span className="section-label">{t("录制代理地址")}</span>
                 <div className="record-url mono">{record.url}</div>
-                <button className="btn btn-sm btn-ghost" onClick={() => { if (record.url) void copyText(record.url); }}><IconCopy size={14} /> 复制</button>
+                <button className="btn btn-sm btn-ghost" onClick={() => { if (record.url) void copyText(record.url); }}><IconCopy size={14} /> {t(" 复制")}</button>
               </div>
               <div className="record-stats">
-                <div><span className="muted small">会话</span><b>{record.name}</b></div>
-                <div><span className="muted small">上游</span><span className="mono small">{record.upstream}</span></div>
-                <div><span className="muted small">已录制</span><b>{String(record.stats?.recorded ?? 0)}</b></div>
-                <div><span className="muted small">错误</span><b>{String(record.stats?.errors ?? 0)}</b></div>
+                <div><span className="muted small">{t("会话")}</span><b>{record.name}</b></div>
+                <div><span className="muted small">{t("上游")}</span><span className="mono small">{record.upstream}</span></div>
+                <div><span className="muted small">{t("已录制")}</span><b>{String(record.stats?.recorded ?? 0)}</b></div>
+                <div><span className="muted small">{t("错误")}</span><b>{String(record.stats?.errors ?? 0)}</b></div>
               </div>
-              <p className="muted small">把测试流量指向该代理地址（支持 HTTP/1.1、HTTP/2 h2c、SSE、WebSocket、gRPC），完成后点击停止并打开会话。</p>
+              <p className="muted small">{t("把测试流量指向该代理地址（支持 HTTP/1.1、HTTP/2 h2c、SSE、WebSocket、gRPC），完成后点击停止并打开会话。")}</p>
               <button className="btn btn-primary" disabled={recBusy} onClick={() => { void stopRecording(); }}>
-                {recBusy ? '正在停止…' : '停止录制并打开会话'}
+                {recBusy ? t("正在停止…") : t("停止录制并打开会话")}
               </button>
             </div>
           ) : (
             <div className="record-form">
               <label className="form-field">
-                <span>上游地址 <em>*</em></span>
+                <span>{t("上游地址 ")}<em>*</em></span>
                 <input className="input mono" placeholder="http://127.0.0.1:18101" value={recUpstream} onChange={(e) => setRecUpstream(e.target.value)} />
               </label>
               <div className="form-row">
                 <label className="form-field">
-                  <span>会话名称</span>
+                  <span>{t("会话名称")}</span>
                   <input className="input" placeholder="studio-rec" value={recName} onChange={(e) => setRecName(e.target.value)} />
                 </label>
                 <label className="form-field">
-                  <span>监听地址（仅 loopback）</span>
-                  <input className="input mono" value={recListen} onChange={(e) => setRecListen(e.target.value)} title="Studio 内录制代理仅监听 loopback；远程录制请使用 CLI wiretwin record --auth-token" />
+                  <span>{t("监听地址（仅 loopback）")}</span>
+                  <input className="input mono" value={recListen} onChange={(e) => setRecListen(e.target.value)} title={t("Studio 内录制代理仅监听 loopback；远程录制请使用 CLI wiretwin record --auth-token")} />
                 </label>
               </div>
               <label className="form-field">
-                <span>脱敏模式</span>
+                <span>{t("脱敏模式")}</span>
                 <select className="input" value={recRedact} onChange={(e) => setRecRedact(e.target.value)}>
-                  <option value="mask">mask（脱敏占位）</option>
-                  <option value="hmac">hmac（临时随机盐）</option>
-                  <option value="off">off（不脱敏，仅本地调试）</option>
+                  <option value="mask">{t("mask（脱敏占位）")}</option>
+                  <option value="hmac">{t("hmac（临时随机盐）")}</option>
+                  <option value="off">{t("off（不脱敏，仅本地调试）")}</option>
                 </select>
               </label>
               <button className="btn btn-primary" disabled={recBusy} onClick={() => { void startRecording(); }}>
-                {recBusy ? '正在启动…' : '开始录制'}
+                {recBusy ? t("正在启动…") : t("开始录制")}
               </button>
-              <p className="muted small">Studio 内录制代理仅监听 loopback（127.0.0.1 / localhost / ::1）；需要远程录制时请使用 <span className="mono">wiretwin record --listen &lt;addr&gt; --auth-token &lt;token&gt;</span>。</p>
+              <p className="muted small">{t("Studio 内录制代理仅监听 loopback（127.0.0.1 / localhost / ::1）；需要远程录制时请使用 ")}<span className="mono">wiretwin record --listen &lt;addr&gt; --auth-token &lt;token&gt;</span>。</p>
               {(recError || record.error) && <div className="form-error">{recError || record.error}</div>}
             </div>
           )}
 
           <div className="panel-head compact">
             <div>
-              <h3>导入 HAR / 上传 .wt</h3>
-              <span className="panel-sub">拖入 .har 或 .wt 文件，自动解析并打开新会话。</span>
+              <h3>{t("导入 HAR / 上传 .wt")}</h3>
+              <span className="panel-sub">{t("拖入 .har 或 .wt 文件，自动解析并打开新会话。")}</span>
             </div>
           </div>
           <div
@@ -513,21 +514,21 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
               if (f) void uploadFile(f);
             }}
             onClick={() => {
-              if (record.running) { notify('录制进行中，请先停止录制再导入会话', 'error'); return; }
+              if (record.running) { notify(t("录制进行中，请先停止录制再导入会话"), 'error'); return; }
               fileRef.current?.click();
             }}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
-              if (record.running) { notify('录制进行中，请先停止录制再导入会话', 'error'); return; }
+              if (record.running) { notify(t("录制进行中，请先停止录制再导入会话"), 'error'); return; }
               fileRef.current?.click();
             }}
           >
             <IconTraffic size={22} />
             <div>
-              <b>{record.running ? '录制进行中，停止录制后可导入 HAR / .wt' : harBusy ? '正在上传 / 导入…' : '拖入 HAR 或 .wt 会话文件到这里，或点击选择'}</b>
-              <div className="muted small">支持 HAR 1.2（最大 64MB）与 WireTwin .wt 会话（最大 256MB）；导入后自动分析并切换会话。</div>
+              <b>{record.running ? t("录制进行中，停止录制后可导入 HAR / .wt") : harBusy ? t("正在上传 / 导入…") : t("拖入 HAR 或 .wt 会话文件到这里，或点击选择")}</b>
+              <div className="muted small">{t("支持 HAR 1.2（最大 64MB）与 WireTwin .wt 会话（最大 256MB）；导入后自动分析并切换会话。")}</div>
             </div>
             <input ref={fileRef} type="file" accept=".har,.wt,.json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); }} />
           </div>
@@ -537,25 +538,24 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       <section className="panel mock-panel">
         <div className="panel-head">
           <div>
-            <h3>可视化 Mock 响应模板</h3>
+            <h3>{t("可视化 Mock 响应模板")}</h3>
             <span className="panel-sub">
-              共 {mocks.length} 条规则（启用 {mockCount}） · 持久化文件：<span className="mono">{mockFile || '—'}</span> · 保存后立即热更新到内嵌回放
-            </span>
+              {t("共 ")}{mocks.length} {t(" 条规则（启用 ")}{mockCount}{t("） · 持久化文件：")}<span className="mono">{mockFile || '—'}</span> {t(" · 保存后立即热更新到内嵌回放")}</span>
           </div>
           <div className="view-head-actions">
-            <button className="btn btn-ghost btn-sm" disabled={mockBusy} onClick={() => { void loadMocks(); }}><IconRefresh size={14} /> 刷新</button>
-            <button className="btn btn-ghost btn-sm" onClick={() => { void exportMocksYAML(); }}><IconCopy size={14} /> 导出 YAML</button>
+            <button className="btn btn-ghost btn-sm" disabled={mockBusy} onClick={() => { void loadMocks(); }}><IconRefresh size={14} /> {t(" 刷新")}</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => { void exportMocksYAML(); }}><IconCopy size={14} /> {t(" 导出 YAML")}</button>
           </div>
         </div>
-        {mocksErr && <ErrorPanel title="Mock 规则加载失败" message={mocksErr} onRetry={() => { void loadMocks(); }} />}
+        {mocksErr && <ErrorPanel title={t("Mock 规则加载失败")} message={mocksErr} onRetry={() => { void loadMocks(); }} />}
         <div className="mock-layout">
           <div className="mock-list">
             {mocks.length === 0 ? (
-              <EmptyState title="还没有 Mock 模板" description="在右侧从已录制请求载入响应模板，或手动填写路径/状态码/响应体并保存。" />
+              <EmptyState title={t("还没有 Mock 模板")} description={t("在右侧从已录制请求载入响应模板，或手动填写路径/状态码/响应体并保存。")} />
             ) : (
               mocks.map((m) => (
                 <div key={m.id || `${m.method}-${m.path}`} className={`mock-row ${m.enabled ? '' : 'disabled'}`}>
-                  <label className="mock-toggle" title={m.enabled ? '点击停用' : '点击启用'}>
+                  <label className="mock-toggle" title={m.enabled ? t("点击停用") : t("点击启用")}>
                     <input type="checkbox" checked={m.enabled} onChange={() => { void toggleMock(m); }} disabled={mockBusy} />
                   </label>
                   <div className="mock-row-main">
@@ -565,11 +565,11 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                       <span className="mono muted">→ {m.status}</span>
                       {!!m.delay_ms && <span className="muted tiny">delay {m.delay_ms}ms</span>}
                     </div>
-                    <div className="mono muted tiny mock-row-body">{m.body ? m.body.replace(/\s+/g, ' ').slice(0, 120) : '（空响应体）'}</div>
+                    <div className="mono muted tiny mock-row-body">{m.body ? m.body.replace(/\s+/g, ' ').slice(0, 120) : t("（空响应体）")}</div>
                   </div>
                   <div className="mock-row-actions">
-                    <button className="btn btn-sm btn-ghost" disabled={mockBusy} onClick={() => editMock(m)}>编辑</button>
-                    <button className="btn btn-sm btn-ghost danger" disabled={mockBusy} onClick={() => { void deleteMock(m.id); }}>删除</button>
+                    <button className="btn btn-sm btn-ghost" disabled={mockBusy} onClick={() => editMock(m)}>{t("编辑")}</button>
+                    <button className="btn btn-sm btn-ghost danger" disabled={mockBusy} onClick={() => { void deleteMock(m.id); }}>{t("删除")}</button>
                   </div>
                 </div>
               ))
@@ -577,56 +577,56 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
           </div>
           <div className="mock-editor">
             <div className="mock-editor-head">
-              <b>{editingId ? '编辑 Mock 模板' : '新建 Mock 模板'}</b>
-              {editingId && <button className="btn btn-sm btn-ghost" onClick={resetMockForm}>取消编辑</button>}
+              <b>{editingId ? t("编辑 Mock 模板") : t("新建 Mock 模板")}</b>
+              {editingId && <button className="btn btn-sm btn-ghost" onClick={resetMockForm}>{t("取消编辑")}</button>}
             </div>
             <div className="mock-prefill">
-              <select className="input" value={prefillId} onChange={(e) => setPrefillId(e.target.value)} aria-label="选择已录制请求">
+              <select className="input" value={prefillId} onChange={(e) => setPrefillId(e.target.value)} aria-label={t("选择已录制请求")}>
                 {exchanges.map((ex) => (
                   <option key={ex.id} value={ex.id}>#{ex.seq} {ex.method} {ex.template || ex.path}</option>
                 ))}
               </select>
-              <button className="btn btn-sm btn-ghost" onClick={() => { void prefillFromExchange(); }} disabled={!prefillId}>从请求载入模板</button>
+              <button className="btn btn-sm btn-ghost" onClick={() => { void prefillFromExchange(); }} disabled={!prefillId}>{t("从请求载入模板")}</button>
             </div>
             <div className="form-row">
               <label className="form-field narrow">
-                <span>方法</span>
+                <span>{t("方法")}</span>
                 <select className="input" value={mockMethod} onChange={(e) => setMockMethod(e.target.value)}>
                   {['*', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
               </label>
               <label className="form-field grow">
-                <span>路径 / 模板 <em>*</em></span>
+                <span>{t("路径 / 模板 ")}<em>*</em></span>
                 <input className="input mono" placeholder="/api/v1/orders/{id}" value={mockPath} onChange={(e) => setMockPath(e.target.value)} />
               </label>
               <label className="form-field narrow">
-                <span>状态码</span>
+                <span>{t("状态码")}</span>
                 <input className="input mono" value={mockStatus} onChange={(e) => setMockStatus(e.target.value)} />
               </label>
             </div>
             <div className="form-row">
               <label className="form-field narrow">
-                <span>延迟 (ms)</span>
+                <span>{t("延迟 (ms)")}</span>
                 <input className="input mono" value={mockDelay} onChange={(e) => setMockDelay(e.target.value)} />
               </label>
               <label className="form-field grow checkbox-field">
-                <span>启用</span>
-                <label className="inline-check"><input type="checkbox" checked={mockEnabled} onChange={(e) => setMockEnabled(e.target.checked)} /> 保存后立即生效</label>
+                <span>{t("启用")}</span>
+                <label className="inline-check"><input type="checkbox" checked={mockEnabled} onChange={(e) => setMockEnabled(e.target.checked)} /> {t(" 保存后立即生效")}</label>
               </label>
             </div>
             <label className="form-field">
-              <span>响应头（每行 Name: Value）</span>
+              <span>{t("响应头（每行 Name: Value）")}</span>
               <textarea className="input mono" rows={2} value={mockHeaders} onChange={(e) => setMockHeaders(e.target.value)} />
             </label>
             <label className="form-field">
-              <span>响应体模板</span>
+              <span>{t("响应体模板")}</span>
               <textarea className="input mono" rows={6} value={mockBody} onChange={(e) => setMockBody(e.target.value)} />
             </label>
             <div className="mock-editor-actions">
               <button className="btn btn-primary" disabled={mockBusy} onClick={() => { void saveMock(); }}>
-                <IconCheck size={14} /> {mockBusy ? '保存中…' : '保存并热应用'}
+                <IconCheck size={14} /> {mockBusy ? t("保存中…") : t("保存并热应用")}
               </button>
-              <button className="btn btn-ghost" onClick={resetMockForm}>清空表单</button>
+              <button className="btn btn-ghost" onClick={resetMockForm}>{t("清空表单")}</button>
             </div>
           </div>
         </div>

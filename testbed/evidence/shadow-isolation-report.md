@@ -1,9 +1,9 @@
 # WireTwin Live Shadow Diff Report
 
-- Generated: 2026-12-30T13:33:19Z
-- Started: 2026-12-30T13:33:17Z
-- Primary: `http://127.0.0.1:55379`
-- Candidate: `http://127.0.0.1:55380`
+- Generated: 2026-12-30T14:35:32Z
+- Started: 2026-12-30T14:35:30Z
+- Primary: `http://127.0.0.1:61112`
+- Candidate: `http://127.0.0.1:61113`
 
 ## Summary
 
@@ -26,36 +26,36 @@
 
 | Method | Template | Mirrored | Mismatches | Errors | Avg A (ms) | Avg B (ms) | Avg Δ (ms) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| GET | `/api/v1/items/{id}` | 3 | 3 | 0 | 0.175 | 604.401 | +604.226 |
-| GET | `/warm` | 3 | 3 | 0 | 0.339 | 602.349 | +602.010 |
+| GET | `/api/v1/items/{id}` | 3 | 3 | 0 | 0.175 | 605.315 | +605.140 |
+| GET | `/warm` | 3 | 3 | 0 | 0.581 | 608.244 | +607.663 |
 
 ## Findings
 
 | Time | Method | Path | Category | Field | Message | Noise | A | B |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-30T13:33:18Z | GET | `/warm` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 13:33:18 GMT"]` |
-| 2026-12-30T13:33:18Z | GET | `/warm` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
-| 2026-12-30T13:33:18Z | GET | `/warm` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 13:33:18 GMT"]` |
-| 2026-12-30T13:33:18Z | GET | `/warm` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
-| 2026-12-30T13:33:18Z | GET | `/warm` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 13:33:18 GMT"]` |
-| 2026-12-30T13:33:18Z | GET | `/warm` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
-| 2026-12-30T13:33:18Z | GET | `/api/v1/items/0` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 13:33:18 GMT"]` |
-| 2026-12-30T13:33:18Z | GET | `/api/v1/items/0` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
-| 2026-12-30T13:33:19Z | GET | `/api/v1/items/1` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 13:33:19 GMT"]` |
-| 2026-12-30T13:33:19Z | GET | `/api/v1/items/1` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
-| 2026-12-30T13:33:19Z | GET | `/api/v1/items/2` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 13:33:19 GMT"]` |
-| 2026-12-30T13:33:19Z | GET | `/api/v1/items/2` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
+| 2026-12-30T14:35:31Z | GET | `/warm` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 14:35:31 GMT"]` |
+| 2026-12-30T14:35:31Z | GET | `/warm` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
+| 2026-12-30T14:35:31Z | GET | `/warm` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 14:35:31 GMT"]` |
+| 2026-12-30T14:35:31Z | GET | `/warm` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
+| 2026-12-30T14:35:32Z | GET | `/warm` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 14:35:32 GMT"]` |
+| 2026-12-30T14:35:32Z | GET | `/warm` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/0` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 14:35:32 GMT"]` |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/0` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/1` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 14:35:32 GMT"]` |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/1` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/2` | HEADER_CHANGE | `header:date` | header date changed | masked | `null` | `["Wed, 30 Dec 2026 14:35:32 GMT"]` |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/2` | VALUE_CHANGE | `$.source` | value changed: primary → candidate | no | `"primary"` | `"candidate"` |
 
 ## Recent Mirrored Requests
 
 | Time | Method | Path | Status A → B | Latency A → B (ms) | Findings |
 | :--- | :--- | :--- | :--- | :--- | ---: |
-| 2026-12-30T13:33:18Z | GET | `/warm` | 200 → 200 | 1.017 → 601.218 | 1 |
-| 2026-12-30T13:33:18Z | GET | `/warm` | 200 → 200 | 0.000 → 600.534 | 1 |
-| 2026-12-30T13:33:18Z | GET | `/warm` | 200 → 200 | 0.000 → 605.295 | 1 |
-| 2026-12-30T13:33:18Z | GET | `/api/v1/items/0` | 200 → 200 | 0.524 → 604.272 | 1 |
-| 2026-12-30T13:33:19Z | GET | `/api/v1/items/1` | 200 → 200 | 0.000 → 605.427 | 1 |
-| 2026-12-30T13:33:19Z | GET | `/api/v1/items/2` | 200 → 200 | 0.000 → 603.504 | 1 |
+| 2026-12-30T14:35:31Z | GET | `/warm` | 200 → 200 | 0.569 → 605.529 | 1 |
+| 2026-12-30T14:35:31Z | GET | `/warm` | 200 → 200 | 0.662 → 604.352 | 1 |
+| 2026-12-30T14:35:32Z | GET | `/warm` | 200 → 200 | 0.512 → 614.851 | 1 |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/0` | 200 → 200 | 0.000 → 606.571 | 1 |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/1` | 200 → 200 | 0.526 → 604.933 | 1 |
+| 2026-12-30T14:35:32Z | GET | `/api/v1/items/2` | 200 → 200 | 0.000 → 604.440 | 1 |
 
 ---
 _Generated by WireTwin Live Shadow Diff_

@@ -31,7 +31,7 @@
         "max_exchanges": 2,
         "max_size": 0,
         "recorded": 2,
-        "session_id": "sess_546e78ef2ffbfaa0",
+        "session_id": "sess_13da19566a4a5171",
         "stored_bytes": 618
       },
       "recorded_exchanges": 2
@@ -47,7 +47,7 @@
   "transforms": {
     "raw_session": {
       "file": "testbed/evidence/orders-raw.wt",
-      "bytes": 122880
+      "bytes": 126976
     },
     "sanitize": {
       "rules": "testbed/evidence/sanitize-rules.json",
@@ -58,10 +58,10 @@
         "jsonpath": 1,
         "regex": 1
       },
-      "before_total": 46,
+      "before_total": 42,
       "before_by_type": {
         "api_key": 8,
-        "bank_card": 14,
+        "bank_card": 10,
         "email": 8,
         "jwt": 8,
         "phone": 8
@@ -80,20 +80,20 @@
       "exchanges": 2,
       "causal_edges": 0,
       "analyze_count": 2,
-      "stdout": "Sliced 2 exchanges into orders-slice (session sess_6166fdf2b17fd71a, 0 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice.wt"
+      "stdout": "Sliced 2 exchanges into orders-slice (session sess_cfe3d2d616c71be3, 0 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice.wt"
     },
     "slice_causal": {
       "output": "testbed/evidence/orders-slice-causal.wt",
       "exchanges": 15,
       "causal_edges": 61,
       "analyze_count": 15,
-      "stdout": "Sliced 15 exchanges into orders-slice-causal (session sess_4542a75a300d4d76, 61 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice-causal.wt"
+      "stdout": "Sliced 15 exchanges into orders-slice-causal (session sess_a4f4248680739f39, 61 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice-causal.wt"
     },
     "merge": {
       "output": "testbed/evidence/orders-merge.wt",
       "exchanges": 17,
       "analyze_count": 17,
-      "stdout": "Merged 17 exchanges from 2 sessions into orders-merge (session sess_bc27cbb667c33d19, 75 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-merge.wt"
+      "stdout": "Merged 17 exchanges from 2 sessions into orders-merge (session sess_e4140fae433e7687, 75 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-merge.wt"
     }
   },
   "trends": {
@@ -101,14 +101,14 @@
     "runs": [
       {
         "id": 1,
-        "session_id": "sess_34da5170a140876c",
+        "session_id": "sess_0badc4e3ddc6a6a2",
         "health_score": 100,
         "regressions": 0,
         "breaking": 0
       },
       {
         "id": 2,
-        "session_id": "sess_34da5170a140876c",
+        "session_id": "sess_0badc4e3ddc6a6a2",
         "health_score": 0,
         "regressions": 32,
         "breaking": 24

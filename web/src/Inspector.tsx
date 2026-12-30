@@ -6,6 +6,7 @@ import { IconClose, IconEndpoints, IconGraph, IconTraffic } from './icons';
 import type { GraphSelection } from './views/GraphView';
 import type { DiffFinding, EndpointInfo, ExchangeDetail, ExchangeItem, NoiseRule, ReplaySendResponse, SessionInfo } from './types';
 import { badgeTone, compactValue, fmtBytes, fmtClock, fmtDateTime, fmtMs, isObject, prettyValue, protocolTone } from './util';
+import { t } from './i18n';
 
 interface Props {
   sessionInfo: SessionInfo | null;
@@ -36,7 +37,7 @@ export function Inspector(props: Props) {
     setTab('overview');
   }, [selectedExchange?.id]);
 
-  const title = graphSelection ? (graphSelection.kind === 'node' ? '图谱节点' : '字段映射') : finding ? '语义差异' : selectedExchange ? '交换详情' : selectedEndpoint ? '端点属性' : '会话属性';
+  const title = graphSelection ? (graphSelection.kind === 'node' ? t("图谱节点") : t("字段映射")) : finding ? t("语义差异") : selectedExchange ? t("交换详情") : selectedEndpoint ? t("端点属性") : t("会话属性");
 
   return (
     <aside className="inspector">
@@ -45,7 +46,7 @@ export function Inspector(props: Props) {
           <div className="eyebrow">INSPECTOR</div>
           <div className="inspector-title">{title}</div>
         </div>
-        <button className="icon-btn inspector-close" onClick={onClose} aria-label="关闭检查器"><IconClose size={16} /></button>
+        <button className="icon-btn inspector-close" onClick={onClose} aria-label={t("关闭检查器")}><IconClose size={16} /></button>
       </div>
       <div className="inspector-body">
         {graphSelection ? (
@@ -64,15 +65,15 @@ export function Inspector(props: Props) {
                 <Badge tone={protocolTone(selectedExchange.protocol)}>{selectedExchange.protocol.toUpperCase()}</Badge>
                 <Badge tone="info">#{selectedExchange.seq}</Badge>
               </div>
-              <button className="btn btn-sm" onClick={onOpenTraffic}><IconTraffic size={14} /> 在瀑布流中查看</button>
+              <button className="btn btn-sm" onClick={onOpenTraffic}><IconTraffic size={14} /> {t(" 在瀑布流中查看")}</button>
             </div>
             <div className="insp-tabs">
-              <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>概览</button>
-              <button className={tab === 'request' ? 'active' : ''} onClick={() => setTab('request')}>请求</button>
-              <button className={tab === 'response' ? 'active' : ''} onClick={() => setTab('response')}>响应</button>
-              <button className={tab === 'frames' ? 'active' : ''} onClick={() => setTab('frames')}>分帧 {exchangeDetail ? `(${exchangeDetail.frames.length})` : ''}</button>
-              <button className={tab === 'code' ? 'active' : ''} onClick={() => setTab('code')}>代码</button>
-              <button className={tab === 'replay' ? 'active' : ''} onClick={() => setTab('replay')}>编辑重放</button>
+              <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>{t("概览")}</button>
+              <button className={tab === 'request' ? 'active' : ''} onClick={() => setTab('request')}>{t("请求")}</button>
+              <button className={tab === 'response' ? 'active' : ''} onClick={() => setTab('response')}>{t("响应")}</button>
+              <button className={tab === 'frames' ? 'active' : ''} onClick={() => setTab('frames')}>{t("分帧 ")}{exchangeDetail ? `(${exchangeDetail.frames.length})` : ''}</button>
+              <button className={tab === 'code' ? 'active' : ''} onClick={() => setTab('code')}>{t("代码")}</button>
+              <button className={tab === 'replay' ? 'active' : ''} onClick={() => setTab('replay')}>{t("编辑重放")}</button>
             </div>
             {exchangeLoading ? (
               <div className="insp-skeleton"><Skeleton height={60} radius={10} /><Skeleton height={160} radius={10} /><Skeleton height={90} radius={10} /></div>
@@ -81,14 +82,14 @@ export function Inspector(props: Props) {
             ) : exchangeDetail ? (
               <>
                 {tab === 'overview' && <ExchangeOverview detail={exchangeDetail} />}
-                {tab === 'request' && <BodySection title="请求体" body={exchangeDetail.request_body} headers={exchangeDetail.exchange.request_headers} contentType={exchangeDetail.exchange.request_content_type} />}
-                {tab === 'response' && <BodySection title="响应体" body={exchangeDetail.response_body} headers={exchangeDetail.exchange.response_headers} contentType={exchangeDetail.exchange.response_content_type} trailers={exchangeDetail.exchange.trailers} />}
+                {tab === 'request' && <BodySection title={t("请求体")} body={exchangeDetail.request_body} headers={exchangeDetail.exchange.request_headers} contentType={exchangeDetail.exchange.request_content_type} />}
+                {tab === 'response' && <BodySection title={t("响应体")} body={exchangeDetail.response_body} headers={exchangeDetail.exchange.response_headers} contentType={exchangeDetail.exchange.response_content_type} trailers={exchangeDetail.exchange.trailers} />}
                 {tab === 'frames' && <FramesSection detail={exchangeDetail} hideHeartbeat={hideHeartbeat} onToggleHeartbeat={setHideHeartbeat} />}
                 {tab === 'code' && <CodeSnippets detail={exchangeDetail} />}
                 {tab === 'replay' && <ReplayEditor detail={exchangeDetail} />}
               </>
             ) : (
-              <div className="muted small">暂无详情数据</div>
+              <div className="muted small">{t("暂无详情数据")}</div>
             )}
           </>
         ) : selectedEndpoint ? (
@@ -96,7 +97,7 @@ export function Inspector(props: Props) {
         ) : sessionInfo ? (
           <SessionInspector info={sessionInfo} />
         ) : (
-          <EmptyState title="未选择对象" description="点击端点、交换、图谱节点或差异字段查看属性。" />
+          <EmptyState title={t("未选择对象")} description={t("点击端点、交换、图谱节点或差异字段查看属性。")} />
         )}
       </div>
     </aside>
@@ -111,35 +112,35 @@ function ExchangeOverview({ detail }: { detail: ExchangeDetail }) {
     <div className="insp-section">
       <div className="detail-grid">
         <div><span>URL</span><b className="mono small break">{ex.url || ex.path}</b></div>
-        <div><span>模板</span><b className="mono small">{ex.template || '—'}</b></div>
-        <div><span>总耗时</span><b>{fmtMs(durationMs)}</b></div>
+        <div><span>{t("模板")}</span><b className="mono small">{ex.template || '—'}</b></div>
+        <div><span>{t("总耗时")}</span><b>{fmtMs(durationMs)}</b></div>
         <div><span>TTFT</span><b>{fmtMs(ttftMs)}</b></div>
-        <div><span>开始时间</span><b>{fmtDateTime(ex.started_at_ns / 1e6)}</b></div>
-        <div><span>请求大小</span><b>{fmtBytes(ex.request_body_size)}</b></div>
-        <div><span>响应大小</span><b>{fmtBytes(ex.response_body_size)}</b></div>
-        <div><span>分帧数</span><b>{ex.frame_count}</b></div>
+        <div><span>{t("开始时间")}</span><b>{fmtDateTime(ex.started_at_ns / 1e6)}</b></div>
+        <div><span>{t("请求大小")}</span><b>{fmtBytes(ex.request_body_size)}</b></div>
+        <div><span>{t("响应大小")}</span><b>{fmtBytes(ex.response_body_size)}</b></div>
+        <div><span>{t("分帧数")}</span><b>{ex.frame_count}</b></div>
       </div>
-      {ex.error && <div className="inline-error">错误：{ex.error}</div>}
+      {ex.error && <div className="inline-error">{t("错误：")}{ex.error}</div>}
       {detail.llm?.detected && (
         <div className="insp-llm-summary">
-          <div className="section-label">LLM 语义摘要</div>
+          <div className="section-label">{t("LLM 语义摘要")}</div>
           <div className="detail-grid">
             <div><span>Provider / Model</span><b className="mono small">{detail.llm.provider} / {detail.llm.model || '—'}</b></div>
             <div><span>Finish</span><b className="mono small">{detail.llm.finish_reason || '—'}</b></div>
             <div><span>TTFT / TPOT</span><b className="mono small">{detail.llm.ttft_ms !== undefined ? fmtMs(detail.llm.ttft_ms) : '—'} / {detail.llm.tpot_ms !== undefined ? `${detail.llm.tpot_ms.toFixed(2)} ms/tok` : '—'}</b></div>
             <div><span>Tokens (in/out/total)</span><b className="mono small">{detail.llm.usage.input_tokens}/{detail.llm.usage.output_tokens}/{detail.llm.usage.total_tokens}</b></div>
             <div><span>Tool Calls</span><b className="mono small">{detail.llm.tool_calls?.length || 0}</b></div>
-            <div><span>SSE 事件</span><b className="mono small">{detail.llm.event_count}</b></div>
+            <div><span>{t("SSE 事件")}</span><b className="mono small">{detail.llm.event_count}</b></div>
           </div>
         </div>
       )}
-      <div className="section-label">请求头</div>
+      <div className="section-label">{t("请求头")}</div>
       <HeaderList headers={ex.request_headers} />
-      <div className="section-label">响应头</div>
+      <div className="section-label">{t("响应头")}</div>
       <HeaderList headers={ex.response_headers} />
       {ex.meta && Object.keys(ex.meta).length > 0 && (
         <>
-          <div className="section-label">元数据</div>
+          <div className="section-label">{t("元数据")}</div>
           <JsonCode text={prettyValue(ex.meta)} />
         </>
       )}
@@ -149,7 +150,7 @@ function ExchangeOverview({ detail }: { detail: ExchangeDetail }) {
 
 function HeaderList({ headers }: { headers?: Record<string, string[]> }) {
   const entries = headers ? Object.entries(headers) : [];
-  if (entries.length === 0) return <div className="muted small">（无）</div>;
+  if (entries.length === 0) return <div className="muted small">{t("（无）")}</div>;
   return (
     <div className="header-list">
       {entries.map(([k, vals]) => (
@@ -170,15 +171,15 @@ function BodySection({ title, body, headers, contentType, trailers }: { title: s
         <span className="mono muted">{fmtBytes(body.size)}</span>
         {contentType && <span className="mono muted small">{contentType}</span>}
         {body.magic && <Badge tone="warn">{body.magic}</Badge>}
-        {body.truncated && <Badge tone="warn">已截断</Badge>}
+        {body.truncated && <Badge tone="warn">{t("已截断")}</Badge>}
       </div>
       {body.text ? (
         body.kind === 'json' ? <JsonCode text={body.text} /> : <pre className="raw-pre mono">{body.text}</pre>
       ) : (
-        <div className="muted small">（{body.kind === 'empty' ? '空请求/响应体' : '二进制内容，Hex 视图可查看字节'}）</div>
+        <div className="muted small">（{body.kind === 'empty' ? t("空请求/响应体") : t("二进制内容，Hex 视图可查看字节")}）</div>
       )}
       {body.sha256 && <div className="kv-line"><span>SHA-256</span><code>{body.sha256}</code></div>}
-      <div className="section-label">{title === '请求体' ? '请求头' : '响应头'}</div>
+      <div className="section-label">{title === t("请求体") ? t("请求头") : t("响应头")}</div>
       <HeaderList headers={headers} />
       {trailers && Object.keys(trailers).length > 0 && (
         <>
@@ -199,14 +200,13 @@ function FramesSection({ detail, hideHeartbeat, onToggleHeartbeat }: { detail: E
   const hbCount = frames.filter(isHeartbeatFrame).length;
   const shown = hideHeartbeat && hbCount > 0 ? frames.filter((f) => !isHeartbeatFrame(f)) : frames;
   if (frames.length === 0) {
-    return <EmptyState title="该交换没有流式分帧" description="只有 SSE、WebSocket 与 gRPC 流式请求会产生逐帧记录。" />;
+    return <EmptyState title={t("该交换没有流式分帧")} description={t("只有 SSE、WebSocket 与 gRPC 流式请求会产生逐帧记录。")} />;
   }
   return (
     <div className="insp-frames">
       {hbCount > 0 && (
         <label className="inline-check small insp-heartbeat-toggle">
-          <input type="checkbox" checked={hideHeartbeat} onChange={(e) => onToggleHeartbeat(e.target.checked)} /> 折叠心跳帧（{hbCount} 个 ping/pong 或重复小消息）
-        </label>
+          <input type="checkbox" checked={hideHeartbeat} onChange={(e) => onToggleHeartbeat(e.target.checked)} /> {t(" 折叠心跳帧（")}{hbCount} {t(" 个 ping/pong 或重复小消息）")}</label>
       )}
       {shown.map((f, i) => (
         <div className="insp-frame" key={`${f.id}-${i}`}>
@@ -221,7 +221,7 @@ function FramesSection({ detail, hideHeartbeat, onToggleHeartbeat }: { detail: E
           <pre className="insp-frame-text mono">{f.text ? f.text.slice(0, 400) : '（binary）'}</pre>
         </div>
       ))}
-      {shown.length === 0 && <div className="muted small">全部帧均为心跳帧，已折叠。</div>}
+      {shown.length === 0 && <div className="muted small">{t("全部帧均为心跳帧，已折叠。")}</div>}
     </div>
   );
 }
@@ -297,10 +297,10 @@ function CodeSnippets({ detail }: { detail: ExchangeDetail }) {
             <button key={f} className={`chip ${format === f ? 'chip-active' : ''}`} onClick={() => setFormat(f)}>{f}</button>
           ))}
         </div>
-        <CopyButton text={code} label="复制代码" className="btn btn-sm btn-ghost" />
+        <CopyButton text={code} label={t("复制代码")} className="btn btn-sm btn-ghost" />
       </div>
       <pre className="raw-pre mono code-snippet">{code}</pre>
-      <div className="insp-tip">Copy-as-Code 基于当前录制请求生成，可直接粘贴到终端、浏览器控制台、Python 脚本或 pytest 回归用例中复现该请求。</div>
+      <div className="insp-tip">{t("Copy-as-Code 基于当前录制请求生成，可直接粘贴到终端、浏览器控制台、Python 脚本或 pytest 回归用例中复现该请求。")}</div>
     </div>
   );
 }
@@ -358,18 +358,18 @@ function ReplayEditor({ detail }: { detail: ExchangeDetail }) {
   return (
     <div className="insp-section replay-editor">
       <div className="replay-editor-head">
-        <b>编辑并重发单个请求</b>
-        <span className="muted small">发送到 Target A 或内嵌回放，立即与录制响应做 Side-by-Side Diff</span>
+        <b>{t("编辑并重发单个请求")}</b>
+        <span className="muted small">{t("发送到 Target A 或内嵌回放，立即与录制响应做 Side-by-Side Diff")}</span>
       </div>
       <div className="form-row">
         <label className="form-field narrow">
-          <span>方法</span>
+          <span>{t("方法")}</span>
           <select className="input" value={method} onChange={(e) => setMethod(e.target.value)}>
             {['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
         <label className="form-field grow">
-          <span>路径</span>
+          <span>{t("路径")}</span>
           <input className="input mono" value={path} onChange={(e) => setPath(e.target.value)} />
         </label>
       </div>
@@ -378,27 +378,27 @@ function ReplayEditor({ detail }: { detail: ExchangeDetail }) {
         <input className="input mono" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="page=1&limit=20" />
       </label>
       <label className="form-field">
-        <span>目标覆盖（可选，默认 Target A / 内嵌回放）</span>
+        <span>{t("目标覆盖（可选，默认 Target A / 内嵌回放）")}</span>
         <input className="input mono" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="http://127.0.0.1:18101" />
       </label>
       <label className="form-field">
-        <span>请求头（每行 Name: Value）</span>
+        <span>{t("请求头（每行 Name: Value）")}</span>
         <textarea className="input mono" rows={4} value={headersText} onChange={(e) => setHeadersText(e.target.value)} />
       </label>
       <label className="form-field">
-        <span>请求体</span>
+        <span>{t("请求体")}</span>
         <textarea className="input mono" rows={6} value={bodyText} onChange={(e) => setBodyText(e.target.value)} />
       </label>
       <div className="replay-editor-actions">
-        <button className="btn btn-primary" disabled={busy} onClick={() => { void send(); }}>{busy ? '发送中…' : '发送并对比'}</button>
+        <button className="btn btn-primary" disabled={busy} onClick={() => { void send(); }}>{busy ? t("发送中…") : t("发送并对比")}</button>
       </div>
-      {error && <div className="inline-error">重发失败：{error}</div>}
+      {error && <div className="inline-error">{t("重发失败：")}{error}</div>}
       {result && (
         <div className="replay-result">
           <div className="replay-result-head">
-            <Badge tone={result.live.status === result.recorded.status ? 'ok' : 'bad'}>录制 {result.recorded.status} → 实际 {result.live.status}</Badge>
+            <Badge tone={result.live.status === result.recorded.status ? 'ok' : 'bad'}>{t("录制 ")}{result.recorded.status} {t(" → 实际 ")}{result.live.status}</Badge>
             <span className="mono muted small">{result.live.duration_ms.toFixed(2)} ms · {fmtBytes(result.live.size)}</span>
-            <Badge tone={result.findings.length === 0 ? 'ok' : 'bad'}>{result.findings.length === 0 ? '响应一致' : `${result.findings.length} 条差异`}</Badge>
+            <Badge tone={result.findings.length === 0 ? 'ok' : 'bad'}>{result.findings.length === 0 ? t("响应一致") : t("{0} 条差异", [result.findings.length])}</Badge>
           </div>
           {result.findings.length > 0 && (
             <div className="replay-findings">
@@ -414,23 +414,23 @@ function ReplayEditor({ detail }: { detail: ExchangeDetail }) {
           {result.side_by_side && result.side_by_side.a_json && result.side_by_side.b_json ? (
             <div className="replay-sbs">
               <div className="replay-sbs-pane">
-                <div className="section-label">录制响应（A）</div>
+                <div className="section-label">{t("录制响应（A）")}</div>
                 <JsonCompareTree value={result.side_by_side.a} changed={changedPaths} side="a" />
               </div>
               <div className="replay-sbs-pane">
-                <div className="section-label">重发响应（B）</div>
+                <div className="section-label">{t("重发响应（B）")}</div>
                 <JsonCompareTree value={result.side_by_side.b} changed={changedPaths} side="b" />
               </div>
             </div>
           ) : (
             <div className="replay-sbs">
               <div className="replay-sbs-pane">
-                <div className="section-label">录制响应（A）</div>
-                <pre className="raw-pre mono">{result.recorded.body || '（二进制或无响应体）'}</pre>
+                <div className="section-label">{t("录制响应（A）")}</div>
+                <pre className="raw-pre mono">{result.recorded.body || t("（二进制或无响应体）")}</pre>
               </div>
               <div className="replay-sbs-pane">
-                <div className="section-label">重发响应（B）</div>
-                <pre className="raw-pre mono">{result.live.body || '（二进制或无响应体）'}</pre>
+                <div className="section-label">{t("重发响应（B）")}</div>
+                <pre className="raw-pre mono">{result.live.body || t("（二进制或无响应体）")}</pre>
               </div>
             </div>
           )}
@@ -454,53 +454,53 @@ function GraphInspector({ sel, onOpenGraph }: { sel: GraphSelection; onOpenGraph
       {sel.kind === 'node' && sel.node && (
         <>
           <div className="detail-grid">
-            <div><span>节点 ID</span><b className="mono small">{sel.node.id}</b></div>
-            <div><span>模式</span><b>{sel.mode === 'fsm' ? 'FSM 状态机' : '因果 DAG'}</b></div>
-            <div><span>请求次数</span><b>{sel.node.count}</b></div>
-            <div><span>方法</span><b>{sel.node.method || '—'}</b></div>
+            <div><span>{t("节点 ID")}</span><b className="mono small">{sel.node.id}</b></div>
+            <div><span>{t("模式")}</span><b>{sel.mode === 'fsm' ? t("FSM 状态机") : t("因果 DAG")}</b></div>
+            <div><span>{t("请求次数")}</span><b>{sel.node.count}</b></div>
+            <div><span>{t("方法")}</span><b>{sel.node.method || '—'}</b></div>
           </div>
           {sel.node.statusCodes && sel.node.statusCodes.length > 0 && (
             <>
-              <div className="section-label">状态码</div>
+              <div className="section-label">{t("状态码")}</div>
               <div className="status-dots">{sel.node.statusCodes.map((s, i) => <StatusBadge key={i} status={s} />)}</div>
             </>
           )}
-          <div className="insp-tip">点击画布中其他节点可继续追踪上下游因果链路；左侧高亮颜色区分上游（紫）与下游（绿）。</div>
+          <div className="insp-tip">{t("点击画布中其他节点可继续追踪上下游因果链路；左侧高亮颜色区分上游（紫）与下游（绿）。")}</div>
         </>
       )}
       {sel.kind === 'edge' && sel.edge && (
         <>
           <div className="edge-map-card mono">{sel.title}</div>
           <div className="detail-grid">
-            <div><span>源节点</span><b className="mono small">{sel.edge.source}</b></div>
-            <div><span>目标节点</span><b className="mono small">{sel.edge.target}</b></div>
-            <div><span>映射数量</span><b>{sel.edge.count}</b></div>
-            <div><span>受保护</span><b>{sel.edge.guarded ? '是（环守卫）' : '否'}</b></div>
+            <div><span>{t("源节点")}</span><b className="mono small">{sel.edge.source}</b></div>
+            <div><span>{t("目标节点")}</span><b className="mono small">{sel.edge.target}</b></div>
+            <div><span>{t("映射数量")}</span><b>{sel.edge.count}</b></div>
+            <div><span>{t("受保护")}</span><b>{sel.edge.guarded ? t("是（环守卫）") : t("否")}</b></div>
           </div>
-          <div className="section-label">字段映射列表</div>
+          <div className="section-label">{t("字段映射列表")}</div>
           <div className="mapping-list">
             {(showAll ? sel.edge.mappings : sel.edge.mappings.slice(0, 8)).map((m, i) => (
               <div className="mapping-row mono" key={i}>{m}</div>
             ))}
-            {sel.edge.mappings.length === 0 && <div className="muted small">（无字段映射明细）</div>}
+            {sel.edge.mappings.length === 0 && <div className="muted small">{t("（无字段映射明细）")}</div>}
           </div>
           {sel.edge.mappings.length > 8 && (
-            <button className="btn btn-ghost btn-sm" onClick={() => setShowAll((v) => !v)}>{showAll ? '收起' : `展开全部 ${sel.edge.mappings.length} 条`}</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setShowAll((v) => !v)}>{showAll ? t("收起") : t("展开全部 {0} 条", [sel.edge.mappings.length])}</button>
           )}
           {sel.edge.edges && sel.edge.edges.length > 0 && (
             <>
-              <div className="section-label">样本因果边</div>
+              <div className="section-label">{t("样本因果边")}</div>
               {sel.edge.edges.slice(0, 5).map((e) => (
                 <div className="edge-sample" key={e.id}>
                   <div className="mono small">{e.from_path} → {e.to_path}</div>
-                  <div className="muted small">transform {e.transform} · confidence {Math.round(e.confidence * 100)}% · 样本 <code>{e.sample_value || '—'}</code></div>
+                  <div className="muted small">transform {e.transform} · confidence {Math.round(e.confidence * 100)}{t("% · 样本 ")}<code>{e.sample_value || '—'}</code></div>
                 </div>
               ))}
             </>
           )}
         </>
       )}
-      <button className="btn btn-sm" onClick={onOpenGraph}><IconGraph size={14} /> 返回图谱视图</button>
+      <button className="btn btn-sm" onClick={onOpenGraph}><IconGraph size={14} /> {t(" 返回图谱视图")}</button>
     </div>
   );
 }
@@ -508,47 +508,47 @@ function GraphInspector({ sel, onOpenGraph }: { sel: GraphSelection; onOpenGraph
 function FindingInspector({ finding: f, rules, pending, onToggleNoise }: { finding: DiffFinding; rules: NoiseRule[]; pending: boolean; onToggleNoise: (path: string, action: 'ignore' | 'strong' | 'auto') => Promise<void> }) {
   const rule = rules.find((r) => (r.path || '').toLowerCase() === (f.path || '').toLowerCase());
   const isMasked = f.noise_classified || (f.badge || '').toUpperCase().includes('NOISE');
-  let label = '标记为噪声';
+  let label = t("标记为噪声");
   let action: 'ignore' | 'strong' | 'auto' = 'ignore';
-  if (isMasked) { label = '取消噪声（强校验）'; action = 'strong'; }
-  else if (rule?.action === 'strong') { label = '恢复自动噪声分类'; action = 'auto'; }
+  if (isMasked) { label = t("取消噪声（强校验）"); action = 'strong'; }
+  else if (rule?.action === 'strong') { label = t("恢复自动噪声分类"); action = 'auto'; }
   return (
     <div className="insp-section">
       <div className="insp-finding-head">
         <Badge tone={badgeTone(f)}>{f.badge}</Badge>
         {f.breaking && !isMasked && <Badge tone="break">BREAKING</Badge>}
         {f.latency && <Badge tone="latency">LATENCY</Badge>}
-        {rule && <Badge tone={rule.action === 'strong' ? 'ok' : 'noise'}>规则 {rule.action}</Badge>}
+        {rule && <Badge tone={rule.action === 'strong' ? 'ok' : 'noise'}>{t("规则 ")}{rule.action}</Badge>}
       </div>
       <div className="mono insp-finding-path">{f.path}</div>
       <div className="finding-msg">{f.message}</div>
       <div className="detail-grid">
-        <div><span>类别</span><b className="mono small">{f.category}</b></div>
-        <div><span>严重度</span><b>{f.severity}</b></div>
-        <div><span>交换</span><b>#{f.exchange_seq} {f.method} {f.request_path}</b></div>
-        <div><span>来源</span><b>{f.source || 'diff'}</b></div>
+        <div><span>{t("类别")}</span><b className="mono small">{f.category}</b></div>
+        <div><span>{t("严重度")}</span><b>{f.severity}</b></div>
+        <div><span>{t("交换")}</span><b>#{f.exchange_seq} {f.method} {f.request_path}</b></div>
+        <div><span>{t("来源")}</span><b>{f.source || 'diff'}</b></div>
       </div>
-      <div className="section-label">A · 基线值</div>
+      <div className="section-label">{t("A · 基线值")}</div>
       <div className="insp-val val-a">{renderVal(f.a)}</div>
-      <div className="section-label">B · 候选值</div>
+      <div className="section-label">{t("B · 候选值")}</div>
       <div className="insp-val val-b">{renderVal(f.b)}</div>
       <button className={`btn btn-sm ${isMasked ? 'btn-primary' : ''}`} disabled={pending} onClick={() => void onToggleNoise(f.path, action)}>
-        {pending ? '重算中…' : label}
+        {pending ? t("重算中…") : label}
       </button>
       {rule && (
         <>
-          <div className="section-label">当前生效规则</div>
+          <div className="section-label">{t("当前生效规则")}</div>
           <div className="rule-chip"><span className="mono">{rule.path}</span><Badge tone={rule.action === 'strong' ? 'ok' : 'noise'}>{rule.action}</Badge></div>
-          <div className="muted small">原因：{rule.reason || '—'} · 来源 {rule.source || '—'}</div>
+          <div className="muted small">{t("原因：")}{rule.reason || '—'} {t(" · 来源 ")}{rule.source || '—'}</div>
         </>
       )}
-      <div className="insp-tip">点击该开关会通过 POST /api/noise 创建 ignore 或 strong 规则，并由后端实时重算健康分、退出码与概览告警流。</div>
+      <div className="insp-tip">{t("点击该开关会通过 POST /api/noise 创建 ignore 或 strong 规则，并由后端实时重算健康分、退出码与概览告警流。")}</div>
     </div>
   );
 }
 
 function renderVal(v: unknown) {
-  if (v === undefined) return <span className="muted">（缺失）</span>;
+  if (v === undefined) return <span className="muted">{t("（缺失）")}</span>;
   if (v === null) return <span className="mono">null</span>;
   if (typeof v === 'string') return <pre className="raw-pre mono">{v}</pre>;
   if (isObject(v) || Array.isArray(v)) return <JsonCode text={JSON.stringify(v, null, 2)} />;
@@ -566,20 +566,20 @@ function EndpointInspector({ endpoint: e, rules }: { endpoint: EndpointInfo; rul
         </div>
       </div>
       <div className="detail-grid">
-        <div><span>协议</span><b>{e.protocol.toUpperCase()}</b></div>
-        <div><span>请求数</span><b>{e.count}</b></div>
-        <div><span>平均延迟</span><b>{fmtMs(e.avg_duration_ms)}</b></div>
-        <div><span>P95 延迟</span><b>{fmtMs(e.p95_duration_ms)}</b></div>
-        <div><span>错误数</span><b>{e.error_count}</b></div>
-        <div><span>内容类型</span><b className="mono small">{e.content_types?.join(', ') || '—'}</b></div>
+        <div><span>{t("协议")}</span><b>{e.protocol.toUpperCase()}</b></div>
+        <div><span>{t("请求数")}</span><b>{e.count}</b></div>
+        <div><span>{t("平均延迟")}</span><b>{fmtMs(e.avg_duration_ms)}</b></div>
+        <div><span>{t("P95 延迟")}</span><b>{fmtMs(e.p95_duration_ms)}</b></div>
+        <div><span>{t("错误数")}</span><b>{e.error_count}</b></div>
+        <div><span>{t("内容类型")}</span><b className="mono small">{e.content_types?.join(', ') || '—'}</b></div>
       </div>
-      <div className="section-label">状态码</div>
+      <div className="section-label">{t("状态码")}</div>
       <div className="status-dots">{e.status_codes.map((s, i) => <StatusBadge key={i} status={s} />)}</div>
-      <div className="section-label">样本交换 ID</div>
+      <div className="section-label">{t("样本交换 ID")}</div>
       <div className="mono small muted">{e.exchange_ids.join(', ')}</div>
       {rules.length > 0 && (
         <>
-          <div className="section-label">当前噪声规则</div>
+          <div className="section-label">{t("当前噪声规则")}</div>
           {rules.map((r) => <div className="rule-chip" key={`${r.path}-${r.action}`}><span className="mono">{r.path}</span><Badge tone={r.action === 'strong' ? 'ok' : 'noise'}>{r.action}</Badge></div>)}
         </>
       )}
@@ -597,27 +597,27 @@ function SessionInspector({ info }: { info: SessionInfo }) {
         <div className="mono muted small">{s.id}</div>
         <div className="insp-badges">
           <Badge tone="info">{s.source}</Badge>
-          <Badge tone={info.health_score >= 80 ? 'ok' : info.health_score >= 50 ? 'warn' : 'bad'}>健康分 {info.health_score}</Badge>
+          <Badge tone={info.health_score >= 80 ? 'ok' : info.health_score >= 50 ? 'warn' : 'bad'}>{t("健康分 ")}{info.health_score}</Badge>
         </div>
       </div>
       <div className="detail-grid">
-        <div><span>创建时间</span><b>{fmtDateTime(s.created_at)}</b></div>
-        <div><span>更新时间</span><b>{fmtDateTime(s.updated_at)}</b></div>
-        <div><span>请求数</span><b>{info.analysis_summary.exchange_count}</b></div>
-        <div><span>端点数</span><b>{info.analysis_summary.endpoint_count}</b></div>
-        <div><span>因果边</span><b>{info.analysis_summary.edge_count}</b></div>
-        <div><span>状态转移</span><b>{info.analysis_summary.transition_count}</b></div>
-        <div><span>平均延迟</span><b>{fmtMs(info.analysis_summary.avg_latency_ms)}</b></div>
-        <div><span>P95 延迟</span><b>{fmtMs(info.analysis_summary.p95_latency_ms)}</b></div>
+        <div><span>{t("创建时间")}</span><b>{fmtDateTime(s.created_at)}</b></div>
+        <div><span>{t("更新时间")}</span><b>{fmtDateTime(s.updated_at)}</b></div>
+        <div><span>{t("请求数")}</span><b>{info.analysis_summary.exchange_count}</b></div>
+        <div><span>{t("端点数")}</span><b>{info.analysis_summary.endpoint_count}</b></div>
+        <div><span>{t("因果边")}</span><b>{info.analysis_summary.edge_count}</b></div>
+        <div><span>{t("状态转移")}</span><b>{info.analysis_summary.transition_count}</b></div>
+        <div><span>{t("平均延迟")}</span><b>{fmtMs(info.analysis_summary.avg_latency_ms)}</b></div>
+        <div><span>{t("P95 延迟")}</span><b>{fmtMs(info.analysis_summary.p95_latency_ms)}</b></div>
       </div>
-      <div className="section-label">差分目标</div>
-      <div className="target-kv"><span>A</span><code>{info.targets.a || '未配置'}</code></div>
-      <div className="target-kv"><span>B</span><code>{info.targets.b || '未配置'}</code></div>
-      <div className="section-label">噪声规则 ({ruleList.length})</div>
-      {ruleList.length === 0 ? <div className="muted small">暂无显式规则</div> : ruleList.map((r) => (
+      <div className="section-label">{t("差分目标")}</div>
+      <div className="target-kv"><span>A</span><code>{info.targets.a || t("未配置")}</code></div>
+      <div className="target-kv"><span>B</span><code>{info.targets.b || t("未配置")}</code></div>
+      <div className="section-label">{t("噪声规则 (")}{ruleList.length})</div>
+      {ruleList.length === 0 ? <div className="muted small">{t("暂无显式规则")}</div> : ruleList.map((r) => (
         <div className="rule-chip" key={`${r.path}-${r.action}`}><span className="mono">{r.path}</span><Badge tone={r.action === 'strong' ? 'ok' : 'noise'}>{r.action}</Badge></div>
       ))}
-      <div className="insp-tip">快捷键：<kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> 命令面板 · <kbd>/</kbd> 聚焦搜索 · <kbd>j</kbd>/<kbd>k</kbd> 上下选择请求 · <kbd>Esc</kbd> 关闭弹层/抽屉。</div>
+      <div className="insp-tip">{t("快捷键：")}<kbd>Ctrl/⌘</kbd>+<kbd>K</kbd> {t(" 命令面板 · ")}<kbd>/</kbd> {t(" 聚焦搜索 · ")}<kbd>j</kbd>/<kbd>k</kbd> {t(" 上下选择请求 · ")}<kbd>Esc</kbd> {t(" 关闭弹层/抽屉。")}</div>
     </div>
   );
 }

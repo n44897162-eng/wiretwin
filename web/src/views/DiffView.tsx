@@ -5,6 +5,7 @@ import { JsonCompareTree } from '../JsonCompare';
 import { IconAlert, IconDiff, IconPlay, IconRefresh } from '../icons';
 import type { DiffComparison, DiffFinding, DiffPayload, NoiseRule, SessionInfo } from '../types';
 import { badgeTone, compactValue, fmtMs, fmtNumber, isObject, prettyValue } from '../util';
+import { getLocale, t } from '../i18n';
 
 interface Props {
   diff: DiffPayload | null;
@@ -160,8 +161,8 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
       <div className="view-head">
         <div>
           <div className="eyebrow">SEMANTIC DIFF STUDIO</div>
-          <h1>v1 vs v2 语义差分回归</h1>
-          <p className="view-sub">ID 映射归一化 · JSON 语义 Diff · SSE 文本重组 / WS 帧比对 · Mann-Whitney U 延迟检验 · 噪声规则实时重算。</p>
+          <h1>{t("v1 vs v2 语义差分回归")}</h1>
+          <p className="view-sub">{t("ID 映射归一化 · JSON 语义 Diff · SSE 文本重组 / WS 帧比对 · Mann-Whitney U 延迟检验 · 噪声规则实时重算。")}</p>
         </div>
         <div className="view-head-actions">
           <div className="seg-control">
@@ -177,44 +178,44 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
         <div className="diff-health">
           <div className={`health-num health-${healthTone}`}>{s ? s.health_score : '—'}</div>
           <div>
-            <div className="health-label">回归健康分</div>
+            <div className="health-label">{t("回归健康分")}</div>
             <div className="health-sub">
               {result ? (
-                <>退出码 <span className="mono">{s?.exit_code}</span> · {s?.rounds} 轮重放 · p &lt; {s?.p_value_threshold}</>
+                <>{t("退出码 ")}<span className="mono">{s?.exit_code}</span> · {s?.rounds} {t(" 轮重放 · p < ")}{s?.p_value_threshold}</>
               ) : (
-                '等待差分结果'
+                t("等待差分结果")
               )}
             </div>
           </div>
         </div>
         <div className="diff-stat-grid">
-          <div className="dstat dstat-bad"><span>活跃回归</span><b>{s ? s.regressions : 0}</b></div>
-          <div className="dstat dstat-bad"><span>破坏性变更</span><b>{s ? s.breaking : 0}</b></div>
-          <div className="dstat"><span>类型漂移</span><b>{s ? s.type_drifts : 0}</b></div>
-          <div className="dstat"><span>Schema 破坏</span><b>{s ? s.schema_breaks : 0}</b></div>
-          <div className="dstat"><span>值变更</span><b>{s ? s.value_changes : 0}</b></div>
-          <div className="dstat"><span>状态码变更</span><b>{s ? s.status_changes : 0}</b></div>
-          <div className="dstat"><span>编码/流破坏</span><b>{s ? s.encoding_corruptions : 0}</b></div>
-          <div className="dstat"><span>延迟/ TTFT</span><b>{s ? s.latency_regressions + s.ttft_regressions : 0}</b></div>
-          <div className="dstat dstat-noise"><span>噪声已屏蔽</span><b>{s ? s.noise_masked : 0}</b></div>
-          <div className="dstat dstat-noise"><span>噪声字段</span><b>{s ? s.noise_fields : 0}</b></div>
+          <div className="dstat dstat-bad"><span>{t("活跃回归")}</span><b>{s ? s.regressions : 0}</b></div>
+          <div className="dstat dstat-bad"><span>{t("破坏性变更")}</span><b>{s ? s.breaking : 0}</b></div>
+          <div className="dstat"><span>{t("类型漂移")}</span><b>{s ? s.type_drifts : 0}</b></div>
+          <div className="dstat"><span>{t("Schema 破坏")}</span><b>{s ? s.schema_breaks : 0}</b></div>
+          <div className="dstat"><span>{t("值变更")}</span><b>{s ? s.value_changes : 0}</b></div>
+          <div className="dstat"><span>{t("状态码变更")}</span><b>{s ? s.status_changes : 0}</b></div>
+          <div className="dstat"><span>{t("编码/流破坏")}</span><b>{s ? s.encoding_corruptions : 0}</b></div>
+          <div className="dstat"><span>{t("延迟/ TTFT")}</span><b>{s ? s.latency_regressions + s.ttft_regressions : 0}</b></div>
+          <div className="dstat dstat-noise"><span>{t("噪声已屏蔽")}</span><b>{s ? s.noise_masked : 0}</b></div>
+          <div className="dstat dstat-noise"><span>{t("噪声字段")}</span><b>{s ? s.noise_fields : 0}</b></div>
         </div>
         <form className="diff-target-form" onSubmit={submitRun}>
           <div className="target-field">
-            <label htmlFor="diff-a">Target A · 基线</label>
+            <label htmlFor="diff-a">{t("Target A · 基线")}</label>
             <input id="diff-a" className="mono" value={targetA} onChange={(e) => setTargetA(e.target.value)} placeholder="http://127.0.0.1:18101" />
           </div>
           <div className="target-field">
-            <label htmlFor="diff-b">Target B · 候选</label>
+            <label htmlFor="diff-b">{t("Target B · 候选")}</label>
             <input id="diff-b" className="mono" value={targetB} onChange={(e) => setTargetB(e.target.value)} placeholder="http://127.0.0.1:18102" />
           </div>
           <div className="target-field narrow">
-            <label htmlFor="diff-rounds">轮数</label>
+            <label htmlFor="diff-rounds">{t("轮数")}</label>
             <input id="diff-rounds" type="number" min={1} max={50} value={rounds} onChange={(e) => setRounds(Number(e.target.value) || 1)} />
           </div>
           <button className="btn btn-primary" type="submit" disabled={busy || !targetA.trim() || !targetB.trim()}>
             {busy || status === 'running' ? <IconRefresh size={15} className="spin" /> : <IconPlay size={15} />}
-            {busy || status === 'running' ? '差分运行中…' : result ? '重新运行差分' : '发起差分'}
+            {busy || status === 'running' ? t("差分运行中…") : result ? t("重新运行差分") : t("发起差分")}
           </button>
         </form>
         {diff?.error && status === 'error' && <div className="diff-error-banner"><IconAlert size={15} /> {diff.error}</div>}
@@ -224,8 +225,8 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
         <section className="panel diff-empty">
           <EmptyState
             icon={<IconDiff size={28} />}
-            title="尚未生成差分结果"
-            description={status === 'running' ? '正在对基线 A 与候选 B 执行多轮重放与语义对比…' : diff?.error ? `差分失败：${diff.error}` : '填写上方 Target A / Target B 地址后点击“发起差分”。Studio 会自动执行多轮回放、ID 归一化、SSE/WS 语义比对与统计检验。'}
+            title={t("尚未生成差分结果")}
+            description={status === 'running' ? t("正在对基线 A 与候选 B 执行多轮重放与语义对比…") : diff?.error ? t("差分失败：{0}", [diff.error]) : t("填写上方 Target A / Target B 地址后点击“发起差分”。Studio 会自动执行多轮回放、ID 归一化、SSE/WS 语义比对与统计检验。")}
             action={status === 'running' ? <Skeleton height={160} radius={12} style={{ width: 520 }} /> : undefined}
           />
         </section>
@@ -234,25 +235,25 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
           <div className="diff-toolbar panel">
             <div className="filter-pills">
               <button className={`pill ${!breakingOnly && !showMasked && !latencyOnly && category === 'all' ? 'active' : ''}`} onClick={() => { setBreakingOnly(false); setShowMasked(false); setLatencyOnly(false); setCategory('all'); setQ(''); }}>
-                全部 <span className="pill-count">{active.length}</span>
+                {t("全部 ")}<span className="pill-count">{active.length}</span>
               </button>
               <button className={`pill pill-danger ${breakingOnly ? 'active' : ''}`} onClick={() => setBreakingOnly((v) => !v)}>
-                仅看破坏性变更 <span className="pill-count">{active.filter((f) => f.breaking).length}</span>
+                {t("仅看破坏性变更 ")}<span className="pill-count">{active.filter((f) => f.breaking).length}</span>
               </button>
               <button className={`pill pill-noise ${showMasked ? 'active' : ''}`} onClick={() => setShowMasked((v) => !v)}>
-                含噪声字段 <span className="pill-count">{masked.length}</span>
+                {t("含噪声字段 ")}<span className="pill-count">{masked.length}</span>
               </button>
               <button className={`pill pill-warn ${latencyOnly ? 'active' : ''}`} onClick={() => setLatencyOnly((v) => !v)}>
-                仅看延迟退化 <span className="pill-count">{active.filter((f) => f.latency).length}</span>
+                {t("仅看延迟退化 ")}<span className="pill-count">{active.filter((f) => f.latency).length}</span>
               </button>
             </div>
             <div className="diff-toolbar-right">
-              <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="按类别筛选">
-                <option value="all">所有类别</option>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("按类别筛选")}>
+                <option value="all">{t("所有类别")}</option>
                 {categories.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               <div className="search-box">
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索路径 / 消息 / 端点…" aria-label="搜索差分结果" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("搜索路径 / 消息 / 端点…")} aria-label={t("搜索差分结果")} />
               </div>
             </div>
           </div>
@@ -260,22 +261,22 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
           <section className="panel compare-panel">
             <div className="panel-head">
               <div>
-                <h3>双栏 JSON 语义对比</h3>
+                <h3>{t("双栏 JSON 语义对比")}</h3>
                 <span className="panel-sub">
                   {selectedComparison ? (
                     <>#{selectedComparison.exchange_seq} <MethodBadge method={selectedComparison.method} /> <span className="mono">{selectedComparison.request_path}</span></>
                   ) : (
-                    '选择一个交换查看响应体'
+                    t("选择一个交换查看响应体")
                   )}
                 </span>
               </div>
               <div className="compare-meta">
                 {selectedComparison && (
                   <>
-                    <span>状态 <StatusBadge status={selectedComparison.a_status} /> → <StatusBadge status={selectedComparison.b_status} /></span>
-                    <span>中位延迟 <b>{fmtMs(selectedComparison.median_duration_a_ms)}</b> → <b>{fmtMs(selectedComparison.median_duration_b_ms)}</b></span>
+                    <span>{t("状态 ")}<StatusBadge status={selectedComparison.a_status} /> → <StatusBadge status={selectedComparison.b_status} /></span>
+                    <span>{t("中位延迟 ")}<b>{fmtMs(selectedComparison.median_duration_a_ms)}</b> → <b>{fmtMs(selectedComparison.median_duration_b_ms)}</b></span>
                     {selectedComparison.has_stream && (
-                      <span>流终止 <Badge tone={selectedComparison.stream_done_a ? 'ok' : 'warn'}>{selectedComparison.stream_done_a ? 'A✓' : 'A✗'}</Badge> <Badge tone={selectedComparison.stream_done_b ? 'ok' : 'bad'}>{selectedComparison.stream_done_b ? 'B✓' : 'B✗'}</Badge></span>
+                      <span>{t("流终止 ")}<Badge tone={selectedComparison.stream_done_a ? 'ok' : 'warn'}>{selectedComparison.stream_done_a ? 'A✓' : 'A✗'}</Badge> <Badge tone={selectedComparison.stream_done_b ? 'ok' : 'bad'}>{selectedComparison.stream_done_b ? 'B✓' : 'B✗'}</Badge></span>
                     )}
                   </>
                 )}
@@ -299,7 +300,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                 <div className="split-diff">
                   <div className="diff-pane pane-a">
                     <div className="pane-head">
-                      <span><i className="pane-dot dot-a" /> A · 基线</span>
+                      <span><i className="pane-dot dot-a" /> {t(" A · 基线")}</span>
                       <span className="mono muted">status {selectedComparison.a_status} · {selectedComparison.a_body !== undefined ? 'body' : selectedComparison.a_text ? 'text' : 'empty'}</span>
                     </div>
                     <div
@@ -318,13 +319,13 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                       ) : selectedComparison.a_text ? (
                         <pre className="raw-pre mono">{selectedComparison.a_text}</pre>
                       ) : (
-                        <div className="jt-missing">（A 侧无响应体）</div>
+                        <div className="jt-missing">{t("（A 侧无响应体）")}</div>
                       )}
                     </div>
                   </div>
                   <div className="diff-pane pane-b">
                     <div className="pane-head">
-                      <span><i className="pane-dot dot-b" /> B · 候选</span>
+                      <span><i className="pane-dot dot-b" /> {t(" B · 候选")}</span>
                       <span className="mono muted">status {selectedComparison.b_status} · {selectedComparison.b_body !== undefined ? 'body' : selectedComparison.b_text ? 'text' : 'empty'}</span>
                     </div>
                     <div
@@ -343,7 +344,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                       ) : selectedComparison.b_text ? (
                         <pre className="raw-pre mono">{selectedComparison.b_text}</pre>
                       ) : (
-                        <div className="jt-missing">（B 侧无响应体）</div>
+                        <div className="jt-missing">{t("（B 侧无响应体）")}</div>
                       )}
                     </div>
                   </div>
@@ -351,7 +352,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
               ) : (
                 <div className="unified-diff">
                   {comparisonFindings.length === 0 ? (
-                    <div className="muted small unified-none">该交换在语义层面无差异；未变更 JSON 子树保持折叠。</div>
+                    <div className="muted small unified-none">{t("该交换在语义层面无差异；未变更 JSON 子树保持折叠。")}</div>
                   ) : (
                     comparisonFindings.map((f) => (
                       <div className={`ud-block ${f.noise_classified ? 'is-noise' : ''}`} key={f.id}>
@@ -362,31 +363,31 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                     ))
                   )}
                   <details className="unified-context">
-                    <summary>展开 A 基线 JSON 上下文（未变更子树默认折叠）</summary>
+                    <summary>{t("展开 A 基线 JSON 上下文（未变更子树默认折叠）")}</summary>
                     <JsonCompareTree value={selectedComparison.a_body} changed={activeChangedPaths} side="a" />
                   </details>
                   <details className="unified-context">
-                    <summary>展开 B 候选 JSON 上下文（未变更子树默认折叠）</summary>
+                    <summary>{t("展开 B 候选 JSON 上下文（未变更子树默认折叠）")}</summary>
                     <JsonCompareTree value={selectedComparison.b_body} changed={activeChangedPaths} side="b" />
                   </details>
                 </div>
               )
             ) : (
-              <EmptyState title="没有可对比的交换" description="差分结果中不包含比较样本。" />
+              <EmptyState title={t("没有可对比的交换")} description={t("差分结果中不包含比较样本。")} />
             )}
           </section>
 
           <section className="diff-findings-section">
             <div className="section-head-row">
               <div>
-                <h2>语义差异明细</h2>
-                <span className="muted small">显示 {visible.length} 条 · 每个字段旁可即时标记/取消噪声并重算回归结论</span>
+                <h2>{t("语义差异明细")}</h2>
+                <span className="muted small">{t("显示 ")}{visible.length} {t(" 条 · 每个字段旁可即时标记/取消噪声并重算回归结论")}</span>
               </div>
-              <div className="muted small">点击任意行联动右侧 Inspector</div>
+              <div className="muted small">{t("点击任意行联动右侧 Inspector")}</div>
             </div>
             {visible.length === 0 ? (
               <div className="panel">
-                <EmptyState title={showMasked || breakingOnly || latencyOnly || q || category !== 'all' ? '没有符合筛选条件的差异' : '未发现活跃回归'} description={showMasked ? '当前筛选条件下没有差异记录。' : '可切换“含噪声字段”查看被分类器屏蔽的差异，或调整筛选条件。'} />
+                <EmptyState title={showMasked || breakingOnly || latencyOnly || q || category !== 'all' ? t("没有符合筛选条件的差异") : t("未发现活跃回归")} description={showMasked ? t("当前筛选条件下没有差异记录。") : t("可切换“含噪声字段”查看被分类器屏蔽的差异，或调整筛选条件。")} />
               </div>
             ) : (
               <div className="finding-list">
@@ -394,10 +395,10 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                   const isMasked = maskedIds.has(f.id) || f.noise_classified;
                   const rule = rulesByPath.get((f.path || '').toLowerCase());
                   const selected = selectedFindingId === f.id;
-                  let btnLabel = '标记为噪声';
-                  let btnTitle = '忽略该路径差异并实时重算健康分';
-                  if (isMasked) { btnLabel = '取消噪声'; btnTitle = '添加 strong 规则强制校验该字段，取消噪声屏蔽'; }
-                  else if (rule?.action === 'strong') { btnLabel = '恢复自动'; btnTitle = '移除 strong 规则，恢复自动噪声分类'; }
+                  let btnLabel = t("标记为噪声");
+                  let btnTitle = t("忽略该路径差异并实时重算健康分");
+                  if (isMasked) { btnLabel = t("取消噪声"); btnTitle = t("添加 strong 规则强制校验该字段，取消噪声屏蔽"); }
+                  else if (rule?.action === 'strong') { btnLabel = t("恢复自动"); btnTitle = t("移除 strong 规则，恢复自动噪声分类"); }
                   return (
                     <article
                       key={f.id}
@@ -409,7 +410,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                         <Badge tone={badgeTone(f)}>{f.badge}</Badge>
                         <span className="mono finding-path">{f.path}</span>
                         {f.breaking && !isMasked && <Badge tone="break">BREAKING</Badge>}
-                        {rule && <Badge tone={rule.action === 'strong' ? 'ok' : 'noise'}>规则: {rule.action}</Badge>}
+                        {rule && <Badge tone={rule.action === 'strong' ? 'ok' : 'noise'}>{t("规则: ")}{rule.action}</Badge>}
                         <span className="finding-exchange">
                           #{f.exchange_seq} {f.method} <span className="mono">{f.request_path}</span>
                         </span>
@@ -419,18 +420,18 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                           title={btnTitle}
                           onClick={(e) => { e.stopPropagation(); void toggleNoise(f, isMasked); }}
                         >
-                          {pendingNoise === f.path ? '重算中…' : btnLabel}
+                          {pendingNoise === f.path ? t("重算中…") : btnLabel}
                         </button>
                       </div>
                       <div className="finding-msg">{f.message}</div>
                       {mode === 'split' ? (
                         <div className="finding-values split-values">
                           <div className="val-box val-a">
-                            <div className="val-head"><span>A · 基线</span></div>
+                            <div className="val-head"><span>{t("A · 基线")}</span></div>
                             <ValueBlock value={f.a} />
                           </div>
                           <div className="val-box val-b">
-                            <div className="val-head"><span>B · 候选</span></div>
+                            <div className="val-head"><span>{t("B · 候选")}</span></div>
                             <ValueBlock value={f.b} />
                           </div>
                         </div>
@@ -450,27 +451,27 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
           <section className="panel latency-stats-panel">
             <div className="panel-head">
               <div>
-                <h3>延迟统计检验（Mann-Whitney U）</h3>
-                <span className="panel-sub">P95 回归需同时满足 p &lt; 0.05 与阈值 {result.latency_threshold_ms}ms / TTFT {result.ttft_threshold_ms}ms</span>
+                <h3>{t("延迟统计检验（Mann-Whitney U）")}</h3>
+                <span className="panel-sub">{t("P95 回归需同时满足 p < 0.05 与阈值 ")}{result.latency_threshold_ms}ms / TTFT {result.ttft_threshold_ms}ms</span>
               </div>
-              <Badge tone={latency.some((l) => l.significant) ? 'latency' : 'ok'}>{latency.filter((l) => l.significant).length} 条显著退化</Badge>
+              <Badge tone={latency.some((l) => l.significant) ? 'latency' : 'ok'}>{latency.filter((l) => l.significant).length} {t(" 条显著退化")}</Badge>
             </div>
             {latencyRows.length === 0 ? (
-              <EmptyState title="暂无延迟统计样本" description={latencyOnly ? '当前没有显著的延迟退化。' : '差分未采集到延迟样本。'} />
+              <EmptyState title={t("暂无延迟统计样本")} description={latencyOnly ? t("当前没有显著的延迟退化。") : t("差分未采集到延迟样本。")} />
             ) : (
               <div className="table-scroll">
                 <table className="data-table latency-table">
                   <thead>
                     <tr>
-                      <th>类型</th>
-                      <th>方法</th>
-                      <th>端点 / 路径</th>
+                      <th>{t("类型")}</th>
+                      <th>{t("方法")}</th>
+                      <th>{t("端点 / 路径")}</th>
                       <th className="num">n A / B</th>
                       <th className="num">P95 A</th>
                       <th className="num">P95 B</th>
                       <th className="num">Δ P95</th>
-                      <th className="num">p 值</th>
-                      <th>结论</th>
+                      <th className="num">{t("p 值")}</th>
+                      <th>{t("结论")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -491,7 +492,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                         <td className="num mono">{fmtMs(l.p95_b_ms)}</td>
                         <td className={`num mono ${l.delta_p95_ms > 0 ? 'delta-bad' : 'delta-ok'}`}>{l.delta_p95_ms > 0 ? '+' : ''}{fmtMs(l.delta_p95_ms)}</td>
                         <td className="num mono">{l.p_value < 0.0001 ? '<0.0001' : l.p_value.toFixed(4)}</td>
-                        <td>{l.significant ? <Badge tone="latency">显著退化</Badge> : <Badge tone="ok">无显著差异</Badge>}</td>
+                        <td>{l.significant ? <Badge tone="latency">{t("显著退化")}</Badge> : <Badge tone="ok">{t("无显著差异")}</Badge>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -504,31 +505,31 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
             <div className="panel rules-panel">
               <div className="panel-head">
                 <div>
-                  <h3>实时噪声规则</h3>
-                  <span className="panel-sub">{rules.length} 条规则 · 修改后立即重算健康分与退出码</span>
+                  <h3>{t("实时噪声规则")}</h3>
+                  <span className="panel-sub">{rules.length} {t(" 条规则 · 修改后立即重算健康分与退出码")}</span>
                 </div>
-                <button className="btn btn-sm" title="下载当前噪声规则 YAML，可直接用于 diff --rules" onClick={() => { void apiDownload('/api/rules/export', undefined, '.wiretwin-rules.yaml').then(() => notify?.('已导出噪声规则 YAML', 'ok')).catch((err) => notify?.('导出噪声规则失败：' + (err instanceof Error ? err.message : String(err)), 'error')); }}>导出 .wiretwin-rules.yaml</button>
+                <button className="btn btn-sm" title={t("下载当前噪声规则 YAML，可直接用于 diff --rules")} onClick={() => { void apiDownload('/api/rules/export', undefined, '.wiretwin-rules.yaml').then(() => notify?.(t("已导出噪声规则 YAML"), 'ok')).catch((err) => notify?.(t("导出噪声规则失败：") + (err instanceof Error ? err.message : String(err)), 'error')); }}>{t("导出 .wiretwin-rules.yaml")}</button>
               </div>
               {rules.length === 0 ? (
-                <div className="muted small">当前没有显式覆盖规则（自动噪声分类器仍生效）。在任意差异旁点击“标记为噪声”即可创建 ignore 规则；对已屏蔽差异点击“取消噪声”创建 strong 规则。</div>
+                <div className="muted small">{t("当前没有显式覆盖规则（自动噪声分类器仍生效）。在任意差异旁点击“标记为噪声”即可创建 ignore 规则；对已屏蔽差异点击“取消噪声”创建 strong 规则。")}</div>
               ) : (
                 <div className="rule-chips">
                   {rules.map((r) => (
                     <span key={`${r.path}-${r.action}`} className={`rule-chip ${r.action === 'strong' ? 'strong' : ''}`}>
                       <span className="mono">{r.path}</span>
                       <Badge tone={r.action === 'strong' ? 'ok' : 'noise'}>{r.action}</Badge>
-                      <button className="rule-remove" title="移除规则" disabled={pendingNoise === r.path} onClick={async () => { setPendingNoise(r.path); try { await onToggleNoise(r.path, 'auto'); } finally { setPendingNoise(null); } }}>✕</button>
+                      <button className="rule-remove" title={t("移除规则")} disabled={pendingNoise === r.path} onClick={async () => { setPendingNoise(r.path); try { await onToggleNoise(r.path, 'auto'); } finally { setPendingNoise(null); } }}>✕</button>
                     </span>
                   ))}
                 </div>
               )}
             </div>
             <div className="panel notes-panel">
-              <div className="panel-head"><div><h3>差分引擎说明</h3><span className="panel-sub">本次运行的归一化与统计口径</span></div></div>
+              <div className="panel-head"><div><h3>{t("差分引擎说明")}</h3><span className="panel-sub">{t("本次运行的归一化与统计口径")}</span></div></div>
               <ul className="notes-list">
                 {(result.notes || []).map((n, i) => <li key={i}>{n}</li>)}
-                <li>目标：<span className="mono">{result.target_a}</span> → <span className="mono">{result.target_b}</span></li>
-                <li>生成时间：{result.generated_at ? new Date(result.generated_at).toLocaleString('zh-CN', { hour12: false }) : '—'} · epsilon {result.epsilon}</li>
+                <li>{t("目标：")}<span className="mono">{result.target_a}</span> → <span className="mono">{result.target_b}</span></li>
+                <li>{t("生成时间：")}{result.generated_at ? new Date(result.generated_at).toLocaleString(getLocale(), { hour12: false }) : '—'} · epsilon {result.epsilon}</li>
               </ul>
             </div>
           </section>
@@ -539,7 +540,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
 }
 
 function ValueBlock({ value }: { value: unknown }) {
-  if (value === undefined) return <div className="val-missing">（缺失）</div>;
+  if (value === undefined) return <div className="val-missing">{t("（缺失）")}</div>;
   if (value === null) return <pre className="val-pre mono">null</pre>;
   if (typeof value === 'string') {
     if (value === '') return <pre className="val-pre mono">""</pre>;
@@ -552,7 +553,7 @@ function ValueBlock({ value }: { value: unknown }) {
 }
 
 function linesOf(v: unknown): string[] {
-  if (v === undefined) return ['（缺失）'];
+  if (v === undefined) return [t("（缺失）")];
   if (typeof v === 'string') return v.split('\n');
   if (isObject(v) || Array.isArray(v)) return prettyValue(v).split('\n');
   return [String(v)];

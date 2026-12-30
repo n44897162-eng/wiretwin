@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T13:33:08Z",
-  "session_id": "sess_34da5170a140876c",
+  "generated_at": "2026-12-30T14:35:21Z",
+  "session_id": "sess_0badc4e3ddc6a6a2",
   "session_name": "orders",
   "target_a": "http://127.0.0.1:19123",
   "target_b": "http://127.0.0.1:19123",
@@ -35,7 +35,7 @@
   "comparisons": [
     {
       "exchange_seq": 1,
-      "exchange_id": 1,
+      "exchange_id": 16,
       "method": "GET",
       "request_path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
@@ -72,120 +72,20 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 2.112,
-      "median_duration_b_ms": 0.513,
+      "median_duration_a_ms": 2.508,
+      "median_duration_b_ms": 0.515,
       "samples_duration_a_ms": [
-        4.222,
+        5.015,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.517,
-        0.508
+        0.512,
+        0.517
       ]
     },
     {
       "exchange_seq": 2,
-      "exchange_id": 2,
-      "method": "GET",
-      "request_path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "protocol": "http",
-      "a_status": 200,
-      "b_status": 200,
-      "a_body": {
-        "currency": "CNY",
-        "id": "__wt_id_prod_tail__",
-        "meta": {
-          "epoch_ms": 1,
-          "request_id": "fixed",
-          "timestamp": "2026-01-01T00:00:00Z",
-          "trace_id": "fixed"
-        },
-        "name": "Tail Latency Bundle",
-        "price": 12.5,
-        "rating": 4.5,
-        "stock": 10,
-        "tags": []
-      },
-      "b_body": {
-        "currency": "CNY",
-        "id": "__wt_id_prod_tail__",
-        "meta": {
-          "epoch_ms": 1,
-          "request_id": "fixed",
-          "timestamp": "2026-01-01T00:00:00Z",
-          "trace_id": "fixed"
-        },
-        "name": "Tail Latency Bundle",
-        "price": 12.5,
-        "rating": 4.5,
-        "stock": 10,
-        "tags": []
-      },
-      "median_duration_a_ms": 0.258,
-      "median_duration_b_ms": 0.294,
-      "samples_duration_a_ms": [
-        0.515,
-        0.001
-      ],
-      "samples_duration_b_ms": [
-        0.001,
-        0.587
-      ]
-    },
-    {
-      "exchange_seq": 3,
-      "exchange_id": 3,
-      "method": "GET",
-      "request_path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "protocol": "http",
-      "a_status": 200,
-      "b_status": 200,
-      "a_body": {
-        "currency": "CNY",
-        "id": "__wt_id_prod_tail__",
-        "meta": {
-          "epoch_ms": 1,
-          "request_id": "fixed",
-          "timestamp": "2026-01-01T00:00:00Z",
-          "trace_id": "fixed"
-        },
-        "name": "Tail Latency Bundle",
-        "price": 12.5,
-        "rating": 4.5,
-        "stock": 10,
-        "tags": []
-      },
-      "b_body": {
-        "currency": "CNY",
-        "id": "__wt_id_prod_tail__",
-        "meta": {
-          "epoch_ms": 1,
-          "request_id": "fixed",
-          "timestamp": "2026-01-01T00:00:00Z",
-          "trace_id": "fixed"
-        },
-        "name": "Tail Latency Bundle",
-        "price": 12.5,
-        "rating": 4.5,
-        "stock": 10,
-        "tags": []
-      },
-      "median_duration_a_ms": 0.586,
-      "median_duration_b_ms": 0.001,
-      "samples_duration_a_ms": [
-        0.585,
-        0.587
-      ],
-      "samples_duration_b_ms": [
-        0.001,
-        0.001
-      ]
-    },
-    {
-      "exchange_seq": 4,
-      "exchange_id": 4,
+      "exchange_id": 17,
       "method": "GET",
       "request_path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
@@ -223,24 +123,124 @@
         "tags": []
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.268,
+      "median_duration_b_ms": 0.345,
       "samples_duration_a_ms": [
         0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.535,
+        0.689,
         0.001
       ]
     },
     {
+      "exchange_seq": 3,
+      "exchange_id": 18,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.26,
+      "samples_duration_a_ms": [
+        0.001,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.519,
+        0.001
+      ]
+    },
+    {
+      "exchange_seq": 4,
+      "exchange_id": 19,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "b_body": {
+        "currency": "CNY",
+        "id": "__wt_id_prod_tail__",
+        "meta": {
+          "epoch_ms": 1,
+          "request_id": "fixed",
+          "timestamp": "2026-01-01T00:00:00Z",
+          "trace_id": "fixed"
+        },
+        "name": "Tail Latency Bundle",
+        "price": 12.5,
+        "rating": 4.5,
+        "stock": 10,
+        "tags": []
+      },
+      "median_duration_a_ms": 0.257,
+      "median_duration_b_ms": 0.256,
+      "samples_duration_a_ms": [
+        0.512,
+        0.001
+      ],
+      "samples_duration_b_ms": [
+        0.001,
+        0.511
+      ]
+    },
+    {
       "exchange_seq": 5,
-      "exchange_id": 5,
+      "exchange_id": 20,
       "method": "POST",
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_a5af148529df02777644afdbb98e4eba\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_90d9aaff780c38b88a5720143757efb4\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -271,11 +271,11 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
+      "median_duration_a_ms": 0.514,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
-        0.001
+        0.513,
+        0.514
       ],
       "samples_duration_b_ms": [
         0.001,
@@ -284,7 +284,7 @@
     },
     {
       "exchange_seq": 6,
-      "exchange_id": 6,
+      "exchange_id": 21,
       "method": "GET",
       "request_path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id_1}",
@@ -323,10 +323,10 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.257,
+      "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.513,
+        0.001,
         0.001
       ],
       "samples_duration_b_ms": [
@@ -336,12 +336,12 @@
     },
     {
       "exchange_seq": 8,
-      "exchange_id": 8,
+      "exchange_id": 23,
       "method": "POST",
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_a5af148529df02777644afdbb98e4eba\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_90d9aaff780c38b88a5720143757efb4\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -372,20 +372,20 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.258,
+      "median_duration_a_ms": 0.257,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
+        0.513,
         0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.514
+        0.001
       ]
     },
     {
       "exchange_seq": 9,
-      "exchange_id": 9,
+      "exchange_id": 24,
       "method": "GET",
       "request_path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id_1}",
@@ -424,25 +424,25 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.257,
+      "median_duration_a_ms": 0.257,
+      "median_duration_b_ms": 0.259,
       "samples_duration_a_ms": [
-        0.001,
+        0.513,
         0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.513
+        0.517
       ]
     },
     {
       "exchange_seq": 12,
-      "exchange_id": 12,
+      "exchange_id": 27,
       "method": "POST",
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_a5af148529df02777644afdbb98e4eba\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_90d9aaff780c38b88a5720143757efb4\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -473,11 +473,11 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
+      "median_duration_a_ms": 0.518,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
-        0.001
+        0.518,
+        0.517
       ],
       "samples_duration_b_ms": [
         0.001,
@@ -486,12 +486,12 @@
     },
     {
       "exchange_seq": 13,
-      "exchange_id": 13,
+      "exchange_id": 28,
       "method": "POST",
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_a5af148529df02777644afdbb98e4eba\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
+      "request_preview": "{\"customer_id\":\"hm_90d9aaff780c38b88a5720143757efb4\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -522,25 +522,25 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.258,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.312,
       "samples_duration_a_ms": [
-        0.514,
+        0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
+        0.622,
         0.001
       ]
     },
     {
       "exchange_seq": 14,
-      "exchange_id": 14,
+      "exchange_id": 29,
       "method": "POST",
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_a5af148529df02777644afdbb98e4eba\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_90d9aaff780c38b88a5720143757efb4\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -571,20 +571,20 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.257,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.742,
       "samples_duration_a_ms": [
         0.001,
-        0.513
+        0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
-        0.001
+        0.513,
+        0.97
       ]
     },
     {
       "exchange_seq": 15,
-      "exchange_id": 15,
+      "exchange_id": 30,
       "method": "GET",
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
@@ -615,14 +615,14 @@
         "page": 1,
         "total": 0
       },
-      "median_duration_a_ms": 0.26,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.253,
+      "median_duration_b_ms": 0.26,
       "samples_duration_a_ms": [
-        0.518,
-        0.001
+        0.001,
+        0.504
       ],
       "samples_duration_b_ms": [
-        0.001,
+        0.519,
         0.001
       ]
     }
@@ -643,8 +643,8 @@
       "p50_a_ms": 0.001,
       "p50_b_ms": 0.001,
       "p95_a_ms": 0.436,
-      "p95_b_ms": 0.436,
-      "delta_p95_ms": 0,
+      "p95_b_ms": 0.44,
+      "delta_p95_ms": 0.004,
       "u": 7.5,
       "p_value": 1,
       "significant": false,
@@ -659,13 +659,13 @@
       "path": "/api/v1/products/prod_tail",
       "n_a": 8,
       "n_b": 8,
-      "p50_a_ms": 0.258,
-      "p50_b_ms": 0.255,
-      "p95_a_ms": 2.95,
-      "p95_b_ms": 0.569,
-      "delta_p95_ms": -2.381,
-      "u": 28,
-      "p_value": 0.6945980769823015,
+      "p50_a_ms": 0.001,
+      "p50_b_ms": 0.512,
+      "p95_a_ms": 3.439,
+      "p95_b_ms": 0.63,
+      "delta_p95_ms": -2.809,
+      "u": 21.5,
+      "p_value": 0.24673763680788086,
       "significant": false,
       "threshold_ms": 5000
     },
@@ -678,13 +678,13 @@
       "path": "/api/v1/orders",
       "n_a": 10,
       "n_b": 10,
-      "p50_a_ms": 0.001,
+      "p50_a_ms": 0.257,
       "p50_b_ms": 0.001,
-      "p95_a_ms": 0.514,
-      "p95_b_ms": 0.283,
-      "delta_p95_ms": -0.23,
-      "u": 45,
-      "p_value": 0.5842485531772134,
+      "p95_a_ms": 0.517,
+      "p95_b_ms": 0.813,
+      "delta_p95_ms": 0.296,
+      "u": 44,
+      "p_value": 0.6387186700549989,
       "significant": false,
       "threshold_ms": 5000
     }

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-30T13:33:00Z",
-  "session_id": "sess_313acbac428643d9",
+  "generated_at": "2026-12-30T14:35:13Z",
+  "session_id": "sess_8c76e26d0485aade",
   "session_name": "noise-self",
   "target_a": "http://127.0.0.1:19112",
   "target_b": "http://127.0.0.1:19112",
@@ -25,7 +25,7 @@
     "tool_call_drifts": 0,
     "finish_reason_changes": 0,
     "token_inflations": 0,
-    "noise_masked": 78,
+    "noise_masked": 79,
     "noise_fields": 8,
     "health_score": 100,
     "exit_code": 0,
@@ -46,10 +46,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580035,
-          "request_id": "574db5df-3152-4b08-a37b-f154c19811ae",
-          "timestamp": "2026-12-30T13:33:00.0356893Z",
-          "trace_id": "10ca17c8-dd3b-44e5-89fe-66c61d0cdb3d"
+          "epoch_ms": 1798641312887,
+          "request_id": "fc77c186-a08e-4a63-9164-f1bb77b1cc26",
+          "timestamp": "2026-12-30T14:35:12.8877816Z",
+          "trace_id": "0ba61c5c-1323-456c-a867-0bf0ddc42285"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -64,10 +64,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580038,
-          "request_id": "691b16c5-0b41-4358-9acf-be737c1d322a",
-          "timestamp": "2026-12-30T13:33:00.0387448Z",
-          "trace_id": "da1a2151-a6ad-4056-9152-e6aaaeb39e55"
+          "epoch_ms": 1798641312891,
+          "request_id": "5daf3d04-55a3-44eb-b7b1-96e41fde28c9",
+          "timestamp": "2026-12-30T14:35:12.8913798Z",
+          "trace_id": "29680383-e441-416a-83e5-21e23b593a63"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -78,31 +78,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.593,
-      "median_duration_b_ms": 2.596,
+      "median_duration_a_ms": 2.522,
+      "median_duration_b_ms": 2.557,
       "samples_duration_a_ms": [
-        5.704,
-        2.557,
-        2.587,
-        2.808,
-        2.251,
-        2.642,
-        2.797,
-        2.381,
+        5.479,
         2.598,
-        2.584
+        2.551,
+        2.033,
+        2.514,
+        2.523,
+        2.52,
+        2.512,
+        3.07,
+        2.512
       ],
       "samples_duration_b_ms": [
-        3.056,
-        3.082,
-        2.631,
-        2.521,
-        2.53,
-        2.558,
-        3.096,
-        2.56,
-        2.559,
-        2.89
+        3.046,
+        2.566,
+        2.527,
+        2.547,
+        3.063,
+        2.525,
+        2.864,
+        2.528,
+        3.035,
+        2.523
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -128,10 +128,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580041,
-          "request_id": "64ff16ea-562e-4b22-9612-0aea0a18aa4f",
-          "timestamp": "2026-12-30T13:33:00.0411086Z",
-          "trace_id": "ed735c40-c1c1-4233-978d-8067429da7cc"
+          "epoch_ms": 1798641312893,
+          "request_id": "0554e9a1-7f49-4512-9573-9d65a2a02e97",
+          "timestamp": "2026-12-30T14:35:12.8938068Z",
+          "trace_id": "0e7f4412-c21a-4678-a317-6738dd487969"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -146,10 +146,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580043,
-          "request_id": "157a008d-0c1b-4f4a-b1b5-9be2f072f383",
-          "timestamp": "2026-12-30T13:33:00.0435279Z",
-          "trace_id": "ebdf8eca-5051-4ade-875d-1cee4068c2c8"
+          "epoch_ms": 1798641312896,
+          "request_id": "4f644201-ebe9-4b72-963c-8488455da4fb",
+          "timestamp": "2026-12-30T14:35:12.8963641Z",
+          "trace_id": "cb952e62-3639-4aee-973c-73dfaadcb194"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -160,31 +160,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.466,
-      "median_duration_b_ms": 2.474,
+      "median_duration_a_ms": 2.531,
+      "median_duration_b_ms": 2.534,
       "samples_duration_a_ms": [
-        2.364,
-        2.556,
-        2.569,
-        2.42,
-        2.522,
-        2.373,
-        2.512,
-        2.569,
-        2.027,
-        2.339
+        2.427,
+        2.289,
+        2.537,
+        2.59,
+        2.514,
+        2.549,
+        3.221,
+        2.519,
+        2.525,
+        2.883
       ],
       "samples_duration_b_ms": [
-        2.419,
-        2.623,
-        2.311,
-        2.389,
-        2.528,
-        2.734,
-        2.603,
-        2.549,
-        2.243,
-        2.265
+        2.557,
+        2.533,
+        2.593,
+        2.535,
+        2.702,
+        2.343,
+        2.517,
+        2.518,
+        2.519,
+        2.534
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -210,10 +210,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580046,
-          "request_id": "65bfa653-0544-4570-abb2-bc78ead651e6",
-          "timestamp": "2026-12-30T13:33:00.0467603Z",
-          "trace_id": "f1ad9f0b-9eb4-4021-b00c-f35559c29cd8"
+          "epoch_ms": 1798641312899,
+          "request_id": "8c567a08-eb9e-497c-90b3-d2bb5d638f2f",
+          "timestamp": "2026-12-30T14:35:12.8994095Z",
+          "trace_id": "ba237d2d-c6c4-4f6e-9f9b-2f5432d6d5ea"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -228,10 +228,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580049,
-          "request_id": "7c894499-ccad-4dfb-93e1-d7a3ea453275",
-          "timestamp": "2026-12-30T13:33:00.0493643Z",
-          "trace_id": "b09c4794-1d08-48e1-bfb4-8d28a68a2b31"
+          "epoch_ms": 1798641312901,
+          "request_id": "02212eb7-831c-40a2-a524-c52ab91df043",
+          "timestamp": "2026-12-30T14:35:12.9019863Z",
+          "trace_id": "4852cc57-0ddf-42aa-9d5d-f3b98c53273e"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -242,31 +242,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.537,
-      "median_duration_b_ms": 2.55,
+      "median_duration_a_ms": 2.554,
+      "median_duration_b_ms": 2.555,
       "samples_duration_a_ms": [
-        3.232,
-        2.529,
-        2.546,
-        2.591,
-        2.375,
-        2.245,
-        2.235,
-        2.566,
-        2.598,
-        2.299
+        3.045,
+        2.514,
+        2.544,
+        2.535,
+        2.526,
+        2.366,
+        2.919,
+        2.564,
+        2.583,
+        2.591
       ],
       "samples_duration_b_ms": [
-        2.604,
-        2.546,
-        2.544,
-        2.584,
-        2.536,
-        2.553,
-        2.469,
-        2.201,
-        2.737,
-        2.568
+        2.577,
+        2.569,
+        2.035,
+        2.558,
+        2.538,
+        2.518,
+        2.615,
+        2.537,
+        2.552,
+        2.596
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -291,10 +291,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580051,
-          "request_id": "66096305-b691-4683-9d17-b2fb4de02f58",
-          "timestamp": "2026-12-30T13:33:00.0519086Z",
-          "trace_id": "8ffae6ae-32c0-469e-9738-3ab1458e4bf0"
+          "epoch_ms": 1798641312904,
+          "request_id": "776f723a-da61-47da-a3f4-7a8ff0361f3a",
+          "timestamp": "2026-12-30T14:35:12.9045156Z",
+          "trace_id": "06b11ca4-7f32-4eee-a9b7-8358bc1300bd"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -309,10 +309,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580054,
-          "request_id": "8846de7c-741b-4e36-bcd6-7d852a181bf7",
-          "timestamp": "2026-12-30T13:33:00.0547315Z",
-          "trace_id": "331903f8-fe59-4feb-a04a-a37031a51d8c"
+          "epoch_ms": 1798641312907,
+          "request_id": "3da05c7e-486d-4aff-a1c1-13259e5635c0",
+          "timestamp": "2026-12-30T14:35:12.9075506Z",
+          "trace_id": "71c93687-e45f-4f3e-93b0-d9d73d0339e9"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -323,31 +323,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.548,
-      "median_duration_b_ms": 2.564,
+      "median_duration_a_ms": 2.55,
+      "median_duration_b_ms": 2.547,
       "samples_duration_a_ms": [
-        2.544,
-        2.332,
-        3.189,
-        2.302,
-        2.572,
-        2.543,
-        2.551,
-        2.602,
-        2.743,
-        2.245
+        2.529,
+        2.54,
+        2.529,
+        2.585,
+        2.702,
+        2.848,
+        2.549,
+        2.55,
+        2.736,
+        2.518
       ],
       "samples_duration_b_ms": [
-        2.823,
-        3.128,
-        2.565,
-        3.113,
+        3.035,
+        2.402,
         2.563,
-        2.55,
-        2.516,
-        2.24,
-        2.552,
-        2.686
+        2.531,
+        2.564,
+        2.06,
+        2.649,
+        2.826,
+        2.521,
+        2.529
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -373,10 +373,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580057,
-          "request_id": "356b02ca-3c31-48e0-a904-1cd0e40e76b5",
-          "timestamp": "2026-12-30T13:33:00.0572904Z",
-          "trace_id": "208e4fc2-9512-435e-93dc-2e7adffd5319"
+          "epoch_ms": 1798641312910,
+          "request_id": "8cf5b72b-0563-45d3-93c1-73e2dc552943",
+          "timestamp": "2026-12-30T14:35:12.9100708Z",
+          "trace_id": "98eeef28-f1b7-432d-b0b3-03c364130d0a"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -391,10 +391,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580059,
-          "request_id": "c466f02b-7cea-4524-8eec-092569b6b78d",
-          "timestamp": "2026-12-30T13:33:00.059829Z",
-          "trace_id": "46c9242d-a8a7-4ccf-99b8-682a87443c42"
+          "epoch_ms": 1798641312912,
+          "request_id": "73eada43-1369-430d-bc2e-a855fdecbb53",
+          "timestamp": "2026-12-30T14:35:12.9126047Z",
+          "trace_id": "7b05d69d-f88b-492d-9783-be1461fecbca"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -405,31 +405,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.562,
-      "median_duration_b_ms": 2.565,
+      "median_duration_a_ms": 2.56,
+      "median_duration_b_ms": 2.566,
       "samples_duration_a_ms": [
-        2.559,
-        2.545,
-        2.54,
-        2.565,
-        2.59,
-        2.601,
-        2.911,
-        2.307,
-        2.395,
-        2.721
+        2.52,
+        3.092,
+        2.651,
+        2.549,
+        2.523,
+        3.089,
+        2.527,
+        2.577,
+        2.517,
+        2.57
       ],
       "samples_duration_b_ms": [
-        2.539,
-        2.666,
-        2.577,
-        2.692,
-        2.898,
-        2.263,
-        2.552,
-        2.52,
-        2.587,
-        2.229
+        2.534,
+        3.042,
+        2.517,
+        2.561,
+        2.571,
+        2.574,
+        2.538,
+        2.744,
+        2.517,
+        2.582
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -455,10 +455,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580062,
-          "request_id": "9e9868ac-fd94-4a21-af71-fb2e4ab7ab3d",
-          "timestamp": "2026-12-30T13:33:00.0623955Z",
-          "trace_id": "e08a4dba-86ff-47f1-bf33-f18ec80c4de1"
+          "epoch_ms": 1798641312915,
+          "request_id": "88def23a-b885-4368-8ae2-35a74d1a9a60",
+          "timestamp": "2026-12-30T14:35:12.9152672Z",
+          "trace_id": "4368d93b-d20c-4ff7-b1f5-9f1ee3cf7edc"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -473,10 +473,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580065,
-          "request_id": "0e245fed-19d5-4c49-956e-da0a14e5c3b5",
-          "timestamp": "2026-12-30T13:33:00.0650681Z",
-          "trace_id": "edde76b7-9dae-4ca8-adf1-355609a90954"
+          "epoch_ms": 1798641312918,
+          "request_id": "0721b00b-3ce8-4c3e-965f-67cc70dde6ba",
+          "timestamp": "2026-12-30T14:35:12.9188619Z",
+          "trace_id": "fd28b1bd-5bbf-4397-91b6-650a7e5a2d10"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -487,31 +487,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.555,
-      "median_duration_b_ms": 2.526,
+      "median_duration_a_ms": 2.609,
+      "median_duration_b_ms": 2.555,
       "samples_duration_a_ms": [
-        2.567,
-        2.562,
-        2.267,
-        2.604,
-        2.556,
-        2.368,
-        2.524,
-        2.581,
-        2.554,
-        2.234
+        2.663,
+        2.719,
+        2.841,
+        2.563,
+        2.53,
+        2.521,
+        2.583,
+        2.656,
+        2.538,
+        2.634
       ],
       "samples_duration_b_ms": [
-        2.673,
-        2.549,
-        2.388,
+        3.05,
+        2.589,
+        2.578,
+        2.609,
+        2.311,
+        2.555,
+        2.522,
         2.518,
-        2.244,
-        2.684,
-        2.746,
-        2.181,
-        2.533,
-        2.262
+        2.554,
+        2.552
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -537,10 +537,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580067,
-          "request_id": "2721b45f-8b45-4b9d-84d4-b4311515622c",
-          "timestamp": "2026-12-30T13:33:00.0676014Z",
-          "trace_id": "86c8598e-77df-41b0-83c3-66d120ba9b9f"
+          "epoch_ms": 1798641312921,
+          "request_id": "21129817-1549-486d-a64d-4172e85e5eb1",
+          "timestamp": "2026-12-30T14:35:12.9214228Z",
+          "trace_id": "634dee85-5528-433d-b9bb-689ca38f3fd5"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -555,10 +555,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580070,
-          "request_id": "883167e5-783f-44c0-8092-019df0f49be3",
-          "timestamp": "2026-12-30T13:33:00.0701372Z",
-          "trace_id": "4884f1ac-bfc9-4e0c-b259-8c82bda1cd39"
+          "epoch_ms": 1798641312923,
+          "request_id": "3ef18c39-8b0f-4413-b34b-1f3c3db4fd6d",
+          "timestamp": "2026-12-30T14:35:12.9239723Z",
+          "trace_id": "3976c918-8770-4405-8812-2d34d361a9fd"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -569,31 +569,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.531,
-      "median_duration_b_ms": 2.55,
+      "median_duration_a_ms": 2.557,
+      "median_duration_b_ms": 2.532,
       "samples_duration_a_ms": [
-        2.533,
-        2.386,
-        2.692,
-        2.614,
-        2.334,
-        2.525,
-        2.571,
-        2.556,
-        2.529,
-        2.52
+        2.561,
+        2.559,
+        2.522,
+        2.555,
+        2.563,
+        2.222,
+        2.517,
+        2.791,
+        3.036,
+        2.516
       ],
       "samples_duration_b_ms": [
-        3.07,
-        2.551,
-        2.269,
-        2.537,
-        2.548,
-        2.165,
-        2.581,
-        2.408,
-        2.628,
-        2.653
+        2.55,
+        2.557,
+        2.266,
+        2.381,
+        2.565,
+        2.517,
+        2.515,
+        2.547,
+        2.514,
+        2.592
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -619,10 +619,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580073,
-          "request_id": "b7d64499-544d-4138-ad32-76ef3ef90514",
-          "timestamp": "2026-12-30T13:33:00.0737245Z",
-          "trace_id": "e239639b-e1ab-4cdf-9ece-8646d5bdac75"
+          "epoch_ms": 1798641312926,
+          "request_id": "f7d6a70c-cf3b-494b-8707-3cf8cdc0025f",
+          "timestamp": "2026-12-30T14:35:12.9265237Z",
+          "trace_id": "0371e73c-062d-4e12-9139-36aec4aba6c6"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -637,10 +637,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580076,
-          "request_id": "ce8842cf-9847-4fe8-b1d1-2e824bbcd6d2",
-          "timestamp": "2026-12-30T13:33:00.0760484Z",
-          "trace_id": "2097f6f3-6cd7-45e8-9ef8-2d65ae96698f"
+          "epoch_ms": 1798641312929,
+          "request_id": "17d88838-4a75-459b-a3b7-31085421988a",
+          "timestamp": "2026-12-30T14:35:12.9290658Z",
+          "trace_id": "7b490829-0901-4c5c-80d7-7f65a26bdaba"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -651,31 +651,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.542,
-      "median_duration_b_ms": 2.505,
+      "median_duration_a_ms": 2.529,
+      "median_duration_b_ms": 2.553,
       "samples_duration_a_ms": [
+        2.551,
+        3.104,
         2.526,
-        2.583,
-        2.871,
-        2.218,
-        2.376,
-        2.633,
-        2.598,
-        2.543,
-        2.541,
-        2.514
+        2.335,
+        2.424,
+        2.781,
+        2.533,
+        2.524,
+        2.534,
+        2.519
       ],
       "samples_duration_b_ms": [
-        2.324,
-        2.115,
-        2.589,
-        2.489,
-        2.582,
-        2.308,
-        2.583,
-        2.43,
-        2.818,
-        2.522
+        2.542,
+        2.438,
+        2.518,
+        2.682,
+        2.581,
+        2.55,
+        2.557,
+        2.652,
+        2.547,
+        2.579
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -701,10 +701,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580078,
-          "request_id": "22b00abb-bfc2-4b99-a504-fd9d2b07483e",
-          "timestamp": "2026-12-30T13:33:00.0785958Z",
-          "trace_id": "08b18b30-fa27-4ec1-a298-a6c1261ddcd5"
+          "epoch_ms": 1798641312931,
+          "request_id": "9da2a7c2-5ea1-4a69-8b04-b3d0483febe8",
+          "timestamp": "2026-12-30T14:35:12.9316193Z",
+          "trace_id": "441ffae4-36f8-4b4c-a2e4-dbe89a9f4795"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -719,10 +719,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580081,
-          "request_id": "a72b8795-9d0f-4fed-9587-2c8d3483fe79",
-          "timestamp": "2026-12-30T13:33:00.0811146Z",
-          "trace_id": "0d3044fe-f898-4e07-bf0b-fc4de1f567ac"
+          "epoch_ms": 1798641312934,
+          "request_id": "d373e6c6-0cdb-4340-b86b-4e76309bf12a",
+          "timestamp": "2026-12-30T14:35:12.9341419Z",
+          "trace_id": "0aceffc1-234e-4928-8b7d-caaf7af57883"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -733,31 +733,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.547,
-      "median_duration_b_ms": 2.556,
+      "median_duration_a_ms": 2.54,
+      "median_duration_b_ms": 2.549,
       "samples_duration_a_ms": [
-        2.547,
-        2.583,
-        2.518,
-        2.322,
-        2.6,
-        2.3,
-        3.176,
-        2.322,
-        2.547,
-        2.748
+        2.554,
+        2.538,
+        2.542,
+        2.516,
+        2.576,
+        2.552,
+        2.519,
+        2.538,
+        2.571,
+        2.507
       ],
       "samples_duration_b_ms": [
-        2.519,
-        2.611,
-        2.769,
-        2.689,
-        2.241,
-        2.257,
-        2.55,
-        2.592,
-        2.562,
-        2.283
+        2.523,
+        2.515,
+        2.561,
+        2.579,
+        2.792,
+        2.537,
+        2.292,
+        2.332,
+        3.035,
+        2.599
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -766,6 +766,7 @@
         "$.meta.trace_id",
         "header:Etag",
         "header:X-Request-Id",
+        "header:X-Runtime",
         "header:X-Trace-Id"
       ]
     },
@@ -782,10 +783,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580083,
-          "request_id": "0e82e21d-bf4c-44f8-99dc-a6fcefc2be81",
-          "timestamp": "2026-12-30T13:33:00.0836482Z",
-          "trace_id": "7b1ace02-d2e8-4eda-a209-dfb99a23da31"
+          "epoch_ms": 1798641312936,
+          "request_id": "4359c9b0-7d26-4c5e-9f15-89e8eab409da",
+          "timestamp": "2026-12-30T14:35:12.936462Z",
+          "trace_id": "55281306-d191-43ec-b84f-4d2d7166e59f"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -800,10 +801,10 @@
         "currency": "CNY",
         "id": "__wt_id_prod_tail__",
         "meta": {
-          "epoch_ms": 1798637580086,
-          "request_id": "b138fcda-2b43-483e-bd2e-9e78c81420e2",
-          "timestamp": "2026-12-30T13:33:00.0862513Z",
-          "trace_id": "2dd1fc97-1fd8-4585-a6ca-9a56b26332df"
+          "epoch_ms": 1798641312939,
+          "request_id": "9e97480e-be43-41a6-b396-1d124074ba8b",
+          "timestamp": "2026-12-30T14:35:12.9390141Z",
+          "trace_id": "dea68a40-f585-47c4-8dfd-8c42b873b35b"
         },
         "name": "Tail Latency Widget",
         "price": 99,
@@ -814,31 +815,31 @@
           "latency"
         ]
       },
-      "median_duration_a_ms": 2.534,
-      "median_duration_b_ms": 2.551,
+      "median_duration_a_ms": 2.536,
+      "median_duration_b_ms": 2.546,
       "samples_duration_a_ms": [
-        2.534,
-        2.292,
+        2.32,
+        2.547,
+        2.372,
+        2.551,
+        2.517,
+        2.545,
+        2.646,
+        2.467,
         2.527,
-        2.516,
-        2.552,
-        2.688,
-        2.538,
-        2.555,
-        2.533,
-        2.53
+        2.665
       ],
       "samples_duration_b_ms": [
-        2.603,
-        2.561,
-        2.521,
-        2.539,
-        2.493,
-        2.586,
-        2.757,
-        2.533,
-        2.54,
-        2.618
+        2.552,
+        2.532,
+        2.555,
+        2.369,
+        2.564,
+        2.516,
+        2.545,
+        2.52,
+        2.547,
+        2.874
       ],
       "noise_paths": [
         "$.meta.epoch_ms",
@@ -866,10 +867,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"c017188f-abc2-4c03-afa6-021210f836dc\""
+        "\"4bacd803-5039-4c91-9d9b-207eb2dc4dd3\""
       ],
       "b": [
-        "\"dc7a464b-3af9-4a7f-b4f4-b8d65c3c7989\""
+        "\"880d2de0-119c-41ff-8210-16202fa3cf2a\""
       ],
       "breaking": true,
       "latency": false,
@@ -890,10 +891,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "42bd190a-7d78-491e-8ae2-898b15141083"
+        "0ff8f9e8-341d-464b-a9b5-74b06ce26388"
       ],
       "b": [
-        "a0a77687-7c64-47ea-bbeb-dc7954c80ea8"
+        "ce166dcd-fd9e-4f10-9f37-9e8176988af7"
       ],
       "breaking": true,
       "latency": false,
@@ -914,10 +915,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.25"
+        "0.15"
       ],
       "b": [
-        "0.15"
+        "0.35"
       ],
       "breaking": true,
       "latency": false,
@@ -938,10 +939,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "d1fdd554-b7e3-4625-9c1f-e65458e8ec36"
+        "68aa5ebc-0370-4c1f-84a8-7aa4c6215d74"
       ],
       "b": [
-        "7e65147c-692f-460b-a0e1-6379ae78a00d"
+        "0217746e-da83-4546-8219-31c342de3166"
       ],
       "breaking": true,
       "latency": false,
@@ -950,7 +951,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_dabef194a49ca78a",
+      "id": "f_3afcf11cefbc5794",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -960,9 +961,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580035 → 1798637580038",
-      "a": 1798637580035,
-      "b": 1798637580038,
+      "message": "value changed (noise-classified): 1798641312887 → 1798641312891",
+      "a": 1798641312887,
+      "b": 1798641312891,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -970,7 +971,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_646499529bdf0aa6",
+      "id": "f_8f71b339cd43c213",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -980,9 +981,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 574db5df-3152-4b08-a37b-f154c19811ae → 691b16c5-0b41-4358-9acf-be737c1d322a",
-      "a": "574db5df-3152-4b08-a37b-f154c19811ae",
-      "b": "691b16c5-0b41-4358-9acf-be737c1d322a",
+      "message": "value changed (noise-classified): fc77c186-a08e-4a63-9164-f1bb77b1cc26 → 5daf3d04-55a3-44eb-b7b1-96e41fde28c9",
+      "a": "fc77c186-a08e-4a63-9164-f1bb77b1cc26",
+      "b": "5daf3d04-55a3-44eb-b7b1-96e41fde28c9",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -990,7 +991,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_988c9d16403e8746",
+      "id": "f_b4215865e9d85db6",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -1000,9 +1001,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0356893Z → 2026-12-30T13:33:00.0387448Z",
-      "a": "2026-12-30T13:33:00.0356893Z",
-      "b": "2026-12-30T13:33:00.0387448Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.8877816Z → 2026-12-30T14:35:12.8913798Z",
+      "a": "2026-12-30T14:35:12.8877816Z",
+      "b": "2026-12-30T14:35:12.8913798Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1010,7 +1011,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_02f2cb6ba5e4d2c0",
+      "id": "f_a9137b6ae9d32596",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -1020,9 +1021,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 10ca17c8-dd3b-44e5-89fe-66c61d0cdb3d → da1a2151-a6ad-4056-9152-e6aaaeb39e55",
-      "a": "10ca17c8-dd3b-44e5-89fe-66c61d0cdb3d",
-      "b": "da1a2151-a6ad-4056-9152-e6aaaeb39e55",
+      "message": "value changed (noise-classified): 0ba61c5c-1323-456c-a867-0bf0ddc42285 → 29680383-e441-416a-83e5-21e23b593a63",
+      "a": "0ba61c5c-1323-456c-a867-0bf0ddc42285",
+      "b": "29680383-e441-416a-83e5-21e23b593a63",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1042,10 +1043,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"6cdc2f38-44f8-424c-8d51-24ad4df5c013\""
+        "\"4252fa18-cacc-43dd-b943-4587fb8fa037\""
       ],
       "b": [
-        "\"f1392beb-6bb0-420a-a7f0-242ae8e79adb\""
+        "\"64dbac4e-55f0-43a8-8a76-b0e91cdc1c2d\""
       ],
       "breaking": true,
       "latency": false,
@@ -1066,10 +1067,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "74ec9f0d-d25a-4673-bc89-243f324ce447"
+        "b4fc9455-d9fc-4ab8-b077-ab505412c447"
       ],
       "b": [
-        "99e4ce62-d453-46b9-aa73-d3f171ec173b"
+        "05b7bd39-ac63-435e-b5c9-e30f1d4a4a0f"
       ],
       "breaking": true,
       "latency": false,
@@ -1090,10 +1091,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
-        "0.45"
+        "0.25"
       ],
       "breaking": true,
       "latency": false,
@@ -1114,10 +1115,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "f2beb42f-e190-4e12-a25b-bea2c43436a8"
+        "82ac8bf9-75f0-4267-8bc7-74d2f70b9877"
       ],
       "b": [
-        "42ad373a-a49a-4c56-8083-714772bca249"
+        "2a12a5e7-ae6a-49ff-ac40-470c5ce40016"
       ],
       "breaking": true,
       "latency": false,
@@ -1126,7 +1127,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_9e73b9f971733364",
+      "id": "f_11e1deb738dff524",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -1136,9 +1137,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580041 → 1798637580043",
-      "a": 1798637580041,
-      "b": 1798637580043,
+      "message": "value changed (noise-classified): 1798641312893 → 1798641312896",
+      "a": 1798641312893,
+      "b": 1798641312896,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1146,7 +1147,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_00b0ed1bba2bbdaf",
+      "id": "f_6ae4def868735c9e",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -1156,9 +1157,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 64ff16ea-562e-4b22-9612-0aea0a18aa4f → 157a008d-0c1b-4f4a-b1b5-9be2f072f383",
-      "a": "64ff16ea-562e-4b22-9612-0aea0a18aa4f",
-      "b": "157a008d-0c1b-4f4a-b1b5-9be2f072f383",
+      "message": "value changed (noise-classified): 0554e9a1-7f49-4512-9573-9d65a2a02e97 → 4f644201-ebe9-4b72-963c-8488455da4fb",
+      "a": "0554e9a1-7f49-4512-9573-9d65a2a02e97",
+      "b": "4f644201-ebe9-4b72-963c-8488455da4fb",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1166,7 +1167,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1367700dd230c619",
+      "id": "f_b950cebd4d76a985",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -1176,9 +1177,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0411086Z → 2026-12-30T13:33:00.0435279Z",
-      "a": "2026-12-30T13:33:00.0411086Z",
-      "b": "2026-12-30T13:33:00.0435279Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.8938068Z → 2026-12-30T14:35:12.8963641Z",
+      "a": "2026-12-30T14:35:12.8938068Z",
+      "b": "2026-12-30T14:35:12.8963641Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1186,7 +1187,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_85e4a045da59bff4",
+      "id": "f_070982effca19e39",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -1196,9 +1197,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): ed735c40-c1c1-4233-978d-8067429da7cc → ebdf8eca-5051-4ade-875d-1cee4068c2c8",
-      "a": "ed735c40-c1c1-4233-978d-8067429da7cc",
-      "b": "ebdf8eca-5051-4ade-875d-1cee4068c2c8",
+      "message": "value changed (noise-classified): 0e7f4412-c21a-4678-a317-6738dd487969 → cb952e62-3639-4aee-973c-73dfaadcb194",
+      "a": "0e7f4412-c21a-4678-a317-6738dd487969",
+      "b": "cb952e62-3639-4aee-973c-73dfaadcb194",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1218,10 +1219,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"69dd66ef-2863-40c2-b517-35254aafc62c\""
+        "\"031e8aef-e7c0-4642-a115-921a340817ac\""
       ],
       "b": [
-        "\"b2bd6f12-37de-45be-8d7f-0ad434c60a7a\""
+        "\"a7e8f995-4e56-4e06-8c96-595c572ea8af\""
       ],
       "breaking": true,
       "latency": false,
@@ -1242,10 +1243,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "d1680e26-ad1c-44dc-a73d-4953acbe920e"
+        "1688a2eb-173a-420f-bc6e-8c40ae5ea9d0"
       ],
       "b": [
-        "3e0fd5eb-fe1a-4155-9cf8-fe0c2ad22e2f"
+        "70133d73-f7cc-4ede-aa00-f17927716c08"
       ],
       "breaking": true,
       "latency": false,
@@ -1266,10 +1267,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "d2a83ef7-7e29-406e-b5a6-c45da9ee9593"
+        "50478b43-f1f2-4a58-930e-b9e050f6ec6e"
       ],
       "b": [
-        "4f215653-faae-441c-ba9c-a766baa8dfde"
+        "fc48d3e0-a0d4-444e-b65a-d5fb6b1ca610"
       ],
       "breaking": true,
       "latency": false,
@@ -1278,7 +1279,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_504a07d972ac9bf7",
+      "id": "f_29984fde8803af79",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -1288,9 +1289,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580046 → 1798637580049",
-      "a": 1798637580046,
-      "b": 1798637580049,
+      "message": "value changed (noise-classified): 1798641312899 → 1798641312901",
+      "a": 1798641312899,
+      "b": 1798641312901,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1298,7 +1299,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ca45a85fda26fa5a",
+      "id": "f_c80c986ab9d1f313",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -1308,9 +1309,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 65bfa653-0544-4570-abb2-bc78ead651e6 → 7c894499-ccad-4dfb-93e1-d7a3ea453275",
-      "a": "65bfa653-0544-4570-abb2-bc78ead651e6",
-      "b": "7c894499-ccad-4dfb-93e1-d7a3ea453275",
+      "message": "value changed (noise-classified): 8c567a08-eb9e-497c-90b3-d2bb5d638f2f → 02212eb7-831c-40a2-a524-c52ab91df043",
+      "a": "8c567a08-eb9e-497c-90b3-d2bb5d638f2f",
+      "b": "02212eb7-831c-40a2-a524-c52ab91df043",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1318,7 +1319,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_d71719e4dbb1a263",
+      "id": "f_4b5ec01c8a2968c8",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -1328,9 +1329,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0467603Z → 2026-12-30T13:33:00.0493643Z",
-      "a": "2026-12-30T13:33:00.0467603Z",
-      "b": "2026-12-30T13:33:00.0493643Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.8994095Z → 2026-12-30T14:35:12.9019863Z",
+      "a": "2026-12-30T14:35:12.8994095Z",
+      "b": "2026-12-30T14:35:12.9019863Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1338,7 +1339,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_182565b6501312ba",
+      "id": "f_2bc48f366391e0a2",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -1348,9 +1349,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): f1ad9f0b-9eb4-4021-b00c-f35559c29cd8 → b09c4794-1d08-48e1-bfb4-8d28a68a2b31",
-      "a": "f1ad9f0b-9eb4-4021-b00c-f35559c29cd8",
-      "b": "b09c4794-1d08-48e1-bfb4-8d28a68a2b31",
+      "message": "value changed (noise-classified): ba237d2d-c6c4-4f6e-9f9b-2f5432d6d5ea → 4852cc57-0ddf-42aa-9d5d-f3b98c53273e",
+      "a": "ba237d2d-c6c4-4f6e-9f9b-2f5432d6d5ea",
+      "b": "4852cc57-0ddf-42aa-9d5d-f3b98c53273e",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1370,10 +1371,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"cc91c237-7daa-4e07-be11-953bde95dbf0\""
+        "\"ce9ef171-fc7b-4de5-8817-ed00ba3cbf5a\""
       ],
       "b": [
-        "\"33ad91cc-5e2d-48b0-9b79-0d533a89411a\""
+        "\"81721025-da41-4f89-883a-c9e193f945ae\""
       ],
       "breaking": true,
       "latency": false,
@@ -1394,10 +1395,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "111ea05e-8d35-4623-a3f4-df394c8bf98a"
+        "abafe6bd-ec0f-4faa-8ed8-4a8e29b2dd87"
       ],
       "b": [
-        "744583b5-2831-459e-a753-cb3450c593de"
+        "de8fbda7-a37e-49fb-ab05-d4ff6163dbad"
       ],
       "breaking": true,
       "latency": false,
@@ -1418,10 +1419,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
-        "0.45"
+        "0.35"
       ],
       "breaking": true,
       "latency": false,
@@ -1442,10 +1443,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "54dcaad6-d9d9-4d38-9b34-88d9f1bb41bf"
+        "4e4e0e02-b001-4b90-b357-9408cefe01b9"
       ],
       "b": [
-        "75dbb898-5e90-4213-a999-720e172a9c43"
+        "939ed1a0-a05f-45b6-91c4-32e9c213cd65"
       ],
       "breaking": true,
       "latency": false,
@@ -1454,7 +1455,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_42adccfdb5a894cd",
+      "id": "f_b893a3b06b58688b",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -1464,9 +1465,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580051 → 1798637580054",
-      "a": 1798637580051,
-      "b": 1798637580054,
+      "message": "value changed (noise-classified): 1798641312904 → 1798641312907",
+      "a": 1798641312904,
+      "b": 1798641312907,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1474,7 +1475,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_05a56fdf3c05b05d",
+      "id": "f_e5bfd455c9dc3374",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -1484,9 +1485,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 66096305-b691-4683-9d17-b2fb4de02f58 → 8846de7c-741b-4e36-bcd6-7d852a181bf7",
-      "a": "66096305-b691-4683-9d17-b2fb4de02f58",
-      "b": "8846de7c-741b-4e36-bcd6-7d852a181bf7",
+      "message": "value changed (noise-classified): 776f723a-da61-47da-a3f4-7a8ff0361f3a → 3da05c7e-486d-4aff-a1c1-13259e5635c0",
+      "a": "776f723a-da61-47da-a3f4-7a8ff0361f3a",
+      "b": "3da05c7e-486d-4aff-a1c1-13259e5635c0",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1494,7 +1495,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_65bff7bc444df707",
+      "id": "f_ad4d2df70c1be403",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -1504,9 +1505,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0519086Z → 2026-12-30T13:33:00.0547315Z",
-      "a": "2026-12-30T13:33:00.0519086Z",
-      "b": "2026-12-30T13:33:00.0547315Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9045156Z → 2026-12-30T14:35:12.9075506Z",
+      "a": "2026-12-30T14:35:12.9045156Z",
+      "b": "2026-12-30T14:35:12.9075506Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1514,7 +1515,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_02e580a8ba717b41",
+      "id": "f_ad123af70e02c4dd",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -1524,9 +1525,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 8ffae6ae-32c0-469e-9738-3ab1458e4bf0 → 331903f8-fe59-4feb-a04a-a37031a51d8c",
-      "a": "8ffae6ae-32c0-469e-9738-3ab1458e4bf0",
-      "b": "331903f8-fe59-4feb-a04a-a37031a51d8c",
+      "message": "value changed (noise-classified): 06b11ca4-7f32-4eee-a9b7-8358bc1300bd → 71c93687-e45f-4f3e-93b0-d9d73d0339e9",
+      "a": "06b11ca4-7f32-4eee-a9b7-8358bc1300bd",
+      "b": "71c93687-e45f-4f3e-93b0-d9d73d0339e9",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1546,10 +1547,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"8e55d80a-6bbc-4f91-a15c-27f8293f9008\""
+        "\"31293e94-d594-4ea2-b7b6-147fc2024178\""
       ],
       "b": [
-        "\"726e9d90-1f8e-42a4-8628-43b5d7c66b6e\""
+        "\"8d315541-3b81-4fd2-923b-69e425e4366c\""
       ],
       "breaking": true,
       "latency": false,
@@ -1570,10 +1571,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "1fc4df9b-7fa9-44bb-9710-6494db157a42"
+        "b15bbb45-449e-4d30-b044-8a1957bc3274"
       ],
       "b": [
-        "3f816d78-dc83-40c7-82a0-386ff43a72cb"
+        "1e998f30-9423-4f09-812e-50067d8b00e6"
       ],
       "breaking": true,
       "latency": false,
@@ -1597,7 +1598,7 @@
         "0.15"
       ],
       "b": [
-        "0.35"
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -1618,10 +1619,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "8e1e91dc-3a62-4b31-86e9-6747b65e2cec"
+        "5072ba83-4363-45d5-a68b-20eec93fede2"
       ],
       "b": [
-        "a8943d99-c092-4507-986f-55ce496c77ac"
+        "1b25b4f2-a3f7-4265-ac16-fb3f97153d73"
       ],
       "breaking": true,
       "latency": false,
@@ -1630,7 +1631,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_f93b12f5ac95f4ed",
+      "id": "f_e28e1bafba7ee9c7",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -1640,9 +1641,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580057 → 1798637580059",
-      "a": 1798637580057,
-      "b": 1798637580059,
+      "message": "value changed (noise-classified): 1798641312910 → 1798641312912",
+      "a": 1798641312910,
+      "b": 1798641312912,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1650,7 +1651,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_e7ba7436354b922f",
+      "id": "f_3d85912c8d672771",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -1660,9 +1661,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 356b02ca-3c31-48e0-a904-1cd0e40e76b5 → c466f02b-7cea-4524-8eec-092569b6b78d",
-      "a": "356b02ca-3c31-48e0-a904-1cd0e40e76b5",
-      "b": "c466f02b-7cea-4524-8eec-092569b6b78d",
+      "message": "value changed (noise-classified): 8cf5b72b-0563-45d3-93c1-73e2dc552943 → 73eada43-1369-430d-bc2e-a855fdecbb53",
+      "a": "8cf5b72b-0563-45d3-93c1-73e2dc552943",
+      "b": "73eada43-1369-430d-bc2e-a855fdecbb53",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1670,7 +1671,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bd2fdae5fe1d23c5",
+      "id": "f_8192017c817f66ac",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -1680,9 +1681,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0572904Z → 2026-12-30T13:33:00.059829Z",
-      "a": "2026-12-30T13:33:00.0572904Z",
-      "b": "2026-12-30T13:33:00.059829Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9100708Z → 2026-12-30T14:35:12.9126047Z",
+      "a": "2026-12-30T14:35:12.9100708Z",
+      "b": "2026-12-30T14:35:12.9126047Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1690,7 +1691,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_73aea379301796ac",
+      "id": "f_2c8905e1a1571a42",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -1700,9 +1701,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 208e4fc2-9512-435e-93dc-2e7adffd5319 → 46c9242d-a8a7-4ccf-99b8-682a87443c42",
-      "a": "208e4fc2-9512-435e-93dc-2e7adffd5319",
-      "b": "46c9242d-a8a7-4ccf-99b8-682a87443c42",
+      "message": "value changed (noise-classified): 98eeef28-f1b7-432d-b0b3-03c364130d0a → 7b05d69d-f88b-492d-9783-be1461fecbca",
+      "a": "98eeef28-f1b7-432d-b0b3-03c364130d0a",
+      "b": "7b05d69d-f88b-492d-9783-be1461fecbca",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1722,10 +1723,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"94eacf9f-3169-4b98-8eba-d15118d1f416\""
+        "\"498f8e7a-635c-45e9-87f6-c4ddbe089646\""
       ],
       "b": [
-        "\"1055d29f-bc33-4094-99f0-5b7bea698782\""
+        "\"c4ae2ba2-ed3a-4502-ab44-e71af172012d\""
       ],
       "breaking": true,
       "latency": false,
@@ -1746,10 +1747,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "10f60e74-7336-4776-91cb-15e6ea0c8b5d"
+        "f940da28-9d1c-4e3e-9c69-e361ba8edf96"
       ],
       "b": [
-        "96acaf79-da76-42d3-bff7-7a28a9d7cb1c"
+        "5fba15ae-03ae-42a4-be32-3684d7499b38"
       ],
       "breaking": true,
       "latency": false,
@@ -1770,10 +1771,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.45"
+        "0.15"
       ],
       "b": [
-        "0.25"
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -1794,10 +1795,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "48e97e43-fb6a-4b1d-9a43-1bdf1a384837"
+        "f549a56e-1a45-43ea-911a-cca990f7fe31"
       ],
       "b": [
-        "b3b3d1fe-4f9b-4b73-905d-4940fd09f06c"
+        "f0e238ac-a3c1-4402-9e81-47837ed310a2"
       ],
       "breaking": true,
       "latency": false,
@@ -1806,7 +1807,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_8bbb6e46dd88fc59",
+      "id": "f_458798896ab7389d",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -1816,9 +1817,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580062 → 1798637580065",
-      "a": 1798637580062,
-      "b": 1798637580065,
+      "message": "value changed (noise-classified): 1798641312915 → 1798641312918",
+      "a": 1798641312915,
+      "b": 1798641312918,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1826,7 +1827,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_51ac73bc1a0c1227",
+      "id": "f_20fc8a9c0070d647",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -1836,9 +1837,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 9e9868ac-fd94-4a21-af71-fb2e4ab7ab3d → 0e245fed-19d5-4c49-956e-da0a14e5c3b5",
-      "a": "9e9868ac-fd94-4a21-af71-fb2e4ab7ab3d",
-      "b": "0e245fed-19d5-4c49-956e-da0a14e5c3b5",
+      "message": "value changed (noise-classified): 88def23a-b885-4368-8ae2-35a74d1a9a60 → 0721b00b-3ce8-4c3e-965f-67cc70dde6ba",
+      "a": "88def23a-b885-4368-8ae2-35a74d1a9a60",
+      "b": "0721b00b-3ce8-4c3e-965f-67cc70dde6ba",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1846,7 +1847,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bceb67492b614910",
+      "id": "f_3d4e16e1881b1e7c",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -1856,9 +1857,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0623955Z → 2026-12-30T13:33:00.0650681Z",
-      "a": "2026-12-30T13:33:00.0623955Z",
-      "b": "2026-12-30T13:33:00.0650681Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9152672Z → 2026-12-30T14:35:12.9188619Z",
+      "a": "2026-12-30T14:35:12.9152672Z",
+      "b": "2026-12-30T14:35:12.9188619Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1866,7 +1867,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_b1449d2b97acf083",
+      "id": "f_a0bdb5dd570b22a3",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -1876,9 +1877,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): e08a4dba-86ff-47f1-bf33-f18ec80c4de1 → edde76b7-9dae-4ca8-adf1-355609a90954",
-      "a": "e08a4dba-86ff-47f1-bf33-f18ec80c4de1",
-      "b": "edde76b7-9dae-4ca8-adf1-355609a90954",
+      "message": "value changed (noise-classified): 4368d93b-d20c-4ff7-b1f5-9f1ee3cf7edc → fd28b1bd-5bbf-4397-91b6-650a7e5a2d10",
+      "a": "4368d93b-d20c-4ff7-b1f5-9f1ee3cf7edc",
+      "b": "fd28b1bd-5bbf-4397-91b6-650a7e5a2d10",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1898,10 +1899,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"24943fef-ed24-4b08-953c-7415f21f2941\""
+        "\"8312f534-a1fe-4f7c-8140-030b298a1d05\""
       ],
       "b": [
-        "\"c1b5be5c-0904-41ad-ba21-f6258ec01f71\""
+        "\"af26368e-1bc2-4df6-8e81-a8c19b3cc8e9\""
       ],
       "breaking": true,
       "latency": false,
@@ -1922,10 +1923,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "36c3ad6c-34b8-4984-b309-f70c6a3420d5"
+        "4f104d74-5867-482b-8625-1fc266d1f04b"
       ],
       "b": [
-        "5d4282a5-0979-4abc-8700-59be547bac53"
+        "f89f3aae-9873-4de8-9689-44eacd05c881"
       ],
       "breaking": true,
       "latency": false,
@@ -1946,10 +1947,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
-        "0.15"
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -1970,10 +1971,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "05ec8255-72bb-4adc-8e1a-1e6981a2d393"
+        "081d574f-1864-4c80-8084-4ae9bf29b841"
       ],
       "b": [
-        "2ca12e48-d4b6-4444-9a0e-ced35dbb0b3f"
+        "5bf18bb8-cbc2-4229-a2bf-f1fb724f30e5"
       ],
       "breaking": true,
       "latency": false,
@@ -1982,7 +1983,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_a124545051dd96f7",
+      "id": "f_172e38309a84f895",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -1992,9 +1993,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580067 → 1798637580070",
-      "a": 1798637580067,
-      "b": 1798637580070,
+      "message": "value changed (noise-classified): 1798641312921 → 1798641312923",
+      "a": 1798641312921,
+      "b": 1798641312923,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2002,7 +2003,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_cd64069112956441",
+      "id": "f_f39fc68a1049129a",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -2012,9 +2013,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 2721b45f-8b45-4b9d-84d4-b4311515622c → 883167e5-783f-44c0-8092-019df0f49be3",
-      "a": "2721b45f-8b45-4b9d-84d4-b4311515622c",
-      "b": "883167e5-783f-44c0-8092-019df0f49be3",
+      "message": "value changed (noise-classified): 21129817-1549-486d-a64d-4172e85e5eb1 → 3ef18c39-8b0f-4413-b34b-1f3c3db4fd6d",
+      "a": "21129817-1549-486d-a64d-4172e85e5eb1",
+      "b": "3ef18c39-8b0f-4413-b34b-1f3c3db4fd6d",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2022,7 +2023,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_68ea2a34578912a6",
+      "id": "f_0becedad5ff7eab4",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -2032,9 +2033,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0676014Z → 2026-12-30T13:33:00.0701372Z",
-      "a": "2026-12-30T13:33:00.0676014Z",
-      "b": "2026-12-30T13:33:00.0701372Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9214228Z → 2026-12-30T14:35:12.9239723Z",
+      "a": "2026-12-30T14:35:12.9214228Z",
+      "b": "2026-12-30T14:35:12.9239723Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2042,7 +2043,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_26ec839487eb66e6",
+      "id": "f_d2a445e9999043b6",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -2052,9 +2053,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 86c8598e-77df-41b0-83c3-66d120ba9b9f → 4884f1ac-bfc9-4e0c-b259-8c82bda1cd39",
-      "a": "86c8598e-77df-41b0-83c3-66d120ba9b9f",
-      "b": "4884f1ac-bfc9-4e0c-b259-8c82bda1cd39",
+      "message": "value changed (noise-classified): 634dee85-5528-433d-b9bb-689ca38f3fd5 → 3976c918-8770-4405-8812-2d34d361a9fd",
+      "a": "634dee85-5528-433d-b9bb-689ca38f3fd5",
+      "b": "3976c918-8770-4405-8812-2d34d361a9fd",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2074,10 +2075,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"90221416-4964-46eb-84b9-9c9717199603\""
+        "\"1c90d63a-a067-4d8e-a8cc-9214f3ceaf88\""
       ],
       "b": [
-        "\"5af6609f-0c28-4ec3-8f5b-31c5988025bd\""
+        "\"4132f90b-5628-47e7-9340-20d15317db00\""
       ],
       "breaking": true,
       "latency": false,
@@ -2098,10 +2099,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "ba51af44-afa1-4058-b9d1-250cc4781453"
+        "6e6cf8c0-9954-41b5-bc40-9ed59d7d4305"
       ],
       "b": [
-        "277c8900-bba1-443c-a948-4ce17f958d3d"
+        "0e5a6599-98a8-4e30-a0ec-4b88e7431e15"
       ],
       "breaking": true,
       "latency": false,
@@ -2125,7 +2126,7 @@
         "0.25"
       ],
       "b": [
-        "0.15"
+        "0.35"
       ],
       "breaking": true,
       "latency": false,
@@ -2146,10 +2147,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "53824786-8ac3-48b9-8aa8-7403a2ad0901"
+        "fe42dec8-52a0-4cc7-9321-eb737de058e2"
       ],
       "b": [
-        "e76cbe95-9f0c-4013-837f-d63d50d97cf8"
+        "7d29f544-7415-4d0f-bc7a-5d516cfbd00c"
       ],
       "breaking": true,
       "latency": false,
@@ -2158,7 +2159,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_0b4c5cbb6efcc233",
+      "id": "f_310bfb9497483ea4",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -2168,9 +2169,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580073 → 1798637580076",
-      "a": 1798637580073,
-      "b": 1798637580076,
+      "message": "value changed (noise-classified): 1798641312926 → 1798641312929",
+      "a": 1798641312926,
+      "b": 1798641312929,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2178,7 +2179,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1769b7ce30056275",
+      "id": "f_908f03e4bfd54593",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -2188,9 +2189,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): b7d64499-544d-4138-ad32-76ef3ef90514 → ce8842cf-9847-4fe8-b1d1-2e824bbcd6d2",
-      "a": "b7d64499-544d-4138-ad32-76ef3ef90514",
-      "b": "ce8842cf-9847-4fe8-b1d1-2e824bbcd6d2",
+      "message": "value changed (noise-classified): f7d6a70c-cf3b-494b-8707-3cf8cdc0025f → 17d88838-4a75-459b-a3b7-31085421988a",
+      "a": "f7d6a70c-cf3b-494b-8707-3cf8cdc0025f",
+      "b": "17d88838-4a75-459b-a3b7-31085421988a",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2198,7 +2199,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_05034c679fa6f5bb",
+      "id": "f_bba56ff693ba0558",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -2208,9 +2209,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0737245Z → 2026-12-30T13:33:00.0760484Z",
-      "a": "2026-12-30T13:33:00.0737245Z",
-      "b": "2026-12-30T13:33:00.0760484Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9265237Z → 2026-12-30T14:35:12.9290658Z",
+      "a": "2026-12-30T14:35:12.9265237Z",
+      "b": "2026-12-30T14:35:12.9290658Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2218,7 +2219,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_c2f7de71513d1d8d",
+      "id": "f_c7f1ec13b18cd8ed",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -2228,9 +2229,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): e239639b-e1ab-4cdf-9ece-8646d5bdac75 → 2097f6f3-6cd7-45e8-9ef8-2d65ae96698f",
-      "a": "e239639b-e1ab-4cdf-9ece-8646d5bdac75",
-      "b": "2097f6f3-6cd7-45e8-9ef8-2d65ae96698f",
+      "message": "value changed (noise-classified): 0371e73c-062d-4e12-9139-36aec4aba6c6 → 7b490829-0901-4c5c-80d7-7f65a26bdaba",
+      "a": "0371e73c-062d-4e12-9139-36aec4aba6c6",
+      "b": "7b490829-0901-4c5c-80d7-7f65a26bdaba",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2250,10 +2251,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"e2fe4d63-3cab-4ec1-b1aa-8ddb65c3b9d8\""
+        "\"d733bf84-8bb6-4092-8c85-acff70578f4a\""
       ],
       "b": [
-        "\"d939f01a-c4b0-4c24-902b-11d47c569a15\""
+        "\"e1254a9b-4c2b-4878-8361-9526e4622e0d\""
       ],
       "breaking": true,
       "latency": false,
@@ -2274,10 +2275,34 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "1e44c6c7-89be-442f-bc18-ec3473f76ad8"
+        "8ec25030-89a4-44d6-ab4f-d47dec0ded4c"
       ],
       "b": [
-        "849e27d8-a224-46b9-b937-2cff363bbe03"
+        "1c74b570-d07f-407e-9a9f-1303857e117b"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e8ef88bad2d52ccd",
+      "exchange_seq": 9,
+      "exchange_id": 9,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.25"
+      ],
+      "b": [
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -2298,10 +2323,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "af50df5d-006b-4d72-82c0-fa3986627a16"
+        "57df01fd-cba0-4bd3-8ef9-0f772538148f"
       ],
       "b": [
-        "404603fc-711e-40c2-8fe9-15b4efc27855"
+        "5500003c-39a5-4901-95f8-250142a77c33"
       ],
       "breaking": true,
       "latency": false,
@@ -2310,7 +2335,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ba4ee0a9bf8a55a7",
+      "id": "f_a2f77be053105110",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -2320,9 +2345,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580078 → 1798637580081",
-      "a": 1798637580078,
-      "b": 1798637580081,
+      "message": "value changed (noise-classified): 1798641312931 → 1798641312934",
+      "a": 1798641312931,
+      "b": 1798641312934,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2330,7 +2355,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_9afdde6a6fea8b15",
+      "id": "f_ed67a89fa909450a",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -2340,9 +2365,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 22b00abb-bfc2-4b99-a504-fd9d2b07483e → a72b8795-9d0f-4fed-9587-2c8d3483fe79",
-      "a": "22b00abb-bfc2-4b99-a504-fd9d2b07483e",
-      "b": "a72b8795-9d0f-4fed-9587-2c8d3483fe79",
+      "message": "value changed (noise-classified): 9da2a7c2-5ea1-4a69-8b04-b3d0483febe8 → d373e6c6-0cdb-4340-b86b-4e76309bf12a",
+      "a": "9da2a7c2-5ea1-4a69-8b04-b3d0483febe8",
+      "b": "d373e6c6-0cdb-4340-b86b-4e76309bf12a",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2350,7 +2375,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1d7b59b0836b8b66",
+      "id": "f_7d32a3cf2d67f551",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -2360,9 +2385,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0785958Z → 2026-12-30T13:33:00.0811146Z",
-      "a": "2026-12-30T13:33:00.0785958Z",
-      "b": "2026-12-30T13:33:00.0811146Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9316193Z → 2026-12-30T14:35:12.9341419Z",
+      "a": "2026-12-30T14:35:12.9316193Z",
+      "b": "2026-12-30T14:35:12.9341419Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2370,7 +2395,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_302c962af4c2782d",
+      "id": "f_4b2edc46260ca006",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -2380,9 +2405,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 08b18b30-fa27-4ec1-a298-a6c1261ddcd5 → 0d3044fe-f898-4e07-bf0b-fc4de1f567ac",
-      "a": "08b18b30-fa27-4ec1-a298-a6c1261ddcd5",
-      "b": "0d3044fe-f898-4e07-bf0b-fc4de1f567ac",
+      "message": "value changed (noise-classified): 441ffae4-36f8-4b4c-a2e4-dbe89a9f4795 → 0aceffc1-234e-4928-8b7d-caaf7af57883",
+      "a": "441ffae4-36f8-4b4c-a2e4-dbe89a9f4795",
+      "b": "0aceffc1-234e-4928-8b7d-caaf7af57883",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2402,10 +2427,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"95b9fa3c-dbcf-471d-94bc-d1748134e21a\""
+        "\"584fb146-4a49-4a2d-8169-7f06d615ce32\""
       ],
       "b": [
-        "\"b74d12da-bd34-482e-afde-dabea43a1aa8\""
+        "\"ed33aa0f-6431-4c3b-b1f9-1ca6465e5cad\""
       ],
       "breaking": true,
       "latency": false,
@@ -2426,10 +2451,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "4a1d8d5f-5867-47bf-8a36-5a380f5a508e"
+        "f079f4ec-7991-4a37-a5c5-dcb5567836c8"
       ],
       "b": [
-        "a6c257fa-b1fe-46ec-9218-eb14b14dc1df"
+        "05e361af-8421-488c-9e34-4f8a5520cca4"
       ],
       "breaking": true,
       "latency": false,
@@ -2450,7 +2475,7 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
         "0.25"
@@ -2474,10 +2499,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "4bf743ed-b42a-49d7-bc6f-cfb32556c655"
+        "dc5027e0-4b26-42a2-bcc1-e2f082a96c25"
       ],
       "b": [
-        "cc2fc99b-1823-41c2-a01f-ff590d575aad"
+        "14e91716-57a0-4d1a-a23d-3d6e1d867bdb"
       ],
       "breaking": true,
       "latency": false,
@@ -2486,7 +2511,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_13c6b846fff32cff",
+      "id": "f_6e184428345ce048",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -2496,9 +2521,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580083 → 1798637580086",
-      "a": 1798637580083,
-      "b": 1798637580086,
+      "message": "value changed (noise-classified): 1798641312936 → 1798641312939",
+      "a": 1798641312936,
+      "b": 1798641312939,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2506,7 +2531,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_7095191094fd1947",
+      "id": "f_e0fcccdc598d6fa1",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -2516,9 +2541,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 0e82e21d-bf4c-44f8-99dc-a6fcefc2be81 → b138fcda-2b43-483e-bd2e-9e78c81420e2",
-      "a": "0e82e21d-bf4c-44f8-99dc-a6fcefc2be81",
-      "b": "b138fcda-2b43-483e-bd2e-9e78c81420e2",
+      "message": "value changed (noise-classified): 4359c9b0-7d26-4c5e-9f15-89e8eab409da → 9e97480e-be43-41a6-b396-1d124074ba8b",
+      "a": "4359c9b0-7d26-4c5e-9f15-89e8eab409da",
+      "b": "9e97480e-be43-41a6-b396-1d124074ba8b",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2526,7 +2551,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_c41041ef6500bb1c",
+      "id": "f_98d6184cf8e074ae",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -2536,9 +2561,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0836482Z → 2026-12-30T13:33:00.0862513Z",
-      "a": "2026-12-30T13:33:00.0836482Z",
-      "b": "2026-12-30T13:33:00.0862513Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.936462Z → 2026-12-30T14:35:12.9390141Z",
+      "a": "2026-12-30T14:35:12.936462Z",
+      "b": "2026-12-30T14:35:12.9390141Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2546,7 +2571,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_e81ae94fe81230d9",
+      "id": "f_abbb1da651d35ec3",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -2556,9 +2581,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 7b1ace02-d2e8-4eda-a209-dfb99a23da31 → 2dd1fc97-1fd8-4585-a6ca-9a56b26332df",
-      "a": "7b1ace02-d2e8-4eda-a209-dfb99a23da31",
-      "b": "2dd1fc97-1fd8-4585-a6ca-9a56b26332df",
+      "message": "value changed (noise-classified): 55281306-d191-43ec-b84f-4d2d7166e59f → dea68a40-f585-47c4-8dfd-8c42b873b35b",
+      "a": "55281306-d191-43ec-b84f-4d2d7166e59f",
+      "b": "dea68a40-f585-47c4-8dfd-8c42b873b35b",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2569,7 +2594,7 @@
   "findings": [],
   "masked": [
     {
-      "id": "f_dabef194a49ca78a",
+      "id": "f_3afcf11cefbc5794",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -2579,9 +2604,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580035 → 1798637580038",
-      "a": 1798637580035,
-      "b": 1798637580038,
+      "message": "value changed (noise-classified): 1798641312887 → 1798641312891",
+      "a": 1798641312887,
+      "b": 1798641312891,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2589,7 +2614,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_646499529bdf0aa6",
+      "id": "f_8f71b339cd43c213",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -2599,9 +2624,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 574db5df-3152-4b08-a37b-f154c19811ae → 691b16c5-0b41-4358-9acf-be737c1d322a",
-      "a": "574db5df-3152-4b08-a37b-f154c19811ae",
-      "b": "691b16c5-0b41-4358-9acf-be737c1d322a",
+      "message": "value changed (noise-classified): fc77c186-a08e-4a63-9164-f1bb77b1cc26 → 5daf3d04-55a3-44eb-b7b1-96e41fde28c9",
+      "a": "fc77c186-a08e-4a63-9164-f1bb77b1cc26",
+      "b": "5daf3d04-55a3-44eb-b7b1-96e41fde28c9",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2609,7 +2634,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_988c9d16403e8746",
+      "id": "f_b4215865e9d85db6",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -2619,9 +2644,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0356893Z → 2026-12-30T13:33:00.0387448Z",
-      "a": "2026-12-30T13:33:00.0356893Z",
-      "b": "2026-12-30T13:33:00.0387448Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.8877816Z → 2026-12-30T14:35:12.8913798Z",
+      "a": "2026-12-30T14:35:12.8877816Z",
+      "b": "2026-12-30T14:35:12.8913798Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2629,7 +2654,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_02f2cb6ba5e4d2c0",
+      "id": "f_a9137b6ae9d32596",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "GET",
@@ -2639,9 +2664,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 10ca17c8-dd3b-44e5-89fe-66c61d0cdb3d → da1a2151-a6ad-4056-9152-e6aaaeb39e55",
-      "a": "10ca17c8-dd3b-44e5-89fe-66c61d0cdb3d",
-      "b": "da1a2151-a6ad-4056-9152-e6aaaeb39e55",
+      "message": "value changed (noise-classified): 0ba61c5c-1323-456c-a867-0bf0ddc42285 → 29680383-e441-416a-83e5-21e23b593a63",
+      "a": "0ba61c5c-1323-456c-a867-0bf0ddc42285",
+      "b": "29680383-e441-416a-83e5-21e23b593a63",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2661,10 +2686,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"c017188f-abc2-4c03-afa6-021210f836dc\""
+        "\"4bacd803-5039-4c91-9d9b-207eb2dc4dd3\""
       ],
       "b": [
-        "\"dc7a464b-3af9-4a7f-b4f4-b8d65c3c7989\""
+        "\"880d2de0-119c-41ff-8210-16202fa3cf2a\""
       ],
       "breaking": true,
       "latency": false,
@@ -2685,10 +2710,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "42bd190a-7d78-491e-8ae2-898b15141083"
+        "0ff8f9e8-341d-464b-a9b5-74b06ce26388"
       ],
       "b": [
-        "a0a77687-7c64-47ea-bbeb-dc7954c80ea8"
+        "ce166dcd-fd9e-4f10-9f37-9e8176988af7"
       ],
       "breaking": true,
       "latency": false,
@@ -2709,10 +2734,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.25"
+        "0.15"
       ],
       "b": [
-        "0.15"
+        "0.35"
       ],
       "breaking": true,
       "latency": false,
@@ -2733,10 +2758,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "d1fdd554-b7e3-4625-9c1f-e65458e8ec36"
+        "68aa5ebc-0370-4c1f-84a8-7aa4c6215d74"
       ],
       "b": [
-        "7e65147c-692f-460b-a0e1-6379ae78a00d"
+        "0217746e-da83-4546-8219-31c342de3166"
       ],
       "breaking": true,
       "latency": false,
@@ -2745,7 +2770,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_9e73b9f971733364",
+      "id": "f_11e1deb738dff524",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -2755,9 +2780,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580041 → 1798637580043",
-      "a": 1798637580041,
-      "b": 1798637580043,
+      "message": "value changed (noise-classified): 1798641312893 → 1798641312896",
+      "a": 1798641312893,
+      "b": 1798641312896,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2765,7 +2790,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_00b0ed1bba2bbdaf",
+      "id": "f_6ae4def868735c9e",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -2775,9 +2800,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 64ff16ea-562e-4b22-9612-0aea0a18aa4f → 157a008d-0c1b-4f4a-b1b5-9be2f072f383",
-      "a": "64ff16ea-562e-4b22-9612-0aea0a18aa4f",
-      "b": "157a008d-0c1b-4f4a-b1b5-9be2f072f383",
+      "message": "value changed (noise-classified): 0554e9a1-7f49-4512-9573-9d65a2a02e97 → 4f644201-ebe9-4b72-963c-8488455da4fb",
+      "a": "0554e9a1-7f49-4512-9573-9d65a2a02e97",
+      "b": "4f644201-ebe9-4b72-963c-8488455da4fb",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2785,7 +2810,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1367700dd230c619",
+      "id": "f_b950cebd4d76a985",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -2795,9 +2820,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0411086Z → 2026-12-30T13:33:00.0435279Z",
-      "a": "2026-12-30T13:33:00.0411086Z",
-      "b": "2026-12-30T13:33:00.0435279Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.8938068Z → 2026-12-30T14:35:12.8963641Z",
+      "a": "2026-12-30T14:35:12.8938068Z",
+      "b": "2026-12-30T14:35:12.8963641Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2805,7 +2830,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_85e4a045da59bff4",
+      "id": "f_070982effca19e39",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "GET",
@@ -2815,9 +2840,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): ed735c40-c1c1-4233-978d-8067429da7cc → ebdf8eca-5051-4ade-875d-1cee4068c2c8",
-      "a": "ed735c40-c1c1-4233-978d-8067429da7cc",
-      "b": "ebdf8eca-5051-4ade-875d-1cee4068c2c8",
+      "message": "value changed (noise-classified): 0e7f4412-c21a-4678-a317-6738dd487969 → cb952e62-3639-4aee-973c-73dfaadcb194",
+      "a": "0e7f4412-c21a-4678-a317-6738dd487969",
+      "b": "cb952e62-3639-4aee-973c-73dfaadcb194",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2837,10 +2862,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"6cdc2f38-44f8-424c-8d51-24ad4df5c013\""
+        "\"4252fa18-cacc-43dd-b943-4587fb8fa037\""
       ],
       "b": [
-        "\"f1392beb-6bb0-420a-a7f0-242ae8e79adb\""
+        "\"64dbac4e-55f0-43a8-8a76-b0e91cdc1c2d\""
       ],
       "breaking": true,
       "latency": false,
@@ -2861,10 +2886,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "74ec9f0d-d25a-4673-bc89-243f324ce447"
+        "b4fc9455-d9fc-4ab8-b077-ab505412c447"
       ],
       "b": [
-        "99e4ce62-d453-46b9-aa73-d3f171ec173b"
+        "05b7bd39-ac63-435e-b5c9-e30f1d4a4a0f"
       ],
       "breaking": true,
       "latency": false,
@@ -2885,10 +2910,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
-        "0.45"
+        "0.25"
       ],
       "breaking": true,
       "latency": false,
@@ -2909,10 +2934,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "f2beb42f-e190-4e12-a25b-bea2c43436a8"
+        "82ac8bf9-75f0-4267-8bc7-74d2f70b9877"
       ],
       "b": [
-        "42ad373a-a49a-4c56-8083-714772bca249"
+        "2a12a5e7-ae6a-49ff-ac40-470c5ce40016"
       ],
       "breaking": true,
       "latency": false,
@@ -2921,7 +2946,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_504a07d972ac9bf7",
+      "id": "f_29984fde8803af79",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -2931,9 +2956,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580046 → 1798637580049",
-      "a": 1798637580046,
-      "b": 1798637580049,
+      "message": "value changed (noise-classified): 1798641312899 → 1798641312901",
+      "a": 1798641312899,
+      "b": 1798641312901,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2941,7 +2966,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ca45a85fda26fa5a",
+      "id": "f_c80c986ab9d1f313",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -2951,9 +2976,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 65bfa653-0544-4570-abb2-bc78ead651e6 → 7c894499-ccad-4dfb-93e1-d7a3ea453275",
-      "a": "65bfa653-0544-4570-abb2-bc78ead651e6",
-      "b": "7c894499-ccad-4dfb-93e1-d7a3ea453275",
+      "message": "value changed (noise-classified): 8c567a08-eb9e-497c-90b3-d2bb5d638f2f → 02212eb7-831c-40a2-a524-c52ab91df043",
+      "a": "8c567a08-eb9e-497c-90b3-d2bb5d638f2f",
+      "b": "02212eb7-831c-40a2-a524-c52ab91df043",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2961,7 +2986,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_d71719e4dbb1a263",
+      "id": "f_4b5ec01c8a2968c8",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -2971,9 +2996,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0467603Z → 2026-12-30T13:33:00.0493643Z",
-      "a": "2026-12-30T13:33:00.0467603Z",
-      "b": "2026-12-30T13:33:00.0493643Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.8994095Z → 2026-12-30T14:35:12.9019863Z",
+      "a": "2026-12-30T14:35:12.8994095Z",
+      "b": "2026-12-30T14:35:12.9019863Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2981,7 +3006,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_182565b6501312ba",
+      "id": "f_2bc48f366391e0a2",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "GET",
@@ -2991,9 +3016,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): f1ad9f0b-9eb4-4021-b00c-f35559c29cd8 → b09c4794-1d08-48e1-bfb4-8d28a68a2b31",
-      "a": "f1ad9f0b-9eb4-4021-b00c-f35559c29cd8",
-      "b": "b09c4794-1d08-48e1-bfb4-8d28a68a2b31",
+      "message": "value changed (noise-classified): ba237d2d-c6c4-4f6e-9f9b-2f5432d6d5ea → 4852cc57-0ddf-42aa-9d5d-f3b98c53273e",
+      "a": "ba237d2d-c6c4-4f6e-9f9b-2f5432d6d5ea",
+      "b": "4852cc57-0ddf-42aa-9d5d-f3b98c53273e",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3013,10 +3038,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"69dd66ef-2863-40c2-b517-35254aafc62c\""
+        "\"031e8aef-e7c0-4642-a115-921a340817ac\""
       ],
       "b": [
-        "\"b2bd6f12-37de-45be-8d7f-0ad434c60a7a\""
+        "\"a7e8f995-4e56-4e06-8c96-595c572ea8af\""
       ],
       "breaking": true,
       "latency": false,
@@ -3037,10 +3062,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "d1680e26-ad1c-44dc-a73d-4953acbe920e"
+        "1688a2eb-173a-420f-bc6e-8c40ae5ea9d0"
       ],
       "b": [
-        "3e0fd5eb-fe1a-4155-9cf8-fe0c2ad22e2f"
+        "70133d73-f7cc-4ede-aa00-f17927716c08"
       ],
       "breaking": true,
       "latency": false,
@@ -3061,10 +3086,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "d2a83ef7-7e29-406e-b5a6-c45da9ee9593"
+        "50478b43-f1f2-4a58-930e-b9e050f6ec6e"
       ],
       "b": [
-        "4f215653-faae-441c-ba9c-a766baa8dfde"
+        "fc48d3e0-a0d4-444e-b65a-d5fb6b1ca610"
       ],
       "breaking": true,
       "latency": false,
@@ -3073,7 +3098,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_42adccfdb5a894cd",
+      "id": "f_b893a3b06b58688b",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -3083,9 +3108,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580051 → 1798637580054",
-      "a": 1798637580051,
-      "b": 1798637580054,
+      "message": "value changed (noise-classified): 1798641312904 → 1798641312907",
+      "a": 1798641312904,
+      "b": 1798641312907,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3093,7 +3118,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_05a56fdf3c05b05d",
+      "id": "f_e5bfd455c9dc3374",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -3103,9 +3128,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 66096305-b691-4683-9d17-b2fb4de02f58 → 8846de7c-741b-4e36-bcd6-7d852a181bf7",
-      "a": "66096305-b691-4683-9d17-b2fb4de02f58",
-      "b": "8846de7c-741b-4e36-bcd6-7d852a181bf7",
+      "message": "value changed (noise-classified): 776f723a-da61-47da-a3f4-7a8ff0361f3a → 3da05c7e-486d-4aff-a1c1-13259e5635c0",
+      "a": "776f723a-da61-47da-a3f4-7a8ff0361f3a",
+      "b": "3da05c7e-486d-4aff-a1c1-13259e5635c0",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3113,7 +3138,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_65bff7bc444df707",
+      "id": "f_ad4d2df70c1be403",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -3123,9 +3148,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0519086Z → 2026-12-30T13:33:00.0547315Z",
-      "a": "2026-12-30T13:33:00.0519086Z",
-      "b": "2026-12-30T13:33:00.0547315Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9045156Z → 2026-12-30T14:35:12.9075506Z",
+      "a": "2026-12-30T14:35:12.9045156Z",
+      "b": "2026-12-30T14:35:12.9075506Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3133,7 +3158,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_02e580a8ba717b41",
+      "id": "f_ad123af70e02c4dd",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "GET",
@@ -3143,9 +3168,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 8ffae6ae-32c0-469e-9738-3ab1458e4bf0 → 331903f8-fe59-4feb-a04a-a37031a51d8c",
-      "a": "8ffae6ae-32c0-469e-9738-3ab1458e4bf0",
-      "b": "331903f8-fe59-4feb-a04a-a37031a51d8c",
+      "message": "value changed (noise-classified): 06b11ca4-7f32-4eee-a9b7-8358bc1300bd → 71c93687-e45f-4f3e-93b0-d9d73d0339e9",
+      "a": "06b11ca4-7f32-4eee-a9b7-8358bc1300bd",
+      "b": "71c93687-e45f-4f3e-93b0-d9d73d0339e9",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3165,10 +3190,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"cc91c237-7daa-4e07-be11-953bde95dbf0\""
+        "\"ce9ef171-fc7b-4de5-8817-ed00ba3cbf5a\""
       ],
       "b": [
-        "\"33ad91cc-5e2d-48b0-9b79-0d533a89411a\""
+        "\"81721025-da41-4f89-883a-c9e193f945ae\""
       ],
       "breaking": true,
       "latency": false,
@@ -3189,10 +3214,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "111ea05e-8d35-4623-a3f4-df394c8bf98a"
+        "abafe6bd-ec0f-4faa-8ed8-4a8e29b2dd87"
       ],
       "b": [
-        "744583b5-2831-459e-a753-cb3450c593de"
+        "de8fbda7-a37e-49fb-ab05-d4ff6163dbad"
       ],
       "breaking": true,
       "latency": false,
@@ -3213,10 +3238,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
-        "0.45"
+        "0.35"
       ],
       "breaking": true,
       "latency": false,
@@ -3237,10 +3262,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "54dcaad6-d9d9-4d38-9b34-88d9f1bb41bf"
+        "4e4e0e02-b001-4b90-b357-9408cefe01b9"
       ],
       "b": [
-        "75dbb898-5e90-4213-a999-720e172a9c43"
+        "939ed1a0-a05f-45b6-91c4-32e9c213cd65"
       ],
       "breaking": true,
       "latency": false,
@@ -3249,7 +3274,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_f93b12f5ac95f4ed",
+      "id": "f_e28e1bafba7ee9c7",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -3259,9 +3284,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580057 → 1798637580059",
-      "a": 1798637580057,
-      "b": 1798637580059,
+      "message": "value changed (noise-classified): 1798641312910 → 1798641312912",
+      "a": 1798641312910,
+      "b": 1798641312912,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3269,7 +3294,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_e7ba7436354b922f",
+      "id": "f_3d85912c8d672771",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -3279,9 +3304,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 356b02ca-3c31-48e0-a904-1cd0e40e76b5 → c466f02b-7cea-4524-8eec-092569b6b78d",
-      "a": "356b02ca-3c31-48e0-a904-1cd0e40e76b5",
-      "b": "c466f02b-7cea-4524-8eec-092569b6b78d",
+      "message": "value changed (noise-classified): 8cf5b72b-0563-45d3-93c1-73e2dc552943 → 73eada43-1369-430d-bc2e-a855fdecbb53",
+      "a": "8cf5b72b-0563-45d3-93c1-73e2dc552943",
+      "b": "73eada43-1369-430d-bc2e-a855fdecbb53",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3289,7 +3314,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bd2fdae5fe1d23c5",
+      "id": "f_8192017c817f66ac",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -3299,9 +3324,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0572904Z → 2026-12-30T13:33:00.059829Z",
-      "a": "2026-12-30T13:33:00.0572904Z",
-      "b": "2026-12-30T13:33:00.059829Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9100708Z → 2026-12-30T14:35:12.9126047Z",
+      "a": "2026-12-30T14:35:12.9100708Z",
+      "b": "2026-12-30T14:35:12.9126047Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3309,7 +3334,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_73aea379301796ac",
+      "id": "f_2c8905e1a1571a42",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "GET",
@@ -3319,9 +3344,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 208e4fc2-9512-435e-93dc-2e7adffd5319 → 46c9242d-a8a7-4ccf-99b8-682a87443c42",
-      "a": "208e4fc2-9512-435e-93dc-2e7adffd5319",
-      "b": "46c9242d-a8a7-4ccf-99b8-682a87443c42",
+      "message": "value changed (noise-classified): 98eeef28-f1b7-432d-b0b3-03c364130d0a → 7b05d69d-f88b-492d-9783-be1461fecbca",
+      "a": "98eeef28-f1b7-432d-b0b3-03c364130d0a",
+      "b": "7b05d69d-f88b-492d-9783-be1461fecbca",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3341,10 +3366,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"8e55d80a-6bbc-4f91-a15c-27f8293f9008\""
+        "\"31293e94-d594-4ea2-b7b6-147fc2024178\""
       ],
       "b": [
-        "\"726e9d90-1f8e-42a4-8628-43b5d7c66b6e\""
+        "\"8d315541-3b81-4fd2-923b-69e425e4366c\""
       ],
       "breaking": true,
       "latency": false,
@@ -3365,10 +3390,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "1fc4df9b-7fa9-44bb-9710-6494db157a42"
+        "b15bbb45-449e-4d30-b044-8a1957bc3274"
       ],
       "b": [
-        "3f816d78-dc83-40c7-82a0-386ff43a72cb"
+        "1e998f30-9423-4f09-812e-50067d8b00e6"
       ],
       "breaking": true,
       "latency": false,
@@ -3392,7 +3417,7 @@
         "0.15"
       ],
       "b": [
-        "0.35"
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -3413,10 +3438,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "8e1e91dc-3a62-4b31-86e9-6747b65e2cec"
+        "5072ba83-4363-45d5-a68b-20eec93fede2"
       ],
       "b": [
-        "a8943d99-c092-4507-986f-55ce496c77ac"
+        "1b25b4f2-a3f7-4265-ac16-fb3f97153d73"
       ],
       "breaking": true,
       "latency": false,
@@ -3425,7 +3450,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_8bbb6e46dd88fc59",
+      "id": "f_458798896ab7389d",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -3435,9 +3460,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580062 → 1798637580065",
-      "a": 1798637580062,
-      "b": 1798637580065,
+      "message": "value changed (noise-classified): 1798641312915 → 1798641312918",
+      "a": 1798641312915,
+      "b": 1798641312918,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3445,7 +3470,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_51ac73bc1a0c1227",
+      "id": "f_20fc8a9c0070d647",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -3455,9 +3480,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 9e9868ac-fd94-4a21-af71-fb2e4ab7ab3d → 0e245fed-19d5-4c49-956e-da0a14e5c3b5",
-      "a": "9e9868ac-fd94-4a21-af71-fb2e4ab7ab3d",
-      "b": "0e245fed-19d5-4c49-956e-da0a14e5c3b5",
+      "message": "value changed (noise-classified): 88def23a-b885-4368-8ae2-35a74d1a9a60 → 0721b00b-3ce8-4c3e-965f-67cc70dde6ba",
+      "a": "88def23a-b885-4368-8ae2-35a74d1a9a60",
+      "b": "0721b00b-3ce8-4c3e-965f-67cc70dde6ba",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3465,7 +3490,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bceb67492b614910",
+      "id": "f_3d4e16e1881b1e7c",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -3475,9 +3500,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0623955Z → 2026-12-30T13:33:00.0650681Z",
-      "a": "2026-12-30T13:33:00.0623955Z",
-      "b": "2026-12-30T13:33:00.0650681Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9152672Z → 2026-12-30T14:35:12.9188619Z",
+      "a": "2026-12-30T14:35:12.9152672Z",
+      "b": "2026-12-30T14:35:12.9188619Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3485,7 +3510,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_b1449d2b97acf083",
+      "id": "f_a0bdb5dd570b22a3",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "GET",
@@ -3495,9 +3520,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): e08a4dba-86ff-47f1-bf33-f18ec80c4de1 → edde76b7-9dae-4ca8-adf1-355609a90954",
-      "a": "e08a4dba-86ff-47f1-bf33-f18ec80c4de1",
-      "b": "edde76b7-9dae-4ca8-adf1-355609a90954",
+      "message": "value changed (noise-classified): 4368d93b-d20c-4ff7-b1f5-9f1ee3cf7edc → fd28b1bd-5bbf-4397-91b6-650a7e5a2d10",
+      "a": "4368d93b-d20c-4ff7-b1f5-9f1ee3cf7edc",
+      "b": "fd28b1bd-5bbf-4397-91b6-650a7e5a2d10",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3517,10 +3542,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"94eacf9f-3169-4b98-8eba-d15118d1f416\""
+        "\"498f8e7a-635c-45e9-87f6-c4ddbe089646\""
       ],
       "b": [
-        "\"1055d29f-bc33-4094-99f0-5b7bea698782\""
+        "\"c4ae2ba2-ed3a-4502-ab44-e71af172012d\""
       ],
       "breaking": true,
       "latency": false,
@@ -3541,10 +3566,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "10f60e74-7336-4776-91cb-15e6ea0c8b5d"
+        "f940da28-9d1c-4e3e-9c69-e361ba8edf96"
       ],
       "b": [
-        "96acaf79-da76-42d3-bff7-7a28a9d7cb1c"
+        "5fba15ae-03ae-42a4-be32-3684d7499b38"
       ],
       "breaking": true,
       "latency": false,
@@ -3565,10 +3590,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.45"
+        "0.15"
       ],
       "b": [
-        "0.25"
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -3589,10 +3614,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "48e97e43-fb6a-4b1d-9a43-1bdf1a384837"
+        "f549a56e-1a45-43ea-911a-cca990f7fe31"
       ],
       "b": [
-        "b3b3d1fe-4f9b-4b73-905d-4940fd09f06c"
+        "f0e238ac-a3c1-4402-9e81-47837ed310a2"
       ],
       "breaking": true,
       "latency": false,
@@ -3601,7 +3626,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_a124545051dd96f7",
+      "id": "f_172e38309a84f895",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -3611,9 +3636,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580067 → 1798637580070",
-      "a": 1798637580067,
-      "b": 1798637580070,
+      "message": "value changed (noise-classified): 1798641312921 → 1798641312923",
+      "a": 1798641312921,
+      "b": 1798641312923,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3621,7 +3646,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_cd64069112956441",
+      "id": "f_f39fc68a1049129a",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -3631,9 +3656,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 2721b45f-8b45-4b9d-84d4-b4311515622c → 883167e5-783f-44c0-8092-019df0f49be3",
-      "a": "2721b45f-8b45-4b9d-84d4-b4311515622c",
-      "b": "883167e5-783f-44c0-8092-019df0f49be3",
+      "message": "value changed (noise-classified): 21129817-1549-486d-a64d-4172e85e5eb1 → 3ef18c39-8b0f-4413-b34b-1f3c3db4fd6d",
+      "a": "21129817-1549-486d-a64d-4172e85e5eb1",
+      "b": "3ef18c39-8b0f-4413-b34b-1f3c3db4fd6d",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3641,7 +3666,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_68ea2a34578912a6",
+      "id": "f_0becedad5ff7eab4",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -3651,9 +3676,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0676014Z → 2026-12-30T13:33:00.0701372Z",
-      "a": "2026-12-30T13:33:00.0676014Z",
-      "b": "2026-12-30T13:33:00.0701372Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9214228Z → 2026-12-30T14:35:12.9239723Z",
+      "a": "2026-12-30T14:35:12.9214228Z",
+      "b": "2026-12-30T14:35:12.9239723Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3661,7 +3686,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_26ec839487eb66e6",
+      "id": "f_d2a445e9999043b6",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "GET",
@@ -3671,9 +3696,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 86c8598e-77df-41b0-83c3-66d120ba9b9f → 4884f1ac-bfc9-4e0c-b259-8c82bda1cd39",
-      "a": "86c8598e-77df-41b0-83c3-66d120ba9b9f",
-      "b": "4884f1ac-bfc9-4e0c-b259-8c82bda1cd39",
+      "message": "value changed (noise-classified): 634dee85-5528-433d-b9bb-689ca38f3fd5 → 3976c918-8770-4405-8812-2d34d361a9fd",
+      "a": "634dee85-5528-433d-b9bb-689ca38f3fd5",
+      "b": "3976c918-8770-4405-8812-2d34d361a9fd",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3693,10 +3718,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"24943fef-ed24-4b08-953c-7415f21f2941\""
+        "\"8312f534-a1fe-4f7c-8140-030b298a1d05\""
       ],
       "b": [
-        "\"c1b5be5c-0904-41ad-ba21-f6258ec01f71\""
+        "\"af26368e-1bc2-4df6-8e81-a8c19b3cc8e9\""
       ],
       "breaking": true,
       "latency": false,
@@ -3717,10 +3742,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "36c3ad6c-34b8-4984-b309-f70c6a3420d5"
+        "4f104d74-5867-482b-8625-1fc266d1f04b"
       ],
       "b": [
-        "5d4282a5-0979-4abc-8700-59be547bac53"
+        "f89f3aae-9873-4de8-9689-44eacd05c881"
       ],
       "breaking": true,
       "latency": false,
@@ -3741,10 +3766,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
-        "0.15"
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -3765,10 +3790,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "05ec8255-72bb-4adc-8e1a-1e6981a2d393"
+        "081d574f-1864-4c80-8084-4ae9bf29b841"
       ],
       "b": [
-        "2ca12e48-d4b6-4444-9a0e-ced35dbb0b3f"
+        "5bf18bb8-cbc2-4229-a2bf-f1fb724f30e5"
       ],
       "breaking": true,
       "latency": false,
@@ -3777,7 +3802,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_0b4c5cbb6efcc233",
+      "id": "f_310bfb9497483ea4",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -3787,9 +3812,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580073 → 1798637580076",
-      "a": 1798637580073,
-      "b": 1798637580076,
+      "message": "value changed (noise-classified): 1798641312926 → 1798641312929",
+      "a": 1798641312926,
+      "b": 1798641312929,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3797,7 +3822,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1769b7ce30056275",
+      "id": "f_908f03e4bfd54593",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -3807,9 +3832,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): b7d64499-544d-4138-ad32-76ef3ef90514 → ce8842cf-9847-4fe8-b1d1-2e824bbcd6d2",
-      "a": "b7d64499-544d-4138-ad32-76ef3ef90514",
-      "b": "ce8842cf-9847-4fe8-b1d1-2e824bbcd6d2",
+      "message": "value changed (noise-classified): f7d6a70c-cf3b-494b-8707-3cf8cdc0025f → 17d88838-4a75-459b-a3b7-31085421988a",
+      "a": "f7d6a70c-cf3b-494b-8707-3cf8cdc0025f",
+      "b": "17d88838-4a75-459b-a3b7-31085421988a",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3817,7 +3842,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_05034c679fa6f5bb",
+      "id": "f_bba56ff693ba0558",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -3827,9 +3852,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0737245Z → 2026-12-30T13:33:00.0760484Z",
-      "a": "2026-12-30T13:33:00.0737245Z",
-      "b": "2026-12-30T13:33:00.0760484Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9265237Z → 2026-12-30T14:35:12.9290658Z",
+      "a": "2026-12-30T14:35:12.9265237Z",
+      "b": "2026-12-30T14:35:12.9290658Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3837,7 +3862,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_c2f7de71513d1d8d",
+      "id": "f_c7f1ec13b18cd8ed",
       "exchange_seq": 8,
       "exchange_id": 8,
       "method": "GET",
@@ -3847,9 +3872,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): e239639b-e1ab-4cdf-9ece-8646d5bdac75 → 2097f6f3-6cd7-45e8-9ef8-2d65ae96698f",
-      "a": "e239639b-e1ab-4cdf-9ece-8646d5bdac75",
-      "b": "2097f6f3-6cd7-45e8-9ef8-2d65ae96698f",
+      "message": "value changed (noise-classified): 0371e73c-062d-4e12-9139-36aec4aba6c6 → 7b490829-0901-4c5c-80d7-7f65a26bdaba",
+      "a": "0371e73c-062d-4e12-9139-36aec4aba6c6",
+      "b": "7b490829-0901-4c5c-80d7-7f65a26bdaba",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3869,10 +3894,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"90221416-4964-46eb-84b9-9c9717199603\""
+        "\"1c90d63a-a067-4d8e-a8cc-9214f3ceaf88\""
       ],
       "b": [
-        "\"5af6609f-0c28-4ec3-8f5b-31c5988025bd\""
+        "\"4132f90b-5628-47e7-9340-20d15317db00\""
       ],
       "breaking": true,
       "latency": false,
@@ -3893,10 +3918,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "ba51af44-afa1-4058-b9d1-250cc4781453"
+        "6e6cf8c0-9954-41b5-bc40-9ed59d7d4305"
       ],
       "b": [
-        "277c8900-bba1-443c-a948-4ce17f958d3d"
+        "0e5a6599-98a8-4e30-a0ec-4b88e7431e15"
       ],
       "breaking": true,
       "latency": false,
@@ -3920,7 +3945,7 @@
         "0.25"
       ],
       "b": [
-        "0.15"
+        "0.35"
       ],
       "breaking": true,
       "latency": false,
@@ -3941,10 +3966,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "53824786-8ac3-48b9-8aa8-7403a2ad0901"
+        "fe42dec8-52a0-4cc7-9321-eb737de058e2"
       ],
       "b": [
-        "e76cbe95-9f0c-4013-837f-d63d50d97cf8"
+        "7d29f544-7415-4d0f-bc7a-5d516cfbd00c"
       ],
       "breaking": true,
       "latency": false,
@@ -3953,7 +3978,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ba4ee0a9bf8a55a7",
+      "id": "f_a2f77be053105110",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -3963,9 +3988,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580078 → 1798637580081",
-      "a": 1798637580078,
-      "b": 1798637580081,
+      "message": "value changed (noise-classified): 1798641312931 → 1798641312934",
+      "a": 1798641312931,
+      "b": 1798641312934,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3973,7 +3998,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_9afdde6a6fea8b15",
+      "id": "f_ed67a89fa909450a",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -3983,9 +4008,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 22b00abb-bfc2-4b99-a504-fd9d2b07483e → a72b8795-9d0f-4fed-9587-2c8d3483fe79",
-      "a": "22b00abb-bfc2-4b99-a504-fd9d2b07483e",
-      "b": "a72b8795-9d0f-4fed-9587-2c8d3483fe79",
+      "message": "value changed (noise-classified): 9da2a7c2-5ea1-4a69-8b04-b3d0483febe8 → d373e6c6-0cdb-4340-b86b-4e76309bf12a",
+      "a": "9da2a7c2-5ea1-4a69-8b04-b3d0483febe8",
+      "b": "d373e6c6-0cdb-4340-b86b-4e76309bf12a",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -3993,7 +4018,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1d7b59b0836b8b66",
+      "id": "f_7d32a3cf2d67f551",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -4003,9 +4028,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0785958Z → 2026-12-30T13:33:00.0811146Z",
-      "a": "2026-12-30T13:33:00.0785958Z",
-      "b": "2026-12-30T13:33:00.0811146Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.9316193Z → 2026-12-30T14:35:12.9341419Z",
+      "a": "2026-12-30T14:35:12.9316193Z",
+      "b": "2026-12-30T14:35:12.9341419Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -4013,7 +4038,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_302c962af4c2782d",
+      "id": "f_4b2edc46260ca006",
       "exchange_seq": 9,
       "exchange_id": 9,
       "method": "GET",
@@ -4023,9 +4048,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 08b18b30-fa27-4ec1-a298-a6c1261ddcd5 → 0d3044fe-f898-4e07-bf0b-fc4de1f567ac",
-      "a": "08b18b30-fa27-4ec1-a298-a6c1261ddcd5",
-      "b": "0d3044fe-f898-4e07-bf0b-fc4de1f567ac",
+      "message": "value changed (noise-classified): 441ffae4-36f8-4b4c-a2e4-dbe89a9f4795 → 0aceffc1-234e-4928-8b7d-caaf7af57883",
+      "a": "441ffae4-36f8-4b4c-a2e4-dbe89a9f4795",
+      "b": "0aceffc1-234e-4928-8b7d-caaf7af57883",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -4045,10 +4070,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"e2fe4d63-3cab-4ec1-b1aa-8ddb65c3b9d8\""
+        "\"d733bf84-8bb6-4092-8c85-acff70578f4a\""
       ],
       "b": [
-        "\"d939f01a-c4b0-4c24-902b-11d47c569a15\""
+        "\"e1254a9b-4c2b-4878-8361-9526e4622e0d\""
       ],
       "breaking": true,
       "latency": false,
@@ -4069,10 +4094,34 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "1e44c6c7-89be-442f-bc18-ec3473f76ad8"
+        "8ec25030-89a4-44d6-ab4f-d47dec0ded4c"
       ],
       "b": [
-        "849e27d8-a224-46b9-b937-2cff363bbe03"
+        "1c74b570-d07f-407e-9a9f-1303857e117b"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e8ef88bad2d52ccd",
+      "exchange_seq": 9,
+      "exchange_id": 9,
+      "method": "GET",
+      "request_path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "protocol": "http",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.25"
+      ],
+      "b": [
+        "0.45"
       ],
       "breaking": true,
       "latency": false,
@@ -4093,10 +4142,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "af50df5d-006b-4d72-82c0-fa3986627a16"
+        "57df01fd-cba0-4bd3-8ef9-0f772538148f"
       ],
       "b": [
-        "404603fc-711e-40c2-8fe9-15b4efc27855"
+        "5500003c-39a5-4901-95f8-250142a77c33"
       ],
       "breaking": true,
       "latency": false,
@@ -4105,7 +4154,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_13c6b846fff32cff",
+      "id": "f_6e184428345ce048",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -4115,9 +4164,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798637580083 → 1798637580086",
-      "a": 1798637580083,
-      "b": 1798637580086,
+      "message": "value changed (noise-classified): 1798641312936 → 1798641312939",
+      "a": 1798641312936,
+      "b": 1798641312939,
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -4125,7 +4174,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_7095191094fd1947",
+      "id": "f_e0fcccdc598d6fa1",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -4135,9 +4184,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 0e82e21d-bf4c-44f8-99dc-a6fcefc2be81 → b138fcda-2b43-483e-bd2e-9e78c81420e2",
-      "a": "0e82e21d-bf4c-44f8-99dc-a6fcefc2be81",
-      "b": "b138fcda-2b43-483e-bd2e-9e78c81420e2",
+      "message": "value changed (noise-classified): 4359c9b0-7d26-4c5e-9f15-89e8eab409da → 9e97480e-be43-41a6-b396-1d124074ba8b",
+      "a": "4359c9b0-7d26-4c5e-9f15-89e8eab409da",
+      "b": "9e97480e-be43-41a6-b396-1d124074ba8b",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -4145,7 +4194,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_c41041ef6500bb1c",
+      "id": "f_98d6184cf8e074ae",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -4155,9 +4204,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-30T13:33:00.0836482Z → 2026-12-30T13:33:00.0862513Z",
-      "a": "2026-12-30T13:33:00.0836482Z",
-      "b": "2026-12-30T13:33:00.0862513Z",
+      "message": "value changed (noise-classified): 2026-12-30T14:35:12.936462Z → 2026-12-30T14:35:12.9390141Z",
+      "a": "2026-12-30T14:35:12.936462Z",
+      "b": "2026-12-30T14:35:12.9390141Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -4165,7 +4214,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_e81ae94fe81230d9",
+      "id": "f_abbb1da651d35ec3",
       "exchange_seq": 10,
       "exchange_id": 10,
       "method": "GET",
@@ -4175,9 +4224,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 7b1ace02-d2e8-4eda-a209-dfb99a23da31 → 2dd1fc97-1fd8-4585-a6ca-9a56b26332df",
-      "a": "7b1ace02-d2e8-4eda-a209-dfb99a23da31",
-      "b": "2dd1fc97-1fd8-4585-a6ca-9a56b26332df",
+      "message": "value changed (noise-classified): 55281306-d191-43ec-b84f-4d2d7166e59f → dea68a40-f585-47c4-8dfd-8c42b873b35b",
+      "a": "55281306-d191-43ec-b84f-4d2d7166e59f",
+      "b": "dea68a40-f585-47c4-8dfd-8c42b873b35b",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -4197,10 +4246,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"95b9fa3c-dbcf-471d-94bc-d1748134e21a\""
+        "\"584fb146-4a49-4a2d-8169-7f06d615ce32\""
       ],
       "b": [
-        "\"b74d12da-bd34-482e-afde-dabea43a1aa8\""
+        "\"ed33aa0f-6431-4c3b-b1f9-1ca6465e5cad\""
       ],
       "breaking": true,
       "latency": false,
@@ -4221,10 +4270,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "4a1d8d5f-5867-47bf-8a36-5a380f5a508e"
+        "f079f4ec-7991-4a37-a5c5-dcb5567836c8"
       ],
       "b": [
-        "a6c257fa-b1fe-46ec-9218-eb14b14dc1df"
+        "05e361af-8421-488c-9e34-4f8a5520cca4"
       ],
       "breaking": true,
       "latency": false,
@@ -4245,7 +4294,7 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.35"
+        "0.15"
       ],
       "b": [
         "0.25"
@@ -4269,10 +4318,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "4bf743ed-b42a-49d7-bc6f-cfb32556c655"
+        "dc5027e0-4b26-42a2-bcc1-e2f082a96c25"
       ],
       "b": [
-        "cc2fc99b-1823-41c2-a01f-ff590d575aad"
+        "14e91716-57a0-4d1a-a23d-3d6e1d867bdb"
       ],
       "breaking": true,
       "latency": false,
@@ -4291,13 +4340,13 @@
       "path": "/api/v1/products/prod_tail",
       "n_a": 100,
       "n_b": 100,
-      "p50_a_ms": 2.546,
-      "p50_b_ms": 2.551,
-      "p95_a_ms": 2.873,
-      "p95_b_ms": 3.056,
-      "delta_p95_ms": 0.184,
-      "u": 4658,
-      "p_value": 0.40404551651796117,
+      "p50_a_ms": 2.545,
+      "p50_b_ms": 2.55,
+      "p95_a_ms": 3.071,
+      "p95_b_ms": 3.035,
+      "delta_p95_ms": -0.036,
+      "u": 4927,
+      "p_value": 0.8593931156984469,
       "significant": false,
       "threshold_ms": 20
     }

@@ -1,8 +1,8 @@
 WireTwin recording proxy
   listen:  http://127.0.0.1:19139
   mode:    reverse proxy → http://127.0.0.1:19138
-  session: sess_87f0b84d08f8ea21
+  session: sess_a9bd524d3b296d9f
   output:  F:\WireTwin\testbed\evidence\orders-raw.wt
   redact:  off
   stop:    Ctrl+C or POST http://127.0.0.1:19139/__wiretwin/shutdown
-Recording stopped. Session sess_87f0b84d08f8ea21 saved to F:\WireTwin\testbed\evidence\orders-raw.wt (recorded=15, errors=0, integrity=ok)
+Recording stopped. Session sess_a9bd524d3b296d9f saved to F:\WireTwin\testbed\evidence\orders-raw.wt (recorded=15, errors=0, integrity=ok)

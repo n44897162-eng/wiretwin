@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { isObject } from './util';
+import { t } from './i18n';
 
 export function pathHasChange(path: string, changed: Set<string>): boolean {
   for (const cp of changed) {
@@ -19,7 +20,7 @@ function valueClass(v: unknown): string {
 }
 
 function leafText(v: unknown): string {
-  if (v === undefined) return '（缺失）';
+  if (v === undefined) return t("（缺失）");
   if (typeof v === 'string') {
     const s = JSON.stringify(v);
     return s.length > 520 ? s.slice(0, 517) + '…"' : s;
@@ -58,7 +59,7 @@ function TreeChildren({ value, path, changed, side }: { value: unknown; path: st
       </>
     );
   }
-  return <div className="jt-line muted">（空）</div>;
+  return <div className="jt-line muted">{t("（空）")}</div>;
 }
 
 function TreeNode({ label, value, path, changed, side }: { label: string; value: unknown; path: string; changed: Set<string>; side: 'a' | 'b' }) {
@@ -70,7 +71,7 @@ function TreeNode({ label, value, path, changed, side }: { label: string; value:
         <span className="jt-key">{label}</span>
         <span className="jt-punct">: </span>
         <span className={`jt-val jt-${valueClass(value)}`}>{leafText(value)}</span>
-        {isChanged && <span className="jt-delta" title="该字段存在语义差异">Δ</span>}
+        {isChanged && <span className="jt-delta" title={t("该字段存在语义差异")}>Δ</span>}
       </div>
     );
   }
@@ -84,7 +85,7 @@ function TreeNode({ label, value, path, changed, side }: { label: string; value:
         <summary>
           <span className="jt-key">{label}</span>
           <span className="jt-punct">: {open}…{close}</span>
-          <span className="jt-count">{count} 项 · 未变更</span>
+          <span className="jt-count">{count} {t(" 项 · 未变更")}</span>
         </summary>
         <div className="jt-children">
           <TreeChildren value={value} path={path} changed={changed} side={side} />
@@ -108,7 +109,7 @@ function TreeNode({ label, value, path, changed, side }: { label: string; value:
 
 export function JsonCompareTree({ value, changed, side, rootLabel = '$' }: { value: unknown; changed: Set<string>; side: 'a' | 'b'; rootLabel?: string }): ReactNode {
   if (value === undefined) {
-    return <div className="jt-missing">（无响应体或该侧缺失）</div>;
+    return <div className="jt-missing">{t("（无响应体或该侧缺失）")}</div>;
   }
   const isBranch = (isObject(value) && Object.keys(value).length > 0) || (Array.isArray(value) && value.length > 0);
   if (!isBranch) {

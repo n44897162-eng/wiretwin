@@ -3,6 +3,7 @@ import { Badge, CopyButton, EmptyState, MethodBadge, StatusBadge } from '../comp
 import { IconActivity, IconChaos, IconExternal, IconLock, IconPause, IconPlay, IconRefresh, IconUnlock } from '../icons';
 import type { ChaosConfig, ReplayInfo, TelemetryEnvelope, TelemetrySnapshot } from '../types';
 import { fmtBytes, fmtClock, fmtMs, fmtNumber, parseChaosYAML, serializeChaosYAML } from '../util';
+import { t } from '../i18n';
 
 interface Props {
   replay: ReplayInfo | null;
@@ -81,7 +82,7 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
     setApplyError(null);
     const parsed = parseChaosYAML(text, cfg);
     if (!parsed) {
-      setYamlError('YAML 解析失败：请检查字段名与数值格式（仅支持 chaos 配置字段）。');
+      setYamlError(t("YAML 解析失败：请检查字段名与数值格式（仅支持 chaos 配置字段）。"));
     } else {
       setYamlError(null);
       setCfg(parsed);
@@ -131,11 +132,11 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
       <div className="view-head">
         <div>
           <div className="eyebrow">CHAOS ENGINEERING &amp; LIVE TELEMETRY</div>
-          <h1>混沌编排与实时遥测</h1>
-          <p className="view-sub">可视化滑块与原生 YAML 双向同步 · Seed 锁定确定性故障 · 回放运行中热更新 · 每秒实时遥测推送。</p>
+          <h1>{t("混沌编排与实时遥测")}</h1>
+          <p className="view-sub">{t("可视化滑块与原生 YAML 双向同步 · Seed 锁定确定性故障 · 回放运行中热更新 · 每秒实时遥测推送。")}</p>
         </div>
         <div className="view-head-actions">
-          <span className={`live-pill ${telemetryLive ? 'live' : ''}`}><i className="dot" /> {telemetryLive ? 'WebSocket 实时' : '轮询回退'}</span>
+          <span className={`live-pill ${telemetryLive ? 'live' : ''}`}><i className="dot" /> {telemetryLive ? t("WebSocket 实时") : t("轮询回退")}</span>
         </div>
       </div>
 
@@ -143,58 +144,58 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
         <section className="panel chaos-config-panel">
           <div className="panel-head">
             <div>
-              <h3>混沌配置编排器</h3>
-              <span className="panel-sub">Split Configurator · 表单 ⇄ YAML</span>
+              <h3>{t("混沌配置编排器")}</h3>
+              <span className="panel-sub">{t("Split Configurator · 表单 ⇄ YAML")}</span>
             </div>
             <div className="replay-controls">
               {running ? (
                 <>
-                  <button className="btn btn-sm" onClick={() => void onRestartReplay()} disabled={busy === 'replay'}><IconRefresh size={14} /> 重启</button>
-                  <button className="btn btn-sm btn-danger" onClick={() => void onStopReplay()} disabled={busy === 'replay'}><IconPause size={14} /> 停止回放</button>
+                  <button className="btn btn-sm" onClick={() => void onRestartReplay()} disabled={busy === 'replay'}><IconRefresh size={14} /> {t(" 重启")}</button>
+                  <button className="btn btn-sm btn-danger" onClick={() => void onStopReplay()} disabled={busy === 'replay'}><IconPause size={14} /> {t(" 停止回放")}</button>
                 </>
               ) : (
-                <button className="btn btn-sm btn-primary" onClick={() => void onStartReplay()} disabled={busy === 'replay'}><IconPlay size={14} /> 启动回放</button>
+                <button className="btn btn-sm btn-primary" onClick={() => void onStartReplay()} disabled={busy === 'replay'}><IconPlay size={14} /> {t(" 启动回放")}</button>
               )}
             </div>
           </div>
 
           <div className="replay-status-row">
             <span className={`dot ${running ? 'dot-live' : 'dot-idle'}`} />
-            <span className="mono">{running ? replayUrl : '回放未启动'}</span>
+            <span className="mono">{running ? replayUrl : t("回放未启动")}</span>
             {running && (
               <>
-                <CopyButton text={replayUrl} label="复制 URL" />
-                <a className="btn btn-ghost btn-sm" href={replayUrl} target="_blank" rel="noreferrer"><IconExternal size={14} /> 打开</a>
+                <CopyButton text={replayUrl} label={t("复制 URL")} />
+                <a className="btn btn-ghost btn-sm" href={replayUrl} target="_blank" rel="noreferrer"><IconExternal size={14} /> {t(" 打开")}</a>
               </>
             )}
-            <span className="muted small">{running ? `已服务 ${fmtNumber(snap.total)} 请求` : '点击启动后发送请求即可看到遥测'}</span>
+            <span className="muted small">{running ? t("已服务 {0} 请求", [fmtNumber(snap.total)]) : t("点击启动后发送请求即可看到遥测")}</span>
           </div>
 
           <div className="chaos-form">
             <div className="form-section">
-              <div className="form-section-title">种子与开关</div>
+              <div className="form-section-title">{t("种子与开关")}</div>
               <div className="form-row">
                 <label className="switch-label">
                   <input type="checkbox" checked={cfg.enabled} onChange={(e) => patch({ enabled: e.target.checked })} />
                   <span className="switch-ui" />
-                  <span>启用混沌注入</span>
+                  <span>{t("启用混沌注入")}</span>
                 </label>
                 <div className="seed-control">
                   <label htmlFor="chaos-seed">Seed</label>
                   <input id="chaos-seed" className="mono seed-input" type="number" value={cfg.seed} onChange={(e) => patch({ seed: Math.trunc(Number(e.target.value) || 0) })} />
-                  <button className={`icon-btn ${seedLocked ? 'locked' : ''}`} title={seedLocked ? 'Seed 已锁定（解锁后可随机）' : 'Seed 未锁定'} onClick={() => setSeedLocked((v) => !v)}>
+                  <button className={`icon-btn ${seedLocked ? 'locked' : ''}`} title={seedLocked ? t("Seed 已锁定（解锁后可随机）") : t("Seed 未锁定")} onClick={() => setSeedLocked((v) => !v)}>
                     {seedLocked ? <IconLock size={15} /> : <IconUnlock size={15} />}
                   </button>
-                  <button className="btn btn-sm btn-ghost" onClick={randomizeSeed} disabled={seedLocked} title={seedLocked ? '先解锁 Seed' : '生成随机 Seed'}>随机</button>
+                  <button className="btn btn-sm btn-ghost" onClick={randomizeSeed} disabled={seedLocked} title={seedLocked ? t("先解锁 Seed") : t("生成随机 Seed")}>{t("随机")}</button>
                 </div>
               </div>
             </div>
 
             <div className="form-section">
-              <div className="form-section-title">故障注入矩阵</div>
-              <SliderField label="状态码故障率" hint="按 SplitMix64 序列注入 4xx/5xx" value={cfg.status_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ status_rate: v })} />
+              <div className="form-section-title">{t("故障注入矩阵")}</div>
+              <SliderField label={t("状态码故障率")} hint={t("按 SplitMix64 序列注入 4xx/5xx")} value={cfg.status_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ status_rate: v })} />
               <div className="code-select-row">
-                <span className="field-label">注入状态码</span>
+                <span className="field-label">{t("注入状态码")}</span>
                 <div className="code-checks">
                   {COMMON_CODES.map((code) => {
                     const checked = cfg.status_codes.includes(code);
@@ -214,29 +215,29 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
                   })}
                 </div>
               </div>
-              <SliderField label="UTF-8 多字节拆包率" hint="在中文 3 字节字符中间切分 SSE 分帧" value={cfg.utf8_split_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ utf8_split_rate: v })} />
-              <SliderField label="TCP 连接截断率" hint="流式响应中途强制断开连接" value={cfg.tcp_cut_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ tcp_cut_rate: v })} />
-              <SliderField label="带宽限制" hint="0 表示不限速，按字节节流输出" value={cfg.bandwidth_kbps} min={0} max={4000} step={50} format={(v) => (v <= 0 ? '不限速' : `${v} kbps`)} onChange={(v) => patch({ bandwidth_kbps: v })} />
+              <SliderField label={t("UTF-8 多字节拆包率")} hint={t("在中文 3 字节字符中间切分 SSE 分帧")} value={cfg.utf8_split_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ utf8_split_rate: v })} />
+              <SliderField label={t("TCP 连接截断率")} hint={t("流式响应中途强制断开连接")} value={cfg.tcp_cut_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ tcp_cut_rate: v })} />
+              <SliderField label={t("带宽限制")} hint={t("0 表示不限速，按字节节流输出")} value={cfg.bandwidth_kbps} min={0} max={4000} step={50} format={(v) => (v <= 0 ? t("不限速") : `${v} kbps`)} onChange={(v) => patch({ bandwidth_kbps: v })} />
             </div>
 
             <div className="form-section">
-              <div className="form-section-title">延迟与时钟扰动</div>
-              <SliderField label="基础抖动 Jitter" hint="每个响应随机附加延迟" value={cfg.jitter_ms} min={0} max={500} step={5} format={(v) => `${v} ms`} onChange={(v) => patch({ jitter_ms: v })} />
-              <SliderField label="长尾延迟概率" hint="概率触发长尾延迟（P95 退化来源）" value={cfg.long_tail_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ long_tail_rate: v })} />
-              <SliderField label="长尾延迟时长" hint="长尾请求额外延迟" value={cfg.long_tail_ms} min={0} max={2000} step={25} format={(v) => `${v} ms`} onChange={(v) => patch({ long_tail_ms: v })} />
-              <SliderField label="时钟偏移" hint="影响 Date / 时间戳类响应头" value={cfg.clock_skew_ms} min={-5000} max={5000} step={100} format={(v) => `${v >= 0 ? '+' : ''}${v} ms`} onChange={(v) => patch({ clock_skew_ms: v })} />
+              <div className="form-section-title">{t("延迟与时钟扰动")}</div>
+              <SliderField label={t("基础抖动 Jitter")} hint={t("每个响应随机附加延迟")} value={cfg.jitter_ms} min={0} max={500} step={5} format={(v) => `${v} ms`} onChange={(v) => patch({ jitter_ms: v })} />
+              <SliderField label={t("长尾延迟概率")} hint={t("概率触发长尾延迟（P95 退化来源）")} value={cfg.long_tail_rate} min={0} max={1} step={0.01} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => patch({ long_tail_rate: v })} />
+              <SliderField label={t("长尾延迟时长")} hint={t("长尾请求额外延迟")} value={cfg.long_tail_ms} min={0} max={2000} step={25} format={(v) => `${v} ms`} onChange={(v) => patch({ long_tail_ms: v })} />
+              <SliderField label={t("时钟偏移")} hint={t("影响 Date / 时间戳类响应头")} value={cfg.clock_skew_ms} min={-5000} max={5000} step={100} format={(v) => `${v >= 0 ? '+' : ''}${v} ms`} onChange={(v) => patch({ clock_skew_ms: v })} />
             </div>
           </div>
 
           <div className="yaml-editor-wrap">
             <div className="yaml-head">
               <div>
-                <span className="section-label">原生 YAML 编辑器</span>
-                <span className="muted small">与上方表单实时双向同步</span>
+                <span className="section-label">{t("原生 YAML 编辑器")}</span>
+                <span className="muted small">{t("与上方表单实时双向同步")}</span>
               </div>
               <div className="yaml-actions">
-                <CopyButton text={yaml} label="复制 YAML" />
-                <CopyButton text={cliCommand} label="复制 CLI 命令" />
+                <CopyButton text={yaml} label={t("复制 YAML")} />
+                <CopyButton text={cliCommand} label={t("复制 CLI 命令")} />
               </div>
             </div>
             <div className="yaml-editor-box">
@@ -248,23 +249,23 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
                 value={yaml}
                 onChange={(e) => onYamlChange(e.target.value)}
                 spellCheck={false}
-                aria-label="混沌配置 YAML"
+                aria-label={t("混沌配置 YAML")}
               />
             </div>
             {yamlError && <div className="field-error">{yamlError}</div>}
             <div className="cli-hint">
-              <span className="section-label">CLI 等价命令</span>
+              <span className="section-label">{t("CLI 等价命令")}</span>
               <code className="mono">{cliCommand}</code>
             </div>
           </div>
 
           <div className="chaos-apply-row">
             {applyError && <div className="field-error">{applyError}</div>}
-            {dirty && !yamlError && <span className="dirty-hint">● 配置已修改，尚未应用到回放服务</span>}
+            {dirty && !yamlError && <span className="dirty-hint">{t("● 配置已修改，尚未应用到回放服务")}</span>}
             <div className="chaos-apply-buttons">
-              <button className="btn btn-ghost" onClick={resetToServer} disabled={!dirty}>恢复生效配置</button>
+              <button className="btn btn-ghost" onClick={resetToServer} disabled={!dirty}>{t("恢复生效配置")}</button>
               <button className="btn btn-primary" onClick={() => void apply()} disabled={busy === 'chaos' || !!yamlError || !dirty}>
-                <IconChaos size={15} /> {running ? '热更新到运行中的回放' : '应用混沌配置'}
+                <IconChaos size={15} /> {running ? t("热更新到运行中的回放") : t("应用混沌配置")}
               </button>
             </div>
           </div>
@@ -273,44 +274,44 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
         <section className="panel chaos-telemetry-panel">
           <div className="panel-head">
             <div>
-              <h3>实时遥测监控</h3>
-              <span className="panel-sub">Live Telemetry · {running ? '回放运行中' : '等待启动回放'}</span>
+              <h3>{t("实时遥测监控")}</h3>
+              <span className="panel-sub">Live Telemetry · {running ? t("回放运行中") : t("等待启动回放")}</span>
             </div>
             <div className="telemetry-kpis">
               <span>RPS <b>{snap.rps.toFixed(1)}</b></span>
-              <span>活跃流 <b>{snap.active_streams}</b></span>
-              <span>总请求 <b>{fmtNumber(snap.total)}</b></span>
+              <span>{t("活跃流 ")}<b>{snap.active_streams}</b></span>
+              <span>{t("总请求 ")}<b>{fmtNumber(snap.total)}</b></span>
             </div>
           </div>
 
           <div className="telemetry-cards">
             <div className="tele-card">
-              <div className="tele-card-head"><span>每秒吞吐 RPS</span><b className="mono">{snap.rps.toFixed(1)}</b></div>
+              <div className="tele-card-head"><span>{t("每秒吞吐 RPS")}</span><b className="mono">{snap.rps.toFixed(1)}</b></div>
               <LineChart points={snap.rps_series} />
             </div>
             <div className="tele-grid-2">
               <div className="tele-card">
-                <div className="tele-card-head"><span>4xx / 5xx 故障占比</span><b className="mono">{faultRate.toFixed(1)}%</b></div>
+                <div className="tele-card-head"><span>{t("4xx / 5xx 故障占比")}</span><b className="mono">{faultRate.toFixed(1)}%</b></div>
                 <FaultBar snap={snap} total={statusTotal} />
               </div>
               <div className="tele-card">
-                <div className="tele-card-head"><span>活跃连接 / 故障数</span></div>
+                <div className="tele-card-head"><span>{t("活跃连接 / 故障数")}</span></div>
                 <div className="tele-big-pair">
-                  <div><b className="mono">{snap.active_requests}</b><span>活跃请求</span></div>
-                  <div><b className="mono">{fmtNumber(snap.faults)}</b><span>累计故障</span></div>
-                  <div><b className="mono">{snap.active_streams}</b><span>活跃流</span></div>
-                  <div><b className="mono">{fmtBytes(snap.total_bytes)}</b><span>总字节</span></div>
+                  <div><b className="mono">{snap.active_requests}</b><span>{t("活跃请求")}</span></div>
+                  <div><b className="mono">{fmtNumber(snap.faults)}</b><span>{t("累计故障")}</span></div>
+                  <div><b className="mono">{snap.active_streams}</b><span>{t("活跃流")}</span></div>
+                  <div><b className="mono">{fmtBytes(snap.total_bytes)}</b><span>{t("总字节")}</span></div>
                 </div>
               </div>
             </div>
             <div className="tele-card">
-              <div className="tele-card-head"><span>TTFT 实时直方图</span><b className="mono">{snap.ttft_buckets.reduce((a, b) => a + b.count, 0)} 样本</b></div>
+              <div className="tele-card-head"><span>{t("TTFT 实时直方图")}</span><b className="mono">{snap.ttft_buckets.reduce((a, b) => a + b.count, 0)} {t(" 样本")}</b></div>
               <Histogram buckets={snap.ttft_buckets} />
             </div>
             <div className="tele-card">
-              <div className="tele-card-head"><span>故障类型分布</span><span className="muted small">{Object.keys(snap.fault_counts).length} 类</span></div>
+              <div className="tele-card-head"><span>{t("故障类型分布")}</span><span className="muted small">{Object.keys(snap.fault_counts).length} {t(" 类")}</span></div>
               {Object.keys(snap.fault_counts).length === 0 ? (
-                <div className="tele-empty">尚未触发混沌故障。设置故障率并发送请求后，这里会显示实际注入的故障类型计数。</div>
+                <div className="tele-empty">{t("尚未触发混沌故障。设置故障率并发送请求后，这里会显示实际注入的故障类型计数。")}</div>
               ) : (
                 <div className="fault-chips">
                   {Object.entries(snap.fault_counts).map(([k, v]) => (
@@ -320,14 +321,14 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
               )}
             </div>
             <div className="tele-card">
-              <div className="tele-card-head"><span>最近回放请求</span><span className="muted small">{snap.recent.length} 条</span></div>
+              <div className="tele-card-head"><span>{t("最近回放请求")}</span><span className="muted small">{snap.recent.length} {t(" 条")}</span></div>
               {snap.recent.length === 0 ? (
-                <EmptyState icon={<IconActivity size={20} />} title="暂无回放流量" description="启动内嵌回放后，向回放地址发送请求（或运行生成的 pytest / k6）即可看到实时遥测。" />
+                <EmptyState icon={<IconActivity size={20} />} title={t("暂无回放流量")} description={t("启动内嵌回放后，向回放地址发送请求（或运行生成的 pytest / k6）即可看到实时遥测。")} />
               ) : (
                 <div className="recent-table-wrap">
                   <table className="data-table recent-table">
                     <thead>
-                      <tr><th>时间</th><th>请求</th><th>状态</th><th className="num">耗时</th><th>故障</th><th>来源</th></tr>
+                      <tr><th>{t("时间")}</th><th>{t("请求")}</th><th>{t("状态")}</th><th className="num">{t("耗时")}</th><th>{t("故障")}</th><th>{t("来源")}</th></tr>
                     </thead>
                     <tbody>
                       {snap.recent.slice(0, 12).map((r) => (
@@ -397,7 +398,7 @@ function LineChart({ points }: { points: { t: number; rps: number }[] }) {
   const padT = 12;
   const padB = 22;
   if (!points || points.length === 0) {
-    return <div className="chart-empty">暂无 RPS 时间序列 — 启动回放并发送请求后实时绘制</div>;
+    return <div className="chart-empty">{t("暂无 RPS 时间序列 — 启动回放并发送请求后实时绘制")}</div>;
   }
   const max = Math.max(...points.map((p) => p.rps), 1);
   const minT = points[0].t;
@@ -410,7 +411,7 @@ function LineChart({ points }: { points: { t: number; rps: number }[] }) {
   const area = `${padL},${H - padB} ${line} ${(W - padR).toFixed(1)},${H - padB}`;
   const last = pts[pts.length - 1];
   return (
-    <svg className="rps-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="RPS 折线图">
+    <svg className="rps-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={t("RPS 折线图")}>
       {[0, 0.5, 1].map((g) => (
         <g key={g}>
           <line x1={padL} x2={W - padR} y1={y(max * g)} y2={y(max * g)} className="chart-grid" />
@@ -421,7 +422,7 @@ function LineChart({ points }: { points: { t: number; rps: number }[] }) {
       <polyline points={line} className="chart-line" fill="none" />
       {last && <circle cx={last[0]} cy={last[1]} r="3" className="chart-dot" />}
       <text x={padL} y={H - 6} className="chart-label">-{Math.round(spanT / 1000)}s</text>
-      <text x={W - padR} y={H - 6} textAnchor="end" className="chart-label">现在</text>
+      <text x={W - padR} y={H - 6} textAnchor="end" className="chart-label">{t("现在")}</text>
     </svg>
   );
 }
@@ -449,13 +450,13 @@ function FaultBar({ snap, total }: { snap: TelemetrySnapshot; total: number }) {
 
 function Histogram({ buckets }: { buckets: { label: string; count: number }[] }) {
   if (!buckets || buckets.length === 0) {
-    return <div className="chart-empty">暂无 TTFT 样本 — 流式请求完成后自动统计</div>;
+    return <div className="chart-empty">{t("暂无 TTFT 样本 — 流式请求完成后自动统计")}</div>;
   }
   const max = Math.max(...buckets.map((b) => b.count), 1);
   const total = buckets.reduce((a, b) => a + b.count, 0);
-  if (total === 0) return <div className="chart-empty">暂无 TTFT 样本 — 流式请求完成后自动统计</div>;
+  if (total === 0) return <div className="chart-empty">{t("暂无 TTFT 样本 — 流式请求完成后自动统计")}</div>;
   return (
-    <div className="histogram" role="img" aria-label="TTFT 直方图">
+    <div className="histogram" role="img" aria-label={t("TTFT 直方图")}>
       {buckets.map((b, i) => (
         <div className="hist-col" key={`${b.label}-${i}`} title={`${b.label}: ${b.count}`}>
           <div className="hist-count">{b.count > 0 ? b.count : ''}</div>

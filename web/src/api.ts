@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 export class ApiError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -66,7 +68,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...authHeaders(init?.headers || {}) },
     });
   } catch (err) {
-    throw new ApiError(0, `无法连接到 WireTwin Studio 后端：${err instanceof Error ? err.message : String(err)}`);
+    throw new ApiError(0, t("无法连接到 WireTwin Studio 后端：{0}", [err instanceof Error ? err.message : String(err)]));
   }
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
@@ -107,7 +109,7 @@ export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
   try {
     res = await fetch(path, { method: 'POST', body: form, headers: authHeaders() });
   } catch (err) {
-    throw new ApiError(0, `上传失败：${err instanceof Error ? err.message : String(err)}`);
+    throw new ApiError(0, t("上传失败：{0}", [err instanceof Error ? err.message : String(err)]));
   }
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;

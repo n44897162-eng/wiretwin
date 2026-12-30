@@ -3,6 +3,7 @@ import { Badge, EmptyState, ErrorPanel, ViewSkeleton } from '../components';
 import { IconClose, IconGraph, IconRefresh } from '../icons';
 import type { CausalEdge, FSMGraph } from '../types';
 import { clamp, methodTone } from '../util';
+import { t } from '../i18n';
 
 export interface GraphNodeView {
   id: string;
@@ -402,12 +403,12 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
     setSelectedEdgeId(e.id);
     const first = e.edges?.[0];
     const mapping = first ? `${first.from_path} → ${first.to_location === 'body' ? '' : first.to_location + ':'}${first.to_path}` : e.mappings[0] || e.label;
-    onInspect({ kind: 'edge', mode, title: mapping, subtitle: `${e.source} → ${e.target} · ${e.count} 条映射`, edge: e });
+    onInspect({ kind: 'edge', mode, title: mapping, subtitle: t("{0} → {1} · {2} 条映射", [e.source, e.target, e.count]), edge: e });
   };
 
   if (loading && !graph) return <ViewSkeleton />;
   if (error && !graph) return <ErrorPanel message={error} onRetry={onRetry} />;
-  if (!graph) return <EmptyState title="暂无图谱数据" description="录制会话并完成分析后查看因果 DAG 与 FSM。" />;
+  if (!graph) return <EmptyState title={t("暂无图谱数据")} description={t("录制会话并完成分析后查看因果 DAG 与 FSM。")} />;
 
   const selectedEdge = laid.edges.find((e) => e.id === selectedEdgeId) || null;
   const edgeMid = (e: GraphEdgeView) => {
@@ -432,58 +433,58 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
       <div className="view-head">
         <div>
           <div className="eyebrow">CAUSAL GRAPH &amp; FSM</div>
-          <h1>无限画布图谱</h1>
-          <p className="view-sub">滚轮缩放 20%–300% · 拖拽平移 · 点击节点高亮完整上下游链路 · 点击边查看字段映射。</p>
+          <h1>{t("无限画布图谱")}</h1>
+          <p className="view-sub">{t("滚轮缩放 20%–300% · 拖拽平移 · 点击节点高亮完整上下游链路 · 点击边查看字段映射。")}</p>
         </div>
         <div className="view-head-actions">
-          <button className="btn btn-ghost" onClick={resetView}><IconRefresh size={14} /> 居中复位</button>
+          <button className="btn btn-ghost" onClick={resetView}><IconRefresh size={14} /> {t(" 居中复位")}</button>
         </div>
       </div>
 
       <div className="graph-stage" ref={wrapRef}>
         <div className="graph-toolbar">
           <div className="seg-control">
-            <button className={mode === 'fsm' ? 'active' : ''} onClick={() => setMode('fsm')}>FSM 状态机</button>
-            <button className={mode === 'causal' ? 'active' : ''} onClick={() => setMode('causal')}>因果 DAG</button>
+            <button className={mode === 'fsm' ? 'active' : ''} onClick={() => setMode('fsm')}>{t("FSM 状态机")}</button>
+            <button className={mode === 'causal' ? 'active' : ''} onClick={() => setMode('causal')}>{t("因果 DAG")}</button>
           </div>
           <span className="toolbar-sep" />
           <div className="seg-control">
-            <button className={layout === 'hier' ? 'active' : ''} onClick={() => setLayout('hier')}>分层拓扑</button>
-            <button className={layout === 'force' ? 'active' : ''} onClick={() => setLayout('force')}>力导向</button>
+            <button className={layout === 'hier' ? 'active' : ''} onClick={() => setLayout('hier')}>{t("分层拓扑")}</button>
+            <button className={layout === 'force' ? 'active' : ''} onClick={() => setLayout('force')}>{t("力导向")}</button>
           </div>
           <span className="toolbar-sep" />
           <div className="zoom-control">
-            <button className="icon-btn" onClick={() => setView((v) => ({ ...v, scale: clamp(v.scale / 1.2, 0.2, 3) }))} aria-label="缩小">−</button>
+            <button className="icon-btn" onClick={() => setView((v) => ({ ...v, scale: clamp(v.scale / 1.2, 0.2, 3) }))} aria-label={t("缩小")}>−</button>
             <span className="mono zoom-val">{Math.round(view.scale * 100)}%</span>
-            <button className="icon-btn" onClick={() => setView((v) => ({ ...v, scale: clamp(v.scale * 1.2, 0.2, 3) }))} aria-label="放大">+</button>
+            <button className="icon-btn" onClick={() => setView((v) => ({ ...v, scale: clamp(v.scale * 1.2, 0.2, 3) }))} aria-label={t("放大")}>+</button>
           </div>
         </div>
 
         <div className="graph-legend">
           {mode === 'fsm' ? (
             <>
-              <span><i className="lg-dot lg-node" /> 状态节点 {laid.nodes.length}</span>
-              <span><i className="lg-dot lg-edge" /> 转移边 {laid.edges.length}</span>
-              {hasCycles && <Badge tone="warn">{graph.cycles.length} 个受保护环</Badge>}
+              <span><i className="lg-dot lg-node" /> {t(" 状态节点 ")}{laid.nodes.length}</span>
+              <span><i className="lg-dot lg-edge" /> {t(" 转移边 ")}{laid.edges.length}</span>
+              {hasCycles && <Badge tone="warn">{graph.cycles.length} {t(" 个受保护环")}</Badge>}
             </>
           ) : (
             <>
-              <span><i className="lg-dot lg-node" /> 模板节点 {laid.nodes.length}</span>
-              <span><i className="lg-dot lg-edge" /> 因果映射 {graph.causal_edges.length}</span>
+              <span><i className="lg-dot lg-node" /> {t(" 模板节点 ")}{laid.nodes.length}</span>
+              <span><i className="lg-dot lg-edge" /> {t(" 因果映射 ")}{graph.causal_edges.length}</span>
             </>
           )}
           {highlight && (
             <>
-              <span><i className="lg-dot lg-up" /> 上游 {highlight.up.size}</span>
-              <span><i className="lg-dot lg-cur" /> 当前</span>
-              <span><i className="lg-dot lg-down" /> 下游 {highlight.down.size}</span>
+              <span><i className="lg-dot lg-up" /> {t(" 上游 ")}{highlight.up.size}</span>
+              <span><i className="lg-dot lg-cur" /> {t(" 当前")}</span>
+              <span><i className="lg-dot lg-down" /> {t(" 下游 ")}{highlight.down.size}</span>
             </>
           )}
         </div>
 
         {laid.nodes.length === 0 ? (
           <div className="graph-empty">
-            <EmptyState icon={<IconGraph size={26} />} title="当前视图没有可绘制节点" description={mode === 'causal' ? '该会话没有推导出跨请求因果边，可切换到 FSM 状态机查看请求流转。' : '该会话仅包含单个请求，尚无状态转移。'} />
+            <EmptyState icon={<IconGraph size={26} />} title={t("当前视图没有可绘制节点")} description={mode === 'causal' ? t("该会话没有推导出跨请求因果边，可切换到 FSM 状态机查看请求流转。") : t("该会话仅包含单个请求，尚无状态转移。")} />
           </div>
         ) : (
           <>
@@ -497,7 +498,7 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerUp}
               role="img"
-              aria-label="交互式因果图谱"
+              aria-label={t("交互式因果图谱")}
             >
               <defs>
                 <pattern id={`grid-${markerId}`} width="28" height="28" patternUnits="userSpaceOnUse">
@@ -570,8 +571,7 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
                         {shortNodeLabel(n.label)}
                       </text>
                       <text y="13" textAnchor="middle" className="node-sub">
-                        {n.method ? `${n.method} · ` : ''}{n.count} 次
-                      </text>
+                        {n.method ? `${n.method} · ` : ''}{n.count} {t(" 次")}</text>
                     </g>
                   );
                 })}
@@ -581,8 +581,8 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
             {selectedEdge && edgeCardPos && (
               <div className="edge-card" style={{ left: edgeCardPos.left, top: edgeCardPos.top }}>
                 <div className="edge-card-head">
-                  <span>字段映射</span>
-                  <button className="icon-btn tiny" onClick={() => { setSelectedEdgeId(null); onInspect(null); }} aria-label="关闭映射卡片"><IconClose size={13} /></button>
+                  <span>{t("字段映射")}</span>
+                  <button className="icon-btn tiny" onClick={() => { setSelectedEdgeId(null); onInspect(null); }} aria-label={t("关闭映射卡片")}><IconClose size={13} /></button>
                 </div>
                 <div className="edge-card-map mono">
                   {selectedEdge.edges && selectedEdge.edges.length > 0
@@ -596,16 +596,16 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
                 </div>
                 {selectedEdge.edges?.[0] && (
                   <div className="edge-card-detail">
-                    <span>变换 <b>{selectedEdge.edges[0].transform}</b></span>
-                    <span>置信度 <b>{Math.round(selectedEdge.edges[0].confidence * 100)}%</b></span>
-                    {selectedEdge.edges[0].sample_value && <span>样本 <code>{selectedEdge.edges[0].sample_value}</code></span>}
+                    <span>{t("变换 ")}<b>{selectedEdge.edges[0].transform}</b></span>
+                    <span>{t("置信度 ")}<b>{Math.round(selectedEdge.edges[0].confidence * 100)}%</b></span>
+                    {selectedEdge.edges[0].sample_value && <span>{t("样本 ")}<code>{selectedEdge.edges[0].sample_value}</code></span>}
                   </div>
                 )}
-                {selectedEdge.mappings.length > 1 && <div className="edge-card-more">共 {selectedEdge.count} 条字段映射，详见右侧检查器</div>}
+                {selectedEdge.mappings.length > 1 && <div className="edge-card-more">{t("共 ")}{selectedEdge.count} {t(" 条字段映射，详见右侧检查器")}</div>}
               </div>
             )}
 
-            <div className="minimap" aria-label="缩略图">
+            <div className="minimap" aria-label={t("缩略图")}>
               <svg
                 width="190"
                 height="116"
@@ -646,9 +646,9 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
         {hasCycles && mode === 'fsm' && (
           <div className="cycle-chips">
             {graph.cycles.slice(0, 4).map((cyc, i) => (
-              <button key={i} className="cycle-chip" onClick={() => { const first = cyc[0]; if (first) { onSelectNodeId(first); onInspect({ kind: 'node', mode: 'fsm', title: first, subtitle: '受保护环成员', node: nodeMap.get(first) }); } }}>
-                <Badge tone="warn">受保护环 #{i + 1}</Badge>
-                <span className="mono">{cyc.length} 步</span>
+              <button key={i} className="cycle-chip" onClick={() => { const first = cyc[0]; if (first) { onSelectNodeId(first); onInspect({ kind: 'node', mode: 'fsm', title: first, subtitle: t("受保护环成员"), node: nodeMap.get(first) }); } }}>
+                <Badge tone="warn">{t("受保护环 #")}{i + 1}</Badge>
+                <span className="mono">{cyc.length} {t(" 步")}</span>
               </button>
             ))}
           </div>

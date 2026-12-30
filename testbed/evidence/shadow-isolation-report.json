@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T13:33:19Z",
-  "started_at": "2026-12-30T13:33:17Z",
-  "primary_url": "http://127.0.0.1:55379",
-  "candidate_url": "http://127.0.0.1:55380",
+  "generated_at": "2026-12-30T14:35:32Z",
+  "started_at": "2026-12-30T14:35:30Z",
+  "primary_url": "http://127.0.0.1:61112",
+  "candidate_url": "http://127.0.0.1:61113",
   "summary": {
     "requests_forwarded": 43,
     "mirrored": 6,
@@ -25,8 +25,8 @@
       "mismatches": 3,
       "errors": 0,
       "avg_latency_a_ms": 0.175,
-      "avg_latency_b_ms": 604.401,
-      "avg_delta_ms": 604.226,
+      "avg_latency_b_ms": 605.315,
+      "avg_delta_ms": 605.14,
       "last_status_a": 200,
       "last_status_b": 200
     },
@@ -36,9 +36,9 @@
       "mirrored": 3,
       "mismatches": 3,
       "errors": 0,
-      "avg_latency_a_ms": 0.339,
-      "avg_latency_b_ms": 602.349,
-      "avg_delta_ms": 602.01,
+      "avg_latency_a_ms": 0.581,
+      "avg_latency_b_ms": 608.244,
+      "avg_delta_ms": 607.663,
       "last_status_a": 200,
       "last_status_b": 200
     }
@@ -46,7 +46,7 @@
   "findings": [
     {
       "id": "shadow-1",
-      "time": 1798637598167,
+      "time": 1798641331525,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
@@ -55,7 +55,7 @@
       "message": "header date changed",
       "a": null,
       "b": [
-        "Wed, 30 Dec 2026 13:33:18 GMT"
+        "Wed, 30 Dec 2026 14:35:31 GMT"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -64,7 +64,7 @@
     },
     {
       "id": "shadow-1",
-      "time": 1798637598167,
+      "time": 1798641331525,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
@@ -80,7 +80,7 @@
     },
     {
       "id": "shadow-2",
-      "time": 1798637598168,
+      "time": 1798641331525,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
@@ -89,7 +89,7 @@
       "message": "header date changed",
       "a": null,
       "b": [
-        "Wed, 30 Dec 2026 13:33:18 GMT"
+        "Wed, 30 Dec 2026 14:35:31 GMT"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -98,7 +98,7 @@
     },
     {
       "id": "shadow-2",
-      "time": 1798637598168,
+      "time": 1798641331525,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
@@ -114,7 +114,7 @@
     },
     {
       "id": "shadow-3",
-      "time": 1798637598773,
+      "time": 1798641332140,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
@@ -123,7 +123,7 @@
       "message": "header date changed",
       "a": null,
       "b": [
-        "Wed, 30 Dec 2026 13:33:18 GMT"
+        "Wed, 30 Dec 2026 14:35:32 GMT"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -132,7 +132,7 @@
     },
     {
       "id": "shadow-3",
-      "time": 1798637598773,
+      "time": 1798641332140,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
@@ -148,7 +148,7 @@
     },
     {
       "id": "shadow-4",
-      "time": 1798637598974,
+      "time": 1798641332342,
       "method": "GET",
       "path": "/api/v1/items/0",
       "template": "/api/v1/items/{id}",
@@ -157,7 +157,7 @@
       "message": "header date changed",
       "a": null,
       "b": [
-        "Wed, 30 Dec 2026 13:33:18 GMT"
+        "Wed, 30 Dec 2026 14:35:32 GMT"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -166,7 +166,7 @@
     },
     {
       "id": "shadow-4",
-      "time": 1798637598974,
+      "time": 1798641332342,
       "method": "GET",
       "path": "/api/v1/items/0",
       "template": "/api/v1/items/{id}",
@@ -182,7 +182,7 @@
     },
     {
       "id": "shadow-5",
-      "time": 1798637599379,
+      "time": 1798641332745,
       "method": "GET",
       "path": "/api/v1/items/1",
       "template": "/api/v1/items/{id}",
@@ -191,7 +191,7 @@
       "message": "header date changed",
       "a": null,
       "b": [
-        "Wed, 30 Dec 2026 13:33:19 GMT"
+        "Wed, 30 Dec 2026 14:35:32 GMT"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -200,7 +200,7 @@
     },
     {
       "id": "shadow-5",
-      "time": 1798637599379,
+      "time": 1798641332745,
       "method": "GET",
       "path": "/api/v1/items/1",
       "template": "/api/v1/items/{id}",
@@ -216,7 +216,7 @@
     },
     {
       "id": "shadow-6",
-      "time": 1798637599577,
+      "time": 1798641332946,
       "method": "GET",
       "path": "/api/v1/items/2",
       "template": "/api/v1/items/{id}",
@@ -225,7 +225,7 @@
       "message": "header date changed",
       "a": null,
       "b": [
-        "Wed, 30 Dec 2026 13:33:19 GMT"
+        "Wed, 30 Dec 2026 14:35:32 GMT"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -234,7 +234,7 @@
     },
     {
       "id": "shadow-6",
-      "time": 1798637599577,
+      "time": 1798641332946,
       "method": "GET",
       "path": "/api/v1/items/2",
       "template": "/api/v1/items/{id}",
@@ -252,83 +252,66 @@
   "recent": [
     {
       "id": 1,
-      "time": 1798637598167,
+      "time": 1798641331525,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 1.017,
-      "latency_b_ms": 601.218,
-      "latency_delta_ms": 600.2,
+      "latency_a_ms": 0.569,
+      "latency_b_ms": 605.529,
+      "latency_delta_ms": 604.96,
       "bytes_a": 30,
       "bytes_b": 32,
       "findings": 1,
       "noise_masked": 1,
-      "primary_duration_ms": 1.017
+      "primary_duration_ms": 0.569
     },
     {
       "id": 2,
-      "time": 1798637598168,
+      "time": 1798641331525,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 0,
-      "latency_b_ms": 600.534,
-      "latency_delta_ms": 600.534,
+      "latency_a_ms": 0.662,
+      "latency_b_ms": 604.352,
+      "latency_delta_ms": 603.69,
       "bytes_a": 30,
       "bytes_b": 32,
       "findings": 1,
       "noise_masked": 1,
-      "primary_duration_ms": 0
+      "primary_duration_ms": 0.662
     },
     {
       "id": 3,
-      "time": 1798637598773,
+      "time": 1798641332140,
       "method": "GET",
       "path": "/warm",
       "template": "/warm",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 0,
-      "latency_b_ms": 605.295,
-      "latency_delta_ms": 605.295,
+      "latency_a_ms": 0.512,
+      "latency_b_ms": 614.851,
+      "latency_delta_ms": 614.339,
       "bytes_a": 30,
       "bytes_b": 32,
       "findings": 1,
       "noise_masked": 1,
-      "primary_duration_ms": 0
+      "primary_duration_ms": 0.512
     },
     {
       "id": 4,
-      "time": 1798637598974,
+      "time": 1798641332342,
       "method": "GET",
       "path": "/api/v1/items/0",
       "template": "/api/v1/items/{id}",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 0.524,
-      "latency_b_ms": 604.272,
-      "latency_delta_ms": 603.748,
-      "bytes_a": 30,
-      "bytes_b": 32,
-      "findings": 1,
-      "noise_masked": 1,
-      "primary_duration_ms": 0.524
-    },
-    {
-      "id": 5,
-      "time": 1798637599378,
-      "method": "GET",
-      "path": "/api/v1/items/1",
-      "template": "/api/v1/items/{id}",
-      "status_a": 200,
-      "status_b": 200,
       "latency_a_ms": 0,
-      "latency_b_ms": 605.427,
-      "latency_delta_ms": 605.427,
+      "latency_b_ms": 606.571,
+      "latency_delta_ms": 606.571,
       "bytes_a": 30,
       "bytes_b": 32,
       "findings": 1,
@@ -336,16 +319,33 @@
       "primary_duration_ms": 0
     },
     {
+      "id": 5,
+      "time": 1798641332745,
+      "method": "GET",
+      "path": "/api/v1/items/1",
+      "template": "/api/v1/items/{id}",
+      "status_a": 200,
+      "status_b": 200,
+      "latency_a_ms": 0.526,
+      "latency_b_ms": 604.933,
+      "latency_delta_ms": 604.407,
+      "bytes_a": 30,
+      "bytes_b": 32,
+      "findings": 1,
+      "noise_masked": 1,
+      "primary_duration_ms": 0.526
+    },
+    {
       "id": 6,
-      "time": 1798637599577,
+      "time": 1798641332946,
       "method": "GET",
       "path": "/api/v1/items/2",
       "template": "/api/v1/items/{id}",
       "status_a": 200,
       "status_b": 200,
       "latency_a_ms": 0,
-      "latency_b_ms": 603.504,
-      "latency_delta_ms": 603.504,
+      "latency_b_ms": 604.44,
+      "latency_delta_ms": 604.44,
       "bytes_a": 30,
       "bytes_b": 32,
       "findings": 1,

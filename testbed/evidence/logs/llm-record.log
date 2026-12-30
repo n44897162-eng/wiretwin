@@ -1,8 +1,8 @@
 WireTwin recording proxy
   listen:  http://127.0.0.1:19134
   mode:    reverse proxy → http://127.0.0.1:19133
-  session: sess_510d51c04f14212b
+  session: sess_0bf963a335712ed1
   output:  F:\WireTwin\testbed\evidence\llm.wt
   redact:  hmac
   stop:    Ctrl+C or POST http://127.0.0.1:19134/__wiretwin/shutdown
-Recording stopped. Session sess_510d51c04f14212b saved to F:\WireTwin\testbed\evidence\llm.wt (recorded=7, errors=0, integrity=ok)
+Recording stopped. Session sess_0bf963a335712ed1 saved to F:\WireTwin\testbed\evidence\llm.wt (recorded=7, errors=0, integrity=ok)

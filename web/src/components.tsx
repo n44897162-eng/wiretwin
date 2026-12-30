@@ -1,6 +1,7 @@
 import { Component, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconAlert, IconCheck, IconClose, IconCopy, IconRefresh } from './icons';
 import { copyText, methodTone, statusTone } from './util';
+import { t } from './i18n';
 
 export class ErrorBoundary extends Component<{ children: ReactNode; label?: string }, { error: Error | null }> {
   constructor(props: { children: ReactNode; label?: string }) {
@@ -22,11 +23,10 @@ export class ErrorBoundary extends Component<{ children: ReactNode; label?: stri
             <IconAlert size={22} />
           </div>
           <div>
-            <div className="error-title">{this.props.label || '此视图'}渲染出现异常</div>
-            <div className="error-desc">{this.state.error.message || '未知错误'}</div>
+            <div className="error-title">{this.props.label || t("此视图")}{t("渲染出现异常")}</div>
+            <div className="error-desc">{this.state.error.message || t("未知错误")}</div>
             <button className="btn" onClick={() => this.setState({ error: null })}>
-              <IconRefresh size={14} /> 重试渲染
-            </button>
+              <IconRefresh size={14} /> {t(" 重试渲染")}</button>
           </div>
         </div>
       );
@@ -41,7 +41,7 @@ export function Skeleton({ width, height, radius, className, style }: { width?: 
 
 export function ViewSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="view-skeleton" aria-label="加载中">
+    <div className="view-skeleton" aria-label={t("加载中")}>
       <div className="skeleton-kpis">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} height={96} radius={14} />
@@ -76,12 +76,11 @@ export function ErrorPanel({ title, message, onRetry }: { title?: string; messag
         <IconAlert size={22} />
       </div>
       <div>
-        <div className="error-title">{title || '数据加载失败'}</div>
+        <div className="error-title">{title || t("数据加载失败")}</div>
         <div className="error-desc">{message}</div>
         {onRetry && (
           <button className="btn" onClick={onRetry}>
-            <IconRefresh size={14} /> 重试
-          </button>
+            <IconRefresh size={14} /> {t(" 重试")}</button>
         )}
       </div>
     </div>
@@ -151,7 +150,7 @@ export function Donut({ data, size = 150, thickness = 20, centerLabel, centerVal
   });
   return (
     <div className="donut-wrap" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="协议占比">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t("协议占比")}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--track)" strokeWidth={thickness} />
         {segs.map((s, i) =>
           s.frac > 0 ? (
@@ -173,7 +172,7 @@ export function Donut({ data, size = 150, thickness = 20, centerLabel, centerVal
       </svg>
       <div className="donut-center">
         <div className="donut-value">{centerValue ?? total}</div>
-        <div className="donut-label">{centerLabel || '总计'}</div>
+        <div className="donut-label">{centerLabel || t("总计")}</div>
       </div>
     </div>
   );
@@ -199,7 +198,7 @@ export function Modal({ title, subtitle, onClose, children, wide }: { title: str
             <div className="modal-title">{title}</div>
             {subtitle && <div className="modal-sub">{subtitle}</div>}
           </div>
-          <button className="icon-btn" onClick={onClose} aria-label="关闭">
+          <button className="icon-btn" onClick={onClose} aria-label={t("关闭")}>
             <IconClose size={18} />
           </button>
         </div>
@@ -222,10 +221,10 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
           setTimeout(() => setOk(false), 1400);
         }
       }}
-      title="复制到剪贴板"
+      title={t("复制到剪贴板")}
     >
       {ok ? <IconCheck size={14} /> : <IconCopy size={14} />}
-      {label && <span>{ok ? '已复制' : label}</span>}
+      {label && <span>{ok ? t("已复制") : label}</span>}
     </button>
   );
 }

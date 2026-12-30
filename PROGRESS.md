@@ -2,12 +2,12 @@
 
 - 项目路径：`F:\WireTwin`
 - 完成日期：2026-12-30
-- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `c8434b2af55fb7d63de74a43a3088ffb7a627aa18526fc43edb91974e8124ac1`
+- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `c19bc65f82c1b5f1d6419e91418a92e773b3d9f8580a300e700fde8325fbafcc`
 - 辅助二进制：`bin/testbed.exe`（SHA-256 `6d558cd5a4766bd7a77d42763ac11f610427a49340cb7a1ee53fedc7daab0529`）、`bin/loadgen.exe`（SHA-256 `faa18c2a3bf0c8469443e33e27d5da5bc3b7451ddfd992911e4535e1d3cc4411`）
 - 工具链：Go 1.27.5（`F:\Tools\go`）、MinGW-w64（`F:\Tools\mingw64\mingw64`，仅 `-race` 需要 CGO）、Node v24.16.0、Python 3.12.4 + pytest 9.2.0
 - 正式端到端报告：[testbed/verification_report.md](testbed/verification_report.md)
 - 证据根目录：`testbed/evidence/`；截图：`docs/screenshots/`（30 张）
-- 最终验证（2026-12-30 22:14 CST，日志 `testbed/evidence/logs/verify-final.log`，正式报告与 `verification-summary.json` 保留）：`ALL VERIFICATION CHECKS PASSED`
+- 最终验证（2026-12-30 22:36 CST，日志 `testbed/evidence/logs/verify-final.log`，正式报告与 `verification-summary.json` 保留）：`ALL VERIFICATION CHECKS PASSED`
 
 ## 门禁总览
 
@@ -19,8 +19,8 @@
 | Gate 4 | 同 Seed 5 次混沌回放字节/故障/序号 100% 一致；未知 ID 冷启动与高并发动态创建 `-race` 无竞态 | `TestChaosTraceDeterminismFiveRuns` 通过；动态 CRUD/并发/热更新 `-race` 通过；真实混沌回放 413 trace 事件 | ✅ |
 | Gate 5 | OpenAPI 3.1 结构合法；生成 pytest 直接执行全部通过 | OpenAPI 三服务导出内置校验通过；pytest **15 + 4 + 1 passed**；k6 `node --check` 通过 | ✅ |
 | Gate 6 | 前端生产构建 0 TS 错误、0 外部 CDN；Studio API/静态资源/主题/核心视图 0 控制台错误 | `npm run build` 成功（`tsc --noEmit` + vite）；0 外部运行时请求；UI 验证 **0 console/page error、0 外部 origin** | ✅ |
-| Gate 7 | 3 靶机 `record→analyze→replay(混沌)→diff→export` 全链路；>=11/12 埋雷；0 噪声误报；生成报告 | **12/12 埋雷**；0 误报；三服务 pytest 全通过；最终 loadgen 58,399.8 RPS；报告已生成 | ✅ |
-| Gate 8 | Fuzz >= 1,000,000 次 0 崩溃；2 轮可量化优化；`go test -race ./...` 全绿；回放 >= 5,000 RPS；`git status` 整洁；独立二进制 | 历史 Fuzz **1,250,000 次 0 崩溃**；2 轮优化（JSON 32.8×、SSE 27.2×、Engine 33.3×）；最终全量 test/race 全绿（119 Test 函数）；loadgen **58,399.8 RPS**；独立运行通过；最终本地提交 | ✅ |
+| Gate 7 | 3 靶机 `record→analyze→replay(混沌)→diff→export` 全链路；>=11/12 埋雷；0 噪声误报；生成报告 | **12/12 埋雷**；0 误报；三服务 pytest 全通过；最终 loadgen 64,206.8 RPS；报告已生成 | ✅ |
+| Gate 8 | Fuzz >= 1,000,000 次 0 崩溃；2 轮可量化优化；`go test -race ./...` 全绿；回放 >= 5,000 RPS；`git status` 整洁；独立二进制 | 历史 Fuzz **1,250,000 次 0 崩溃**；2 轮优化（JSON 32.8×、SSE 27.2×、Engine 33.3×）；最终全量 test/race 全绿（119 Test 函数）；loadgen **64,206.8 RPS**；独立运行通过；最终本地提交 | ✅ |
 | Gate 9（增强轮） | 通用状态推断、gRPC `.proto`/Reflection、鉴权/只读/钩子、Live Shadow Diff、Studio 录制/多会话/HAR/Mock、规则 YAML 导出、前端拆分、CI/跨平台 | 全部实现并通过真实端到端证据与 UI 截图（30 张）；跨平台编译 5 目标通过 | ✅ |
 | Gate 10（第三轮全量优化） | LLM/MCP 语义、TLS h2 与 gRPC 双向流、slice/sanitize/merge、趋势基线与 PR Comment、Studio 排障体验、安全/背压/录制上限、前端拆分与 Docker/Release CI | 全部实现；`go test ./...` / `-race` 全绿（119 Test 函数）；Fuzz 冒烟通过；verify 全绿；UI 0 错误/30 截图；Docker CLI 缺失已如实说明，Release 5 目标交叉编译通过 | ✅ |
 
@@ -54,10 +54,10 @@
 
 | 模块 | 实现与验证证据 |
 | :--- | :--- |
-| 1. 安全 / 背压 / 录制上限 | `internal/netguard` 非 loopback 监听默认拒绝（`record`/`ui` 无 token 退出码 2）；`record`/`shadow`/`ui` 支持 Bearer/`X-WireTwin-Token`/query token（未授权 401，Bearer/header/query 200，静态资源 200）；Studio 内录制代理强制 loopback（`0.0.0.0:0`/`:0`/`[::]:0` 返回 400 且不落盘），并发启动录制通过 `recordMu` 串行化，`/api/mocks` 读取 `sessionID` 加 `stateMu` 读锁；录制 `--max-exchanges 2` 第 3 次请求 507 + `X-Wiretwin-Limit: reached`，health `limit_hits=1`、落库 2 交换；`internal/shadow` 背压 `--max-inflight 2 --max-queue 2 --drop-policy newest`，candidate 600ms 卡死下 40 次主链路请求全部成功，mirrored=6、dropped=37、mirror_errors=0，P99 1.580ms→1.607ms（Δ +0.027ms < 1ms）；`shadow_test.go`、`limits_test.go`、`netguard_test.go` 覆盖 |
+| 1. 安全 / 背压 / 录制上限 | `internal/netguard` 非 loopback 监听默认拒绝（`record`/`ui` 无 token 退出码 2）；`record`/`shadow`/`ui` 支持 Bearer/`X-WireTwin-Token`/query token（未授权 401，Bearer/header/query 200，静态资源 200）；Studio 内录制代理强制 loopback（`0.0.0.0:0`/`:0`/`[::]:0` 返回 400 且不落盘），并发启动录制通过 `recordMu` 串行化，`/api/mocks` 读取 `sessionID` 加 `stateMu` 读锁；录制 `--max-exchanges 2` 第 3 次请求 507 + `X-Wiretwin-Limit: reached`，health `limit_hits=1`、落库 2 交换；`internal/shadow` 背压 `--max-inflight 2 --max-queue 2 --drop-policy newest`，candidate 600ms 卡死下 40 次主链路请求全部成功，mirrored=6、dropped=37、mirror_errors=0，P99 1.154ms→1.996ms（Δ +0.842ms < 1ms）；`shadow_test.go`、`limits_test.go`、`netguard_test.go` 覆盖 |
 | 2. LLM/MCP 语义 | 新包 `internal/llm`（OpenAI Chat/Responses、Anthropic、Gemini JSON/SSE）与 `internal/infer/mcp.go`；`llm.wt` 7 交换；`analyze` 产出 4 个 MCP 虚拟端点（initialize / tools/list / tools/call:get_weather / tools/call:get_time）与 3 条生命周期边；`diff` 24 回归（`TOOL_CALL_SCHEMA_DRIFT` 5、`FINISH_REASON_CHANGE` 3、`TOKEN_INFLATION` 6，含 P95 24→52），噪声屏蔽 18；PR Comment `llm-pr-comment.md` 2,870 B；Studio LLM detail API 验证 OpenAI SSE 与 Anthropic thinking/tool_use；`llm_test.go`、`llm_diff_test.go` 覆盖 |
 | 3. TLS h2 / gRPC 双向流 / WS 心跳 | 代理支持 `--insecure-upstream`、TLS ALPN h2、MITM h2 与 gRPC client/bidi 流式录制（`frameSeq` 交错、`upstream_proto`/`grpc_status` 元数据）；回放按记录 offset 逐帧输出 s2c 帧与 trailers；`grpc.wt` 7 交换（Chat 3 C→S + 3 S→C），diff 多帧路径 `$.grpc.frames[i].field`；`grpc-tls.wt` 证明 `client_proto=HTTP/2.0`、`upstream_proto=HTTP/2.0`、`grpc_status=0`；WS ping/pong 与重复小消息标记心跳，diff/回放默认过滤，Studio 折叠开关 13→19→13 bubbles；`h2_grpc_test.go`、`grpc_stream_test.go`、`grpc_frame_test.go`、`ws_heartbeat_test.go` 覆盖 |
-| 4. 会话 slice/sanitize/merge | 新包 `internal/sessionops`；`slice --endpoint '*pay*'` 2 交换、`--with-causal` 15 交换/61 因果边；`sanitize` regex+JSONPath+`--redact-leaks` 审计 44→0（api_key 8、bank_card 12、email 8、jwt 8、phone 8），Studio 抽查确认 `[CUSTOMER]`/`[ZIP]` 标记且原收件人移除；`merge` 17 交换/75 因果边；`sessionops_test.go` 覆盖 |
+| 4. 会话 slice/sanitize/merge | 新包 `internal/sessionops`；`slice --endpoint '*pay*'` 2 交换、`--with-causal` 15 交换/61 因果边；`sanitize` regex+JSONPath+`--redact-leaks` 审计 42→0（api_key 8、bank_card 10、email 8、jwt 8、phone 8），Studio 抽查确认 `[CUSTOMER]`/`[ZIP]` 标记且原收件人移除；`merge` 17 交换/75 因果边；`sessionops_test.go` 覆盖 |
 | 5. 趋势基线与 PR Comment | 新包 `internal/trend`（SQLite `baseline_runs`、`Check` 尾部连续退化窗口）；CLI `baseline record/check/list` 对真实报告验证 `--window 5` 退出码 0（2/5）、`--window 2` 退出码 1（2/2）；`diff --format pr-comment` 输出 Markdown 摘要+Top findings；Studio `--trend-db` 差分自动落库并在总览展示 Sparkline/verdict；`trend_test.go` 覆盖 5 连降算法边界 |
 | 6. Studio 排障体验 | 新 `internal/server/troubleshoot.go`：`/api/trends`、`/api/replay/send`（编辑重放 + Side-by-Side JSON diff）、`/api/export/repro`（多选 ids + 因果闭包 zip：repro.wt/README/manifest）、`/api/import/wt`、`/api/mocks/export`、exchange detail `llm`；前端新增趋势面板、组合筛选（协议/状态/耗时/关键词/仅回归/仅噪声）、多选复现导出、WS 心跳折叠、LLM 语义分轨、gRPC 请求帧、Copy-as-Code（curl/fetch/Python/pytest）、编辑重放页签、.wt 上传、Mock YAML 导出；`troubleshoot_test.go` 覆盖全部新 API |
 | 7. 前端拆分与 Docker/Release CI | 删除 `styles/base.css` 拆为 `tokens.css` + `layout.css` 并更新各视图样式；`Dockerfile`（Node 构建→Go 交叉编译→scratch 非 root 65532）、`.dockerignore`、`docker-compose.shadow.yml`（loopback 发布 + `--allow-insecure-remote` 演示说明）、`.github/workflows/release.yml`（5 目标 + SHA256SUMS + GitHub Release）、`.github/workflows/pr-comment.yml`（PR 启动 orders v1/v2、`--format pr-comment`、sticky comment + artifact + 回归门禁）；YAML 语法校验通过；5 目标本地交叉编译通过（linux/amd64 剥离后 17,281,184 B ≈ 16.5 MiB）；Docker CLI 未安装，镜像未实际构建 |
@@ -68,11 +68,18 @@
 - 体验：`SessionsView` 录制失败错误内联保留、Mock 保存失败不再清空表单、状态码/延迟前端范围校验、拖入非 HAR/.wt 文件即时提示、剪贴板 API 不可用时降级 `execCommand('copy')`。
 - 复检：`npm --prefix web run build` 通过；`go test ./... -count=1` 与 `CGO_ENABLED=1 go test -race ./... -count=1` 全绿（119 个 `Test*` 函数）；`go vet ./...` 通过。
 
-**最终验证结果（2026-12-30 22:14 CST）**：
+**全面审查与中英文国际化（2026-12-30，已进入最终二进制）**：
+
+- 审查与体验：在既有修复（会话读取竞态、参数校验、鉴权下载、跨会话多选、上传限流、Mock 预填重置、会话目录白名单、录制 loopback 守卫、Mock 表单反馈、功能指南/快速上手、并发与 `focus-visible`/`reduced-motion`）基础上，补齐 `SessionsView` 防重复点击、`useStudioData` 加载序号、Mock 保存互斥与 Inspector 标签语义。
+- 国际化：新增 `web/src/i18n.ts`（`Lang = zh | en`、`t()` 占位符插值、`useSyncExternalStore` 响应式订阅、`wt.lang` 持久化、`html lang` 同步、`getLocale()` 日期/数字格式）与 `web/src/i18n.en.ts`（821 条英文词条，0 中文残留、占位符与空格一致性校验通过）；语言按钮位于左侧栏底部与命令面板；`GuideModal`/`ExportModal` 文案改为渲染时求值；英文模式覆盖 7 个视图、指南、导出、命令面板、Inspector、Diff findings、Sessions/Chaos/Graph 与所有 `title`/`aria-label`/`placeholder`。
+- 英文界面复检：75 次全界面扫描（含 7 视图、6 个交换 × Inspector 6 页签、Diff findings、4 种导出格式、指南、命令面板、390px 移动端）仅剩语言按钮原生标签 `中文`（预期），0 console/page error，`scrollWidth=390` 无横向溢出；`Side-by-Side` 分段按钮已加 `white-space: nowrap` 避免英文换行；修复英文冒号前缀拼接空格、`{0}× · {1}`、`Min (ms)`、`Unlimited` 等文案细节。
+- 复检命令：`npm --prefix web run build` 通过；`go vet ./...` 通过；`go test ./... -count=1` 与 `CGO_ENABLED=1 go test -race ./... -count=1` 全绿（119 个 `Test*` 函数）；全量 `node testbed/verify.mjs` 通过（99.0s）。
+
+**最终验证结果（2026-12-30 22:36 CST）**：
 
 - `go test ./... -count=1` 全绿；`CGO_ENABLED=1 go test -race ./... -count=1` 全绿；共 119 个 `Test*` 函数。
-- Fuzz 冒烟：`FuzzParseSSE` PASS；`FuzzCompareJSONValues` 12.6s 内 196,706 次执行 0 崩溃（历史累计 1,250,000 次记录保留）。
-- `node testbed/verify.mjs`：`ALL VERIFICATION CHECKS PASSED`；12/12 埋雷；`noise-self` 0 回归/78 噪声屏蔽；loadgen 292,002 请求 / 0 errors / **58,399.8 RPS** / P50 0.536ms / P95 1.272ms / P99 2.087ms / Max 17.172ms；gRPC 7 交换/14 回归/噪声 11；TLS h2 `upstream_proto=HTTP/2.0`；LLM 24 回归；Shadow 15/15/15、9 活跃、噪声 133；Shadow 隔离 ΔP99 +0.027ms；sanitize 44→0；Studio/Web UI 0 console/page error、0 外部 origin、30 张截图。
+- Fuzz 冒烟（既有记录）：`FuzzParseSSE` PASS；`FuzzCompareJSONValues` 12.6s 内 196,706 次执行 0 崩溃（历史累计 1,250,000 次记录保留）。
+- `node testbed/verify.mjs`：`ALL VERIFICATION CHECKS PASSED`；12/12 埋雷；`noise-self` 0 回归/79 噪声屏蔽；loadgen 321,044 请求 / 0 errors / **64,206.8 RPS** / P50 0.547ms / P95 1.143ms / P99 1.582ms / Max 6.189ms；gRPC 7 交换/14 回归/噪声 11；TLS h2 `upstream_proto=HTTP/2.0`；LLM 24 回归；Shadow 15/15/15、9 活跃、噪声 137；Shadow 隔离 ΔP99 +0.842ms（1.154→1.996ms）；sanitize 42→0；Studio/Web UI 0 console/page error、0 外部 origin、30 张截图。
 - 前端 `npm --prefix web run build` 0 TS 错误；Release 5 目标交叉编译通过；`git status` 仅包含本轮交付文件（`launch-studio.bat` 为既有未跟踪文件，未纳入提交）。
 - 未验证项（如实说明）：Docker CLI 不存在，`docker build` / `docker compose` 未实际运行；GitHub Actions workflow 未在远端实际触发，仅完成 YAML 语法与本地等价命令/交叉编译校验。
 

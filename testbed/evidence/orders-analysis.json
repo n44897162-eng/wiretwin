@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_34da5170a140876c",
-  "generated_at": "2026-12-30T13:32:51Z",
+  "session_id": "sess_0badc4e3ddc6a6a2",
+  "generated_at": "2026-12-30T14:35:04Z",
   "endpoints": [
     {
       "key": "GET /api/v1/orders",
@@ -9,7 +9,7 @@
       "protocol": "http",
       "count": 1,
       "exchange_ids": [
-        15
+        30
       ],
       "status_codes": [
         200
@@ -28,8 +28,8 @@
       "protocol": "http",
       "count": 2,
       "exchange_ids": [
-        6,
-        9
+        21,
+        24
       ],
       "status_codes": [
         200
@@ -37,8 +37,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.5123,
-      "p95_duration_ms": 0.5124799999999999,
+      "avg_duration_ms": 0.2591005,
+      "p95_duration_ms": 0.4922900499999999,
       "error_count": 0
     },
     {
@@ -48,10 +48,10 @@
       "protocol": "http",
       "count": 4,
       "exchange_ids": [
-        1,
-        2,
-        3,
-        4
+        16,
+        17,
+        18,
+        19
       ],
       "status_codes": [
         200
@@ -59,8 +59,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 3.495625,
-      "p95_duration_ms": 4.569855,
+      "avg_duration_ms": 2.8828,
+      "p95_duration_ms": 3.6425849999999995,
       "error_count": 0
     },
     {
@@ -70,11 +70,11 @@
       "protocol": "http",
       "count": 5,
       "exchange_ids": [
-        5,
-        8,
-        12,
-        13,
-        14
+        20,
+        23,
+        27,
+        28,
+        29
       ],
       "status_codes": [
         201
@@ -85,8 +85,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.61332,
-      "p95_duration_ms": 0.91716,
+      "avg_duration_ms": 0.20450079999999998,
+      "p95_duration_ms": 0.8180001999999998,
       "error_count": 0
     },
     {
@@ -96,7 +96,7 @@
       "protocol": "http",
       "count": 1,
       "exchange_ids": [
-        10
+        25
       ],
       "status_codes": [
         200
@@ -104,8 +104,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.5147,
-      "p95_duration_ms": 0.5147,
+      "avg_duration_ms": 0.000001,
+      "p95_duration_ms": 0.000001,
       "error_count": 0
     },
     {
@@ -115,8 +115,8 @@
       "protocol": "http",
       "count": 2,
       "exchange_ids": [
-        7,
-        11
+        22,
+        26
       ],
       "status_codes": [
         200,
@@ -132,23 +132,9 @@
   ],
   "edges": [
     {
-      "id": "edge_15c3fb8651de5828",
-      "from_exchange": 5,
-      "to_exchange": 6,
-      "from_template": "/api/v1/orders",
-      "to_template": "/api/v1/orders/{id_1}",
-      "from_path": "$.id",
-      "to_location": "path",
-      "to_path": "/api/v1/orders/{id_1}",
-      "transform": "direct",
-      "confidence": 1,
-      "session_match": false,
-      "sample_value": "ord_1001"
-    },
-    {
-      "id": "edge_66e9348069274443",
-      "from_exchange": 5,
-      "to_exchange": 6,
+      "id": "edge_189a2ad3fd65ceaf",
+      "from_exchange": 20,
+      "to_exchange": 21,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders/{id_1}",
       "from_path": "header:Location",
@@ -160,9 +146,37 @@
       "sample_value": "ord_1001"
     },
     {
-      "id": "edge_3439624764be1385",
-      "from_exchange": 5,
-      "to_exchange": 7,
+      "id": "edge_8c8064c47865f367",
+      "from_exchange": 20,
+      "to_exchange": 21,
+      "from_template": "/api/v1/orders",
+      "to_template": "/api/v1/orders/{id_1}",
+      "from_path": "$.id",
+      "to_location": "path",
+      "to_path": "/api/v1/orders/{id_1}",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "ord_1001"
+    },
+    {
+      "id": "edge_47aa6ed2fa00cf01",
+      "from_exchange": 20,
+      "to_exchange": 22,
+      "from_template": "/api/v1/orders",
+      "to_template": "/api/v1/orders/{id_1}/pay",
+      "from_path": "$.id",
+      "to_location": "path",
+      "to_path": "/api/v1/orders/{id_1}/pay",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "ord_1001"
+    },
+    {
+      "id": "edge_b7737e8a60c91b40",
+      "from_exchange": 20,
+      "to_exchange": 22,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders/{id_1}/pay",
       "from_path": "header:Location",
@@ -174,23 +188,9 @@
       "sample_value": "ord_1001"
     },
     {
-      "id": "edge_883f547ded0e6cad",
-      "from_exchange": 5,
-      "to_exchange": 7,
-      "from_template": "/api/v1/orders",
-      "to_template": "/api/v1/orders/{id_1}/pay",
-      "from_path": "$.id",
-      "to_location": "path",
-      "to_path": "/api/v1/orders/{id_1}/pay",
-      "transform": "direct",
-      "confidence": 1,
-      "session_match": false,
-      "sample_value": "ord_1001"
-    },
-    {
-      "id": "edge_3c2d7304643fe5e0",
-      "from_exchange": 6,
-      "to_exchange": 7,
+      "id": "edge_836cce1cde99e84e",
+      "from_exchange": 21,
+      "to_exchange": 22,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders/{id_1}/pay",
       "from_path": "$.id",
@@ -202,9 +202,9 @@
       "sample_value": "ord_1001"
     },
     {
-      "id": "edge_40d9fd363fb3c507",
-      "from_exchange": 1,
-      "to_exchange": 8,
+      "id": "edge_ab40fc87c251514e",
+      "from_exchange": 16,
+      "to_exchange": 23,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -216,9 +216,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_21808483a3da434c",
-      "from_exchange": 2,
-      "to_exchange": 8,
+      "id": "edge_841455e61dd2982d",
+      "from_exchange": 17,
+      "to_exchange": 23,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -230,9 +230,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_cb02be48106912a7",
-      "from_exchange": 3,
-      "to_exchange": 8,
+      "id": "edge_acf141bced70df2e",
+      "from_exchange": 18,
+      "to_exchange": 23,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -244,9 +244,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_f258f055c43616bd",
-      "from_exchange": 4,
-      "to_exchange": 8,
+      "id": "edge_ccdd7e62e70146cf",
+      "from_exchange": 19,
+      "to_exchange": 23,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -258,9 +258,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_9f58ebd42fbdc7a2",
-      "from_exchange": 5,
-      "to_exchange": 8,
+      "id": "edge_621e1143b509366e",
+      "from_exchange": 20,
+      "to_exchange": 23,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -269,12 +269,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_8e72bdab3a40845d",
-      "from_exchange": 6,
-      "to_exchange": 8,
+      "id": "edge_483528fd3f3ceb3e",
+      "from_exchange": 21,
+      "to_exchange": 23,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -283,12 +283,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_48cb2eca2296c29a",
-      "from_exchange": 7,
-      "to_exchange": 8,
+      "id": "edge_ef3a0a95184b9327",
+      "from_exchange": 22,
+      "to_exchange": 23,
       "from_template": "/api/v1/orders/{id_1}/pay",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -297,26 +297,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_626caad2377cfdab",
-      "from_exchange": 8,
-      "to_exchange": 9,
-      "from_template": "/api/v1/orders",
-      "to_template": "/api/v1/orders/{id_1}",
-      "from_path": "header:Location",
-      "to_location": "path",
-      "to_path": "/api/v1/orders/{id_1}",
-      "transform": "direct",
-      "confidence": 1,
-      "session_match": false,
-      "sample_value": "ord_1002"
-    },
-    {
-      "id": "edge_c1001afaef3e4c9b",
-      "from_exchange": 8,
-      "to_exchange": 9,
+      "id": "edge_883019c7a6e21b28",
+      "from_exchange": 23,
+      "to_exchange": 24,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders/{id_1}",
       "from_path": "$.id",
@@ -328,23 +314,23 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_1e11f11141277eda",
-      "from_exchange": 8,
-      "to_exchange": 10,
+      "id": "edge_fa89a84bf4efa7d7",
+      "from_exchange": 23,
+      "to_exchange": 24,
       "from_template": "/api/v1/orders",
-      "to_template": "/api/v1/orders/{id_1}/cancel",
+      "to_template": "/api/v1/orders/{id_1}",
       "from_path": "header:Location",
       "to_location": "path",
-      "to_path": "/api/v1/orders/{id_1}/cancel",
+      "to_path": "/api/v1/orders/{id_1}",
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_5766bb0c0b1027bc",
-      "from_exchange": 8,
-      "to_exchange": 10,
+      "id": "edge_0b47b0504726a354",
+      "from_exchange": 23,
+      "to_exchange": 25,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders/{id_1}/cancel",
       "from_path": "$.id",
@@ -356,9 +342,23 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_891100ae8b66f686",
-      "from_exchange": 9,
-      "to_exchange": 10,
+      "id": "edge_5792194b5be80436",
+      "from_exchange": 23,
+      "to_exchange": 25,
+      "from_template": "/api/v1/orders",
+      "to_template": "/api/v1/orders/{id_1}/cancel",
+      "from_path": "header:Location",
+      "to_location": "path",
+      "to_path": "/api/v1/orders/{id_1}/cancel",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "ord_1002"
+    },
+    {
+      "id": "edge_966ca4473f2be8b9",
+      "from_exchange": 24,
+      "to_exchange": 25,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders/{id_1}/cancel",
       "from_path": "$.id",
@@ -370,9 +370,9 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_6c2658f803aed0e2",
-      "from_exchange": 8,
-      "to_exchange": 11,
+      "id": "edge_5209efe051efa399",
+      "from_exchange": 23,
+      "to_exchange": 26,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders/{id_1}/pay",
       "from_path": "header:Location",
@@ -384,9 +384,9 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_cfd0c49ed79a33cb",
-      "from_exchange": 8,
-      "to_exchange": 11,
+      "id": "edge_a3037cb2d863cfad",
+      "from_exchange": 23,
+      "to_exchange": 26,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders/{id_1}/pay",
       "from_path": "$.id",
@@ -398,9 +398,9 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_ed01b9e91b59602f",
-      "from_exchange": 9,
-      "to_exchange": 11,
+      "id": "edge_6844e79217f74858",
+      "from_exchange": 24,
+      "to_exchange": 26,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders/{id_1}/pay",
       "from_path": "$.id",
@@ -412,9 +412,9 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_84ac7b89bf96123f",
-      "from_exchange": 10,
-      "to_exchange": 11,
+      "id": "edge_4e80befd42a0601a",
+      "from_exchange": 25,
+      "to_exchange": 26,
       "from_template": "/api/v1/orders/{id_1}/cancel",
       "to_template": "/api/v1/orders/{id_1}/pay",
       "from_path": "$.id",
@@ -426,9 +426,9 @@
       "sample_value": "ord_1002"
     },
     {
-      "id": "edge_b49533e5baddf466",
-      "from_exchange": 1,
-      "to_exchange": 12,
+      "id": "edge_8b9c5c107efe4180",
+      "from_exchange": 16,
+      "to_exchange": 27,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -440,9 +440,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_88d1482d0ce781ee",
-      "from_exchange": 2,
-      "to_exchange": 12,
+      "id": "edge_e103f8d44361275e",
+      "from_exchange": 17,
+      "to_exchange": 27,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -454,9 +454,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_6f132bcc5fe623ee",
-      "from_exchange": 3,
-      "to_exchange": 12,
+      "id": "edge_845bd5f05c7260ce",
+      "from_exchange": 18,
+      "to_exchange": 27,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -468,9 +468,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_ffc3f11b02db9dcc",
-      "from_exchange": 4,
-      "to_exchange": 12,
+      "id": "edge_a7d4f633388b4bde",
+      "from_exchange": 19,
+      "to_exchange": 27,
       "from_template": "/api/v1/products/prod_tail",
       "to_template": "/api/v1/orders",
       "from_path": "$.id",
@@ -482,9 +482,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_3a8ba1c619dd3edb",
-      "from_exchange": 5,
-      "to_exchange": 12,
+      "id": "edge_6f0b9deee7668701",
+      "from_exchange": 20,
+      "to_exchange": 27,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -493,12 +493,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_0379f6b084ef876b",
-      "from_exchange": 6,
-      "to_exchange": 12,
+      "id": "edge_87bde2b56f30da59",
+      "from_exchange": 21,
+      "to_exchange": 27,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -507,12 +507,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_6794e837409c5ba3",
-      "from_exchange": 7,
-      "to_exchange": 12,
+      "id": "edge_d7bf2fff9d72bff4",
+      "from_exchange": 22,
+      "to_exchange": 27,
       "from_template": "/api/v1/orders/{id_1}/pay",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -521,12 +521,26 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_08eeb518f7912927",
-      "from_exchange": 8,
-      "to_exchange": 12,
+      "id": "edge_777291108e6ec5df",
+      "from_exchange": 23,
+      "to_exchange": 27,
+      "from_template": "/api/v1/orders",
+      "to_template": "/api/v1/orders",
+      "from_path": "$.customer_id",
+      "to_location": "body",
+      "to_path": "body:$.customer_id",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
+    },
+    {
+      "id": "edge_fe34f36100cc2e24",
+      "from_exchange": 23,
+      "to_exchange": 27,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.items[0].product_id",
@@ -538,37 +552,9 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_a6d9efc0f6223ad7",
-      "from_exchange": 8,
-      "to_exchange": 12,
-      "from_template": "/api/v1/orders",
-      "to_template": "/api/v1/orders",
-      "from_path": "$.customer_id",
-      "to_location": "body",
-      "to_path": "body:$.customer_id",
-      "transform": "direct",
-      "confidence": 1,
-      "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
-    },
-    {
-      "id": "edge_6ecd85a653c22b16",
-      "from_exchange": 9,
-      "to_exchange": 12,
-      "from_template": "/api/v1/orders/{id_1}",
-      "to_template": "/api/v1/orders",
-      "from_path": "$.customer_id",
-      "to_location": "body",
-      "to_path": "body:$.customer_id",
-      "transform": "direct",
-      "confidence": 1,
-      "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
-    },
-    {
-      "id": "edge_7418c3955398ec05",
-      "from_exchange": 9,
-      "to_exchange": 12,
+      "id": "edge_8ba2f5c59a84020f",
+      "from_exchange": 24,
+      "to_exchange": 27,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.items[0].product_id",
@@ -580,10 +566,10 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_c18ef64809714391",
-      "from_exchange": 10,
-      "to_exchange": 12,
-      "from_template": "/api/v1/orders/{id_1}/cancel",
+      "id": "edge_fbf52c390f1a122f",
+      "from_exchange": 24,
+      "to_exchange": 27,
+      "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
       "to_location": "body",
@@ -591,12 +577,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_fad5b3276f6a3f64",
-      "from_exchange": 10,
-      "to_exchange": 12,
+      "id": "edge_46c582bf2cd2250c",
+      "from_exchange": 25,
+      "to_exchange": 27,
       "from_template": "/api/v1/orders/{id_1}/cancel",
       "to_template": "/api/v1/orders",
       "from_path": "$.items[0].product_id",
@@ -608,9 +594,23 @@
       "sample_value": "prod_tail"
     },
     {
-      "id": "edge_a52f874a601518d4",
-      "from_exchange": 5,
-      "to_exchange": 13,
+      "id": "edge_871456a2008ad791",
+      "from_exchange": 25,
+      "to_exchange": 27,
+      "from_template": "/api/v1/orders/{id_1}/cancel",
+      "to_template": "/api/v1/orders",
+      "from_path": "$.customer_id",
+      "to_location": "body",
+      "to_path": "body:$.customer_id",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
+    },
+    {
+      "id": "edge_765b826c8a12e15f",
+      "from_exchange": 20,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -619,12 +619,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_cd77be8a88bce6b2",
-      "from_exchange": 6,
-      "to_exchange": 13,
+      "id": "edge_685fe85c4c7fc878",
+      "from_exchange": 21,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -633,12 +633,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_87f58d2b9f53c841",
-      "from_exchange": 7,
-      "to_exchange": 13,
+      "id": "edge_ef690fc229ec6a67",
+      "from_exchange": 22,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders/{id_1}/pay",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -647,12 +647,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_b3fe24975f334ad3",
-      "from_exchange": 8,
-      "to_exchange": 13,
+      "id": "edge_d63b868001624023",
+      "from_exchange": 23,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -661,12 +661,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_a88ba946418e3d8a",
-      "from_exchange": 9,
-      "to_exchange": 13,
+      "id": "edge_d4ff9c56c1249bd4",
+      "from_exchange": 24,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -675,12 +675,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_9e53f18217538124",
-      "from_exchange": 10,
-      "to_exchange": 13,
+      "id": "edge_474dd1170dc50658",
+      "from_exchange": 25,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders/{id_1}/cancel",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -689,12 +689,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_f45f2e32025a141a",
-      "from_exchange": 12,
-      "to_exchange": 13,
+      "id": "edge_73bf8a05b9fd5da6",
+      "from_exchange": 27,
+      "to_exchange": 28,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -703,12 +703,26 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_581e3000478cd208",
-      "from_exchange": 5,
-      "to_exchange": 14,
+      "id": "edge_11d45d312be0f8d5",
+      "from_exchange": 20,
+      "to_exchange": 29,
+      "from_template": "/api/v1/orders",
+      "to_template": "/api/v1/orders",
+      "from_path": "$.customer_id",
+      "to_location": "body",
+      "to_path": "body:$.customer_id",
+      "transform": "direct",
+      "confidence": 1,
+      "session_match": false,
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
+    },
+    {
+      "id": "edge_dac945b5603be6c7",
+      "from_exchange": 20,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.items[0].product_id",
@@ -720,23 +734,9 @@
       "sample_value": "prod_bundle"
     },
     {
-      "id": "edge_cdf4adf80dffc9dc",
-      "from_exchange": 5,
-      "to_exchange": 14,
-      "from_template": "/api/v1/orders",
-      "to_template": "/api/v1/orders",
-      "from_path": "$.customer_id",
-      "to_location": "body",
-      "to_path": "body:$.customer_id",
-      "transform": "direct",
-      "confidence": 1,
-      "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
-    },
-    {
-      "id": "edge_2e82d140c4ec0a0f",
-      "from_exchange": 6,
-      "to_exchange": 14,
+      "id": "edge_81401fd46cb9c8d3",
+      "from_exchange": 21,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.items[0].product_id",
@@ -748,9 +748,9 @@
       "sample_value": "prod_bundle"
     },
     {
-      "id": "edge_b132dd996eea06a7",
-      "from_exchange": 6,
-      "to_exchange": 14,
+      "id": "edge_a483bc1f76ffe4bd",
+      "from_exchange": 21,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -759,12 +759,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_87d969d8658c7f52",
-      "from_exchange": 7,
-      "to_exchange": 14,
+      "id": "edge_03e26e59156a754a",
+      "from_exchange": 22,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders/{id_1}/pay",
       "to_template": "/api/v1/orders",
       "from_path": "$.items[0].product_id",
@@ -776,9 +776,9 @@
       "sample_value": "prod_bundle"
     },
     {
-      "id": "edge_de3517d53236aea6",
-      "from_exchange": 7,
-      "to_exchange": 14,
+      "id": "edge_ae091d765f4f8aec",
+      "from_exchange": 22,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders/{id_1}/pay",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -787,12 +787,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_39fc45511b206da5",
-      "from_exchange": 8,
-      "to_exchange": 14,
+      "id": "edge_55e80304576f4fd7",
+      "from_exchange": 23,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -801,12 +801,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_163c2a59007fa30b",
-      "from_exchange": 9,
-      "to_exchange": 14,
+      "id": "edge_646228a5da4a889e",
+      "from_exchange": 24,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -815,12 +815,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_f86b6e6d096ba442",
-      "from_exchange": 10,
-      "to_exchange": 14,
+      "id": "edge_2e18fa28f739ef02",
+      "from_exchange": 25,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders/{id_1}/cancel",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -829,12 +829,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_1bc6aa837edb5b18",
-      "from_exchange": 12,
-      "to_exchange": 14,
+      "id": "edge_f85cd3b8b8b1ece6",
+      "from_exchange": 27,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -843,12 +843,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_ac69c3b0046ae487",
-      "from_exchange": 13,
-      "to_exchange": 14,
+      "id": "edge_442132f5bbe8684f",
+      "from_exchange": 28,
+      "to_exchange": 29,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -857,12 +857,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_b22392440f048993",
-      "from_exchange": 5,
-      "to_exchange": 15,
+      "id": "edge_2d0ce06896f178ac",
+      "from_exchange": 20,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -871,12 +871,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_7d62df8d4eaa18e4",
-      "from_exchange": 6,
-      "to_exchange": 15,
+      "id": "edge_1b6e180766014bc3",
+      "from_exchange": 21,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -885,12 +885,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_e9b2e97b4f1d2388",
-      "from_exchange": 7,
-      "to_exchange": 15,
+      "id": "edge_bf1bb19acc6700a9",
+      "from_exchange": 22,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders/{id_1}/pay",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -899,12 +899,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_4616e7c63661b185",
-      "from_exchange": 8,
-      "to_exchange": 15,
+      "id": "edge_11e18847fd85141c",
+      "from_exchange": 23,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -913,12 +913,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_6721786b20390444",
-      "from_exchange": 9,
-      "to_exchange": 15,
+      "id": "edge_c15dabe2d51a61ae",
+      "from_exchange": 24,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders/{id_1}",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -927,12 +927,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_e56823ece9dfbe4b",
-      "from_exchange": 10,
-      "to_exchange": 15,
+      "id": "edge_f150b0eff4cb0b15",
+      "from_exchange": 25,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders/{id_1}/cancel",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -941,12 +941,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_4a15d6259e67c583",
-      "from_exchange": 12,
-      "to_exchange": 15,
+      "id": "edge_6d72fb9ab7944e67",
+      "from_exchange": 27,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -955,12 +955,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_569e7f30ad304d29",
-      "from_exchange": 13,
-      "to_exchange": 15,
+      "id": "edge_4c5d1e3f1188e7bf",
+      "from_exchange": 28,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -969,12 +969,12 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     },
     {
-      "id": "edge_bae8a77da1137d89",
-      "from_exchange": 14,
-      "to_exchange": 15,
+      "id": "edge_17c5a9c61074e162",
+      "from_exchange": 29,
+      "to_exchange": 30,
       "from_template": "/api/v1/orders",
       "to_template": "/api/v1/orders",
       "from_path": "$.customer_id",
@@ -983,7 +983,7 @@
       "transform": "direct",
       "confidence": 1,
       "session_match": false,
-      "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+      "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
     }
   ],
   "fsm": {
@@ -1139,8 +1139,8 @@
         "to": "GET /api/v1/orders/{id_1}",
         "count": 4,
         "mappings": [
-          "$.id -> /api/v1/orders/{id_1}",
-          "header:Location -> /api/v1/orders/{id_1}"
+          "header:Location -> /api/v1/orders/{id_1}",
+          "$.id -> /api/v1/orders/{id_1}"
         ],
         "guarded": true,
         "max_iterations": 32
@@ -1151,8 +1151,8 @@
         "to": "POST /api/v1/orders/{id_1}/cancel",
         "count": 2,
         "mappings": [
-          "header:Location -> /api/v1/orders/{id_1}/cancel",
-          "$.id -> /api/v1/orders/{id_1}/cancel"
+          "$.id -> /api/v1/orders/{id_1}/cancel",
+          "header:Location -> /api/v1/orders/{id_1}/cancel"
         ],
         "guarded": true,
         "max_iterations": 32
@@ -1163,8 +1163,8 @@
         "to": "POST /api/v1/orders/{id_1}/pay",
         "count": 4,
         "mappings": [
-          "header:Location -> /api/v1/orders/{id_1}/pay",
-          "$.id -> /api/v1/orders/{id_1}/pay"
+          "$.id -> /api/v1/orders/{id_1}/pay",
+          "header:Location -> /api/v1/orders/{id_1}/pay"
         ],
         "guarded": true,
         "max_iterations": 32
@@ -1185,8 +1185,8 @@
         "to": "POST /api/v1/orders",
         "count": 4,
         "mappings": [
-          "$.customer_id -> body:$.customer_id",
-          "$.items[0].product_id -> body:$.items[0].product_id"
+          "$.items[0].product_id -> body:$.items[0].product_id",
+          "$.customer_id -> body:$.customer_id"
         ],
         "guarded": true,
         "max_iterations": 32
@@ -1246,9 +1246,9 @@
     ],
     "broken_edges": [
       {
-        "id": "edge_9f58ebd42fbdc7a2",
-        "from_exchange": 5,
-        "to_exchange": 8,
+        "id": "edge_621e1143b509366e",
+        "from_exchange": 20,
+        "to_exchange": 23,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1257,12 +1257,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_3a8ba1c619dd3edb",
-        "from_exchange": 5,
-        "to_exchange": 12,
+        "id": "edge_6f0b9deee7668701",
+        "from_exchange": 20,
+        "to_exchange": 27,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1271,12 +1271,26 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_08eeb518f7912927",
-        "from_exchange": 8,
-        "to_exchange": 12,
+        "id": "edge_777291108e6ec5df",
+        "from_exchange": 23,
+        "to_exchange": 27,
+        "from_template": "/api/v1/orders",
+        "to_template": "/api/v1/orders",
+        "from_path": "$.customer_id",
+        "to_location": "body",
+        "to_path": "body:$.customer_id",
+        "transform": "direct",
+        "confidence": 1,
+        "session_match": false,
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
+      },
+      {
+        "id": "edge_fe34f36100cc2e24",
+        "from_exchange": 23,
+        "to_exchange": 27,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.items[0].product_id",
@@ -1288,9 +1302,9 @@
         "sample_value": "prod_tail"
       },
       {
-        "id": "edge_a6d9efc0f6223ad7",
-        "from_exchange": 8,
-        "to_exchange": 12,
+        "id": "edge_765b826c8a12e15f",
+        "from_exchange": 20,
+        "to_exchange": 28,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1299,12 +1313,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_a52f874a601518d4",
-        "from_exchange": 5,
-        "to_exchange": 13,
+        "id": "edge_d63b868001624023",
+        "from_exchange": 23,
+        "to_exchange": 28,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1313,12 +1327,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_b3fe24975f334ad3",
-        "from_exchange": 8,
-        "to_exchange": 13,
+        "id": "edge_73bf8a05b9fd5da6",
+        "from_exchange": 27,
+        "to_exchange": 28,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1327,12 +1341,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_f45f2e32025a141a",
-        "from_exchange": 12,
-        "to_exchange": 13,
+        "id": "edge_11d45d312be0f8d5",
+        "from_exchange": 20,
+        "to_exchange": 29,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1341,12 +1355,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_581e3000478cd208",
-        "from_exchange": 5,
-        "to_exchange": 14,
+        "id": "edge_dac945b5603be6c7",
+        "from_exchange": 20,
+        "to_exchange": 29,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.items[0].product_id",
@@ -1358,9 +1372,9 @@
         "sample_value": "prod_bundle"
       },
       {
-        "id": "edge_cdf4adf80dffc9dc",
-        "from_exchange": 5,
-        "to_exchange": 14,
+        "id": "edge_55e80304576f4fd7",
+        "from_exchange": 23,
+        "to_exchange": 29,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1369,12 +1383,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_39fc45511b206da5",
-        "from_exchange": 8,
-        "to_exchange": 14,
+        "id": "edge_f85cd3b8b8b1ece6",
+        "from_exchange": 27,
+        "to_exchange": 29,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1383,12 +1397,12 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       },
       {
-        "id": "edge_1bc6aa837edb5b18",
-        "from_exchange": 12,
-        "to_exchange": 14,
+        "id": "edge_442132f5bbe8684f",
+        "from_exchange": 28,
+        "to_exchange": 29,
         "from_template": "/api/v1/orders",
         "to_template": "/api/v1/orders",
         "from_path": "$.customer_id",
@@ -1397,21 +1411,7 @@
         "transform": "direct",
         "confidence": 1,
         "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
-      },
-      {
-        "id": "edge_ac69c3b0046ae487",
-        "from_exchange": 13,
-        "to_exchange": 14,
-        "from_template": "/api/v1/orders",
-        "to_template": "/api/v1/orders",
-        "from_path": "$.customer_id",
-        "to_location": "body",
-        "to_path": "body:$.customer_id",
-        "transform": "direct",
-        "confidence": 1,
-        "session_match": false,
-        "sample_value": "hm_a5af148529df02777644afdbb98e4eba"
+        "sample_value": "hm_90d9aaff780c38b88a5720143757efb4"
       }
     ]
   },
@@ -1574,7 +1574,7 @@
     "transition_count": 14,
     "cycle_count": 1,
     "noise_field_count": 14,
-    "avg_latency_ms": 1.2392268666666666,
-    "p95_latency_ms": 4.23089
+    "avg_latency_ms": 0.8714606,
+    "p95_latency_ms": 2.9649299999999985
   }
 }

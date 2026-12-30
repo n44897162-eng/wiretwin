@@ -2,6 +2,7 @@ import { MethodBadge, StatusBadge } from '../components';
 import { IconActivity, IconTerminal } from '../icons';
 import type { ExchangeItem, LogEntry } from '../types';
 import { fmtClock, fmtMs } from '../util';
+import { t } from '../i18n';
 
 interface Props {
   logs: LogEntry[];
@@ -22,20 +23,20 @@ export function Dock({
   runningReplay, telemetryLive, selectExchange,
 }: Props) {
   return (
-    <section className={`dock ${dockOpen ? 'open' : 'collapsed'}`} aria-label="实时日志与代理流量">
+    <section className={`dock ${dockOpen ? 'open' : 'collapsed'}`} aria-label={t("实时日志与代理流量")}>
       <div className="dock-head">
         <div className="dock-tabs">
           <button className={`dock-tab ${dockTab === 'logs' ? 'active' : ''}`} onClick={() => { setDockTab('logs'); onOpenDock(); }}>
-            <IconTerminal size={14} /> 实时日志 <span className="dock-count">{logs.length}</span>
+            <IconTerminal size={14} /> {t(" 实时日志 ")}<span className="dock-count">{logs.length}</span>
           </button>
           <button className={`dock-tab ${dockTab === 'traffic' ? 'active' : ''}`} onClick={() => { setDockTab('traffic'); onOpenDock(); }}>
-            <IconActivity size={14} /> 代理流量 <span className="dock-count">{exchanges.length}</span>
+            <IconActivity size={14} /> {t(" 代理流量 ")}<span className="dock-count">{exchanges.length}</span>
           </button>
         </div>
         <div className="dock-head-right">
-          <span className={`live-pill ${runningReplay ? 'live' : ''}`}><i className="dot" /> {runningReplay ? '回放运行中' : '回放空闲'}</span>
+          <span className={`live-pill ${runningReplay ? 'live' : ''}`}><i className="dot" /> {runningReplay ? t("回放运行中") : t("回放空闲")}</span>
           <span className="muted small mono">{telemetryLive ? 'WS telemetry' : 'poll telemetry'}</span>
-          <button className="icon-btn tiny" onClick={onToggleDock} title={dockOpen ? '折叠 Dock' : '展开 Dock'} aria-label="切换 Dock">
+          <button className="icon-btn tiny" onClick={onToggleDock} title={dockOpen ? t("折叠 Dock") : t("展开 Dock")} aria-label={t("切换 Dock")}>
             {dockOpen ? '▾' : '▴'}
           </button>
         </div>
@@ -44,7 +45,7 @@ export function Dock({
         <div className="dock-body">
           {dockTab === 'logs' ? (
             logs.length === 0 ? (
-              <div className="dock-empty">暂无日志。录制、回放、差分与噪声规则变更事件会实时出现在这里。</div>
+              <div className="dock-empty">{t("暂无日志。录制、回放、差分与噪声规则变更事件会实时出现在这里。")}</div>
             ) : (
               <div className="log-list">
                 {logs.map((l) => (
@@ -58,7 +59,7 @@ export function Dock({
               </div>
             )
           ) : exchanges.length === 0 ? (
-            <div className="dock-empty">当前会话没有代理流量记录。</div>
+            <div className="dock-empty">{t("当前会话没有代理流量记录。")}</div>
           ) : (
             <div className="log-list">
               {exchanges.map((ex) => (

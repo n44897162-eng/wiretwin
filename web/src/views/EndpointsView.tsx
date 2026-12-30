@@ -3,6 +3,7 @@ import { Badge, EmptyState, ErrorPanel, MethodBadge, StatusBadge, ViewSkeleton }
 import { IconEndpoints, IconSearch, IconTraffic } from '../icons';
 import type { EndpointsPayload, ExchangeItem } from '../types';
 import { fmtBytes, fmtMs, fmtNumber, protocolTone } from '../util';
+import { t } from '../i18n';
 
 interface Props {
   data: EndpointsPayload | null;
@@ -49,40 +50,40 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
       <div className="view-head">
         <div>
           <div className="eyebrow">ENDPOINT CATALOG</div>
-          <h1>端点资源与契约画像</h1>
-          <p className="view-sub">URL Trie 聚类、GraphQL AST 哈希与状态码/延迟画像，全部来自当前会话分析结果。</p>
+          <h1>{t("端点资源与契约画像")}</h1>
+          <p className="view-sub">{t("URL Trie 聚类、GraphQL AST 哈希与状态码/延迟画像，全部来自当前会话分析结果。")}</p>
         </div>
       </div>
 
       <div className="mini-stats">
-        <div className="mini-stat"><span>推导端点</span><b>{fmtNumber(endpoints.length)}</b></div>
-        <div className="mini-stat"><span>总请求</span><b>{fmtNumber(data?.stats.exchange_count || 0)}</b></div>
-        <div className="mini-stat"><span>平均延迟</span><b>{fmtMs(data?.stats.avg_latency_ms || 0)}</b></div>
-        <div className="mini-stat"><span>P95 延迟</span><b>{fmtMs(data?.stats.p95_latency_ms || 0)}</b></div>
-        <div className="mini-stat"><span>噪声字段</span><b>{noiseFields.length}</b></div>
+        <div className="mini-stat"><span>{t("推导端点")}</span><b>{fmtNumber(endpoints.length)}</b></div>
+        <div className="mini-stat"><span>{t("总请求")}</span><b>{fmtNumber(data?.stats.exchange_count || 0)}</b></div>
+        <div className="mini-stat"><span>{t("平均延迟")}</span><b>{fmtMs(data?.stats.avg_latency_ms || 0)}</b></div>
+        <div className="mini-stat"><span>{t("P95 延迟")}</span><b>{fmtMs(data?.stats.p95_latency_ms || 0)}</b></div>
+        <div className="mini-stat"><span>{t("噪声字段")}</span><b>{noiseFields.length}</b></div>
       </div>
 
       {endpoints.length === 0 ? (
         <EmptyState
           icon={<IconEndpoints size={26} />}
-          title="尚未推导出端点"
-          description="录制包含 HTTP/SSE/WS 流量的会话后，WireTwin 会自动聚类 URL 模板并生成端点目录。"
+          title={t("尚未推导出端点")}
+          description={t("录制包含 HTTP/SSE/WS 流量的会话后，WireTwin 会自动聚类 URL 模板并生成端点目录。")}
         />
       ) : (
         <div className="endpoints-layout">
           <section className="panel endpoint-list-panel">
             <div className="panel-head">
               <div>
-                <h3>端点目录</h3>
-                <span className="panel-sub">{filtered.length} / {endpoints.length} 个端点</span>
+                <h3>{t("端点目录")}</h3>
+                <span className="panel-sub">{filtered.length} / {endpoints.length} {t(" 个端点")}</span>
               </div>
               <div className="search-box">
                 <IconSearch size={14} />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="筛选方法 / 路径…" aria-label="筛选端点" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("筛选方法 / 路径…")} aria-label={t("筛选端点")} />
               </div>
             </div>
             <div className="filter-pills">
-              <button className={`pill ${proto === 'all' ? 'active' : ''}`} onClick={() => setProto('all')}>全部</button>
+              <button className={`pill ${proto === 'all' ? 'active' : ''}`} onClick={() => setProto('all')}>{t("全部")}</button>
               {protocols.map((p) => (
                 <button key={p} className={`pill ${proto === p ? 'active' : ''}`} onClick={() => setProto(p)}>
                   {p.toUpperCase()}
@@ -93,11 +94,11 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
               <table className="data-table endpoint-table">
                 <thead>
                   <tr>
-                    <th>端点</th>
-                    <th>协议</th>
-                    <th className="num">请求</th>
+                    <th>{t("端点")}</th>
+                    <th>{t("协议")}</th>
+                    <th className="num">{t("请求")}</th>
                     <th className="num">P95</th>
-                    <th>状态码</th>
+                    <th>{t("状态码")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -130,7 +131,7 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
                   {filtered.length === 0 && (
                     <tr>
                       <td colSpan={5}>
-                        <EmptyState title="没有匹配的端点" description="调整筛选条件或清空搜索关键字。" />
+                        <EmptyState title={t("没有匹配的端点")} description={t("调整筛选条件或清空搜索关键字。")} />
                       </td>
                     </tr>
                   )}
@@ -144,32 +145,31 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
               <section className="panel endpoint-detail">
                 <div className="panel-head">
                   <div>
-                    <h3>端点详情</h3>
-                    <span className="panel-sub">选中端点契约与样本</span>
+                    <h3>{t("端点详情")}</h3>
+                    <span className="panel-sub">{t("选中端点契约与样本")}</span>
                   </div>
                   <button className="btn btn-sm" onClick={() => onOpenTraffic(active.key)}>
-                    <IconTraffic size={14} /> 查看流量
-                  </button>
+                    <IconTraffic size={14} /> {t(" 查看流量")}</button>
                 </div>
                 <div className="ep-detail-title">
                   <MethodBadge method={active.method} />
                   <span className="mono">{active.template}</span>
                 </div>
                 <div className="detail-grid">
-                  <div><span>协议</span><b>{active.graphql_hash ? `GraphQL (${active.graphql_op || 'query'})` : active.protocol.toUpperCase()}</b></div>
-                  <div><span>请求数</span><b>{active.count}</b></div>
-                  <div><span>平均延迟</span><b>{fmtMs(active.avg_duration_ms)}</b></div>
-                  <div><span>P95 延迟</span><b>{fmtMs(active.p95_duration_ms)}</b></div>
-                  <div><span>错误数</span><b>{active.error_count}</b></div>
-                  <div><span>内容类型</span><b className="mono small">{active.content_types?.join(', ') || '—'}</b></div>
+                  <div><span>{t("协议")}</span><b>{active.graphql_hash ? `GraphQL (${active.graphql_op || 'query'})` : active.protocol.toUpperCase()}</b></div>
+                  <div><span>{t("请求数")}</span><b>{active.count}</b></div>
+                  <div><span>{t("平均延迟")}</span><b>{fmtMs(active.avg_duration_ms)}</b></div>
+                  <div><span>{t("P95 延迟")}</span><b>{fmtMs(active.p95_duration_ms)}</b></div>
+                  <div><span>{t("错误数")}</span><b>{active.error_count}</b></div>
+                  <div><span>{t("内容类型")}</span><b className="mono small">{active.content_types?.join(', ') || '—'}</b></div>
                 </div>
                 {active.graphql_hash && (
                   <div className="kv-line"><span>GraphQL AST Hash</span><code>{active.graphql_hash}</code></div>
                 )}
-                <div className="section-label">端点样本交换</div>
+                <div className="section-label">{t("端点样本交换")}</div>
                 <div className="sample-list">
                   {activeExchanges.length === 0 ? (
-                    <div className="muted small">无样本</div>
+                    <div className="muted small">{t("无样本")}</div>
                   ) : (
                     activeExchanges.map((ex) => (
                       <button key={ex.id} className="sample-row" onClick={() => onSelectExchange(ex.id)}>
@@ -185,19 +185,19 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
               </section>
             ) : (
               <section className="panel endpoint-detail">
-                <EmptyState title="选择一个端点" description="在左侧列表中点击端点查看契约详情与样本请求。" />
+                <EmptyState title={t("选择一个端点")} description={t("在左侧列表中点击端点查看契约详情与样本请求。")} />
               </section>
             )}
 
             <section className="panel noise-panel">
               <div className="panel-head">
                 <div>
-                  <h3>噪声分类器</h3>
-                  <span className="panel-sub">{noiseFields.length} 个字段 · {noiseHeaders.length} 个响应头</span>
+                  <h3>{t("噪声分类器")}</h3>
+                  <span className="panel-sub">{noiseFields.length} {t(" 个字段 · ")}{noiseHeaders.length} {t(" 个响应头")}</span>
                 </div>
               </div>
               {noiseFields.length === 0 && noiseHeaders.length === 0 ? (
-                <div className="muted small">未识别到统计噪声字段。</div>
+                <div className="muted small">{t("未识别到统计噪声字段。")}</div>
               ) : (
                 <>
                   <div className="noise-tags">

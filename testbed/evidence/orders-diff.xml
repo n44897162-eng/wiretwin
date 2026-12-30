@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites name="WireTwin Regression" tests="26" failures="12" errors="0" time="0">
   <testsuite name="http://127.0.0.1:19106 vs http://127.0.0.1:19107" tests="26" failures="12" errors="0" skipped="0">
-    <properties><property name="session" value="sess_34da5170a140876c"/><property name="rounds" value="10"/><property name="health_score" value="0"/></properties>
-    <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #1)" time="0.0477"/>
-    <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #2)" time="0.0480"/>
-    <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #3)" time="0.0479"/>
+    <properties><property name="session" value="sess_0badc4e3ddc6a6a2"/><property name="rounds" value="10"/><property name="health_score" value="0"/></properties>
+    <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #1)" time="0.0478"/>
+    <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #2)" time="0.0479"/>
+    <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #3)" time="0.0478"/>
     <testcase classname="semantic" name="GET /api/v1/products/prod_tail (exchange #4)" time="0.0479"/>
-    <testcase classname="semantic" name="POST /api/v1/orders (exchange #5)" time="0.0005">
+    <testcase classname="semantic" name="POST /api/v1/orders (exchange #5)" time="0.0000">
       <failure message="type drift: number → string" type="TYPE_DRIFT">[TYPE DRIFT] $.price: type drift: number → string (A=129.5, B=&#34;129.50&#34;)&#xA;[SCHEMA BREAK] $.shipping.zip: field missing in B (A=&#34;200000&#34;, B=∅)</failure>
     </testcase>
     <testcase classname="semantic" name="GET /api/v1/orders/ord_1001 (exchange #6)" time="0.0000">
@@ -18,14 +18,14 @@
     <testcase classname="semantic" name="POST /api/v1/orders (exchange #8)" time="0.0000">
       <failure message="type drift: integer → string" type="TYPE_DRIFT">[TYPE DRIFT] $.price: type drift: integer → string (A=99, B=&#34;99.00&#34;)</failure>
     </testcase>
-    <testcase classname="semantic" name="GET /api/v1/orders/ord_1002 (exchange #9)" time="0.0000">
+    <testcase classname="semantic" name="GET /api/v1/orders/ord_1002 (exchange #9)" time="0.0003">
       <failure message="type drift: integer → string" type="TYPE_DRIFT">[TYPE DRIFT] $.price: type drift: integer → string (A=99, B=&#34;99.00&#34;)</failure>
     </testcase>
     <testcase classname="semantic" name="POST /api/v1/orders/ord_1002/cancel (exchange #10)" time="0.0000">
       <failure message="type drift: integer → string" type="TYPE_DRIFT">[TYPE DRIFT] $.price: type drift: integer → string (A=99, B=&#34;99.00&#34;)</failure>
     </testcase>
     <testcase classname="semantic" name="POST /api/v1/orders/ord_1002/pay (exchange #11)" time="0.0000">
-      <failure message="field added in B" type="FIELD_ADDED">[FIELD ADDED] $.currency: field added in B (A=∅, B=&#34;CNY&#34;)&#xA;[FIELD ADDED] $.customer_id: field added in B (A=∅, B=&#34;__wt_id_hm_a5af148529df02777644afdbb98e4eba__&#34;)&#xA;[SCHEMA BREAK] $.error: field missing in B (A=&#34;order_cancelled&#34;, B=∅)&#xA;[FIELD ADDED] $.id: field added in B (A=∅, B=&#34;__wt_id_ord_1002__&#34;)&#xA;[FIELD ADDED] $.items: field added in B (A=∅, B=[{&#34;id&#34;:&#34;__wt_id_item_1002_1__&#34;,&#34;product_id&#34;:&#34;__wt_id_prod_tail__&#34;,&#34;qty&#34;:1,&#34;subtotal&#34;:99,&#34;unit_price&#34;:99}])&#xA;[SCHEMA BREAK] $.message: field missing in B (A=&#34;cancelled orders cannot be paid&#34;, B=∅)&#xA;[FIELD ADDED] $.price: field added in B (A=∅, B=&#34;99.00&#34;)&#xA;[FIELD ADDED] $.shipping: field added in B (A=∅, B={&#34;address&#34;:&#34;100 Causality Road&#34;,&#34;city&#34;:&#34;Shanghai&#34;,&#34;country&#34;:&#34;CN&#34;,&#34;recipient&#34;:&#34;WireTwin Demo&#34;,&#34;zip&#34;:&#34;200000&#34;})&#xA;[FIELD ADDED] $.status: field added in B (A=∅, B=&#34;paid&#34;)&#xA;[STATUS CHANGE] status: status code changed: 409 → 200 (A=409, B=200)</failure>
+      <failure message="field added in B" type="FIELD_ADDED">[FIELD ADDED] $.currency: field added in B (A=∅, B=&#34;CNY&#34;)&#xA;[FIELD ADDED] $.customer_id: field added in B (A=∅, B=&#34;__wt_id_hm_90d9aaff780c38b88a5720143757efb4__&#34;)&#xA;[SCHEMA BREAK] $.error: field missing in B (A=&#34;order_cancelled&#34;, B=∅)&#xA;[FIELD ADDED] $.id: field added in B (A=∅, B=&#34;__wt_id_ord_1002__&#34;)&#xA;[FIELD ADDED] $.items: field added in B (A=∅, B=[{&#34;id&#34;:&#34;__wt_id_item_1002_1__&#34;,&#34;product_id&#34;:&#34;__wt_id_prod_tail__&#34;,&#34;qty&#34;:1,&#34;subtotal&#34;:99,&#34;unit_price&#34;:99}])&#xA;[SCHEMA BREAK] $.message: field missing in B (A=&#34;cancelled orders cannot be paid&#34;, B=∅)&#xA;[FIELD ADDED] $.price: field added in B (A=∅, B=&#34;99.00&#34;)&#xA;[FIELD ADDED] $.shipping: field added in B (A=∅, B={&#34;address&#34;:&#34;100 Causality Road&#34;,&#34;city&#34;:&#34;Shanghai&#34;,&#34;country&#34;:&#34;CN&#34;,&#34;recipient&#34;:&#34;WireTwin Demo&#34;,&#34;zip&#34;:&#34;200000&#34;})&#xA;[FIELD ADDED] $.status: field added in B (A=∅, B=&#34;paid&#34;)&#xA;[STATUS CHANGE] status: status code changed: 409 → 200 (A=409, B=200)</failure>
     </testcase>
     <testcase classname="semantic" name="POST /api/v1/orders (exchange #12)" time="0.0000">
       <failure message="type drift: integer → string" type="TYPE_DRIFT">[TYPE DRIFT] $.price: type drift: integer → string (A=99, B=&#34;99.00&#34;)</failure>
@@ -36,8 +36,8 @@
     <testcase classname="semantic" name="POST /api/v1/orders (exchange #14)" time="0.0000">
       <failure message="type drift: number → string" type="TYPE_DRIFT">[TYPE DRIFT] $.price: type drift: number → string (A=129.5, B=&#34;129.50&#34;)</failure>
     </testcase>
-    <testcase classname="semantic" name="GET /api/v1/orders (exchange #15)" time="0.0005">
-      <failure message="array element missing in B (primary key id=__wt_id_ord_1001__)" type="SCHEMA_BREAK">[SCHEMA BREAK] $.items[id=__wt_id_ord_1001__]: array element missing in B (primary key id=__wt_id_ord_1001__) (A={&#34;created_at&#34;:&#34;2026-12-30T13:32:52.0713243Z&#34;,&#34;currency&#34;:&#34;CNY&#34;,&#34;customer_id&#34;:&#34;__wt_id_hm_a5af148529df02777644afdbb98e4eba__&#34;,&#34;id&#34;:&#34;__wt_id_ord_1001__&#34;,&#34;items&#34;:[{&#34;id&#34;:&#34;__wt_id_item_1001_1__&#34;,&#34;product_id&#34;:&#34;__wt_id_prod_bund…, B=∅)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1002__].price: type drift: integer → string (A=99, B=&#34;99.00&#34;)&#xA;[VALUE CHANGE] $.items[id=__wt_id_ord_1002__].status: value changed: cancelled → paid (A=&#34;cancelled&#34;, B=&#34;paid&#34;)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1003__].price: type drift: integer → string (A=99, B=&#34;99.00&#34;)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1004__].price: type drift: integer → string (A=99, B=&#34;99.00&#34;)&#xA;[SCHEMA BREAK] $.items[id=__wt_id_ord_1004__].shipping.zip: field missing in B (A=&#34;200000&#34;, B=∅)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1005__].price: type drift: number → string (A=129.5, B=&#34;129.50&#34;)&#xA;[VALUE CHANGE] $.total: numeric value changed: 5 → 4 (A=5, B=4)</failure>
+    <testcase classname="semantic" name="GET /api/v1/orders (exchange #15)" time="0.0003">
+      <failure message="array element missing in B (primary key id=__wt_id_ord_1001__)" type="SCHEMA_BREAK">[SCHEMA BREAK] $.items[id=__wt_id_ord_1001__]: array element missing in B (primary key id=__wt_id_ord_1001__) (A={&#34;created_at&#34;:&#34;2026-12-30T14:35:04.8896253Z&#34;,&#34;currency&#34;:&#34;CNY&#34;,&#34;customer_id&#34;:&#34;__wt_id_hm_90d9aaff780c38b88a5720143757efb4__&#34;,&#34;id&#34;:&#34;__wt_id_ord_1001__&#34;,&#34;items&#34;:[{&#34;id&#34;:&#34;__wt_id_item_1001_1__&#34;,&#34;product_id&#34;:&#34;__wt_id_prod_bund…, B=∅)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1002__].price: type drift: integer → string (A=99, B=&#34;99.00&#34;)&#xA;[VALUE CHANGE] $.items[id=__wt_id_ord_1002__].status: value changed: cancelled → paid (A=&#34;cancelled&#34;, B=&#34;paid&#34;)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1003__].price: type drift: integer → string (A=99, B=&#34;99.00&#34;)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1004__].price: type drift: integer → string (A=99, B=&#34;99.00&#34;)&#xA;[SCHEMA BREAK] $.items[id=__wt_id_ord_1004__].shipping.zip: field missing in B (A=&#34;200000&#34;, B=∅)&#xA;[TYPE DRIFT] $.items[id=__wt_id_ord_1005__].price: type drift: number → string (A=129.5, B=&#34;129.50&#34;)&#xA;[VALUE CHANGE] $.total: numeric value changed: 5 → 4 (A=5, B=4)</failure>
     </testcase>
     <testcase classname="latency" name="latency concrete GET /api/v1/orders/ord_1001" time="0"/>
     <testcase classname="latency" name="latency concrete GET /api/v1/orders/ord_1002" time="0"/>
@@ -47,7 +47,7 @@
     <testcase classname="latency" name="latency template GET /api/v1/orders" time="0"/>
     <testcase classname="latency" name="latency template GET /api/v1/orders/{id_1}" time="0"/>
     <testcase classname="latency" name="latency template GET /api/v1/products/prod_tail" time="0">
-      <failure message="P95 latency increased by +45.22ms (A 3.16ms → B 48.38ms, p=0.00000, n=40/40)" type="LATENCY_INCREASE">P95 latency increased by +45.22ms (A 3.16ms → B 48.38ms, p=0.00000, n=40/40)</failure>
+      <failure message="P95 latency increased by +45.09ms (A 3.24ms → B 48.33ms, p=0.00000, n=40/40)" type="LATENCY_INCREASE">P95 latency increased by +45.09ms (A 3.24ms → B 48.33ms, p=0.00000, n=40/40)</failure>
     </testcase>
     <testcase classname="latency" name="latency template POST /api/v1/orders" time="0"/>
     <testcase classname="latency" name="latency template POST /api/v1/orders/{id_1}/cancel" time="0"/>

@@ -1,4 +1,5 @@
 import type { ChaosConfig, DiffFinding, FrameDetail } from './types';
+import { getLocale } from './i18n';
 
 export function fmtMs(v: number | undefined | null): string {
   if (v === undefined || v === null || Number.isNaN(v)) return '—';
@@ -11,7 +12,7 @@ export function fmtMs(v: number | undefined | null): string {
 
 export function fmtNumber(v: number | undefined | null): string {
   if (v === undefined || v === null || Number.isNaN(v)) return '—';
-  return Number(v).toLocaleString('zh-CN');
+  return Number(v).toLocaleString(getLocale());
 }
 
 export function fmtBytes(n: number | undefined | null): string {
@@ -25,14 +26,14 @@ export function fmtClock(epochMs: number | undefined | null): string {
   if (!epochMs) return '—';
   const d = new Date(epochMs);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleTimeString(getLocale(), { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 export function fmtDateTime(epochMs: number | undefined | null): string {
   if (!epochMs) return '—';
   const d = new Date(epochMs);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString('zh-CN', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return d.toLocaleString(getLocale(), { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 export function shortId(id: string, n = 10): string {
