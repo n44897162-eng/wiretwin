@@ -16,7 +16,7 @@
 | 会话变换与趋势基线 | `slice` 按 id/端点/时间与因果闭包裁剪；`sanitize` 支持 regex/JSONPath 规则与内置 JWT/API key/邮箱/手机号/银行卡泄露脱敏及前后审计报告；`merge` 按时间合并多会话并重算分析；`baseline record/check/list` 将 diff JSON 写入 SQLite 趋势库并按连续退化窗口告警；Studio 差分自动落库并在总览展示 Sparkline/verdict |
 | 鉴权与安全回放 | `--header` / `--auth-hook` 动态覆写请求头（JSON 或 `Name: Value` 行，支持 shell 命令）；`--safe-only` 仅放行 GET/HEAD/OPTIONS，`--allow-path` 按路径/方法 glob 白名单；`--before-round` / `--after-round` 轮次钩子；Studio Mock 模板支持 `{id}` 路径段通配与模板匹配 |
 | Live Shadow Diff | `wiretwin shadow` 异步镜像代理：主流量同步转发 primary，后台 worker 镜像到 candidate 并做 JSON 语义/状态/头/二进制对比；默认仅镜像读请求（`--mirror-writes` 放开写）、采样、动态噪声模型、延迟窗口统计、loopback 管理端点与 Markdown/JSON 报告；`--max-inflight` / `--max-queue` / `--drop-policy newest|oldest` 提供背压丢弃与 candidate 卡死隔离 |
-| 安全与录制上限 | `internal/netguard` 默认拒绝非 loopback 监听（需 `--auth-token` 或显式 `--allow-insecure-remote`）；`record`/`replay`/`shadow`/`ui` 支持 Bearer/`X-WireTwin-Token`/query token 鉴权（静态资源免鉴权）；录制 `--max-size` / `--max-exchanges` 超限返回 507 与 `X-Wiretwin-Limit: reached` |
+| 安全与录制上限 | `internal/netguard` 默认拒绝非 loopback 监听（需 `--auth-token` 或显式 `--allow-insecure-remote`）；`record`/`replay`/`shadow`/`ui` 支持 Bearer/`X-WireTwin-Token`/query token 鉴权（静态资源免鉴权）；Studio 内录制代理强制 loopback（非 loopback 返回 400，远程录制走 CLI + token）；录制 `--max-size` / `--max-exchanges` 超限返回 507 与 `X-Wiretwin-Limit: reached` |
 | 安全脱敏 | `Authorization` / `Cookie` / `X-Api-Key` / 高熵密钥 / 邮箱 / 手机号 / 银行卡扫描；支持 `hmac` 带盐确定性假名化、`mask`、`off`；保留因果值映射 |
 | 智能推导 | Prefix Trie URL 聚类、值溯源因果图（JSON/Header/Cookie/JWT/Base64）、Tarjan SCC 环路守卫、FSM 状态机、冷启动 Fallback 合成 |
 | 噪声分类 | UUID / ISO-8601 / Unix 时间戳 / JWT / ULID / TraceID / 动态头正则 + 多样本香农熵；`.wiretwin-rules.yaml` 或 Studio 规则覆写（ignore / strong / auto）；支持规则 YAML 导出（`export --format rules` / `/api/rules/export`）并回灌 `analyze --rules` |
@@ -499,6 +499,6 @@ wiretwin/
 - 大型 100MB 载荷通过流式 CAS 落盘，实测堆增长 12.32MB（门禁 <50MB）；代理额外延迟 P99 实测 0.000ms（门禁 <5ms）。
 - 平台：纯 Go 后端与 SQLite 实现支持 Windows/macOS/Linux；本次交付与全部实测在 Windows x64 完成，并已通过 Linux amd64/arm64、macOS amd64/arm64、Windows amd64 交叉编译检查；CI 工作流覆盖三平台。
 - Live Shadow Diff 管理端点强制 loopback；默认不镜像写方法（需显式 `--mirror-writes`），避免误向候选服务写入。
-- Studio 一键录制默认监听 `127.0.0.1:0`、`mask` 脱敏；`hmac` 使用进程内临时随机盐（不落盘）；录制中禁止切换会话；HAR 导入上限 64MB 且默认脱敏；Mock 模板仅支持本地回放，`delay_ms` 上限 60000ms。
+- Studio 一键录制强制 loopback 监听（`127.0.0.1:0` / `localhost` / `::1`，非 loopback 返回 400；远程录制请使用 `wiretwin record --listen <addr> --auth-token <token>`）、`mask` 脱敏；`hmac` 使用进程内临时随机盐（不落盘）；并发启动录制串行化，录制中禁止切换会话；HAR 导入上限 64MB 且默认脱敏；Mock 模板仅支持本地回放，`delay_ms` 上限 60000ms。
 - gRPC 支持边界（如实说明）：内置 proto3 子集解析器支持常见标量/枚举/嵌套消息/oneof/map/repeated/service/import 与 `google.protobuf` 常用类型；支持 length-prefixed 帧、gzip 帧、h2c/TLS ALPN h2、client/server/bidi streaming 录制与按记录 offset 的逐帧回放、h2c/TLS 上的 Server Reflection（v1alpha/v1）与 FileDescriptorSet；不依赖官方 protobuf 运行时，不保留未知字段，不完整支持 proto2 groups/复杂自定义选项/全部 descriptor 依赖图解析。
 - Docker / CI 说明：Dockerfile 与 Compose 示例已提供并通过 YAML 语法检查，但本次交付环境无 Docker CLI，未实际执行 `docker build`/`docker compose`；Release 工作流 5 个目标均已本地交叉编译通过，Docker 镜像体积目标基于 linux/amd64 静态二进制（17,281,184 B）估算。

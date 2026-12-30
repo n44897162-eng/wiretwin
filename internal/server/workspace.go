@@ -20,6 +20,7 @@ import (
 	"wiretwin/internal/grpcproto"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
+	"wiretwin/internal/netguard"
 	"wiretwin/internal/proxy"
 	"wiretwin/internal/redact"
 	"wiretwin/internal/replay"
@@ -405,6 +406,10 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(body.Listen) == "" {
 		body.Listen = "127.0.0.1:0"
 	}
+	if !netguard.IsLoopbackListen(body.Listen) {
+		writeErr(w, http.StatusBadRequest, "Studio recording proxy only listens on loopback (127.0.0.1, localhost or ::1); use `wiretwin record --listen <addr> --auth-token <token>` for remote recording")
+		return
+	}
 	if strings.TrimSpace(body.Redact) == "" {
 		body.Redact = "mask"
 	}
@@ -426,17 +431,15 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "studio-rec-" + time.Now().Format("20060102-150405")
 	}
+	baseDir := filepath.Dir(s.sessionPathSnapshot())
+	if baseDir == "" || baseDir == "." {
+		baseDir, _ = os.Getwd()
+	}
 	s.recordMu.Lock()
 	if s.record != nil && s.record.Running {
 		s.recordMu.Unlock()
 		writeErr(w, http.StatusConflict, "a recording is already running")
 		return
-	}
-	s.recordMu.Unlock()
-
-	baseDir := filepath.Dir(s.sessionPathSnapshot())
-	if baseDir == "" || baseDir == "." {
-		baseDir, _ = os.Getwd()
 	}
 	outPath := filepath.Join(baseDir, sanitizeFileStem(name)+".wt")
 	if _, err := os.Stat(outPath); err == nil {
@@ -444,12 +447,14 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	}
 	st, err := storage.Open(outPath)
 	if err != nil {
+		s.recordMu.Unlock()
 		writeErr(w, http.StatusInternalServerError, "open output session: "+err.Error())
 		return
 	}
 	sess, err := st.CreateSession(name, "studio-record")
 	if err != nil {
 		_ = st.Close()
+		s.recordMu.Unlock()
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -459,6 +464,7 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 		rec.Close()
 		_ = st.Close()
 		_ = os.Remove(outPath)
+		s.recordMu.Unlock()
 		writeErr(w, http.StatusBadRequest, fmt.Sprintf("listen %s: %v", body.Listen, err))
 		return
 	}
@@ -469,7 +475,6 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	urlStr := "http://" + ln.Addr().String()
-	s.recordMu.Lock()
 	s.record = &recordState{
 		Running: true, URL: urlStr, Listen: ln.Addr().String(), SessionID: sess.ID, Path: outPath,
 		Name: name, Upstream: u.String(), StartedAt: time.Now().UnixMilli(),
@@ -596,8 +601,11 @@ func (s *Studio) handleMocksSave(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	s.stateMu.RLock()
+	sessionID := s.sessionID
+	s.stateMu.RUnlock()
 	for i := range normalized {
-		normalized[i].SessionID = s.sessionID
+		normalized[i].SessionID = sessionID
 	}
 	if err := replay.SaveMocks(file, normalized); err != nil {
 		writeErr(w, http.StatusInternalServerError, "save mocks: "+err.Error())

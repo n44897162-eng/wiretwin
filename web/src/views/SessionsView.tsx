@@ -47,6 +47,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   const [recListen, setRecListen] = useState('127.0.0.1:0');
   const [recRedact, setRecRedact] = useState('mask');
   const [recBusy, setRecBusy] = useState(false);
+  const [recError, setRecError] = useState<string | null>(null);
 
   const [mocks, setMocks] = useState<MockRule[]>([]);
   const [mockFile, setMockFile] = useState('');
@@ -138,6 +139,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       return;
     }
     setRecBusy(true);
+    setRecError(null);
     try {
       const res = await apiPost<RecordStatus>('/api/record/start', {
         name: recName.trim(), upstream: recUpstream.trim(), listen: recListen.trim() || '127.0.0.1:0', redact: recRedact,
@@ -145,7 +147,9 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       setRecord(res);
       notify(`录制已启动：${res.url || ''}`, 'ok');
     } catch (err) {
-      notify('启动录制失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      const msg = err instanceof Error ? err.message : String(err);
+      setRecError(msg);
+      notify('启动录制失败：' + msg, 'error');
     } finally {
       setRecBusy(false);
     }
@@ -204,8 +208,13 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   };
 
   const uploadFile = async (file: File) => {
-    if (/\.wt$/i.test(file.name)) await uploadWT(file);
-    else await uploadHAR(file);
+    if (/\.wt$/i.test(file.name)) {
+      await uploadWT(file);
+    } else if (/\.(har|json)$/i.test(file.name)) {
+      await uploadHAR(file);
+    } else {
+      notify('仅支持导入 .har 或 .wt 文件', 'error');
+    }
   };
 
   const exportMocksYAML = async () => {
@@ -217,7 +226,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     }
   };
 
-  const persistMocks = async (next: MockRule[], message: string) => {
+  const persistMocks = async (next: MockRule[], message: string): Promise<boolean> => {
     setMockBusy(true);
     try {
       const res = await apiPut<MocksPayload>('/api/mocks', { mocks: next });
@@ -225,8 +234,10 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       setMockFile(res.file || mockFile);
       setMocksErr(null);
       notify(message, 'ok');
+      return true;
     } catch (err) {
       notify('保存 Mock 模板失败：' + (err instanceof Error ? err.message : String(err)), 'error');
+      return false;
     } finally {
       setMockBusy(false);
     }
@@ -260,8 +271,16 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       notify('Mock 路径不能为空', 'error');
       return;
     }
-    const status = Number(mockStatus) || 200;
-    const delay = Math.max(0, Number(mockDelay) || 0);
+    const status = Number(mockStatus);
+    if (!Number.isInteger(status) || status < 100 || status > 599) {
+      notify('状态码需为 100–599 的整数', 'error');
+      return;
+    }
+    const delay = Number(mockDelay);
+    if (!Number.isFinite(delay) || delay < 0 || delay > 60000) {
+      notify('延迟需为 0–60000 ms 的数字', 'error');
+      return;
+    }
     const rule: MockRule = {
       id: editingId || undefined,
       method: mockMethod.trim().toUpperCase() || '*',
@@ -269,12 +288,12 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
       status,
       headers: parseHeaderLines(mockHeaders),
       body: mockBody,
-      delay_ms: delay,
+      delay_ms: Math.round(delay),
       enabled: mockEnabled,
     };
     const next = editingId ? mocks.map((m) => (m.id === editingId ? { ...m, ...rule } : m)) : [...mocks, rule];
-    await persistMocks(next, editingId ? 'Mock 模板已更新并热应用' : 'Mock 模板已创建并热应用');
-    resetMockForm();
+    const ok = await persistMocks(next, editingId ? 'Mock 模板已更新并热应用' : 'Mock 模板已创建并热应用');
+    if (ok) resetMockForm();
   };
 
   const deleteMock = async (id?: string) => {
@@ -309,7 +328,19 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
 
   const copyText = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const copied = document.execCommand('copy');
+        ta.remove();
+        if (!copied) throw new Error('copy command rejected');
+      }
       notify('已复制：' + text, 'ok');
     } catch {
       notify('复制失败，请手动选择文本', 'error');
@@ -423,8 +454,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                   <input className="input" placeholder="studio-rec" value={recName} onChange={(e) => setRecName(e.target.value)} />
                 </label>
                 <label className="form-field">
-                  <span>监听地址</span>
-                  <input className="input mono" value={recListen} onChange={(e) => setRecListen(e.target.value)} />
+                  <span>监听地址（仅 loopback）</span>
+                  <input className="input mono" value={recListen} onChange={(e) => setRecListen(e.target.value)} title="Studio 内录制代理仅监听 loopback；远程录制请使用 CLI wiretwin record --auth-token" />
                 </label>
               </div>
               <label className="form-field">
@@ -438,7 +469,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
               <button className="btn btn-primary" disabled={recBusy} onClick={() => { void startRecording(); }}>
                 {recBusy ? '正在启动…' : '开始录制'}
               </button>
-              {record.error && <div className="form-error">{record.error}</div>}
+              <p className="muted small">Studio 内录制代理仅监听 loopback（127.0.0.1 / localhost / ::1）；需要远程录制时请使用 <span className="mono">wiretwin record --listen &lt;addr&gt; --auth-token &lt;token&gt;</span>。</p>
+              {(recError || record.error) && <div className="form-error">{recError || record.error}</div>}
             </div>
           )}
 

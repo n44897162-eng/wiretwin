@@ -351,3 +351,34 @@ func TestStudioRecordStartStopAndOpen(t *testing.T) {
 		t.Fatalf("unexpected recorded path: %v", item)
 	}
 }
+
+func TestStudioRecordRejectsNonLoopbackListen(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "record-guard.wt", "Guard", []struct{ method, path, resp string }{
+		{"GET", "/api/base", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"ok":true}`)
+	}))
+	defer upstream.Close()
+	for _, listen := range []string{"0.0.0.0:0", ":0", "[::]:0"} {
+		code, out := apiJSON(t, "POST", ts.URL+"/api/record/start", map[string]any{
+			"name": "should-not-exist", "upstream": upstream.URL, "listen": listen, "redact": "mask",
+		})
+		if code != http.StatusBadRequest {
+			t.Fatalf("listen %s: expected 400, got %d %v", listen, code, out)
+		}
+		msg, _ := out["error"].(string)
+		if !strings.Contains(msg, "loopback") {
+			t.Fatalf("listen %s: expected loopback hint, got %q", listen, msg)
+		}
+	}
+	code, out := apiJSON(t, "GET", ts.URL+"/api/record/status", nil)
+	if code != http.StatusOK || out["running"] != false {
+		t.Fatalf("recording should not be running: code=%d %v", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "should-not-exist.wt")); !os.IsNotExist(err) {
+		t.Fatalf("rejected recording must not create a session file: %v", err)
+	}
+}
