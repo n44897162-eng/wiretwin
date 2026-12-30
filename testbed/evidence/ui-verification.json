@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-30T08:50:37.677Z",
+  "bases": {
+    "orders": "http://127.0.0.1:19128",
+    "ai": "http://127.0.0.1:19129",
+    "collab": "http://127.0.0.1:19130"
+  },
+  "screenshots": [
+    "01-overview.png",
+    "02-endpoints.png",
+    "04-traffic.png",
+    "03-graph.png",
+    "03-graph-edge.png",
+    "03-graph-causal.png",
+    "05-diff.png",
+    "05-diff-findings.png",
+    "05-diff-unified.png",
+    "07-export.png",
+    "08-palette.png",
+    "09-overview-light.png",
+    "06-chaos.png",
+    "10-medium-1280.png",
+    "11-mobile-900.png",
+    "12-phone-390.png",
+    "13-ai-sse-player.png",
+    "14-ai-raw-frames.png",
+    "15-ai-hex.png",
+    "16-collab-ws-player.png",
+    "17-collab-ws-hex.png"
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "origins": [],
+  "external_origins": [],
+  "checks": {
+    "orders_kpi_cards": 4,
+    "endpoint_rows": 6,
+    "traffic_exchange_items": 15,
+    "graph_nodes": 6,
+    "graph_selected_nodes": 1,
+    "graph_edge_card": {
+      "count": 1,
+      "mapping": "$.customer_id -> query:customer_id"
+    },
+    "diff": {
+      "compare_header": "#5 POST /api/v1/orders",
+      "finding_count": 32,
+      "regressions_before": 32,
+      "first_path": "latency:p95:GET /api/v1/products/prod_tail"
+    },
+    "noise": {
+      "path": "latency:p95:GET /api/v1/products/prod_tail",
+      "before": 32,
+      "after_ignore": 31,
+      "toast": "已标记为噪声：latency:p95:GET /api/v1/products/prod_tail → 31 条活跃回归",
+      "rules_ignore": [
+        {
+          "path": "latency:p95:GET /api/v1/products/prod_tail",
+          "action": "ignore",
+          "reason": "Web Studio override",
+          "source": "studio",
+          "created_at": 1798620644875
+        }
+      ],
+      "after_strong": {
+        "button": "恢复自动",
+        "rules": [
+          {
+            "path": "latency:p95:GET /api/v1/products/prod_tail",
+            "action": "strong",
+            "reason": "Web Studio override",
+            "source": "studio",
+            "created_at": 1798620646141
+          }
+        ]
+      },
+      "after_auto": {
+        "regressions": 32,
+        "rules": [],
+        "final_rules": [],
+        "rules_before_count": 0
+      }
+    },
+    "export_files": [
+      "openapi.yaml",
+      "requirements.txt",
+      "test_wiretwin_contract.py",
+      "wiretwin_load_test.js"
+    ],
+    "palette_visible": 1,
+    "theme_light_attr": "light",
+    "embedded_replay": {
+      "running": true,
+      "url": "http://127.0.0.1:10158"
+    },
+    "chaos": {
+      "layout": 1,
+      "rps_chart": 1,
+      "telemetry_total": 24,
+      "active_requests": 0,
+      "replay_running": true
+    },
+    "responsive": {
+      "mobile_nav_visible": true,
+      "phone_overflow": {
+        "sw": 390,
+        "iw": 390,
+        "bodySw": 390
+      }
+    },
+    "ai_stream": {
+      "semantic_text": "你好，世界！WireTwin 流式网关工作正常。",
+      "sse_events": 8,
+      "mid_play_text": "你好，世界！",
+      "hex_bytes": 206
+    },
+    "ws_stream": {
+      "bubbles": 13,
+      "hex_bytes": 153
+    }
+  },
+  "failures": [],
+  "ok": true
+}

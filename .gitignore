@@ -1,0 +1,28 @@
+# dependencies
+web/node_modules/
+testbed/node_modules/
+
+# local build outputs (bin/wiretwin.exe is delivered on disk; rebuild from source with go build)
+bin/
+web/dist/
+
+# test / fuzz scratch
+*.test.exe
+*.exe~
+*.prof
+!testbed/evidence/perf/*.prof
+*.tmp
+tmp-*
+*.log.tmp
+coverage.out
+
+# sensitive / transient session files
+testbed/evidence/*.salt
+testbed/evidence/*.wt-wal
+testbed/evidence/*.wt-shm
+
+# editor / OS
+.DS_Store
+Thumbs.db
+*.swp
+*~

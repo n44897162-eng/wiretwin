@@ -1,0 +1,25 @@
+== standalone dir: /tmp/tmp.FCbZqIYk4c (win: C:\Users\Lenovo\AppData\Local\Temp\tmp.FCbZqIYk4c) ==
+help root: exit 0
+help ca: exit 0
+help record: exit 0
+help analyze: exit 0
+help replay: exit 0
+help diff: exit 0
+help export: exit 0
+help ui: exit 0
+wiretwin 1.0.0 (windows/amd64)
+standalone analyze exchanges=15 endpoints=6
+Exported k6 artifacts for session orders:
+  C:\Users\Lenovo\AppData\Local\Temp\tmp.FCbZqIYk4c\export\wiretwin_load_test.js
+total 20
+-rw-r--r-- 1 Lenovo 197121 19853 Dec 30 16:55 wiretwin_load_test.js
+WireTwin local MITM root CA ready
+  cert:        C:\Users\Lenovo\AppData\Local\Temp\tmp.FCbZqIYk4c\ca\root-ca.pem
+  key:         C:\Users\Lenovo\AppData\Local\Temp\tmp.FCbZqIYk4c\ca\root-ca-key.pem
+  fingerprint: 9332016f7989d98e4b5a291fd470540c214b596f7899bdee86b3d42cae346ac5
+total 5
+-rw-r--r-- 1 Lenovo 197121 227 Dec 30 16:55 root-ca-key.pem
+-rw-r--r-- 1 Lenovo 197121 737 Dec 30 16:55 root-ca.pem
+Exported MITM root CA to C:\Users\Lenovo\AppData\Local\Temp\tmp.FCbZqIYk4c\root-ca.pem
+  fingerprint: 9332016f7989d98e4b5a291fd470540c214b596f7899bdee86b3d42cae346ac5
+-rw-r--r-- 1 Lenovo 197121 737 Dec 30 16:55 C:\Users\Lenovo\AppData\Local\Temp\tmp.FCbZqIYk4c/root-ca.pem

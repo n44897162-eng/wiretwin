@@ -1,0 +1,2 @@
+$ node --check testbed/evidence/exports/ai/wiretwin_load_test.js (via ai-k6-check.mjs)
+exit=0

@@ -1,0 +1,15 @@
+enabled: true
+seed: 777
+status_rate: 0.2
+status_codes:
+  - 429
+  - 502
+  - 503
+  - 504
+utf8_split_rate: 0.7
+jitter_ms: 2
+long_tail_rate: 0.3
+long_tail_ms: 10
+tcp_cut_rate: 0.25
+bandwidth_kbps: 0
+clock_skew_ms: 0

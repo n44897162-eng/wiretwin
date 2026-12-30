@@ -1,0 +1,17 @@
+=== RUN   TestFlow1ConcurrentInterleavedOrders
+    infer_test.go:339: Flow1 accuracy: endpoint=1.000 edges=7/7 overall=1.000
+--- PASS: TestFlow1ConcurrentInterleavedOrders (0.02s)
+=== RUN   TestFlow2JWTRefreshLoop
+    infer_test.go:393: Flow2 accuracy: endpoint=1.000 edges=6/6 overall=1.000
+--- PASS: TestFlow2JWTRefreshLoop (0.02s)
+=== RUN   TestFlow3GraphQLMultiOperation
+    infer_test.go:445: Flow3 accuracy: endpoint=1.000 edges=3/3 overall=1.000 (endpoints=3)
+--- PASS: TestFlow3GraphQLMultiOperation (0.02s)
+=== RUN   TestFlow4SSEGatewayAndFiles
+    infer_test.go:488: Flow4 accuracy: endpoint=1.000 edges=3/3 overall=1.000
+--- PASS: TestFlow4SSEGatewayAndFiles (0.02s)
+=== RUN   TestFlow5CookieBase64AndNoise
+    infer_test.go:526: Flow5 accuracy: endpoint=1.000 edges=7/7 overall=1.000
+--- PASS: TestFlow5CookieBase64AndNoise (0.02s)
+PASS
+ok  	wiretwin/internal/infer	0.252s

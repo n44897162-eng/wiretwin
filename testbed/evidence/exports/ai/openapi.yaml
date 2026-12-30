@@ -1,0 +1,87 @@
+components:
+  schemas: {}
+info:
+  description: OpenAPI 3.1 contract inferred from WireTwin session "ai" (4 exchanges, 1 endpoints).
+  title: WireTwin Inferred API
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /v1/chat/completions:
+    post:
+      operationId: post_v1_chat_completions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                messages:
+                  items:
+                    properties:
+                      content:
+                        enum:
+                          - chunk-only
+                          - done-check
+                          - hello-normal
+                          - utf8-boundary
+                        type: string
+                      role:
+                        enum:
+                          - user
+                        type: string
+                    required:
+                      - content
+                      - role
+                    type: object
+                    x-field-probability:
+                      content: 1
+                      role: 1
+                  type: array
+                model:
+                  enum:
+                    - gpt-wiretwin
+                  type: string
+                stream:
+                  type: boolean
+                stream_options:
+                  properties:
+                    include_usage:
+                      type: boolean
+                  required:
+                    - include_usage
+                  type: object
+                  x-field-probability:
+                    include_usage: 1
+              required:
+                - messages
+                - model
+                - stream
+              type: object
+              x-field-probability:
+                messages: 1
+                model: 1
+                stream: 1
+                stream_options: 0.25
+        required: true
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                description: Server-Sent Events stream
+                type: string
+                x-wiretwin-sse: true
+          description: Recorded response (HTTP 200)
+      summary: POST /v1/chat/completions
+      tags:
+        - sse
+      x-wiretwin-endpoint: POST /v1/chat/completions
+      x-wiretwin-sample-count: 4
+servers:
+  - description: WireTwin replay server
+    url: http://127.0.0.1:8080
+x-wiretwin:
+  endpoints: 1
+  generated_at: "2026-12-30T08:50:25Z"
+  graphql_operations: 0
+  session_id: sess_219f231828762290
+  websockets: []

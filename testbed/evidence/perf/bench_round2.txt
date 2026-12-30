@@ -1,0 +1,9 @@
+goos: windows
+goarch: amd64
+pkg: wiretwin/internal/replay
+cpu: AMD Ryzen 7 7840H with Radeon 780M Graphics
+BenchmarkReplayServerJSON-16     	 2260732	       527.5 ns/op	     541 B/op	       3 allocs/op
+BenchmarkReplayServerSSE-16      	 1943942	       565.3 ns/op	     730 B/op	       5 allocs/op
+BenchmarkEngineGetRecorded-16    	 3184840	       356.2 ns/op	     496 B/op	       3 allocs/op
+PASS
+ok  	wiretwin/internal/replay	6.573s

@@ -1,0 +1,1101 @@
+{
+  "started_at": "2026-12-30T08:50:05.657Z",
+  "environment": {
+    "os": "win32 10.0.26200 (x64)",
+    "node": "v24.16.0",
+    "python": "Python 3.12.4",
+    "version": "wiretwin 1.0.0 (windows/amd64)"
+  },
+  "recording": {
+    "orders": {
+      "file": "testbed/evidence/orders.wt",
+      "bytes": 122880,
+      "scenario_output": [
+        "orders scenario (v1) OK: 15 exchanges",
+        "  product#1 200",
+        "  product#2 200",
+        "  product#3 200",
+        "  product#4 200",
+        "  create ord_1001 201 price=129.5 zip=200000",
+        "  get ord_1001 200",
+        "  pay ord_1001 200 status=paid",
+        "  create ord_1002 201 price=99 zip=200000",
+        "  get ord_1002 200 zip=200000",
+        "  cancel ord_1002 200 status=cancelled",
+        "  pay-after-cancel ord_1002 409 status=order_cancelled",
+        "  create ord_1003 201 price=99 zip=200000",
+        "  create ord_1004 201 price=99 zip=200000",
+        "  create ord_1005 201 price=129.5 zip=200000",
+        "  list 200 items=5 total=5"
+      ],
+      "proxy_url": "http://127.0.0.1:19101",
+      "target_url": "http://127.0.0.1:19100"
+    },
+    "ai": {
+      "file": "testbed/evidence/ai.wt",
+      "bytes": 135168,
+      "scenario_output": [
+        "ai scenario (v1) OK: 4 exchanges",
+        "  chat \"hello-normal\" 200 events=8 done=true",
+        "  chat \"chunk-only\" 200 events=8 done=true",
+        "  chat \"utf8-boundary\" 200 events=8 done=true",
+        "  chat \"done-check\" 200 events=8 done=true"
+      ],
+      "proxy_url": "http://127.0.0.1:19103",
+      "target_url": "http://127.0.0.1:19102"
+    },
+    "collab": {
+      "file": "testbed/evidence/collab.wt",
+      "bytes": 86016,
+      "scenario_output": [
+        "collab scenario (v1) OK: 7 steps",
+        "  welcome user=alice seq=0",
+        "  presence seq=1",
+        "  chat seq=2 text=hello twin",
+        "  snapshot binary bytes=153",
+        "  explode error=bad_op",
+        "  chat-after-explode seq=3 text=after-explode",
+        "  close code=1000"
+      ],
+      "proxy_url": "http://127.0.0.1:19105",
+      "target_url": "http://127.0.0.1:19104"
+    }
+  },
+  "analysis": {
+    "orders": {
+      "json": "testbed/evidence/orders-analysis.json",
+      "junit": {
+        "file": "testbed/evidence/orders-analysis.xml",
+        "tests": 5,
+        "failures": 0,
+        "bytes": 846
+      },
+      "sarif": {
+        "file": "testbed/evidence/orders-analysis.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 2,
+        "bytes": 1738
+      },
+      "stats": {
+        "exchange_count": 15,
+        "endpoint_count": 6,
+        "edge_count": 61,
+        "state_count": 6,
+        "transition_count": 14,
+        "cycle_count": 1,
+        "noise_field_count": 14,
+        "avg_latency_ms": 1.4865666666666668,
+        "p95_latency_ms": 2.92752
+      },
+      "noise_fields": [
+        "$.cancelled_at",
+        "$.created_at",
+        "$.items[*].cancelled_at",
+        "$.items[*].created_at",
+        "$.items[*].meta.created_at",
+        "$.items[*].paid_at",
+        "$.items[*].updated_at",
+        "$.meta.epoch_ms",
+        "$.meta.request_id",
+        "$.meta.timestamp",
+        "$.meta.trace_id",
+        "$.next_cursor",
+        "$.paid_at",
+        "$.updated_at"
+      ],
+      "noise_headers": [
+        "date",
+        "etag",
+        "x-request-id",
+        "x-runtime",
+        "x-trace-id"
+      ]
+    },
+    "ai": {
+      "json": "testbed/evidence/ai-analysis.json",
+      "junit": {
+        "file": "testbed/evidence/ai-analysis.xml",
+        "tests": 5,
+        "failures": 0,
+        "bytes": 843
+      },
+      "sarif": {
+        "file": "testbed/evidence/ai-analysis.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 1,
+        "bytes": 1404
+      },
+      "stats": {
+        "exchange_count": 4,
+        "endpoint_count": 1,
+        "edge_count": 37,
+        "state_count": 1,
+        "transition_count": 0,
+        "cycle_count": 0,
+        "noise_field_count": 2,
+        "avg_latency_ms": 26.88765,
+        "p95_latency_ms": 29.819395
+      },
+      "noise_fields": [
+        "$.sse[*].created",
+        "$.sse[*].id"
+      ],
+      "noise_headers": [
+        "date",
+        "etag",
+        "x-request-id",
+        "x-runtime",
+        "x-trace-id"
+      ]
+    },
+    "collab": {
+      "json": "testbed/evidence/collab-analysis.json",
+      "junit": {
+        "file": "testbed/evidence/collab-analysis.xml",
+        "tests": 5,
+        "failures": 0,
+        "bytes": 842
+      },
+      "sarif": {
+        "file": "testbed/evidence/collab-analysis.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 1,
+        "bytes": 1399
+      },
+      "stats": {
+        "exchange_count": 1,
+        "endpoint_count": 1,
+        "edge_count": 0,
+        "state_count": 1,
+        "transition_count": 0,
+        "cycle_count": 0,
+        "noise_field_count": 0,
+        "avg_latency_ms": 51.2763,
+        "p95_latency_ms": 51.2763
+      },
+      "noise_fields": [],
+      "noise_headers": []
+    }
+  },
+  "diff": {
+    "orders": {
+      "summary": {
+        "total_exchanges": 15,
+        "regressions": 32,
+        "breaking": 24,
+        "value_changes": 2,
+        "type_drifts": 13,
+        "schema_breaks": 8,
+        "field_additions": 7,
+        "status_changes": 1,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 1,
+        "ttft_regressions": 0,
+        "noise_masked": 127,
+        "noise_fields": 19,
+        "health_score": 0,
+        "exit_code": 1,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "latency": [
+        {
+          "id": "f_4ca05e51a5cbd07c",
+          "scope": "concrete",
+          "kind": "latency",
+          "method": "GET",
+          "template": "/api/v1/orders/{id_1}",
+          "path": "/api/v1/orders/ord_1001",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.52,
+          "p95_b_ms": 0.588,
+          "delta_p95_ms": 0.067,
+          "u": 48,
+          "p_value": 0.8941551428492122,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_ec75b49307604c0b",
+          "scope": "concrete",
+          "kind": "latency",
+          "method": "GET",
+          "template": "/api/v1/orders/{id_1}",
+          "path": "/api/v1/orders/ord_1002",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.513,
+          "p95_b_ms": 0.577,
+          "delta_p95_ms": 0.065,
+          "u": 42,
+          "p_value": 0.5058958819046655,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_cf5eead7ad3501c3",
+          "scope": "concrete",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/api/v1/orders/{id_1}/pay",
+          "path": "/api/v1/orders/ord_1001/pay",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.521,
+          "p95_b_ms": 0.524,
+          "delta_p95_ms": 0.004,
+          "u": 46,
+          "p_value": 0.7562217044097798,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_a8f021992562bee7",
+          "scope": "concrete",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/api/v1/orders/{id_1}/cancel",
+          "path": "/api/v1/orders/ord_1002/cancel",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.257,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.519,
+          "p95_b_ms": 0.512,
+          "delta_p95_ms": -0.008,
+          "u": 30,
+          "p_value": 0.0836966624905664,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_c7f3dc8dbd6d69c3",
+          "scope": "concrete",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/api/v1/orders/{id_1}/pay",
+          "path": "/api/v1/orders/ord_1002/pay",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.514,
+          "p95_b_ms": 0.519,
+          "delta_p95_ms": 0.004,
+          "u": 49,
+          "p_value": 0.9568829891119314,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_65dc31abca63f0c6",
+          "scope": "template",
+          "kind": "latency",
+          "method": "GET",
+          "template": "/api/v1/orders",
+          "path": "/api/v1/orders",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.508,
+          "p50_b_ms": 0.512,
+          "p95_a_ms": 0.525,
+          "p95_b_ms": 0.8,
+          "delta_p95_ms": 0.275,
+          "u": 46,
+          "p_value": 0.7868266988723315,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_224d11719cdfa7e6",
+          "scope": "template",
+          "kind": "latency",
+          "method": "GET",
+          "template": "/api/v1/orders/{id_1}",
+          "path": "/api/v1/orders/{id_1}",
+          "n_a": 20,
+          "n_b": 20,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.518,
+          "p95_b_ms": 0.625,
+          "delta_p95_ms": 0.107,
+          "u": 178,
+          "p_value": 0.49477089640040117,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_1871b4e4548c1e00",
+          "scope": "template",
+          "kind": "latency",
+          "method": "GET",
+          "template": "/api/v1/products/prod_tail",
+          "path": "/api/v1/products/prod_tail",
+          "n_a": 40,
+          "n_b": 40,
+          "p50_a_ms": 2.643,
+          "p50_b_ms": 47.899,
+          "p95_a_ms": 3.301,
+          "p95_b_ms": 48.728,
+          "delta_p95_ms": 45.426,
+          "u": 0,
+          "p_value": 1.435085306393683e-14,
+          "significant": true,
+          "threshold_ms": 20,
+          "finding_id": "f_0db04264dcf83770"
+        },
+        {
+          "id": "f_45a0eb7cca8e6eed",
+          "scope": "template",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/api/v1/orders",
+          "path": "/api/v1/orders",
+          "n_a": 50,
+          "n_b": 50,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.536,
+          "p95_b_ms": 0.532,
+          "delta_p95_ms": -0.003,
+          "u": 1135.5,
+          "p_value": 0.3641456819668618,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_251e806286e97400",
+          "scope": "template",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/api/v1/orders/{id_1}/cancel",
+          "path": "/api/v1/orders/{id_1}/cancel",
+          "n_a": 10,
+          "n_b": 10,
+          "p50_a_ms": 0.257,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.519,
+          "p95_b_ms": 0.512,
+          "delta_p95_ms": -0.008,
+          "u": 30,
+          "p_value": 0.0836966624905664,
+          "significant": false,
+          "threshold_ms": 20
+        },
+        {
+          "id": "f_5d536d3c48ac3e76",
+          "scope": "template",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/api/v1/orders/{id_1}/pay",
+          "path": "/api/v1/orders/{id_1}/pay",
+          "n_a": 20,
+          "n_b": 20,
+          "p50_a_ms": 0.001,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.519,
+          "p95_b_ms": 0.523,
+          "delta_p95_ms": 0.004,
+          "u": 189,
+          "p_value": 0.7181258980461095,
+          "significant": false,
+          "threshold_ms": 20
+        }
+      ],
+      "json": "testbed/evidence/orders-diff.json",
+      "report": "testbed/evidence/orders-diff.md",
+      "junit": {
+        "file": "testbed/evidence/orders-diff.xml",
+        "tests": 26,
+        "failures": 12,
+        "bytes": 7733
+      },
+      "sarif": {
+        "file": "testbed/evidence/orders-diff.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 32,
+        "bytes": 27087
+      },
+      "active_findings": 32,
+      "masked_findings": 127
+    },
+    "ai": {
+      "summary": {
+        "total_exchanges": 4,
+        "regressions": 6,
+        "breaking": 4,
+        "value_changes": 2,
+        "type_drifts": 0,
+        "schema_breaks": 1,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 1,
+        "latency_regressions": 1,
+        "ttft_regressions": 1,
+        "noise_masked": 20,
+        "noise_fields": 6,
+        "health_score": 48,
+        "exit_code": 1,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "latency": [
+        {
+          "id": "f_dc0dc8ff22ea6d70",
+          "scope": "template",
+          "kind": "latency",
+          "method": "POST",
+          "template": "/v1/chat/completions",
+          "path": "/v1/chat/completions",
+          "n_a": 40,
+          "n_b": 40,
+          "p50_a_ms": 26.706,
+          "p50_b_ms": 81.172,
+          "p95_a_ms": 27.7,
+          "p95_b_ms": 85.126,
+          "delta_p95_ms": 57.425,
+          "u": 0,
+          "p_value": 1.435085306393683e-14,
+          "significant": true,
+          "threshold_ms": 20,
+          "finding_id": "f_ed6b8de7cbc77a32"
+        },
+        {
+          "id": "f_f9dce594575c969c",
+          "scope": "template",
+          "kind": "ttft",
+          "method": "POST",
+          "template": "/v1/chat/completions",
+          "path": "/v1/chat/completions",
+          "n_a": 40,
+          "n_b": 40,
+          "p50_a_ms": 6.704,
+          "p50_b_ms": 66.908,
+          "p95_a_ms": 7.245,
+          "p95_b_ms": 67.508,
+          "delta_p95_ms": 60.264,
+          "u": 0,
+          "p_value": 1.435085306393683e-14,
+          "significant": true,
+          "threshold_ms": 20,
+          "finding_id": "f_c4950a323f55c963"
+        }
+      ],
+      "json": "testbed/evidence/ai-diff.json",
+      "report": "testbed/evidence/ai-diff.md",
+      "junit": {
+        "file": "testbed/evidence/ai-diff.xml",
+        "tests": 6,
+        "failures": 5,
+        "bytes": 2389
+      },
+      "sarif": {
+        "file": "testbed/evidence/ai-diff.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 6,
+        "bytes": 8208
+      },
+      "active_findings": 6,
+      "masked_findings": 20
+    },
+    "collab": {
+      "summary": {
+        "total_exchanges": 1,
+        "regressions": 5,
+        "breaking": 5,
+        "value_changes": 0,
+        "type_drifts": 0,
+        "schema_breaks": 3,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 9,
+        "noise_fields": 3,
+        "health_score": 50,
+        "exit_code": 1,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "latency": [],
+      "json": "testbed/evidence/collab-diff.json",
+      "report": "testbed/evidence/collab-diff.md",
+      "junit": {
+        "file": "testbed/evidence/collab-diff.xml",
+        "tests": 1,
+        "failures": 1,
+        "bytes": 1688
+      },
+      "sarif": {
+        "file": "testbed/evidence/collab-diff.sarif",
+        "version": "2.1.0",
+        "runs": 1,
+        "results": 5,
+        "bytes": 8237
+      },
+      "active_findings": 5,
+      "masked_findings": 9
+    }
+  },
+  "traps": {
+    "orders": [
+      {
+        "id": 1,
+        "service": "orders",
+        "name": "价格字段 float → string 类型漂移",
+        "pass": true,
+        "detail": "TYPE_DRIFT $.price — type drift: number → string"
+      },
+      {
+        "id": 2,
+        "service": "orders",
+        "name": "深层嵌套 shipping.zip 偶发丢失",
+        "pass": true,
+        "detail": "SCHEMA_BREAK $.shipping.zip — field missing in B"
+      },
+      {
+        "id": 3,
+        "service": "orders",
+        "name": "取消订单后仍允许支付（409 → 200）",
+        "pass": true,
+        "detail": "STATUS_CHANGE status — status code changed: 409 → 200"
+      },
+      {
+        "id": 4,
+        "service": "orders",
+        "name": "prod_tail 商品 +45ms 尾延迟退化",
+        "pass": true,
+        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +45.4ms (A 3.3ms → B 48.7ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔP95=+45.4ms, n=40/40)"
+      },
+      {
+        "id": 5,
+        "service": "orders",
+        "name": "分页列表漏掉最后一条记录（total 5 → 4 / 元素缺失）",
+        "pass": true,
+        "detail": "VALUE_CHANGE $.total — numeric value changed: 5 → 4"
+      }
+    ],
+    "ai": [
+      {
+        "id": 6,
+        "service": "ai",
+        "name": "SSE 重包语义文本被替换（语义重组比对）",
+        "pass": true,
+        "detail": "VALUE_CHANGE $.content — recombined SSE logical text differs"
+      },
+      {
+        "id": 7,
+        "service": "ai",
+        "name": "中文多字节 UTF-8 在 chunk 边界被截断乱码",
+        "pass": true,
+        "detail": "ENCODING_CORRUPTION stream:utf8 — invalid UTF-8 bytes at SSE chunk boundary (B)"
+      },
+      {
+        "id": 8,
+        "service": "ai",
+        "name": "首字延迟 TTFT 退化 +60ms",
+        "pass": true,
+        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.3ms (A 7.2ms → B 67.5ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔTTFT=+60.3ms, n=40/40)"
+      },
+      {
+        "id": 9,
+        "service": "ai",
+        "name": "丢失末尾 data: [DONE] 终止帧",
+        "pass": true,
+        "detail": "SCHEMA_BREAK stream:done — SSE terminator `data: [DONE]` missing in B"
+      }
+    ],
+    "collab": [
+      {
+        "id": 10,
+        "service": "collab",
+        "name": "广播消息缺失 seq 递增字段",
+        "pass": true,
+        "detail": "SCHEMA_BREAK $.ws[1].seq — field missing in B"
+      },
+      {
+        "id": 11,
+        "service": "collab",
+        "name": "特定操作触发异常 Close 1011",
+        "pass": true,
+        "detail": "WS_CLOSE_CODE ws:close_code — WebSocket close code changed: 1000 → 1011"
+      },
+      {
+        "id": 12,
+        "service": "collab",
+        "name": "二进制快照帧 Payload 静默截断",
+        "pass": true,
+        "detail": "WS_BINARY_CHANGE ws:messages[3] — binary WebSocket frame truncated: 153 → 137 bytes"
+      }
+    ]
+  },
+  "self_diff": {
+    "noise-self": {
+      "mode": "same backend instance, read-only GET /api/v1/products/prod_tail, 10 recorded exchanges × 10 rounds",
+      "summary": {
+        "total_exchanges": 10,
+        "regressions": 0,
+        "breaking": 0,
+        "value_changes": 0,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 79,
+        "noise_fields": 8,
+        "health_score": 100,
+        "exit_code": 0,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "noise_fields": 4,
+      "noise_headers": 5,
+      "json": "testbed/evidence/noise-self-diff.json",
+      "report": "testbed/evidence/noise-self-diff.md"
+    },
+    "orders": {
+      "mode": "two isolated fresh v1 instances replaying the same recorded stateful flow",
+      "summary": {
+        "total_exchanges": 15,
+        "regressions": 0,
+        "breaking": 0,
+        "value_changes": 0,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 113,
+        "noise_fields": 18,
+        "health_score": 100,
+        "exit_code": 0,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "json": "testbed/evidence/orders-self-diff.json",
+      "report": "testbed/evidence/orders-self-diff.md"
+    },
+    "ai": {
+      "mode": "two isolated fresh v1 instances replaying the same recorded stateful flow",
+      "summary": {
+        "total_exchanges": 4,
+        "regressions": 0,
+        "breaking": 0,
+        "value_changes": 0,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 19,
+        "noise_fields": 6,
+        "health_score": 100,
+        "exit_code": 0,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "json": "testbed/evidence/ai-self-diff.json",
+      "report": "testbed/evidence/ai-self-diff.md"
+    },
+    "collab": {
+      "mode": "two isolated fresh v1 instances replaying the same recorded stateful flow",
+      "summary": {
+        "total_exchanges": 1,
+        "regressions": 0,
+        "breaking": 0,
+        "value_changes": 0,
+        "type_drifts": 0,
+        "schema_breaks": 0,
+        "field_additions": 0,
+        "status_changes": 0,
+        "header_changes": 0,
+        "encoding_corruptions": 0,
+        "latency_regressions": 0,
+        "ttft_regressions": 0,
+        "noise_masked": 12,
+        "noise_fields": 3,
+        "health_score": 100,
+        "exit_code": 0,
+        "rounds": 10,
+        "p_value_threshold": 0.05
+      },
+      "json": "testbed/evidence/collab-self-diff.json",
+      "report": "testbed/evidence/collab-self-diff.md"
+    }
+  },
+  "exports": {
+    "orders": {
+      "dir": "testbed/evidence/exports/orders",
+      "openapi": {
+        "bytes": 31081,
+        "version": "3.1.0",
+        "paths": 5
+      },
+      "pytest": {
+        "passed": 15,
+        "exit_code": 0,
+        "log": "testbed/evidence/orders-pytest.txt"
+      },
+      "k6": {
+        "syntax_check": "passed",
+        "bytes": 19853,
+        "log": "testbed/evidence/orders-k6-check.txt"
+      }
+    },
+    "ai": {
+      "dir": "testbed/evidence/exports/ai",
+      "openapi": {
+        "bytes": 2545,
+        "version": "3.1.0",
+        "paths": 1
+      },
+      "pytest": {
+        "passed": 4,
+        "exit_code": 0,
+        "log": "testbed/evidence/ai-pytest.txt"
+      },
+      "k6": {
+        "syntax_check": "passed",
+        "bytes": 6704,
+        "log": "testbed/evidence/ai-k6-check.txt"
+      }
+    },
+    "collab": {
+      "dir": "testbed/evidence/exports/collab",
+      "openapi": {
+        "bytes": 515,
+        "version": "3.1.0",
+        "paths": 0
+      },
+      "pytest": {
+        "passed": 1,
+        "exit_code": 0,
+        "log": "testbed/evidence/collab-pytest.txt"
+      },
+      "k6": {
+        "syntax_check": "passed",
+        "bytes": 5207,
+        "log": "testbed/evidence/collab-k6-check.txt"
+      }
+    }
+  },
+  "replay": {
+    "crud": {
+      "file": "testbed/evidence/orders-replay-crud.json",
+      "checks": [
+        {
+          "name": "GET recorded order ord_1001",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "id": "ord_1001"
+          }
+        },
+        {
+          "name": "cold-start unknown ID fallback synth (non-strict)",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "id": "ord_999999",
+            "fallback": "synthesized"
+          }
+        },
+        {
+          "name": "POST create dynamic resource ID",
+          "pass": true,
+          "detail": {
+            "status": 201,
+            "id": "ord_100001",
+            "price": 129.5
+          }
+        },
+        {
+          "name": "GET dynamic resource by new ID",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "id": "ord_100001"
+          }
+        },
+        {
+          "name": "POST cancel dynamic resource -> cancelled",
+          "pass": true,
+          "detail": {
+            "status": 200,
+            "state": "cancelled"
+          }
+        },
+        {
+          "name": "POST pay after cancel -> 409 conflict",
+          "pass": true,
+          "detail": {
+            "status": 409,
+            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798620606202,\"request_id\":\"15f69624-4fc1-4330-9a6c-9d14939b529f\",\"timestamp\":\"2026-12-30T08:50:06.2028488Z\",\""
+          }
+        }
+      ]
+    },
+    "load": {
+      "file": "testbed/evidence/orders-replay-load.json",
+      "requests": 376831,
+      "errors": 0,
+      "duration_s": 5.0002213,
+      "rps": 75362.86443961991,
+      "concurrency": 32,
+      "p50_ms": 0.526,
+      "p95_ms": 1.04,
+      "p99_ms": 1.315,
+      "max_ms": 7.397,
+      "target": "http://127.0.0.1:19123/api/v1/orders/ord_1001"
+    },
+    "strict": {
+      "file": "testbed/evidence/orders-replay-strict.json",
+      "known": {
+        "status": 200,
+        "id": "ord_1001"
+      },
+      "unknown": {
+        "status": 404,
+        "body": "{\"error\":\"unknown_resource\",\"id\":\"ord_missing_xyz\",\"wiretwin\":\"strict\"}"
+      },
+      "ok": true
+    }
+  },
+  "chaos": {
+    "seed": 777,
+    "requests": 40,
+    "statuses": {
+      "200": 33,
+      "429": 1,
+      "502": 3,
+      "503": 2,
+      "504": 1
+    },
+    "network_errors": 0,
+    "read_cuts": 8,
+    "trace_events": 413,
+    "trace_type_counts": {
+      "sse_frame": 232,
+      "utf8_split": 166,
+      "tcp_cut": 8,
+      "status_inject": 7
+    },
+    "long_tail_frames": 69,
+    "fault_counts": {
+      "chunk_split": 31,
+      "long_tail": 29,
+      "sse_jitter": 33,
+      "status_inject": 7,
+      "tcp_cut": 8,
+      "utf8_split": 32
+    },
+    "trace": "testbed/evidence/ai-chaos-trace.json",
+    "telemetry": "testbed/evidence/ai-chaos-telemetry.json",
+    "hot_update": {
+      "file": "testbed/evidence/ai-chaos-hotupdate.json",
+      "put_status": 200,
+      "put_response": {
+        "config": {
+          "enabled": false,
+          "seed": 99,
+          "status_rate": 0,
+          "status_codes": [
+            503
+          ],
+          "utf8_split_rate": 0,
+          "jitter_ms": 0,
+          "long_tail_rate": 0,
+          "long_tail_ms": 0,
+          "tcp_cut_rate": 0,
+          "bandwidth_kbps": 0,
+          "clock_skew_ms": 0
+        },
+        "status": "updated"
+      },
+      "health_after": {
+        "chaos": {
+          "enabled": false,
+          "seed": 99,
+          "status_rate": 0,
+          "status_codes": [
+            503
+          ],
+          "utf8_split_rate": 0,
+          "jitter_ms": 0,
+          "long_tail_rate": 0,
+          "long_tail_ms": 0,
+          "tcp_cut_rate": 0,
+          "bandwidth_kbps": 0,
+          "clock_skew_ms": 0
+        }
+      },
+      "ok": true
+    }
+  },
+  "ui": {
+    "file": "testbed/evidence/ui-verification.json",
+    "ok": true,
+    "screenshots": [
+      "01-overview.png",
+      "02-endpoints.png",
+      "04-traffic.png",
+      "03-graph.png",
+      "03-graph-edge.png",
+      "03-graph-causal.png",
+      "05-diff.png",
+      "05-diff-findings.png",
+      "05-diff-unified.png",
+      "07-export.png",
+      "08-palette.png",
+      "09-overview-light.png",
+      "06-chaos.png",
+      "10-medium-1280.png",
+      "11-mobile-900.png",
+      "12-phone-390.png",
+      "13-ai-sse-player.png",
+      "14-ai-raw-frames.png",
+      "15-ai-hex.png",
+      "16-collab-ws-player.png",
+      "17-collab-ws-hex.png"
+    ],
+    "console_errors": [],
+    "page_errors": [],
+    "external_origins": [],
+    "checks": {
+      "orders_kpi_cards": 4,
+      "endpoint_rows": 6,
+      "traffic_exchange_items": 15,
+      "graph_nodes": 6,
+      "graph_selected_nodes": 1,
+      "graph_edge_card": {
+        "count": 1,
+        "mapping": "$.customer_id -> query:customer_id"
+      },
+      "diff": {
+        "compare_header": "#5 POST /api/v1/orders",
+        "finding_count": 32,
+        "regressions_before": 32,
+        "first_path": "latency:p95:GET /api/v1/products/prod_tail"
+      },
+      "noise": {
+        "path": "latency:p95:GET /api/v1/products/prod_tail",
+        "before": 32,
+        "after_ignore": 31,
+        "toast": "已标记为噪声：latency:p95:GET /api/v1/products/prod_tail → 31 条活跃回归",
+        "rules_ignore": [
+          {
+            "path": "latency:p95:GET /api/v1/products/prod_tail",
+            "action": "ignore",
+            "reason": "Web Studio override",
+            "source": "studio",
+            "created_at": 1798620644875
+          }
+        ],
+        "after_strong": {
+          "button": "恢复自动",
+          "rules": [
+            {
+              "path": "latency:p95:GET /api/v1/products/prod_tail",
+              "action": "strong",
+              "reason": "Web Studio override",
+              "source": "studio",
+              "created_at": 1798620646141
+            }
+          ]
+        },
+        "after_auto": {
+          "regressions": 32,
+          "rules": [],
+          "final_rules": [],
+          "rules_before_count": 0
+        }
+      },
+      "export_files": [
+        "openapi.yaml",
+        "requirements.txt",
+        "test_wiretwin_contract.py",
+        "wiretwin_load_test.js"
+      ],
+      "palette_visible": 1,
+      "theme_light_attr": "light",
+      "embedded_replay": {
+        "running": true,
+        "url": "http://127.0.0.1:10158"
+      },
+      "chaos": {
+        "layout": 1,
+        "rps_chart": 1,
+        "telemetry_total": 24,
+        "active_requests": 0,
+        "replay_running": true
+      },
+      "responsive": {
+        "mobile_nav_visible": true,
+        "phone_overflow": {
+          "sw": 390,
+          "iw": 390,
+          "bodySw": 390
+        }
+      },
+      "ai_stream": {
+        "semantic_text": "你好，世界！WireTwin 流式网关工作正常。",
+        "sse_events": 8,
+        "mid_play_text": "你好，世界！",
+        "hex_bytes": 206
+      },
+      "ws_stream": {
+        "bubbles": 13,
+        "hex_bytes": 153
+      }
+    },
+    "studio_diff_summary": {
+      "total_exchanges": 15,
+      "regressions": 32,
+      "breaking": 24,
+      "value_changes": 2,
+      "type_drifts": 13,
+      "schema_breaks": 8,
+      "field_additions": 7,
+      "status_changes": 1,
+      "header_changes": 0,
+      "encoding_corruptions": 0,
+      "latency_regressions": 1,
+      "ttft_regressions": 0,
+      "noise_masked": 112,
+      "noise_fields": 18,
+      "health_score": 0,
+      "exit_code": 1,
+      "rounds": 10,
+      "p_value_threshold": 0.05
+    },
+    "studio_diff_file": "testbed/evidence/orders-studio-diff.json"
+  },
+  "finished_at": "2026-12-30T08:51:07.279Z"
+}

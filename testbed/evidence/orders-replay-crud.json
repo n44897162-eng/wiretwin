@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-30T08:50:27.631Z",
+  "replay_url": "http://127.0.0.1:19123",
+  "checks": [
+    {
+      "name": "GET recorded order ord_1001",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "id": "ord_1001"
+      }
+    },
+    {
+      "name": "cold-start unknown ID fallback synth (non-strict)",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "id": "ord_999999",
+        "fallback": "synthesized"
+      }
+    },
+    {
+      "name": "POST create dynamic resource ID",
+      "pass": true,
+      "detail": {
+        "status": 201,
+        "id": "ord_100001",
+        "price": 129.5
+      }
+    },
+    {
+      "name": "GET dynamic resource by new ID",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "id": "ord_100001"
+      }
+    },
+    {
+      "name": "POST cancel dynamic resource -> cancelled",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "state": "cancelled"
+      }
+    },
+    {
+      "name": "POST pay after cancel -> 409 conflict",
+      "pass": true,
+      "detail": {
+        "status": 409,
+        "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798620606202,\"request_id\":\"15f69624-4fc1-4330-9a6c-9d14939b529f\",\"timestamp\":\"2026-12-30T08:50:06.2028488Z\",\""
+      }
+    }
+  ],
+  "ok": true
+}

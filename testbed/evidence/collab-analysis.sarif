@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "generated_at": "2026-12-30T08:50:11Z",
+        "session_id": "sess_f142d47d0841f566",
+        "stats": {
+          "exchange_count": 1,
+          "endpoint_count": 1,
+          "edge_count": 0,
+          "state_count": 1,
+          "transition_count": 0,
+          "cycle_count": 0,
+          "noise_field_count": 0,
+          "avg_latency_ms": 51.2763,
+          "p95_latency_ms": 51.2763
+        }
+      },
+      "results": [
+        {
+          "ruleId": "ANALYSIS_SUMMARY",
+          "level": "note",
+          "message": {
+            "text": "WireTwin analyzed 1 exchanges → 1 endpoints, 0 causal edges, 0 FSM transitions, 0 cycles guarded."
+          }
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "WireTwin",
+          "rules": [
+            {
+              "id": "ANALYSIS_SUMMARY",
+              "name": "AnalysisSummary",
+              "shortDescription": {
+                "text": "Session analysis summary"
+              }
+            },
+            {
+              "id": "FSM_CYCLE_GUARDED",
+              "name": "FsmCycleGuarded",
+              "shortDescription": {
+                "text": "Guarded FSM state cycle"
+              }
+            }
+          ],
+          "version": "1.0.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

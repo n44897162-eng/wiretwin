@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react';
+import { CopyButton, ErrorPanel, Modal, Skeleton } from './components';
+import { IconDownload, IconExport } from './icons';
+import type { ExportFile } from './types';
+import { downloadText, fmtBytes } from './util';
+
+interface Props {
+  format: string;
+  onFormatChange: (format: string) => void;
+  files: ExportFile[];
+  loading: boolean;
+  error: string | null;
+  onReload: () => void;
+  onClose: () => void;
+}
+
+const FORMATS = [
+  { id: 'openapi', label: 'OpenAPI 3.1', desc: '端点契约、Schema 推断与示例响应' },
+  { id: 'pytest', label: 'pytest', desc: '有状态端到端回归脚本（含 WS/SSE 断言）' },
+  { id: 'k6', label: 'k6', desc: '负载与混沌压测脚本' },
+];
+
+export function ExportModal({ format, onFormatChange, files, loading, error, onReload, onClose }: Props) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    setActive(0);
+  }, [files, format]);
+  const file = files[Math.min(active, Math.max(0, files.length - 1))];
+  return (
+    <Modal title="导出契约与测试资产" subtitle="由当前会话真实流量与噪声规则实时生成；支持单个下载或 ZIP 打包" onClose={onClose} wide>
+      <div className="export-formats">
+        {FORMATS.map((f) => (
+          <button key={f.id} className={`export-format ${format === f.id ? 'active' : ''}`} onClick={() => onFormatChange(f.id)}>
+            <span className="export-format-title"><IconExport size={15} /> {f.label}</span>
+            <span className="export-format-desc">{f.desc}</span>
+          </button>
+        ))}
+      </div>
+      {loading ? (
+        <div className="export-loading"><Skeleton height={38} radius={8} /><Skeleton height={240} radius={10} /></div>
+      ) : error ? (
+        <ErrorPanel title="导出失败" message={error} onRetry={onReload} />
+      ) : files.length === 0 ? (
+        <div className="muted">暂无生成文件。</div>
+      ) : (
+        <div className="export-body">
+          <div className="export-files">
+            {files.map((f, i) => (
+              <button key={f.name} className={`export-file ${i === active ? 'active' : ''}`} onClick={() => setActive(i)}>
+                <span className="mono export-file-name">{f.name}</span>
+                <span className="muted small">{fmtBytes(f.content.length)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="export-preview">
+            <div className="export-preview-head">
+              <div>
+                <span className="mono strong">{file?.name}</span>
+                <span className="muted small"> · {file?.content_type}</span>
+              </div>
+              <div className="export-actions">
+                {file && <CopyButton text={file.content} label="复制内容" />}
+                {file && <button className="btn btn-sm" onClick={() => downloadText(file.name, file.content)}><IconDownload size={14} /> 下载文件</button>}
+                <a className="btn btn-sm btn-primary" href={`/api/export/${format}/download`} download={`wiretwin-${format}.zip`}><IconDownload size={14} /> 下载 ZIP 包</a>
+              </div>
+            </div>
+            <pre className="export-code mono">{file?.content || ''}</pre>
+          </div>
+        </div>
+      )}
+    </Modal>
+  );
+}

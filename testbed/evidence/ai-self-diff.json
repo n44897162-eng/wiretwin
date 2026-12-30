@@ -1,0 +1,1525 @@
+{
+  "generated_at": "2026-12-30T08:50:23Z",
+  "session_id": "sess_219f231828762290",
+  "session_name": "ai",
+  "target_a": "http://127.0.0.1:19116",
+  "target_b": "http://127.0.0.1:19117",
+  "rounds": 10,
+  "latency_threshold_ms": 20,
+  "ttft_threshold_ms": 20,
+  "epsilon": 1e-9,
+  "summary": {
+    "total_exchanges": 4,
+    "regressions": 0,
+    "breaking": 0,
+    "value_changes": 0,
+    "type_drifts": 0,
+    "schema_breaks": 0,
+    "field_additions": 0,
+    "status_changes": 0,
+    "header_changes": 0,
+    "encoding_corruptions": 0,
+    "latency_regressions": 0,
+    "ttft_regressions": 0,
+    "noise_masked": 19,
+    "noise_fields": 6,
+    "health_score": 100,
+    "exit_code": 0,
+    "rounds": 10,
+    "p_value_threshold": 0.05
+  },
+  "comparisons": [
+    {
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": "你好，世界！WireTwin 流式网关工作正常。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": []
+        }
+      },
+      "b_body": {
+        "content": "你好，世界！WireTwin 流式网关工作正常。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": []
+        }
+      },
+      "a_text": "你好，世界！WireTwin 流式网关工作正常。",
+      "b_text": "你好，世界！WireTwin 流式网关工作正常。",
+      "has_stream": true,
+      "stream_done_a": true,
+      "stream_done_b": true,
+      "median_duration_a_ms": 27.068,
+      "median_duration_b_ms": 26.465,
+      "median_ttft_a_ms": 6.711,
+      "median_ttft_b_ms": 6.493,
+      "samples_duration_a_ms": [
+        30.524,
+        26.769,
+        26.515,
+        26.295,
+        27.738,
+        27.089,
+        27.487,
+        27.047,
+        26.913,
+        27.262
+      ],
+      "samples_duration_b_ms": [
+        27.021,
+        26.299,
+        27.112,
+        27.834,
+        26.052,
+        26.151,
+        26.788,
+        26.122,
+        26.253,
+        26.631
+      ],
+      "samples_ttft_a_ms": [
+        10.871,
+        6.547,
+        7.047,
+        6.434,
+        6.675,
+        6.747,
+        7.129,
+        6.592,
+        6.88,
+        6.588
+      ],
+      "samples_ttft_b_ms": [
+        7.365,
+        6.361,
+        6.597,
+        6.609,
+        6.337,
+        6.499,
+        6.447,
+        6.487,
+        6.562,
+        6.424
+      ],
+      "noise_paths": [
+        "$.sse[*].id",
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Runtime",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": "分包边界不应产生误报。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": []
+        }
+      },
+      "b_body": {
+        "content": "分包边界不应产生误报。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": []
+        }
+      },
+      "a_text": "分包边界不应产生误报。",
+      "b_text": "分包边界不应产生误报。",
+      "has_stream": true,
+      "stream_done_a": true,
+      "stream_done_b": true,
+      "median_duration_a_ms": 26.827,
+      "median_duration_b_ms": 26.699,
+      "median_ttft_a_ms": 6.849,
+      "median_ttft_b_ms": 6.601,
+      "samples_duration_a_ms": [
+        27.318,
+        27.05,
+        26.604,
+        26.282,
+        27.475,
+        27.92,
+        26.44,
+        26.4,
+        27.369,
+        25.957
+      ],
+      "samples_duration_b_ms": [
+        26.748,
+        26.649,
+        27.08,
+        27.462,
+        25.857,
+        27.488,
+        26.044,
+        26.607,
+        26.636,
+        27.254
+      ],
+      "samples_ttft_a_ms": [
+        6.406,
+        6.915,
+        6.904,
+        6.938,
+        6.985,
+        7.142,
+        6.576,
+        6.794,
+        6.658,
+        6.627
+      ],
+      "samples_ttft_b_ms": [
+        6.553,
+        6.353,
+        6.701,
+        6.649,
+        6.285,
+        6.668,
+        6.421,
+        6.967,
+        6.719,
+        6.438
+      ],
+      "noise_paths": [
+        "$.sse[*].id",
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Runtime",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": "中文多字节边界测试成功。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": []
+        }
+      },
+      "b_body": {
+        "content": "中文多字节边界测试成功。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": []
+        }
+      },
+      "a_text": "中文多字节边界测试成功。",
+      "b_text": "中文多字节边界测试成功。",
+      "has_stream": true,
+      "stream_done_a": true,
+      "stream_done_b": true,
+      "median_duration_a_ms": 26.827,
+      "median_duration_b_ms": 26.81,
+      "median_ttft_a_ms": 6.651,
+      "median_ttft_b_ms": 6.698,
+      "samples_duration_a_ms": [
+        26.789,
+        26.63,
+        26.865,
+        27.484,
+        27.742,
+        27.144,
+        26.485,
+        26.562,
+        27.09,
+        26.589
+      ],
+      "samples_duration_b_ms": [
+        27.759,
+        26.73,
+        26.763,
+        27.475,
+        26.741,
+        26.856,
+        27.861,
+        26.482,
+        27.066,
+        26.442
+      ],
+      "samples_ttft_a_ms": [
+        6.617,
+        6.637,
+        6.914,
+        6.665,
+        7.13,
+        6.898,
+        6.537,
+        6.897,
+        6.521,
+        6.586
+      ],
+      "samples_ttft_b_ms": [
+        6.729,
+        6.567,
+        6.669,
+        6.627,
+        6.38,
+        6.742,
+        7.011,
+        6.837,
+        6.714,
+        6.682
+      ],
+      "noise_paths": [
+        "$.sse[*].id",
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Trace-Id"
+      ]
+    },
+    {
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "a_status": 200,
+      "b_status": 200,
+      "a_body": {
+        "content": "流式终止帧检查通过。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": [],
+          "usage": {
+            "completion_tokens": 8,
+            "prompt_tokens": 12,
+            "total_tokens": 20
+          }
+        }
+      },
+      "b_body": {
+        "content": "流式终止帧检查通过。",
+        "done": true,
+        "events": 8,
+        "meta": {
+          "errors": null,
+          "extra": {},
+          "finish_reasons": [
+            "stop"
+          ],
+          "models": [
+            "gpt-wiretwin"
+          ],
+          "objects": [
+            "chat.completion.chunk"
+          ],
+          "roles": [
+            "assistant"
+          ],
+          "stop_reasons": [],
+          "types": [],
+          "usage": {
+            "completion_tokens": 8,
+            "prompt_tokens": 12,
+            "total_tokens": 20
+          }
+        }
+      },
+      "a_text": "流式终止帧检查通过。",
+      "b_text": "流式终止帧检查通过。",
+      "has_stream": true,
+      "stream_done_a": true,
+      "stream_done_b": true,
+      "median_duration_a_ms": 23.334,
+      "median_duration_b_ms": 23.481,
+      "median_ttft_a_ms": 6.812,
+      "median_ttft_b_ms": 6.697,
+      "samples_duration_a_ms": [
+        24.115,
+        23.001,
+        22.997,
+        23.593,
+        24.214,
+        23.294,
+        23.395,
+        22.794,
+        22.306,
+        23.373
+      ],
+      "samples_duration_b_ms": [
+        23.981,
+        23.896,
+        23.281,
+        23.5,
+        23.462,
+        22.677,
+        22.593,
+        23.653,
+        23.751,
+        22.647
+      ],
+      "samples_ttft_a_ms": [
+        6.929,
+        6.782,
+        6.757,
+        6.777,
+        6.969,
+        6.842,
+        6.952,
+        6.439,
+        6.556,
+        7.084
+      ],
+      "samples_ttft_b_ms": [
+        6.916,
+        6.654,
+        6.988,
+        6.279,
+        6.74,
+        6.483,
+        6.015,
+        7.11,
+        7.044,
+        6.454
+      ],
+      "noise_paths": [
+        "$.sse[*].id",
+        "header:Etag",
+        "header:X-Request-Id",
+        "header:X-Runtime",
+        "header:X-Trace-Id"
+      ]
+    }
+  ],
+  "all_findings": [
+    {
+      "id": "f_77799ff2d118b912",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"1e3cae22-4edd-4463-8829-9ca9db511d6f\""
+      ],
+      "b": [
+        "\"980f1a00-2357-4889-bf8b-4fbd2f6333a9\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_83ccf9497bc824e6",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "e6759c69-824e-4680-ae20-e235225474cc"
+      ],
+      "b": [
+        "75c94c4b-b5c1-4b12-a9d8-64906476fa7a"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e7cf111ea2d2fa58",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.20"
+      ],
+      "b": [
+        "0.50"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_a3f3b0d3e0a2fc12",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "dccf271e-47fe-49bb-a5ae-910b04e6423f"
+      ],
+      "b": [
+        "fe009597-ad20-4c9b-9201-3c63a03318e1"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_d9a70cb35766629b",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-4d44d800-1dd1-40f7-b519-aff3f6ec4e50",
+      "b": "chatcmpl-3acb2948-cfbd-493b-b8e2-3d3e72876aa6",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_aca35e9955fdcaa8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"cecdc18e-24bc-4189-ac9b-4a0d0ea67ff8\""
+      ],
+      "b": [
+        "\"562c51cd-157e-4412-a340-a591d9886326\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ea8422a8285575b8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "eed63460-716a-492d-87a2-caba3ee9ac04"
+      ],
+      "b": [
+        "ebc27b3e-bf5a-4caa-a0d6-ff685bf39ed2"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ee81b7b7021dc721",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.50"
+      ],
+      "b": [
+        "0.60"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e9c02f9ee8c0082d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "7d455b9c-7989-4513-88e0-42eb71e85ffe"
+      ],
+      "b": [
+        "4c265163-4812-441f-a812-5503d60a5f4f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_7813249c08a4e52a",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-7b4bb47f-30aa-44ab-8a4e-6ae205714ff8",
+      "b": "chatcmpl-a64b4373-7d9f-4488-90dd-64cc56b7c901",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_4f0e8326864a8b28",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"4166c8ff-02b4-40d7-91d9-41857d395454\""
+      ],
+      "b": [
+        "\"507384d1-6192-4532-b702-c20761e8e470\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_46d7d4b0a68e9f86",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "6c8ac5b3-96c0-4648-a0ec-a22309670865"
+      ],
+      "b": [
+        "e57140ce-bc24-4339-9b6b-4dd8ab310077"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_55ad499135e73ec1",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "bb6d49db-8d0f-431b-9709-9a50121444da"
+      ],
+      "b": [
+        "3bb94e19-9a3c-4e11-9930-c4c6914308b3"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f1d9369339cf789e",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-7383cb86-3e2d-4479-b0ce-3d31adb44cf2",
+      "b": "chatcmpl-28da9fcc-544e-4bce-a155-d5baa52cc417",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_101581cbdb3dfbc0",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"7792e45c-c3f1-48f7-90f5-f0d98ca840a9\""
+      ],
+      "b": [
+        "\"67f265d4-2519-4aed-a721-68d7f4a40c19\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_38b089cd182fbec9",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "a823b0db-7fbf-46fc-9063-e0e748342136"
+      ],
+      "b": [
+        "ad2351f2-e83c-499f-aedf-48c7ab5c5e1d"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9d0b10896305bf7b",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.60"
+      ],
+      "b": [
+        "0.30"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ede6c666788edf5e",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "977238f6-3ae6-420c-9fb5-69586fed2771"
+      ],
+      "b": [
+        "0d94d8ef-4eff-4333-9137-e730383848f2"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_1d7f799839ad261c",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-2424aa77-3c9b-4fd0-9f83-dccef7ed1647",
+      "b": "chatcmpl-514ef5d1-0b47-4809-84d2-ee3cbf4d5303",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "findings": [],
+  "masked": [
+    {
+      "id": "f_d9a70cb35766629b",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-4d44d800-1dd1-40f7-b519-aff3f6ec4e50",
+      "b": "chatcmpl-3acb2948-cfbd-493b-b8e2-3d3e72876aa6",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_77799ff2d118b912",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"1e3cae22-4edd-4463-8829-9ca9db511d6f\""
+      ],
+      "b": [
+        "\"980f1a00-2357-4889-bf8b-4fbd2f6333a9\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_83ccf9497bc824e6",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "e6759c69-824e-4680-ae20-e235225474cc"
+      ],
+      "b": [
+        "75c94c4b-b5c1-4b12-a9d8-64906476fa7a"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e7cf111ea2d2fa58",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.20"
+      ],
+      "b": [
+        "0.50"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_a3f3b0d3e0a2fc12",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"hello-normal\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "dccf271e-47fe-49bb-a5ae-910b04e6423f"
+      ],
+      "b": [
+        "fe009597-ad20-4c9b-9201-3c63a03318e1"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_7813249c08a4e52a",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-7b4bb47f-30aa-44ab-8a4e-6ae205714ff8",
+      "b": "chatcmpl-a64b4373-7d9f-4488-90dd-64cc56b7c901",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_aca35e9955fdcaa8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"cecdc18e-24bc-4189-ac9b-4a0d0ea67ff8\""
+      ],
+      "b": [
+        "\"562c51cd-157e-4412-a340-a591d9886326\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ea8422a8285575b8",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "eed63460-716a-492d-87a2-caba3ee9ac04"
+      ],
+      "b": [
+        "ebc27b3e-bf5a-4caa-a0d6-ff685bf39ed2"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ee81b7b7021dc721",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.50"
+      ],
+      "b": [
+        "0.60"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_e9c02f9ee8c0082d",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "7d455b9c-7989-4513-88e0-42eb71e85ffe"
+      ],
+      "b": [
+        "4c265163-4812-441f-a812-5503d60a5f4f"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_f1d9369339cf789e",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-7383cb86-3e2d-4479-b0ce-3d31adb44cf2",
+      "b": "chatcmpl-28da9fcc-544e-4bce-a155-d5baa52cc417",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_4f0e8326864a8b28",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"4166c8ff-02b4-40d7-91d9-41857d395454\""
+      ],
+      "b": [
+        "\"507384d1-6192-4532-b702-c20761e8e470\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_46d7d4b0a68e9f86",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "6c8ac5b3-96c0-4648-a0ec-a22309670865"
+      ],
+      "b": [
+        "e57140ce-bc24-4339-9b6b-4dd8ab310077"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_55ad499135e73ec1",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"utf8-boundary\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "bb6d49db-8d0f-431b-9709-9a50121444da"
+      ],
+      "b": [
+        "3bb94e19-9a3c-4e11-9930-c4c6914308b3"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_1d7f799839ad261c",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.sse[*].id",
+      "message": "noise-classified SSE field differs (masked)",
+      "a": "chatcmpl-2424aa77-3c9b-4fd0-9f83-dccef7ed1647",
+      "b": "chatcmpl-514ef5d1-0b47-4809-84d2-ee3cbf4d5303",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_101581cbdb3dfbc0",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:Etag",
+      "message": "header Etag changed (noise-classified)",
+      "a": [
+        "\"7792e45c-c3f1-48f7-90f5-f0d98ca840a9\""
+      ],
+      "b": [
+        "\"67f265d4-2519-4aed-a721-68d7f4a40c19\""
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_38b089cd182fbec9",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Request-Id",
+      "message": "header X-Request-Id changed (noise-classified)",
+      "a": [
+        "a823b0db-7fbf-46fc-9063-e0e748342136"
+      ],
+      "b": [
+        "ad2351f2-e83c-499f-aedf-48c7ab5c5e1d"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_9d0b10896305bf7b",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.60"
+      ],
+      "b": [
+        "0.30"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ede6c666788edf5e",
+      "exchange_seq": 4,
+      "exchange_id": 4,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"done-check\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true,\"stream_options\":{\"include_usage\":true}}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Trace-Id",
+      "message": "header X-Trace-Id changed (noise-classified)",
+      "a": [
+        "977238f6-3ae6-420c-9fb5-69586fed2771"
+      ],
+      "b": [
+        "0d94d8ef-4eff-4333-9137-e730383848f2"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    }
+  ],
+  "latency": [
+    {
+      "id": "f_dc0dc8ff22ea6d70",
+      "scope": "template",
+      "kind": "latency",
+      "method": "POST",
+      "template": "/v1/chat/completions",
+      "path": "/v1/chat/completions",
+      "n_a": 40,
+      "n_b": 40,
+      "p50_a_ms": 26.617,
+      "p50_b_ms": 26.619,
+      "p95_a_ms": 27.751,
+      "p95_b_ms": 27.763,
+      "delta_p95_ms": 0.012,
+      "u": 727,
+      "p_value": 0.4854076297124752,
+      "significant": false,
+      "threshold_ms": 20
+    },
+    {
+      "id": "f_f9dce594575c969c",
+      "scope": "template",
+      "kind": "ttft",
+      "method": "POST",
+      "template": "/v1/chat/completions",
+      "path": "/v1/chat/completions",
+      "n_a": 40,
+      "n_b": 40,
+      "p50_a_ms": 6.779,
+      "p50_b_ms": 6.618,
+      "p95_a_ms": 7.13,
+      "p95_b_ms": 7.047,
+      "delta_p95_ms": -0.083,
+      "u": 512,
+      "p_value": 0.005666679155612876,
+      "significant": false,
+      "threshold_ms": 20
+    }
+  ],
+  "noise_fields": [
+    {
+      "path": "$.sse[*].created",
+      "key": "created",
+      "kind": "regex/keyword",
+      "reason": "volatile key name",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 280,
+      "distinct": 3
+    },
+    {
+      "path": "$.sse[*].id",
+      "key": "id",
+      "kind": "regex/keyword",
+      "reason": "uuid pattern",
+      "source": "auto",
+      "confidence": 0.95,
+      "samples": 280,
+      "distinct": 40
+    }
+  ],
+  "noise_headers": [
+    "date",
+    "etag",
+    "x-request-id",
+    "x-runtime",
+    "x-trace-id"
+  ],
+  "rules": [],
+  "notes": [
+    "SSE comparison recombines logical delta text; different chunk boundaries with identical text and metadata produce no regression.",
+    "Latency regression requires Mann-Whitney U p < 0.05 and P95 delta >= threshold.",
+    "Generated resource IDs are mapped per round and normalized before semantic comparison.",
+    "Noise-classified differences are masked unless overridden by a strong rule; ignore/strong rules are applied live."
+  ]
+}

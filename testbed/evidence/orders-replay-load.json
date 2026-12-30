@@ -1,0 +1,12 @@
+{
+  "requests": 376831,
+  "errors": 0,
+  "duration_s": 5.0002213,
+  "rps": 75362.86443961991,
+  "concurrency": 32,
+  "p50_ms": 0.526,
+  "p95_ms": 1.04,
+  "p99_ms": 1.315,
+  "max_ms": 7.397,
+  "target": "http://127.0.0.1:19123/api/v1/orders/ord_1001"
+}

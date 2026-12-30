@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="WireTwin Analysis" tests="5" failures="0" errors="0">
+  <testsuite name="analysis sess_f142d47d0841f566" tests="5" failures="0" errors="0">
+    <testcase classname="analysis" name="session integrity"><system-out>1 exchanges loaded</system-out></testcase>
+    <testcase classname="analysis" name="endpoint clustering"><system-out>1 endpoints inferred</system-out></testcase>
+    <testcase classname="analysis" name="causal graph"><system-out>0 causal edges inferred</system-out></testcase>
+    <testcase classname="analysis" name="fsm acyclic-or-guarded"><system-out>1 states, 0 transitions, 0 guarded cycles</system-out></testcase>
+    <testcase classname="analysis" name="noise classifier"><system-out>0 volatile fields classified</system-out></testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,7 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/45 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 45/45 completed, now fuzzing with 16 workers
+fuzz: elapsed: 3s, execs: 139571 (46523/sec), new interesting: 0 (total: 45)
+fuzz: elapsed: 6s, execs: 231575 (30664/sec), new interesting: 0 (total: 45)
+fuzz: elapsed: 8s, execs: 250000 (8682/sec), new interesting: 0 (total: 45)
+PASS
+ok  	wiretwin/internal/proxy	8.353s

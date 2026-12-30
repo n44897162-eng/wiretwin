@@ -1,0 +1,8 @@
+collab scenario (v1) OK: 7 steps
+  welcome user=alice seq=0
+  presence seq=1
+  chat seq=2 text=hello twin
+  snapshot binary bytes=153
+  explode error=bad_op
+  chat-after-explode seq=3 text=after-explode
+  close code=1000
