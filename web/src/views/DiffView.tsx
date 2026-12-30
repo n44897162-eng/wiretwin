@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { apiDownload } from '../api';
 import { Badge, EmptyState, ErrorPanel, JsonCode, MethodBadge, Skeleton, StatusBadge } from '../components';
 import { JsonCompareTree } from '../JsonCompare';
 import { IconAlert, IconDiff, IconPlay, IconRefresh } from '../icons';
@@ -16,11 +17,12 @@ interface Props {
   onRunDiff: (a: string, b: string, rounds: number) => Promise<void>;
   onToggleNoise: (path: string, action: 'ignore' | 'strong' | 'auto') => Promise<void>;
   onRetry: () => void;
+  notify?: (text: string, kind?: 'info' | 'error' | 'ok') => void;
 }
 
 type DiffMode = 'split' | 'unified';
 
-export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFindingId, onSelectFinding, onRunDiff, onToggleNoise, onRetry }: Props) {
+export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFindingId, onSelectFinding, onRunDiff, onToggleNoise, onRetry, notify }: Props) {
   const [targetA, setTargetA] = useState(diff?.targets.a || sessionInfo?.targets.a || '');
   const [targetB, setTargetB] = useState(diff?.targets.b || sessionInfo?.targets.b || '');
   const [rounds, setRounds] = useState(diff?.rounds || sessionInfo?.rounds || 10);
@@ -505,7 +507,7 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
                   <h3>实时噪声规则</h3>
                   <span className="panel-sub">{rules.length} 条规则 · 修改后立即重算健康分与退出码</span>
                 </div>
-                <a className="btn btn-sm" href="/api/rules/export" download=".wiretwin-rules.yaml" title="下载当前噪声规则 YAML，可直接用于 diff --rules">导出 .wiretwin-rules.yaml</a>
+                <button className="btn btn-sm" title="下载当前噪声规则 YAML，可直接用于 diff --rules" onClick={() => { void apiDownload('/api/rules/export', undefined, '.wiretwin-rules.yaml').then(() => notify?.('已导出噪声规则 YAML', 'ok')).catch((err) => notify?.('导出噪声规则失败：' + (err instanceof Error ? err.message : String(err)), 'error')); }}>导出 .wiretwin-rules.yaml</button>
               </div>
               {rules.length === 0 ? (
                 <div className="muted small">当前没有显式覆盖规则（自动噪声分类器仍生效）。在任意差异旁点击“标记为噪声”即可创建 ignore 规则；对已屏蔽差异点击“取消噪声”创建 strong 规则。</div>

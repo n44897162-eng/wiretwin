@@ -26,6 +26,7 @@ interface Props {
   detailLoading: boolean;
   detailError: string | null;
   onRetryDetail: () => void;
+  sessionId?: string;
   endpointFilter: string | null;
   onClearEndpointFilter: () => void;
   findings?: DiffFinding[];
@@ -54,7 +55,7 @@ function bodyBytes(body: BodyView | undefined): Uint8Array {
   return new TextEncoder().encode(body.text || '');
 }
 
-export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, detailLoading, detailError, onRetryDetail, endpointFilter, onClearEndpointFilter, findings = [], maskedFindings = [], notify }: Props) {
+export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, detailLoading, detailError, onRetryDetail, sessionId, endpointFilter, onClearEndpointFilter, findings = [], maskedFindings = [], notify }: Props) {
   const [brush, setBrush] = useState<{ x1: number; x2: number; fromMs: number; toMs: number } | null>(null);
   const [drag, setDrag] = useState<{ x: number; y: number; moved: boolean } | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -73,6 +74,11 @@ export function TrafficView({ exchanges, selectedId, onSelectExchange, detail, d
   const [reproCausal, setReproCausal] = useState(true);
   const [reproBusy, setReproBusy] = useState(false);
   const [hideHeartbeat, setHideHeartbeat] = useState(true);
+
+  useEffect(() => {
+    setSelectedIds(new Set());
+    setBrush(null);
+  }, [sessionId]);
 
   const scoped = useMemo(() => {
     return endpointFilter ? exchanges.filter((e) => e.endpoint === endpointFilter || e.template === endpointFilter) : exchanges;

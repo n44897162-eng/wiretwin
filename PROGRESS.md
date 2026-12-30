@@ -2,7 +2,7 @@
 
 - 项目路径：`F:\WireTwin`
 - 完成日期：2026-12-30
-- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `2abfd572de2bec73378e3fccb4611220d2c2831870e8cf69010a9a3c5d4f4c30`
+- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `e8f600b0954d6c122b6b4f46c8cd4b02670d28fc320e2fdd8a052fc03dfaa153`
 - 辅助二进制：`bin/testbed.exe`（SHA-256 `6d558cd5a4766bd7a77d42763ac11f610427a49340cb7a1ee53fedc7daab0529`）、`bin/loadgen.exe`（SHA-256 `faa18c2a3bf0c8469443e33e27d5da5bc3b7451ddfd992911e4535e1d3cc4411`）
 - 工具链：Go 1.27.5（`F:\Tools\go`）、MinGW-w64（`F:\Tools\mingw64\mingw64`，仅 `-race` 需要 CGO）、Node v24.16.0、Python 3.12.4 + pytest 9.2.0
 - 正式端到端报告：[testbed/verification_report.md](testbed/verification_report.md)

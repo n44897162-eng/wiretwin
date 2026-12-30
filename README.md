@@ -493,7 +493,7 @@ wiretwin/
 ## 9. 安全与说明
 
 - 录制脱敏默认开启 `hmac`，盐文件只保存在用户指定路径（验证脚本使用 OS 临时目录）；仓库不包含 salt、密钥或凭据。
-- 非 loopback 监听默认拒绝：`record`/`replay`/`shadow`/`ui` 绑定非 loopback 地址时必须提供 `--auth-token` 或显式 `--allow-insecure-remote`；鉴权支持 Bearer / `X-WireTwin-Token` / `?token=`（静态资源免鉴权）；`/__wiretwin/chaos` 与 `/__wiretwin/trace/reset` 强制 loopback 校验。
+- 非 loopback 监听默认拒绝：`record`/`replay`/`shadow`/`ui` 绑定非 loopback 地址时必须提供 `--auth-token` 或显式 `--allow-insecure-remote`；鉴权支持 Bearer / `X-WireTwin-Token` / `?token=`（静态资源免鉴权）；Studio 导出 ZIP、规则 YAML、Mock YAML 与最小复现包均通过带鉴权 fetch 下载（支持 `--auth-token` 模式）；`/__wiretwin/chaos` 与 `/__wiretwin/trace/reset` 强制 loopback 校验。
 - 录制背压上限：`--max-size` 与 `--max-exchanges` 超限返回 507 + `X-Wiretwin-Limit: reached`；`sanitize --redact-leaks` 可对存量会话做 JWT/API key/邮箱/手机号/银行卡泄露扫描与脱敏审计（不记录原始泄露值，仅记录掩码与类型计数）；验证脚本使用的未脱敏合成夹具 `orders-raw.wt` 由 `--pii` 靶机临时生成，已被 `.gitignore` 排除，不进入仓库。
 - Studio 静态资源全部内嵌，无外部 CDN 请求；自动化验证确认浏览器请求仅访问本地 Studio origin。
 - 大型 100MB 载荷通过流式 CAS 落盘，实测堆增长 12.32MB（门禁 <50MB）；代理额外延迟 P99 实测 0.000ms（门禁 <5ms）。

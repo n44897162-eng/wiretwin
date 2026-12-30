@@ -329,9 +329,9 @@ try {
   await page.locator('.view-head-actions .seg-control button', { hasText: 'Side-by-Side' }).click();
   await page.waitForTimeout(250);
 
-  const rulesExportLinks = await page.locator('.diff-rules-row a[href="/api/rules/export"]').count();
+  const rulesExportLinks = await page.locator('.diff-rules-row button', { hasText: '导出 .wiretwin-rules.yaml' }).count();
   report.checks.rules_export_link = rulesExportLinks;
-  check(rulesExportLinks === 1, `expected one .wiretwin-rules.yaml export link, got ${rulesExportLinks}`);
+  check(rulesExportLinks === 1, `expected one .wiretwin-rules.yaml export button, got ${rulesExportLinks}`);
 
   // Export modal: switch through all formats and verify generated files
   mark('export');

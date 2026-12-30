@@ -541,6 +541,7 @@ export default function App() {
             detailLoading={exchangeLoading}
             detailError={exchangeError}
             onRetryDetail={() => setDetailReloadKey((k) => k + 1)}
+            sessionId={sessionInfo?.session.id}
             endpointFilter={endpointFilter}
             onClearEndpointFilter={() => { setEndpointFilter(null); setSelectedEndpointKey(null); }}
             findings={diffPayload?.result?.findings || []}
@@ -561,6 +562,7 @@ export default function App() {
             onRunDiff={async (a, b, r) => { await runDiff(a, b, r); }}
             onToggleNoise={toggleNoise}
             onRetry={() => { void loadAll(); }}
+            notify={notify}
           />
         );
       case 'sessions':

@@ -178,7 +178,7 @@ function BodySection({ title, body, headers, contentType, trailers }: { title: s
         <div className="muted small">（{body.kind === 'empty' ? '空请求/响应体' : '二进制内容，Hex 视图可查看字节'}）</div>
       )}
       {body.sha256 && <div className="kv-line"><span>SHA-256</span><code>{body.sha256}</code></div>}
-      <div className="section-label">响应头 / 请求头</div>
+      <div className="section-label">{title === '请求体' ? '请求头' : '响应头'}</div>
       <HeaderList headers={headers} />
       {trailers && Object.keys(trailers).length > 0 && (
         <>
@@ -579,7 +579,7 @@ function EndpointInspector({ endpoint: e, rules }: { endpoint: EndpointInfo; rul
       <div className="mono small muted">{e.exchange_ids.join(', ')}</div>
       {rules.length > 0 && (
         <>
-          <div className="section-label">相关噪声规则</div>
+          <div className="section-label">当前噪声规则</div>
           {rules.map((r) => <div className="rule-chip" key={`${r.path}-${r.action}`}><span className="mono">{r.path}</span><Badge tone={r.action === 'strong' ? 'ok' : 'noise'}>{r.action}</Badge></div>)}
         </>
       )}

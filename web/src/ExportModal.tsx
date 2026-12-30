@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiDownload } from './api';
 import { CopyButton, ErrorPanel, Modal, Skeleton } from './components';
 import { IconDownload, IconExport } from './icons';
 import type { ExportFile } from './types';
@@ -23,9 +24,19 @@ const FORMATS = [
 
 export function ExportModal({ format, onFormatChange, files, loading, error, onReload, onClose }: Props) {
   const [active, setActive] = useState(0);
+  const [dlError, setDlError] = useState<string | null>(null);
   useEffect(() => {
     setActive(0);
+    setDlError(null);
   }, [files, format]);
+  const downloadZip = async () => {
+    setDlError(null);
+    try {
+      await apiDownload(`/api/export/${format}/download`, undefined, `wiretwin-${format}.zip`);
+    } catch (err) {
+      setDlError(err instanceof Error ? err.message : String(err));
+    }
+  };
   const file = files[Math.min(active, Math.max(0, files.length - 1))];
   return (
     <Modal title="导出契约与测试资产" subtitle="由当前会话真实流量与噪声规则实时生成；支持单个下载或 ZIP 打包" onClose={onClose} wide>
@@ -62,9 +73,10 @@ export function ExportModal({ format, onFormatChange, files, loading, error, onR
               <div className="export-actions">
                 {file && <CopyButton text={file.content} label="复制内容" />}
                 {file && <button className="btn btn-sm" onClick={() => downloadText(file.name, file.content)}><IconDownload size={14} /> 下载文件</button>}
-                <a className="btn btn-sm btn-primary" href={`/api/export/${format}/download`} download={`wiretwin-${format}.zip`}><IconDownload size={14} /> 下载 ZIP 包</a>
+                <button className="btn btn-sm btn-primary" onClick={() => { void downloadZip(); }}><IconDownload size={14} /> 下载 ZIP 包</button>
               </div>
             </div>
+            {dlError && <div className="inline-error">下载失败：{dlError}</div>}
             <pre className="export-code mono">{file?.content || ''}</pre>
           </div>
         </div>
