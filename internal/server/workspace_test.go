@@ -499,3 +499,15 @@ func TestStudioNormalizesRelativeSessionPath(t *testing.T) {
 		t.Fatalf("relative session missing from list: %v", out)
 	}
 }
+
+func TestCopyLimited(t *testing.T) {
+	var buf bytes.Buffer
+	n, err := copyLimited(&buf, strings.NewReader("1234"), 4)
+	if err != nil || n != 4 || buf.String() != "1234" {
+		t.Fatalf("exact limit copy failed: n=%d err=%v buf=%q", n, err, buf.String())
+	}
+	buf.Reset()
+	if _, err := copyLimited(&buf, strings.NewReader("12345"), 4); err != errUploadTooLarge {
+		t.Fatalf("expected errUploadTooLarge, got %v", err)
+	}
+}

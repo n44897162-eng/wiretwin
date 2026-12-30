@@ -198,13 +198,14 @@ export default function App() {
   const handleSessionChanged = useCallback(async () => {
     setSelectedExchangeId(null);
     setExchangeDetail(null);
+    setExchanges([]);
     setSelectedFinding(null);
     setGraphSelection(null);
     setSelectedGraphNodeId(null);
     setEndpointFilter(null);
     setSelectedEndpointKey(null);
     await loadAll();
-  }, [loadAll]);
+  }, [loadAll, setExchanges]);
 
   const endpoints = endpointsData?.endpoints || [];
   const selectedEndpoint = useMemo(() => endpoints.find((e) => e.key === selectedEndpointKey) || null, [endpoints, selectedEndpointKey]);

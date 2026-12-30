@@ -111,8 +111,23 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     return () => window.clearInterval(timer);
   }, [loadRecord]);
 
+  const prefillSessionRef = useRef(sessionInfo?.session.id || '');
   useEffect(() => {
-    if (exchanges.length > 0 && !prefillId) setPrefillId(String(exchanges[0].id));
+    const sid = sessionInfo?.session.id || '';
+    if (prefillSessionRef.current !== sid) {
+      prefillSessionRef.current = sid;
+      setPrefillId('');
+    }
+  }, [sessionInfo?.session.id]);
+
+  useEffect(() => {
+    if (exchanges.length === 0) {
+      if (prefillId) setPrefillId('');
+      return;
+    }
+    if (!prefillId || !exchanges.some((ex) => String(ex.id) === prefillId)) {
+      setPrefillId(String(exchanges[0].id));
+    }
   }, [exchanges, prefillId]);
 
   const openSession = async (path: string) => {

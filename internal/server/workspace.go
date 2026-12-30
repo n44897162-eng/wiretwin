@@ -53,10 +53,28 @@ type sessionEntry struct {
 	Current   bool   `json:"current"`
 }
 
+const (
+	maxHARUploadBytes   int64 = 64 << 20
+	maxWTUploadBytes    int64 = 256 << 20
+	uploadOverheadBytes int64 = 1 << 20
+)
+
 var (
 	errRecordingActive    = errors.New("stop the active recording before switching sessions")
 	errSessionOutsideDirs = errors.New("session path is outside configured session directories")
+	errUploadTooLarge     = errors.New("upload exceeds size limit")
 )
+
+func copyLimited(dst io.Writer, src io.Reader, limit int64) (int64, error) {
+	n, err := io.Copy(dst, io.LimitReader(src, limit+1))
+	if err != nil {
+		return n, err
+	}
+	if n > limit {
+		return n, errUploadTooLarge
+	}
+	return n, nil
+}
 
 func sanitizeFileStem(s string) string {
 	s = strings.TrimSpace(s)
@@ -345,10 +363,17 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 	var name string
 	var cleanupTmp func()
 	if strings.HasPrefix(ct, "multipart/form-data") {
-		if err := r.ParseMultipartForm(64 << 20); err != nil {
+		r.Body = http.MaxBytesReader(w, r.Body, maxHARUploadBytes+uploadOverheadBytes)
+		if err := r.ParseMultipartForm(maxHARUploadBytes); err != nil {
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				writeErr(w, http.StatusRequestEntityTooLarge, "HAR upload exceeds 64MB limit")
+				return
+			}
 			writeErr(w, http.StatusBadRequest, "invalid multipart upload: "+err.Error())
 			return
 		}
+		defer r.MultipartForm.RemoveAll()
 		file, hdr, err := r.FormFile("file")
 		if err != nil {
 			writeErr(w, http.StatusBadRequest, "multipart field 'file' is required")
@@ -360,9 +385,13 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		if _, err := io.Copy(tmp, io.LimitReader(file, 64<<20)); err != nil {
+		if _, err := copyLimited(tmp, file, maxHARUploadBytes); err != nil {
 			tmp.Close()
 			os.Remove(tmp.Name())
+			if errors.Is(err, errUploadTooLarge) {
+				writeErr(w, http.StatusRequestEntityTooLarge, "HAR upload exceeds 64MB limit")
+				return
+			}
 			writeErr(w, http.StatusBadRequest, "read upload: "+err.Error())
 			return
 		}

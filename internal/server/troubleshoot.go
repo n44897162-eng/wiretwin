@@ -441,10 +441,17 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "multipart field 'file' is required")
 		return
 	}
-	if err := r.ParseMultipartForm(256 << 20); err != nil {
+	r.Body = http.MaxBytesReader(w, r.Body, maxWTUploadBytes+uploadOverheadBytes)
+	if err := r.ParseMultipartForm(maxWTUploadBytes); err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeErr(w, http.StatusRequestEntityTooLarge, ".wt upload exceeds 256MB limit")
+			return
+		}
 		writeErr(w, http.StatusBadRequest, "invalid multipart upload: "+err.Error())
 		return
 	}
+	defer r.MultipartForm.RemoveAll()
 	file, hdr, err := r.FormFile("file")
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, "multipart field 'file' is required")
@@ -470,9 +477,13 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	if _, err := io.Copy(f, io.LimitReader(file, 256<<20)); err != nil {
+	if _, err := copyLimited(f, file, maxWTUploadBytes); err != nil {
 		f.Close()
 		os.Remove(tmpPath)
+		if errors.Is(err, errUploadTooLarge) {
+			writeErr(w, http.StatusRequestEntityTooLarge, ".wt upload exceeds 256MB limit")
+			return
+		}
 		writeErr(w, http.StatusBadRequest, "read upload: "+err.Error())
 		return
 	}
