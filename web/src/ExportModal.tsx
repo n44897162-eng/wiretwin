@@ -60,7 +60,7 @@ export function ExportModal({ format, onFormatChange, files, loading, error, onR
             {files.map((f, i) => (
               <button key={f.name} className={`export-file ${i === active ? 'active' : ''}`} onClick={() => setActive(i)}>
                 <span className="mono export-file-name">{f.name}</span>
-                <span className="muted small">{fmtBytes(f.content.length)}</span>
+                <span className="muted small">{fmtBytes(new TextEncoder().encode(f.content).length)}</span>
               </button>
             ))}
           </div>

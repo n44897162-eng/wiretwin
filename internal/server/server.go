@@ -448,7 +448,7 @@ func (s *Studio) handleSession(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"session": s.session, "analysis_summary": a.Stats, "analysis_generated_at": a.GeneratedAt,
 		"replay_url": rp["url"], "replay_running": rp["running"], "rules": s.rulesSnapshot(),
-		"targets": map[string]any{"a": s.targetA, "b": s.targetB}, "rounds": s.rounds,
+		"targets": dp["targets"], "rounds": dp["rounds"],
 		"diff_status": dp["status"], "diff_error": dp["error"], "health_score": s.healthScore(),
 		"session_path": s.sessionPath,
 	})
@@ -483,7 +483,10 @@ func (s *Studio) handleDiffRun(w http.ResponseWriter, r *http.Request) {
 		Rounds  int    `json:"rounds"`
 	}
 	if r.Body != nil {
-		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body)
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
+			writeErr(w, http.StatusBadRequest, "invalid json body")
+			return
+		}
 	}
 	s.diffMu.Lock()
 	if body.TargetA != "" {

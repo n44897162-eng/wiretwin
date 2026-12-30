@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -73,10 +74,12 @@ func (s *Studio) recordTrendRun(res *diff.Result) {
 func (s *Studio) handleTrends(w http.ResponseWriter, r *http.Request) {
 	window := 5
 	if raw := strings.TrimSpace(r.URL.Query().Get("window")); raw != "" {
-		if n, err := fmt.Sscanf(raw, "%d", &window); err != nil || n != 1 || window <= 0 {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n <= 0 {
 			writeErr(w, http.StatusBadRequest, "window must be a positive integer")
 			return
 		}
+		window = n
 	}
 	if s.trend == nil || s.trend.store == nil {
 		chk := trend.Check(nil, window)
@@ -508,6 +511,7 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 	}
 	opened, oerr := s.switchSession(outPath)
 	if oerr != nil {
+		removeSessionFiles(outPath)
 		status := http.StatusInternalServerError
 		if errors.Is(oerr, errRecordingActive) {
 			status = http.StatusConflict

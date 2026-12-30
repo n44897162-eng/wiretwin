@@ -172,6 +172,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
 
   const stopRecording = async () => {
     setRecBusy(true);
+    setRecError(null);
     try {
       const res = await apiPost<{ stopped: boolean; session_path?: string }>('/api/record/stop');
       await loadRecord();

@@ -76,6 +76,12 @@ func copyLimited(dst io.Writer, src io.Reader, limit int64) (int64, error) {
 	return n, nil
 }
 
+func removeSessionFiles(path string) {
+	for _, p := range []string{path, path + "-wal", path + "-shm"} {
+		_ = os.Remove(p)
+	}
+}
+
 func sanitizeFileStem(s string) string {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -333,7 +339,9 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 	s.session = sess
 	s.sessionPath = abs
 	s.currentOwned = true
+	s.analysisMu.Lock()
 	s.analysis = analysis
+	s.analysisMu.Unlock()
 	s.protoSchema = schema
 	s.rulesMu.Lock()
 	s.rules = mergeRules(dbRules, s.explicitRules)
@@ -342,8 +350,10 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 	s.mocks = mocks
 	s.mockFile = mockFile
 	s.mocksMu.Unlock()
+	s.replayMu.Lock()
 	s.chaosCfg = chaos.DefaultConfig(42)
 	s.chaosCfg.Normalize()
+	s.replayMu.Unlock()
 	s.log("info", "studio", fmt.Sprintf("loaded session %q: %d exchanges, %d endpoints, %d causal edges", sess.Name, analysis.Stats.ExchangeCount, analysis.Stats.EndpointCount, analysis.Stats.EdgeCount))
 	if !s.noReplay {
 		if err := s.startReplay(); err != nil {
@@ -440,12 +450,13 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 	}
 	_ = st.Close()
 	if err != nil {
-		_ = os.Remove(outPath)
+		removeSessionFiles(outPath)
 		writeErr(w, http.StatusBadRequest, "import HAR: "+err.Error())
 		return
 	}
 	opened, oerr := s.switchSession(outPath)
 	if oerr != nil {
+		removeSessionFiles(outPath)
 		status := http.StatusInternalServerError
 		if errors.Is(oerr, errRecordingActive) {
 			status = http.StatusConflict
@@ -566,7 +577,7 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		rec.Close()
 		_ = st.Close()
-		_ = os.Remove(outPath)
+		removeSessionFiles(outPath)
 		s.recordMu.Unlock()
 		writeErr(w, http.StatusBadRequest, fmt.Sprintf("listen %s: %v", body.Listen, err))
 		return

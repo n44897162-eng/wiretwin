@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -509,5 +510,77 @@ func TestCopyLimited(t *testing.T) {
 	buf.Reset()
 	if _, err := copyLimited(&buf, strings.NewReader("12345"), 4); err != errUploadTooLarge {
 		t.Fatalf("expected errUploadTooLarge, got %v", err)
+	}
+}
+
+func TestStudioConcurrentSessionReadsAndSwitch(t *testing.T) {
+	dir := t.TempDir()
+	a := makeSessionFile(t, dir, "concurrent-a.wt", "A", []struct{ method, path, resp string }{
+		{"GET", "/api/a", `{"name":"a"}`},
+	})
+	b := makeSessionFile(t, dir, "concurrent-b.wt", "B", []struct{ method, path, resp string }{
+		{"GET", "/api/b", `{"name":"b"}`},
+	})
+	_, ts := openStudioHTTP(t, a, true)
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		client := &http.Client{Timeout: 5 * time.Second}
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+			}
+			for _, u := range []string{ts.URL + "/api/session", ts.URL + "/api/telemetry", ts.URL + "/api/health"} {
+				resp, err := client.Get(u)
+				if err == nil {
+					_, _ = io.Copy(io.Discard, resp.Body)
+					_ = resp.Body.Close()
+				}
+			}
+			resp, err := client.Post(ts.URL+"/api/diff/run", "application/json", strings.NewReader(`{"target_a":"bad","target_b":"bad","rounds":1}`))
+			if err == nil {
+				_, _ = io.Copy(io.Discard, resp.Body)
+				_ = resp.Body.Close()
+			}
+		}
+	}()
+	for i := 0; i < 6; i++ {
+		target := b
+		if i%2 == 1 {
+			target = a
+		}
+		code, out := apiJSON(t, "POST", ts.URL+"/api/session/open", map[string]any{"path": target})
+		if code != http.StatusOK {
+			close(stop)
+			wg.Wait()
+			t.Fatalf("switch %d failed: code=%d %v", i, code, out)
+		}
+	}
+	close(stop)
+	wg.Wait()
+}
+
+func TestStudioRejectsInvalidDiffAndTrendParams(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "params.wt", "Params", []struct{ method, path, resp string }{
+		{"GET", "/api/params", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	resp, err := http.Post(ts.URL+"/api/diff/run", "application/json", strings.NewReader("{"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(body), "invalid json body") {
+		t.Fatalf("invalid diff body should be 400 invalid json body, got %d %s", resp.StatusCode, body)
+	}
+	code, out := apiJSON(t, "GET", ts.URL+"/api/trends?window=2x", nil)
+	if code != http.StatusBadRequest {
+		t.Fatalf("trends window=2x should be 400, got %d %v", code, out)
 	}
 }
