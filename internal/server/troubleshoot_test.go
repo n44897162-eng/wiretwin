@@ -169,7 +169,7 @@ func TestStudioReplaySendAndReproExport(t *testing.T) {
 			_ = json.Unmarshal(b, &manifest)
 		}
 	}
-	for _, want := range []string{"repro.wt", "README.md", "manifest.json"} {
+	for _, want := range []string{"repro.wt", "README.md", "manifest.json", "findings.json"} {
 		if !names[want] {
 			t.Fatalf("repro zip missing %s: %v", want, names)
 		}

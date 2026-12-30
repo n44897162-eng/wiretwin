@@ -465,16 +465,16 @@ wiretwin/
 
 - 12/12 埋雷自动检出；动态噪声自比对 10 轮 0 误报（`noise-self` 同实例 0 回归 / 78 噪声屏蔽 + orders/ai/collab 同版本全量自比对 0 回归）。
 - pytest：orders 15 passed、ai 4 passed、collab 1 passed；OpenAPI 3.1 内置校验通过；k6 `node --check` 通过。
-- 回放：动态创建/查询/取消/支付生命周期、未知 ID 冷启动合成、`--strict` 404；loadgen 32 并发 5s 实测 **70,622.3 RPS**、0 errors、P50 0.531ms、P95 1.085ms、P99 **1.473ms**、Max 5.254ms。
+- 回放：动态创建/查询/取消/支付生命周期、未知 ID 冷启动合成、`--strict` 404；loadgen 32 并发 5s 实测 **70,300.4 RPS**、0 errors、P50 0.536ms、P95 1.086ms、P99 **1.393ms**、Max 5.983ms。
 - 混沌：seed=777 的 40 次 SSE 请求触发 `status_inject` / `utf8_split` / `tcp_cut` / `long_tail` / `sse_jitter` / `chunk_split`；同 Seed 5 次逐字节确定性由 Go 测试验证；热更新成功。
 - 鉴权/只读/钩子/规则：`diff --safe-only --allow-path ... --header ... --auth-hook ... --before-round ... --after-round ...` 48 次鉴权请求全部通过、0 未授权、跳过 3 个危险交换；`.wiretwin-rules.yaml` 导出并回灌 `analyze --rules` 成功。
-- gRPC：h2c 录制 `grpc.wt` 7 个交换（含 Chat bidi 3+3 帧）；`analyze --proto approval.proto` 与 `--grpc-reflect` 均识别 `$.trace_id`/`$.updated_at`；`diff --proto` 检出 14 个回归（`$.amount` 12.5→13.5、`$.decision` PENDING→APPROVED、双向流 `$.grpc.frames[0].amount` 12.5→13.5），噪声屏蔽 10。TLS h2 录制 `grpc-tls.wt` 协商 `upstream_proto=HTTP/2.0`、`client_proto=HTTP/2.0`、`grpc_status=0`。
-- LLM/MCP：`llm.wt` 7 个交换，`analyze` 产出 4 个 MCP 虚拟端点（`/mcp#mcp:initialize`、`tools/list`、`tools/call:get_weather`、`tools/call:get_time`）与 3 条 MCP 生命周期边；`diff` 检出 24 个回归（`tool_call_drifts=5`、`finish_reason_changes=3`、`token_inflations=6`），噪声屏蔽 17；`llm-pr-comment.md`（2,870 B）为真实 `--format pr-comment` 输出；Studio LLM detail API 验证 OpenAI SSE 与 Anthropic 语义。
+- gRPC：h2c 录制 `grpc.wt` 7 个交换（含 Chat bidi 3+3 帧）；`analyze --proto approval.proto` 与 `--grpc-reflect` 均识别 `$.trace_id`/`$.updated_at`；`diff --proto` 检出 14 个回归（`$.amount` 12.5→13.5、`$.decision` PENDING→APPROVED、双向流 `$.grpc.frames[0].amount` 12.5→13.5），噪声屏蔽 8。TLS h2 录制 `grpc-tls.wt` 协商 `upstream_proto=HTTP/2.0`、`client_proto=HTTP/2.0`、`grpc_status=0`。
+- LLM/MCP：`llm.wt` 7 个交换，`analyze` 产出 4 个 MCP 虚拟端点（`/mcp#mcp:initialize`、`tools/list`、`tools/call:get_weather`、`tools/call:get_time`）与 3 条 MCP 生命周期边；`diff` 检出 24 个回归（`tool_call_drifts=5`、`finish_reason_changes=3`、`token_inflations=6`），噪声屏蔽 18；`llm-pr-comment.md`（2,870 B）为真实 `--format pr-comment` 输出；Studio LLM detail API 验证 OpenAI SSE 与 Anthropic 语义。
 - 会话变换与安全：`slice --endpoint '*pay*'` 得到 2 个交换、`--with-causal` 展开 15 个交换/61 条因果边；`sanitize` 对合成 PII/密钥从 44 处泄露（api_key 8、bank_card 12、email 8、jwt 8、phone 8）降至 0，并验证 regex/JSONPath 标记；`merge` 得到 17 个交换。非 loopback 监听无 token 拒绝退出码 2；录制代理与 Studio token 未授权 401、Bearer/header/query 200；`--max-exchanges 2` 第 3 次请求返回 507 + `X-Wiretwin-Limit: reached`。
 - 趋势基线：真实 diff 报告写入 `trend-history.wtdb` 后，`baseline check --window 5` 退出码 0（连续退化 2/5），`--window 2` 退出码 1（2/2）；Studio 差分自动落库 1 条 run，`/api/trends?window=2` 返回 degraded=true。
-- Live Shadow Diff：orders v1 primary / v2 candidate，`--mirror-writes` 下转发/镜像/比较 15 个请求，检出 9 个活跃发现（全部 breaking），动态噪声屏蔽 137，报告 `testbed/evidence/shadow-report.md` / `.json`。
-- Shadow 背压与卡死隔离：candidate 延迟 600ms，`--max-inflight 2 --max-queue 2 --drop-policy newest` 下 40 次主链路请求全部成功，mirrored=6、dropped=37、mirror_errors=0；直连 primary P99 1.212ms → 经 Shadow P99 1.342ms（Δ +0.131ms < 1ms）。
-- Studio 工作台：会话列表与 orders⇄ai 切换、Mock 保存 sidecar 并热应用（HTTP 209、`X-Wiretwin-Mock: mock-verify`、延迟 13ms、YAML 导出 347 B）、HAR 1.2 导入自动打开（1 交换）、`.wt` 上传自动打开（orders-slice，2 交换）、一键录制启动/停止并自动打开（1 交换，录制中切换会话 409）、编辑重放修改路径产生 10 条差异、最小复现包 zip（24,774 B，15 个交换 + 61 条因果边）；均经 `studio-workspace.json` 记录。
+- Live Shadow Diff：orders v1 primary / v2 candidate，`--mirror-writes` 下转发/镜像/比较 15 个请求，检出 9 个活跃发现（全部 breaking），动态噪声屏蔽 129，报告 `testbed/evidence/shadow-report.md` / `.json`。
+- Shadow 背压与卡死隔离：candidate 延迟 600ms，`--max-inflight 2 --max-queue 2 --drop-policy newest` 下 40 次主链路请求全部成功，mirrored=6、dropped=37、mirror_errors=0；直连 primary P99 1.287ms → 经 Shadow P99 1.259ms（Δ -0.027ms < 1ms）。
+- Studio 工作台：会话列表与 orders⇄ai 切换、Mock 保存 sidecar 并热应用（HTTP 209、`X-Wiretwin-Mock: mock-verify`、延迟 13ms、YAML 导出 347 B）、HAR 1.2 导入自动打开（1 交换）、`.wt` 上传自动打开（orders-slice，2 交换）、一键录制启动/停止并自动打开（1 交换，录制中切换会话 409）、编辑重放修改路径产生 10 条差异、最小复现包 zip（24,872 B，15 个交换 + 61 条因果边，含 `repro.wt`/`README.md`/`manifest.json`/`findings.json`）；均经 `studio-workspace.json` 记录。
 - Web Studio：0 控制台错误、0 页面异常、0 外部 origin 请求；噪声 ignore→strong→auto 三态回滚正常；趋势面板、瀑布流组合筛选/多选复现导出、Copy-as-Code、编辑重放 Side-by-Side、WS 心跳折叠（13→19→13 bubbles）、gRPC 双向流请求帧与 LLM 语义分轨（OpenAI/Anthropic）均通过；30 张截图来自正式证据。
 - 测试：全量 `go test ./...` 与 `CGO_ENABLED=1 go test -race ./...` 全绿（112 个 Test 函数）；Fuzz 冒烟 `FuzzParseSSE` 通过、`FuzzCompareJSONValues` 12.6s 内 196,706 次执行 0 崩溃；跨平台编译 Linux amd64/arm64、macOS amd64/arm64、Windows amd64 通过。Docker CLI 未安装，镜像未实际构建（已用 linux/amd64 静态二进制 17,281,184 B 验证体积目标）。
 
@@ -488,7 +488,7 @@ wiretwin/
 | `BenchmarkReplayServerSSE` | 15,357 ns/op · 6,447 B/op · 56 allocs/op | 1,015 ns/op · 937 B/op · 12 allocs/op | **565.3 ns/op · 730 B/op · 5 allocs/op** | 27.2× 更快，allocs −91.1% |
 | `BenchmarkEngineGetRecorded` | 11,845 ns/op · 7,987 B/op · 128 allocs/op | 546.8 ns/op · 688 B/op · 7 allocs/op | **356.2 ns/op · 496 B/op · 3 allocs/op** | 33.3× 更快，allocs −97.7% |
 
-最终正式 `orders.wt` 回放负载（32 并发，5s，warmup 500ms，最终验证运行）：353,135 请求，0 errors，**70,622.3 RPS**，P50 0.531ms，P95 1.085ms，P99 1.473ms，Max 5.254ms（门禁要求 ≥ 5,000 RPS；RPS 随机器负载波动，报告以当次 `orders-replay-load.json` 为准）。优化前未运行 loadgen（不伪造优化前 RPS/P99），基线与优化后均保留真实 `go test -bench` 数据及 pprof CPU/Heap 档案。
+最终正式 `orders.wt` 回放负载（32 并发，5s，warmup 500ms，最终验证运行）：351,514 请求，0 errors，**70,300.4 RPS**，P50 0.536ms，P95 1.086ms，P99 1.393ms，Max 5.983ms（门禁要求 ≥ 5,000 RPS；RPS 随机器负载波动，报告以当次 `orders-replay-load.json` 为准）。优化前未运行 loadgen（不伪造优化前 RPS/P99），基线与优化后均保留真实 `go test -bench` 数据及 pprof CPU/Heap 档案。
 
 ## 9. 安全与说明
 

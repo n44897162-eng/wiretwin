@@ -1,6 +1,6 @@
 {
-  "now": 1798635360005,
-  "uptime_ms": 1440,
+  "now": 1798635772152,
+  "uptime_ms": 1429,
   "total": 40,
   "active_requests": 0,
   "active_streams": 0,
@@ -12,134 +12,134 @@
   "faults": 140,
   "rps_series": [
     {
-      "t": 1798635331000,
+      "t": 1798635743000,
       "rps": 0
     },
     {
-      "t": 1798635332000,
+      "t": 1798635744000,
       "rps": 0
     },
     {
-      "t": 1798635333000,
+      "t": 1798635745000,
       "rps": 0
     },
     {
-      "t": 1798635334000,
+      "t": 1798635746000,
       "rps": 0
     },
     {
-      "t": 1798635335000,
+      "t": 1798635747000,
       "rps": 0
     },
     {
-      "t": 1798635336000,
+      "t": 1798635748000,
       "rps": 0
     },
     {
-      "t": 1798635337000,
+      "t": 1798635749000,
       "rps": 0
     },
     {
-      "t": 1798635338000,
+      "t": 1798635750000,
       "rps": 0
     },
     {
-      "t": 1798635339000,
+      "t": 1798635751000,
       "rps": 0
     },
     {
-      "t": 1798635340000,
+      "t": 1798635752000,
       "rps": 0
     },
     {
-      "t": 1798635341000,
+      "t": 1798635753000,
       "rps": 0
     },
     {
-      "t": 1798635342000,
+      "t": 1798635754000,
       "rps": 0
     },
     {
-      "t": 1798635343000,
+      "t": 1798635755000,
       "rps": 0
     },
     {
-      "t": 1798635344000,
+      "t": 1798635756000,
       "rps": 0
     },
     {
-      "t": 1798635345000,
+      "t": 1798635757000,
       "rps": 0
     },
     {
-      "t": 1798635346000,
+      "t": 1798635758000,
       "rps": 0
     },
     {
-      "t": 1798635347000,
+      "t": 1798635759000,
       "rps": 0
     },
     {
-      "t": 1798635348000,
+      "t": 1798635760000,
       "rps": 0
     },
     {
-      "t": 1798635349000,
+      "t": 1798635761000,
       "rps": 0
     },
     {
-      "t": 1798635350000,
+      "t": 1798635762000,
       "rps": 0
     },
     {
-      "t": 1798635351000,
+      "t": 1798635763000,
       "rps": 0
     },
     {
-      "t": 1798635352000,
+      "t": 1798635764000,
       "rps": 0
     },
     {
-      "t": 1798635353000,
+      "t": 1798635765000,
       "rps": 0
     },
     {
-      "t": 1798635354000,
+      "t": 1798635766000,
       "rps": 0
     },
     {
-      "t": 1798635355000,
+      "t": 1798635767000,
       "rps": 0
     },
     {
-      "t": 1798635356000,
+      "t": 1798635768000,
       "rps": 0
     },
     {
-      "t": 1798635357000,
+      "t": 1798635769000,
       "rps": 0
     },
     {
-      "t": 1798635358000,
-      "rps": 9
+      "t": 1798635770000,
+      "rps": 5
     },
     {
-      "t": 1798635359000,
-      "rps": 31
+      "t": 1798635771000,
+      "rps": 35
     },
     {
-      "t": 1798635360000,
+      "t": 1798635772000,
       "rps": 0
     }
   ],
   "ttft_buckets": [
     {
       "label": "0-5ms",
-      "count": 32
+      "count": 31
     },
     {
       "label": "5-10ms",
-      "count": 0
+      "count": 1
     },
     {
       "label": "10-20ms",
@@ -178,12 +178,12 @@
     {
       "id": 40,
       "trigger": 40,
-      "time": 1798635359849,
+      "time": 1798635771998,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 26.31,
-      "ttft_ms": 11.84,
+      "duration_ms": 27.18,
+      "ttft_ms": 12.25,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -196,12 +196,12 @@
     {
       "id": 39,
       "trigger": 39,
-      "time": 1798635359821,
+      "time": 1798635771969,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 66.64,
-      "ttft_ms": 2.06,
+      "duration_ms": 66.42,
+      "ttft_ms": 2.02,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -214,12 +214,12 @@
     {
       "id": 38,
       "trigger": 38,
-      "time": 1798635359754,
+      "time": 1798635771902,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 51.24,
-      "ttft_ms": 2.08,
+      "duration_ms": 50.97,
+      "ttft_ms": 2.04,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -232,7 +232,7 @@
     {
       "id": 37,
       "trigger": 37,
-      "time": 1798635359702,
+      "time": 1798635771850,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 502,
@@ -247,7 +247,7 @@
     {
       "id": 36,
       "trigger": 36,
-      "time": 1798635359701,
+      "time": 1798635771850,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 503,
@@ -262,12 +262,12 @@
     {
       "id": 35,
       "trigger": 35,
-      "time": 1798635359699,
+      "time": 1798635771849,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 34.03,
-      "ttft_ms": 0.79,
+      "duration_ms": 33.16,
+      "ttft_ms": 0.5,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -280,12 +280,12 @@
     {
       "id": 34,
       "trigger": 34,
-      "time": 1798635359665,
+      "time": 1798635771815,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 17.56,
-      "ttft_ms": 1.79,
+      "duration_ms": 17.51,
+      "ttft_ms": 1.75,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -300,7 +300,7 @@
     {
       "id": 33,
       "trigger": 33,
-      "time": 1798635359647,
+      "time": 1798635771798,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 429,
@@ -315,7 +315,7 @@
     {
       "id": 32,
       "trigger": 32,
-      "time": 1798635359647,
+      "time": 1798635771797,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 502,
@@ -330,12 +330,12 @@
     {
       "id": 31,
       "trigger": 31,
-      "time": 1798635359646,
+      "time": 1798635771796,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 35.74,
-      "ttft_ms": 4.68,
+      "duration_ms": 34.88,
+      "ttft_ms": 4.46,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -348,7 +348,7 @@
     {
       "id": 30,
       "trigger": 30,
-      "time": 1798635359610,
+      "time": 1798635771761,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 502,
@@ -363,12 +363,12 @@
     {
       "id": 29,
       "trigger": 29,
-      "time": 1798635359610,
+      "time": 1798635771761,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 33.09,
-      "ttft_ms": 3.27,
+      "duration_ms": 31.5,
+      "ttft_ms": 3.25,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -381,12 +381,12 @@
     {
       "id": 28,
       "trigger": 28,
-      "time": 1798635359576,
+      "time": 1798635771728,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 34.51,
-      "ttft_ms": 2.17,
+      "duration_ms": 33.99,
+      "ttft_ms": 2.02,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -399,12 +399,12 @@
     {
       "id": 27,
       "trigger": 27,
-      "time": 1798635359541,
+      "time": 1798635771693,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 33.92,
-      "ttft_ms": 0.52,
+      "duration_ms": 33.96,
+      "ttft_ms": 0.5,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -417,12 +417,12 @@
     {
       "id": 26,
       "trigger": 26,
-      "time": 1798635359506,
+      "time": 1798635771658,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 35.45,
-      "ttft_ms": 12,
+      "duration_ms": 34.38,
+      "ttft_ms": 11.59,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -435,12 +435,12 @@
     {
       "id": 25,
       "trigger": 25,
-      "time": 1798635359469,
+      "time": 1798635771622,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 49.97,
-      "ttft_ms": 1.03,
+      "duration_ms": 49.9,
+      "ttft_ms": 1.32,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -453,12 +453,12 @@
     {
       "id": 24,
       "trigger": 24,
-      "time": 1798635359418,
+      "time": 1798635771571,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 4.81,
-      "ttft_ms": 2.21,
+      "duration_ms": 5.1,
+      "ttft_ms": 2.02,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -472,12 +472,12 @@
     {
       "id": 23,
       "trigger": 23,
-      "time": 1798635359413,
+      "time": 1798635771565,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 57.36,
-      "ttft_ms": 14,
+      "duration_ms": 56.75,
+      "ttft_ms": 14.27,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -490,12 +490,12 @@
     {
       "id": 22,
       "trigger": 22,
-      "time": 1798635359355,
+      "time": 1798635771508,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 13.11,
-      "ttft_ms": 1.22,
+      "duration_ms": 12.47,
+      "ttft_ms": 1.13,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -507,12 +507,12 @@
     {
       "id": 21,
       "trigger": 21,
-      "time": 1798635359341,
+      "time": 1798635771495,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 51.05,
-      "ttft_ms": 2.42,
+      "duration_ms": 51.59,
+      "ttft_ms": 2.62,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -525,7 +525,7 @@
     {
       "id": 20,
       "trigger": 20,
-      "time": 1798635359289,
+      "time": 1798635771443,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 503,
@@ -540,12 +540,12 @@
     {
       "id": 19,
       "trigger": 19,
-      "time": 1798635359289,
+      "time": 1798635771442,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 19.96,
-      "ttft_ms": 1.51,
+      "duration_ms": 19.63,
+      "ttft_ms": 1.03,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -558,12 +558,12 @@
     {
       "id": 18,
       "trigger": 18,
-      "time": 1798635359268,
+      "time": 1798635771421,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 6.39,
-      "ttft_ms": 1.01,
+      "duration_ms": 6.29,
+      "ttft_ms": 1.21,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -576,12 +576,12 @@
     {
       "id": 17,
       "trigger": 17,
-      "time": 1798635359261,
+      "time": 1798635771414,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 33.05,
-      "ttft_ms": 1.01,
+      "duration_ms": 33,
+      "ttft_ms": 1.15,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -594,12 +594,12 @@
     {
       "id": 16,
       "trigger": 16,
-      "time": 1798635359227,
+      "time": 1798635771379,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 60.42,
-      "ttft_ms": 2.54,
+      "duration_ms": 61.15,
+      "ttft_ms": 3.39,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -612,12 +612,12 @@
     {
       "id": 15,
       "trigger": 15,
-      "time": 1798635359165,
+      "time": 1798635771317,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 17.66,
-      "ttft_ms": 4.74,
+      "duration_ms": 18.34,
+      "ttft_ms": 5.5,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -630,7 +630,7 @@
     {
       "id": 14,
       "trigger": 14,
-      "time": 1798635359147,
+      "time": 1798635771299,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 504,
@@ -645,12 +645,12 @@
     {
       "id": 13,
       "trigger": 13,
-      "time": 1798635359146,
+      "time": 1798635771298,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 27.44,
-      "ttft_ms": 2.32,
+      "duration_ms": 26.43,
+      "ttft_ms": 2.02,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -663,12 +663,12 @@
     {
       "id": 12,
       "trigger": 12,
-      "time": 1798635359118,
+      "time": 1798635771271,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 59.42,
-      "ttft_ms": 10.93,
+      "duration_ms": 59.66,
+      "ttft_ms": 10.31,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -681,12 +681,12 @@
     {
       "id": 11,
       "trigger": 11,
-      "time": 1798635359058,
+      "time": 1798635771211,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 52.07,
-      "ttft_ms": 3.74,
+      "duration_ms": 51.6,
+      "ttft_ms": 3.99,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -699,12 +699,12 @@
     {
       "id": 10,
       "trigger": 10,
-      "time": 1798635359005,
+      "time": 1798635771158,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 40.1,
-      "ttft_ms": 11,
+      "duration_ms": 39.67,
+      "ttft_ms": 10.18,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -717,12 +717,12 @@
     {
       "id": 9,
       "trigger": 9,
-      "time": 1798635358965,
+      "time": 1798635771117,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 34,
-      "ttft_ms": 1.02,
+      "duration_ms": 33.67,
+      "ttft_ms": 2.02,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -735,12 +735,12 @@
     {
       "id": 8,
       "trigger": 8,
-      "time": 1798635358930,
+      "time": 1798635771083,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 52.06,
-      "ttft_ms": 0.51,
+      "duration_ms": 51.64,
+      "ttft_ms": 0.5,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -753,12 +753,12 @@
     {
       "id": 7,
       "trigger": 7,
-      "time": 1798635358876,
+      "time": 1798635771030,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 17.36,
-      "ttft_ms": 1.51,
+      "duration_ms": 17.27,
+      "ttft_ms": 1.13,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -773,12 +773,12 @@
     {
       "id": 6,
       "trigger": 6,
-      "time": 1798635358858,
+      "time": 1798635771012,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 25.57,
-      "ttft_ms": 10.23,
+      "duration_ms": 25.3,
+      "ttft_ms": 10.22,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -793,12 +793,12 @@
     {
       "id": 5,
       "trigger": 5,
-      "time": 1798635358832,
+      "time": 1798635770986,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 34.89,
-      "ttft_ms": 4.18,
+      "duration_ms": 34.66,
+      "ttft_ms": 3.9,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -811,12 +811,12 @@
     {
       "id": 4,
       "trigger": 4,
-      "time": 1798635358796,
+      "time": 1798635770950,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 58.91,
-      "ttft_ms": 11.78,
+      "duration_ms": 57.74,
+      "ttft_ms": 11.66,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -829,12 +829,12 @@
     {
       "id": 3,
       "trigger": 3,
-      "time": 1798635358736,
+      "time": 1798635770892,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 200,
-      "duration_ms": 36.48,
-      "ttft_ms": 1.54,
+      "duration_ms": 36.39,
+      "ttft_ms": 2.02,
       "protocol": "sse",
       "faults": [
         "sse_jitter",
@@ -847,12 +847,12 @@
     {
       "id": 2,
       "trigger": 2,
-      "time": 1798635358698,
+      "time": 1798635770854,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 28.62,
-      "ttft_ms": 12.25,
+      "duration_ms": 29.24,
+      "ttft_ms": 12.54,
       "protocol": "sse",
       "faults": [
         "long_tail",
@@ -867,12 +867,12 @@
     {
       "id": 1,
       "trigger": 1,
-      "time": 1798635358668,
+      "time": 1798635770824,
       "method": "POST",
       "path": "/v1/chat/completions",
       "status": 0,
-      "duration_ms": 8.51,
-      "ttft_ms": 1.85,
+      "duration_ms": 8.24,
+      "ttft_ms": 1.65,
       "protocol": "sse",
       "faults": [
         "sse_jitter",

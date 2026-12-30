@@ -5,9 +5,9 @@
       "properties": {
         "exit_code": 1,
         "health_score": 0,
-        "noise_masked": 10,
+        "noise_masked": 8,
         "regressions": 14,
-        "session_id": "sess_66606b17453c5688"
+        "session_id": "sess_7ac83c71f11ecb66"
       },
       "results": [
         {
@@ -20,7 +20,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -44,7 +44,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -116,7 +116,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -140,7 +140,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -164,7 +164,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -188,7 +188,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -212,7 +212,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/CreateApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/CreateApproval"
                 }
               }
             }
@@ -236,7 +236,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/CreateApproval"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/CreateApproval"
                 }
               }
             }
@@ -260,7 +260,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -284,7 +284,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -308,7 +308,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -332,7 +332,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_66606b17453c5688/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_7ac83c71f11ecb66/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }

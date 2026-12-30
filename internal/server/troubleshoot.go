@@ -366,16 +366,15 @@ func (s *Studio) handleExportRepro(w http.ResponseWriter, r *http.Request) {
 	mb, _ := json.MarshalIndent(manifest, "", "  ")
 	readme := fmt.Sprintf("# WireTwin minimal reproduction bundle\n\n- Session: %s (`%s`)\n- Selected exchanges: %d\n- Causal closure: %v\n- Causal edges: %d\n- Generated: %s\n\n## Exchanges\n\n%s\n\n## Reproduce\n\n```bash\nwiretwin analyze repro.wt --json\nwiretwin replay repro.wt --listen 127.0.0.1:8081\nwiretwin diff repro.wt --target-a http://127.0.0.1:8081 --target-b http://127.0.0.1:8082 --report diff.md\n```\n\nOpen `repro.wt` in WireTwin Studio (`wiretwin ui repro.wt`) to inspect the full trace.\n",
 		s.session.Name, s.session.ID, count, withCausal, len(analysis.Edges), time.Now().UTC().Format(time.RFC3339), strings.Join(lines, "\n"))
-	var findingsJSON []byte
+	filtered := make([]diff.Finding, 0)
 	if res := s.diffResult(); res != nil {
-		var filtered []diff.Finding
 		for _, f := range res.Findings {
 			if selectedIDs[f.ExchangeID] {
 				filtered = append(filtered, f)
 			}
 		}
-		findingsJSON, _ = json.MarshalIndent(filtered, "", "  ")
 	}
+	findingsJSON, _ := json.MarshalIndent(filtered, "", "  ")
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	add := func(name string, data []byte) {
@@ -387,9 +386,7 @@ func (s *Studio) handleExportRepro(w http.ResponseWriter, r *http.Request) {
 	add("repro.wt", wtBytes)
 	add("README.md", []byte(readme))
 	add("manifest.json", mb)
-	if len(findingsJSON) > 0 {
-		add("findings.json", findingsJSON)
-	}
+	add("findings.json", findingsJSON)
 	_ = zw.Close()
 	s.log("info", "export", fmt.Sprintf("exported minimal repro bundle (%d exchanges, causal=%v)", count, withCausal))
 	w.Header().Set("Content-Type", "application/zip")

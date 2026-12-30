@@ -16,7 +16,7 @@ export const options = {
 
 const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
 const STEPS = [];
-const WS_STEPS = [{"path":"/ws/rooms/room-1","query":"token=hm_14ef6086d236b1a0dcd69257c233dfc5\u0026user=alice","texts":["{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"join\",\"user\":\"alice\"}","{\"text\":\"hello twin\",\"type\":\"chat\"}","{\"type\":\"snapshot\"}","{\"type\":\"explode\"}","{\"text\":\"after-explode\",\"type\":\"chat\"}"],"binary_b64":null}];
+const WS_STEPS = [{"path":"/ws/rooms/room-1","query":"token=hm_caed2e8552faca3f92b8961c530c94bf\u0026user=alice","texts":["{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"join\",\"user\":\"alice\"}","{\"text\":\"hello twin\",\"type\":\"chat\"}","{\"type\":\"snapshot\"}","{\"type\":\"explode\"}","{\"text\":\"after-explode\",\"type\":\"chat\"}"],"binary_b64":null}];
 const vars = {};
 
 function normKey(k) {

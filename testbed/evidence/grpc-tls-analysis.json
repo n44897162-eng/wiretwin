@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_8bf3aebe760c006d",
-  "generated_at": "2026-12-30T12:55:42Z",
+  "session_id": "sess_f30785cda411701d",
+  "generated_at": "2026-12-30T13:02:34Z",
   "endpoints": [
     {
       "key": "POST /approval.ApprovalService/Chat",
@@ -20,8 +20,8 @@
       "content_types": [
         "application/grpc"
       ],
-      "avg_duration_ms": 8.5465,
-      "p95_duration_ms": 8.5465,
+      "avg_duration_ms": 8.2527,
+      "p95_duration_ms": 8.2527,
       "error_count": 0
     },
     {
@@ -67,8 +67,8 @@
       "content_types": [
         "application/grpc"
       ],
-      "avg_duration_ms": 1.32275025,
-      "p95_duration_ms": 3.6584199999999987,
+      "avg_duration_ms": 1.1829755,
+      "p95_duration_ms": 3.5876949999999987,
       "error_count": 0
     },
     {
@@ -89,8 +89,8 @@
       "content_types": [
         "application/grpc"
       ],
-      "avg_duration_ms": 0.5135,
-      "p95_duration_ms": 0.5135,
+      "avg_duration_ms": 0.5139,
+      "p95_duration_ms": 0.5139,
       "error_count": 0
     }
   ],
@@ -189,7 +189,7 @@
     "transition_count": 0,
     "cycle_count": 0,
     "noise_field_count": 2,
-    "avg_latency_ms": 2.050143142857143,
-    "p95_latency_ms": 7.242669999999997
+    "avg_latency_ms": 1.9283575714285714,
+    "p95_latency_ms": 7.010279999999997
   }
 }

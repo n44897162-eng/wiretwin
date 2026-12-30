@@ -1287,7 +1287,7 @@ async function workspaceChecks() {
     fs.writeFileSync(reproPath, reproBuf);
     const reproEntries = parseZipEntries(reproPath);
     const reproNames = reproEntries.map((e) => e.name);
-    for (const need of ['repro.wt', 'README.md', 'manifest.json']) {
+    for (const need of ['repro.wt', 'README.md', 'manifest.json', 'findings.json']) {
       if (!reproNames.includes(need)) throw new Error(`repro zip missing ${need}: ${JSON.stringify(reproNames)}`);
     }
     const reproManifest = JSON.parse(readZipEntry(reproPath, 'manifest.json'));

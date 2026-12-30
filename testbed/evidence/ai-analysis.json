@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_be11adb3555ecb15",
-  "generated_at": "2026-12-30T12:55:23Z",
+  "session_id": "sess_80885817983e39af",
+  "generated_at": "2026-12-30T13:02:15Z",
   "endpoints": [
     {
       "key": "POST /v1/chat/completions",
@@ -23,8 +23,8 @@
       "content_types": [
         "text/event-stream"
       ],
-      "avg_duration_ms": 26.665775,
-      "p95_duration_ms": 28.495125,
+      "avg_duration_ms": 26.9417,
+      "p95_duration_ms": 28.95306,
       "error_count": 0
     }
   ],
@@ -1127,7 +1127,7 @@
     "transition_count": 0,
     "cycle_count": 0,
     "noise_field_count": 2,
-    "avg_latency_ms": 26.665775,
-    "p95_latency_ms": 28.495125
+    "avg_latency_ms": 26.9417,
+    "p95_latency_ms": 28.95306
   }
 }

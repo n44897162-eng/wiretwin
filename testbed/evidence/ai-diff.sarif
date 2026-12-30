@@ -5,29 +5,29 @@
       "properties": {
         "exit_code": 1,
         "health_score": 48,
-        "noise_masked": 19,
+        "noise_masked": 20,
         "regressions": 6,
-        "session_id": "sess_be11adb3555ecb15"
+        "session_id": "sess_80885817983e39af"
       },
       "results": [
         {
           "ruleId": "LATENCY_INCREASE",
           "level": "error",
           "message": {
-            "text": "[LATENCY ↑] latency:p95:POST /v1/chat/completions: P95 latency increased by +56.8ms (A 27.7ms → B 84.5ms, p=0.0000, n=40/40)"
+            "text": "[LATENCY ↑] latency:p95:POST /v1/chat/completions: P95 latency increased by +56.6ms (A 28.3ms → B 84.9ms, p=0.0000, n=40/40)"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_be11adb3555ecb15/POST%20/v1/chat/completions"
+                  "uri": "wiretwin://sess_80885817983e39af/POST%20/v1/chat/completions"
                 }
               }
             }
           ],
           "properties": {
-            "a": 27.73,
-            "b": 84.53,
+            "a": 28.27,
+            "b": 84.91,
             "breaking": false,
             "exchange_seq": 0,
             "latency": true,
@@ -38,20 +38,20 @@
           "ruleId": "TTFT_INCREASE",
           "level": "error",
           "message": {
-            "text": "[TTFT ↑] ttft:p95:POST /v1/chat/completions: P95 TTFT increased by +60.3ms (A 7.1ms → B 67.4ms, p=0.0000, n=40/40)"
+            "text": "[TTFT ↑] ttft:p95:POST /v1/chat/completions: P95 TTFT increased by +60.3ms (A 7.3ms → B 67.6ms, p=0.0000, n=40/40)"
           },
           "locations": [
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_be11adb3555ecb15/POST%20/v1/chat/completions"
+                  "uri": "wiretwin://sess_80885817983e39af/POST%20/v1/chat/completions"
                 }
               }
             }
           ],
           "properties": {
-            "a": 7.11,
-            "b": 67.45,
+            "a": 7.32,
+            "b": 67.63,
             "breaking": false,
             "exchange_seq": 0,
             "latency": true,
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_be11adb3555ecb15/POST%20/v1/chat/completions"
+                  "uri": "wiretwin://sess_80885817983e39af/POST%20/v1/chat/completions"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_be11adb3555ecb15/POST%20/v1/chat/completions"
+                  "uri": "wiretwin://sess_80885817983e39af/POST%20/v1/chat/completions"
                 }
               }
             }
@@ -116,7 +116,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_be11adb3555ecb15/POST%20/v1/chat/completions"
+                  "uri": "wiretwin://sess_80885817983e39af/POST%20/v1/chat/completions"
                 }
               }
             }
@@ -140,7 +140,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_be11adb3555ecb15/POST%20/v1/chat/completions"
+                  "uri": "wiretwin://sess_80885817983e39af/POST%20/v1/chat/completions"
                 }
               }
             }
