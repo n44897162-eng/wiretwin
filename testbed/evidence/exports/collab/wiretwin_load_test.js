@@ -16,7 +16,7 @@ export const options = {
 
 const BASE_URL = (__ENV.BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
 const STEPS = [];
-const WS_STEPS = [{"path":"/ws/rooms/room-1","query":"token=hm_60c97a62e46ea155098da3af99d12828\u0026user=alice","texts":["{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"join\",\"user\":\"alice\"}","{\"text\":\"hello twin\",\"type\":\"chat\"}","{\"type\":\"snapshot\"}","{\"type\":\"explode\"}","{\"text\":\"after-explode\",\"type\":\"chat\"}"],"binary_b64":null}];
+const WS_STEPS = [{"path":"/ws/rooms/room-1","query":"token=hm_b4bed45108b338305c983b0091bda6cb\u0026user=alice","texts":["{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"ping\"}","{\"type\":\"join\",\"user\":\"alice\"}","{\"text\":\"hello twin\",\"type\":\"chat\"}","{\"type\":\"snapshot\"}","{\"type\":\"explode\"}","{\"text\":\"after-explode\",\"type\":\"chat\"}"],"binary_b64":null}];
 const vars = {};
 
 function normKey(k) {
@@ -141,10 +141,13 @@ export default function () {
   if (WS_STEPS.length > 0 && __VU === 1 && __ITER === 0) {
     const base = BASE_URL.replace(/^http/, 'ws');
     WS_STEPS.forEach((step) => {
-      const url = base + step.path + (step.query ? '?' + step.query : '');
+      const path = applyPath(step.path);
+      const query = applyQuery(step.query || '');
+      const url = base + path + (query ? '?' + query : '');
       ws.connect(url, {}, function (socket) {
         socket.on('open', function () {
           (step.texts || []).forEach((text) => socket.send(applyText(text)));
+          (step.binary_b64 || []).forEach((b64) => socket.sendBinary(encoding.b64decode(b64, 'std')));
         });
         socket.on('message', function () {});
         socket.setTimeout(function () { socket.close(); }, 400);

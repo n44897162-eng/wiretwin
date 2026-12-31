@@ -2,12 +2,12 @@
 
 - 项目路径：`F:\WireTwin`
 - 完成日期：2026-12-31
-- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `c695cad6449652b6315a4f6d065a895a6ae08223e6d6ef7348e9112ff423ceda`（25,415,168 B）
+- 最终二进制：`bin/wiretwin.exe` — `wiretwin 1.0.0 (windows/amd64)`，SHA-256 `fcc93e4195f6bd220abe0e6041a325af228903ded0feff80f71d78c6dcdada40`（25,436,672 B）
 - 辅助二进制：`bin/testbed.exe`（SHA-256 `6d558cd5a4766bd7a77d42763ac11f610427a49340cb7a1ee53fedc7daab0529`）、`bin/loadgen.exe`（SHA-256 `faa18c2a3bf0c8469443e33e27d5da5bc3b7451ddfd992911e4535e1d3cc4411`）
 - 工具链：Go 1.27.5（`F:\Tools\go`）、MinGW-w64（`F:\Tools\mingw64\mingw64`，仅 `-race` 需要 CGO）、Node v24.16.0、Python 3.12.4 + pytest 9.2.0
 - 正式端到端报告：[testbed/verification_report.md](testbed/verification_report.md)
 - 证据根目录：`testbed/evidence/`；截图：`docs/screenshots/`（30 张）
-- 最终验证（2026-12-31 10:20 CST，日志 `testbed/evidence/logs/verify-final.log`，正式报告与 `verification-summary.json` 保留）：`ALL VERIFICATION CHECKS PASSED`（97.1s）
+- 最终验证（2026-12-31 12:54–12:56 CST，日志 `testbed/evidence/logs/verify-final.log`，正式报告与 `verification-summary.json` 保留）：`ALL VERIFICATION CHECKS PASSED`（97.6s）
 
 ## 门禁总览
 
@@ -15,18 +15,47 @@
 | :--- | :--- | :--- | :---: |
 | Gate 1 | storage/proxy/redact `-race` 全绿；代理额外 P99 < 5ms；100MB 流式内存增量 < 50MB；`PRAGMA integrity_check = ok` | 全绿；额外 P99 **0.000ms**；100MB 堆增量 **12.32MB**；完整性测试通过 | ✅ |
 | Gate 2 | 5 组复杂业务流；聚类与因果边准确率 >= 95%；有效 FSM 无死循环 | 5 组准确率全部 **1.000**（边 7/7、6/6、3/3、3/3、7/7）；Tarjan 环路守卫测试通过 | ✅ |
-| Gate 3 | 同后端 10 轮自比对误报 0%；类型漂移/缺失/数组破坏/+30ms 尾延迟检出 100%；退出码与 JSON/JUnit/SARIF 校验 | 真实 `noise-self` 同实例 10 轮 **0 回归 / 80 噪声屏蔽**；全量自比对 0 回归；注入测试全绿；报告解析通过 | ✅ |
+| Gate 3 | 同后端 10 轮自比对误报 0%；类型漂移/缺失/数组破坏/+30ms 尾延迟检出 100%；退出码与 JSON/JUnit/SARIF 校验 | 真实 `noise-self` 同实例 10 轮 **0 回归 / 78 噪声屏蔽**；全量自比对 0 回归（屏蔽 130/20/12）；注入测试全绿；报告解析通过 | ✅ |
 | Gate 4 | 同 Seed 5 次混沌回放字节/故障/序号 100% 一致；未知 ID 冷启动与高并发动态创建 `-race` 无竞态 | `TestChaosTraceDeterminismFiveRuns` 通过；动态 CRUD/并发/热更新 `-race` 通过；真实混沌回放 413 trace 事件 | ✅ |
 | Gate 5 | OpenAPI 3.1 结构合法；生成 pytest 直接执行全部通过 | OpenAPI 三服务导出内置校验通过；pytest **15 + 4 + 1 passed**；k6 `node --check` 通过 | ✅ |
 | Gate 6 | 前端生产构建 0 TS 错误、0 外部 CDN；Studio API/静态资源/主题/核心视图 0 控制台错误 | `npm run build` 成功（`tsc --noEmit` + vite）；0 外部运行时请求；UI 验证 **0 console/page error、0 外部 origin** | ✅ |
-| Gate 7 | 3 靶机 `record→analyze→replay(混沌)→diff→export` 全链路；>=11/12 埋雷；0 噪声误报；生成报告 | **12/12 埋雷**；0 误报；三服务 pytest 全通过；最终 loadgen 89,072.1 RPS；报告已生成 | ✅ |
-| Gate 8 | Fuzz >= 1,000,000 次 0 崩溃；2 轮可量化优化；`go test -race ./...` 全绿；回放 >= 5,000 RPS；`git status` 整洁；独立二进制 | 历史 Fuzz **1,250,000 次 0 崩溃**；2 轮优化（JSON 32.8×、SSE 27.2×、Engine 33.3×）；最终全量 test/race 全绿（145 Test 函数）；loadgen **89,072.1 RPS**；独立运行通过；最终本地提交 | ✅ |
+| Gate 7 | 3 靶机 `record→analyze→replay(混沌)→diff→export` 全链路；>=11/12 埋雷；0 噪声误报；生成报告 | **12/12 埋雷**；0 误报；三服务 pytest 全通过；最终 loadgen 80,397.4 RPS；报告已生成 | ✅ |
+| Gate 8 | Fuzz >= 1,000,000 次 0 崩溃；2 轮可量化优化；`go test -race ./...` 全绿；回放 >= 5,000 RPS；`git status` 整洁；独立二进制 | 历史 Fuzz 累计 **1,250,000 次 0 崩溃** + 本轮 5 个 Fuzz 冒烟 **535,195 次 0 崩溃**；2 轮优化（JSON 32.8×、SSE 27.2×、Engine 33.3×）；最终全量 test/race 全绿（158 Test 函数）；loadgen **80,397.4 RPS**；独立运行通过；最终本地提交 | ✅ |
 | Gate 9（增强轮） | 通用状态推断、gRPC `.proto`/Reflection、鉴权/只读/钩子、Live Shadow Diff、Studio 录制/多会话/HAR/Mock、规则 YAML 导出、前端拆分、CI/跨平台 | 全部实现并通过真实端到端证据与 UI 截图（30 张）；跨平台编译 5 目标通过 | ✅ |
-| Gate 10（第三轮全量优化） | LLM/MCP 语义、TLS h2 与 gRPC 双向流、slice/sanitize/merge、趋势基线与 PR Comment、Studio 排障体验、安全/背压/录制上限、前端拆分与 Docker/Release CI | 全部实现；`go test ./...` / `-race` 全绿（145 Test 函数）；Fuzz 冒烟通过；verify 全绿；UI 0 错误/30 截图；Docker CLI 缺失已如实说明，Release 5 目标交叉编译通过 | ✅ |
+| Gate 10（第三轮全量优化） | LLM/MCP 语义、TLS h2 与 gRPC 双向流、slice/sanitize/merge、趋势基线与 PR Comment、Studio 排障体验、安全/背压/录制上限、前端拆分与 Docker/Release CI | 全部实现；`go test ./...` / `-race` 全绿（158 Test 函数）；Fuzz 冒烟通过；verify 全绿；UI 0 错误/30 截图；Docker CLI 缺失已如实说明，Release 5 目标交叉编译通过 | ✅ |
+| Gate 11（第二轮全面审查与回归） | 并发锁序、请求体/JSON 严格校验、回放重定向与响应上限、Shadow 长流与 Date 噪声、k6/pytest WS 导出、CLI 输出防护、SSE/spool/前端状态稳健性 | 全部修复并新增 13 个回归测试（全仓 158 Test 函数）；`go vet`/`go test`/`-race` 全绿；5 个 Fuzz 冒烟 535,195 次 0 崩溃；verify 97.6s 全绿；英文审计 76 次扫描 0 非预期中文；5 目标交叉编译通过 | ✅ |
 
 ---
 
-## 第四轮交付（全面审查与缺陷修复，2026-12-31）
+## 第五轮交付（第二轮全面审查与回归修复，2026-12-31）
+
+在基线 `0db99f0` 之上完成第二轮应用级全面审查，覆盖后端全部包、CLI、导出器与 Web Studio 前端；本轮不重写架构、不弱化既有测试，修复确认的潜在缺陷并补充回归测试。最终二进制 SHA-256 `fcc93e4195f6bd220abe0e6041a325af228903ded0feff80f71d78c6dcdada40`（25,436,672 B），新增 13 个回归测试，全仓共 **158 个 `Test*` 函数**，五个 Fuzz 冒烟已本轮重跑。
+
+| 审查域 | 本轮修复与优化 |
+| :--- | :--- |
+| 录制 / 会话并发锁序 | 统一 `importMu -> recordMu -> stateMu` 锁序；`handleSessionOpen` 解码后再持 `importMu`；`handleRecordStop` 持 `importMu` 贯穿 stop 与 `switchSession`；`stopRecordingInternal` 全程持 `recordMu` 完成 Shutdown/Close/Checkpoint 与清理；`handleRecordStart` 在 `recordMu` 前取 `sessionPathSnapshot`；`/api/record/status` 脱离外层 `stateMu.RLock` 消除反向锁；新增 `TestStudioRecordStopSerializesWithStart`、`TestStudioRecordStopSerializesWithSessionOpen` |
+| 请求体 / 严格 JSON | 新增 `readBodyLimited`、`decodeJSONStrict`、`decodeJSONRequest` 与统一 413/400 错误；接入 session open、HAR JSON、record start、diff run、noise、export JSON、replay send、export repro、mocks save、chaos update（128KB）；超限返回 413 `request body too large`，非法/尾随 JSON 返回 400 且保留既有错误文案 |
+| 编辑重放 | `handleReplaySend` 设置 `CheckRedirect` 返回 `http.ErrUseLastResponse` 禁止跟随重定向；读取错误返回 502 `read replay response: ...`；响应体超过 8MB 返回 502 `replay response body exceeds 8MB limit`；新增 `TestStudioReplaySendRedirectAndBodyLimits` |
+| Shadow | `comparePair` 两侧均跳过 `date` 响应头；primary 客户端不再设置覆盖整个响应体的总超时，改为 `ResponseHeaderTimeout`/`TLSHandshakeTimeout = cfg.Timeout`，允许长流式响应；新增 `TestShadowIgnoresDateOnBothSides`、`TestShadowPrimaryAllowsLongStreamingResponse` |
+| 导出器 | k6 WebSocket 发送应用 `applyPath`/`applyQuery` 并支持二进制 `b64decode`；pytest 增加 WS 纯文本预期、文本断言、runner 文本捕获与 `run_ws(step, flow)` 路径/query/文本载荷替换；`exporter_test.go` 增加二进制 C2S 与纯文本 S2C 帧验证 |
+| CLI | `record` 仅 `hmac` 模式加载 salt；先校验 upstream/listen/`--max-size` 并绑定 listener，再打开输出 store 与创建会话；HAR 导入先校验文件，失败清理本次新建输出；`slice`/`sanitize`（含 `--report`）/`merge` 增加同路径输出防护；新增 `TestCLIRecordValidationAndOutputGuards` |
+| codec / reqopt / LLM / 代理 | `SniffMagic` gzip 放宽为 `1f 8b 08`；`reqopt` 用 `httpguts.ValidHeaderFieldName/Value` 并拒绝 JSON 头值控制字符；`llm.parseSSE` 传递 path 支持 SSE 路径回退；SSE 支持 CR/CRLF/CR-only 行结束并修正注释行不置字段/纯注释不派发事件；spool 错误传播并在 `ex.Meta` 记录 `request_capture_error`/`response_capture_error`，捕获失败时不改写 Content-Length；WS 升级拒绝响应改为 `Open()+io.Copy` 流式回写 |
+| 前端稳健性 | `useStudioData.resetForSession` 清空旧会话状态；`App.tsx` 会话切换递增 epoch/seq、清 `diffActionError`、重置 busy 并防过期 diff/noise 响应；`toggleNoise` 同步 `selectedFinding`；`paletteItems` 依赖补全；`DiffView` 结果变化重置 `compareId`；`GraphView` 选中边清除节点选中；`CommandPalette` clamp 选中索引；`OverviewView` 趋势刷新去重；`SessionsView` 用 `util.copyText`；`CopyButton` 清理定时器 |
+
+**最终验证结果（2026-12-31 12:54–12:56 CST，`node testbed/verify.mjs` 97.6s）**：
+
+- `npm --prefix web run build`（`tsc --noEmit` + vite）通过，`internal/server/dist` 已重建并嵌入二进制；`go vet ./...` 通过；`go test ./... -count=1` 与 `CGO_ENABLED=1 go test -race ./... -count=1` 全绿（158 个 `Test*` 函数）；日志 `testbed/evidence/logs/go-test.log`、`go-test-race.log`。
+- Fuzz 冒烟本轮全部重跑 PASS：`FuzzCompareJSONValues` 57,162、`FuzzClusterPaths` 155,960、`FuzzCausalExtraction` 52,270、`FuzzParseSSE` 138,575、`FuzzReadWSFrame` 131,228 次执行，合计 **535,195 次、0 崩溃**；日志 `testbed/evidence/logs/fuzz-round2.log`。
+- 正式端到端：`ALL VERIFICATION CHECKS PASSED`；12/12 埋雷；`noise-self` 0 回归 / 78 噪声屏蔽；orders/ai/collab 自比对 0 回归（屏蔽 130/20/12）；orders/ai/collab diff 32/6/5 活跃回归（屏蔽 114/20/9）；Shadow 15/15/15、9 活跃、噪声 123；Shadow 隔离 forwarded=43、mirrored=6、dropped=37、mirror_errors=0、P99 1.349ms → 1.523ms（Δ +0.174ms）；sanitize 46→0（api_key 8、bank_card 14、email 8、jwt 8、phone 8）；趋势窗口 5/2 退出码 0/1；Studio 工作台趋势 2 条 run、degraded=true，Studio 独立趋势库 1 条 run、window=5 degraded=false。
+- loadgen（32 并发 5s）：401,991 请求 / 0 errors / **80,397.4 RPS** / P50 0.515ms / P95 1.077ms / P99 1.548ms / Max 6.203ms。
+- Studio 工作台：Mock HTTP 209 / 延迟 13ms / YAML 347 B；HAR 1 交换；`.wt` 上传 orders-slice 2 交换；一键录制 1 交换且录制中切换会话 409；编辑重放修改路径 10 条差异；最小复现包 24,585 B（15 交换 / 61 因果边）。
+- Web Studio：0 console/page error、0 外部 origin、30 张截图、390px 无横向溢出；英文界面审计 76 次扫描 0 非预期中文残留（仅预期 `中文`），`wt.lang` 切换与重载持久化正常。
+- 交叉编译：Linux amd64/arm64、macOS amd64/arm64、Windows amd64 五目标通过；`linux/amd64` 剥离后 17,416,352 B（约 16.6 MiB）；`windows/amd64` SHA-256 与 `bin/wiretwin.exe` 一致。
+- 未验证项（如实说明）：Docker CLI 不可用，`docker build`/`docker compose` 未实际运行；GitHub Actions 未在远端实际触发。
+
+---
+
+## 第四轮交付（首轮全面审查与缺陷修复，2026-12-31，历史记录）
 
 在基线 `e26e0b8` 之上完成全模块代码、界面/UI、人因体验与多语言审查，修复确认的潜在缺陷并补充回归测试；本轮不重写架构、不弱化既有测试。最终二进制 SHA-256 `c695cad6449652b6315a4f6d065a895a6ae08223e6d6ef7348e9112ff423ceda`，新增 26 个回归测试，全仓共 **145 个 `Test*` 函数**。
 

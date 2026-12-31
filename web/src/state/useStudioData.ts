@@ -32,6 +32,7 @@ export interface StudioDataState {
   diffErr: string | null;
   exchangesErr: string | null;
   loadAll: () => Promise<void>;
+  resetForSession: () => void;
   refreshSession: () => Promise<void>;
   refreshOverview: () => Promise<void>;
   refreshLogs: () => Promise<void>;
@@ -93,6 +94,26 @@ export function useStudioData(): StudioDataState {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const resetForSession = useCallback(() => {
+    setSessionInfo(null);
+    setOverview(null);
+    setEndpointsData(null);
+    setGraphData(null);
+    setExchanges([]);
+    setDiffPayload(null);
+    setReplayInfo(null);
+    setChaosData(null);
+    setLogs([]);
+    setTelemetry(null);
+    setOverviewErr(null);
+    setEndpointsErr(null);
+    setGraphErr(null);
+    setDiffErr(null);
+    setExchangesErr(null);
+    setFatalError(null);
+    setBootLoading(true);
+  }, [setExchanges, setDiffPayload, setLogs, setTelemetry]);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -213,6 +234,6 @@ export function useStudioData(): StudioDataState {
     diffPayload, setDiffPayload, replayInfo, setReplayInfo, chaosData, setChaosData,
     logs, setLogs, telemetry, setTelemetry, telemetryLive, bootLoading, fatalError,
     overviewErr, endpointsErr, graphErr, diffErr, exchangesErr,
-    loadAll, refreshSession, refreshOverview, refreshLogs,
+    loadAll, resetForSession, refreshSession, refreshOverview, refreshLogs,
   };
 }

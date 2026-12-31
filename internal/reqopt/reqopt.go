@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/net/http/httpguts"
+
 	"wiretwin/internal/model"
 )
 
@@ -59,6 +61,9 @@ func ParseHeaderText(text string) (model.Headers, error) {
 			case nil:
 				continue
 			case string:
+				if err := validateHeaderValue(k, vv); err != nil {
+					return nil, err
+				}
 				h[key] = append(h[key], vv)
 			case []any:
 				for _, item := range vv {
@@ -66,12 +71,18 @@ func ParseHeaderText(text string) (model.Headers, error) {
 					if !ok {
 						return nil, fmt.Errorf("header %q: unsupported array value", k)
 					}
+					if err := validateHeaderValue(k, s); err != nil {
+						return nil, err
+					}
 					h[key] = append(h[key], s)
 				}
 			default:
 				s, ok := scalarHeaderValue(vv)
 				if !ok {
 					return nil, fmt.Errorf("header %q: unsupported value type", k)
+				}
+				if err := validateHeaderValue(k, s); err != nil {
+					return nil, err
 				}
 				h[key] = append(h[key], s)
 			}
@@ -125,10 +136,20 @@ func splitHeader(raw string) (string, string, error) {
 	if err := validateHeaderName(name); err != nil {
 		return "", "", err
 	}
-	if strings.ContainsAny(value, "\r\n") {
-		return "", "", fmt.Errorf("header %q contains a newline", name)
+	if err := validateHeaderValue(name, value); err != nil {
+		return "", "", err
 	}
 	return name, value, nil
+}
+
+func validateHeaderValue(name, value string) error {
+	if strings.ContainsAny(value, "\r\n") {
+		return fmt.Errorf("header %q contains a newline", name)
+	}
+	if !httpguts.ValidHeaderFieldValue(value) {
+		return fmt.Errorf("header %q contains invalid control characters", name)
+	}
+	return nil
 }
 
 func validateHeaderName(name string) error {
@@ -136,11 +157,8 @@ func validateHeaderName(name string) error {
 	if name == "" {
 		return fmt.Errorf("header name is required")
 	}
-	for i := 0; i < len(name); i++ {
-		c := name[i]
-		if c <= 32 || c >= 127 || c == ':' {
-			return fmt.Errorf("invalid header name %q", name)
-		}
+	if !httpguts.ValidHeaderFieldName(name) {
+		return fmt.Errorf("invalid header name %q", name)
 	}
 	return nil
 }

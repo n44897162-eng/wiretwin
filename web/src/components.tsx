@@ -250,6 +250,10 @@ export function Modal({ title, subtitle, onClose, children, wide }: { title: str
 
 export function CopyButton({ text, label, className }: { text: string; label?: string; className?: string }) {
   const [ok, setOk] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+  }, []);
   return (
     <button
       className={className || 'btn btn-ghost'}
@@ -258,7 +262,8 @@ export function CopyButton({ text, label, className }: { text: string; label?: s
         const done = await copyText(text);
         if (done) {
           setOk(true);
-          setTimeout(() => setOk(false), 1400);
+          if (timerRef.current) window.clearTimeout(timerRef.current);
+          timerRef.current = window.setTimeout(() => setOk(false), 1400);
         }
       }}
       title={t("复制到剪贴板")}

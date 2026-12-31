@@ -301,6 +301,59 @@ func writeErr(w http.ResponseWriter, status int, msg string) {
 	writeJSON(w, status, map[string]any{"error": msg})
 }
 
+var errRequestBodyTooLarge = errors.New("request body too large")
+
+func readBodyLimited(r *http.Request, limit int64) ([]byte, error) {
+	if r.Body == nil {
+		return nil, nil
+	}
+	raw, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(raw)) > limit {
+		return nil, errRequestBodyTooLarge
+	}
+	return raw, nil
+}
+
+func decodeJSONStrict(raw []byte, dst any) error {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if err := dec.Decode(dst); err != nil {
+		return err
+	}
+	var extra json.RawMessage
+	if err := dec.Decode(&extra); err != io.EOF {
+		if err == nil {
+			return errors.New("unexpected trailing JSON value")
+		}
+		return err
+	}
+	return nil
+}
+
+func decodeJSONRequest(r *http.Request, limit int64, dst any) error {
+	raw, err := readBodyLimited(r, limit)
+	if err != nil {
+		return err
+	}
+	if len(bytes.TrimSpace(raw)) == 0 {
+		return io.EOF
+	}
+	return decodeJSONStrict(raw, dst)
+}
+
+func writeBodyError(w http.ResponseWriter, err error, invalidMsg string) {
+	if errors.Is(err, errRequestBodyTooLarge) {
+		writeErr(w, http.StatusRequestEntityTooLarge, errRequestBodyTooLarge.Error())
+		return
+	}
+	if invalidMsg == "" {
+		invalidMsg = "invalid json body"
+	}
+	writeErr(w, http.StatusBadRequest, invalidMsg)
+}
+
 func (s *Studio) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	if s.authToken != "" && (strings.HasPrefix(p, "/api/") || p == "/ws/telemetry") && !netguard.RequestAuthorized(r, s.authToken) {
@@ -314,7 +367,7 @@ func (s *Studio) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(p, "/api/") {
 		switch p {
-		case "/api/session/open", "/api/import/har", "/api/import/wt", "/api/record/start", "/api/record/stop", "/api/sessions", "/api/mocks":
+		case "/api/session/open", "/api/import/har", "/api/import/wt", "/api/record/start", "/api/record/stop", "/api/record/status", "/api/sessions", "/api/mocks":
 			s.handleAPI(w, r)
 			return
 		}
@@ -485,8 +538,8 @@ func (s *Studio) handleDiffRun(w http.ResponseWriter, r *http.Request) {
 		Rounds  int    `json:"rounds"`
 	}
 	if r.Body != nil {
-		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
-			writeErr(w, http.StatusBadRequest, "invalid json body")
+		if err := decodeJSONRequest(r, 1<<20, &body); err != nil && !errors.Is(err, io.EOF) {
+			writeBodyError(w, err, "invalid json body")
 			return
 		}
 	}
@@ -557,8 +610,8 @@ func (s *Studio) handleNoise(w http.ResponseWriter, r *http.Request) {
 		Action string `json:"action"`
 		Reason string `json:"reason"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
-		writeErr(w, http.StatusBadRequest, "invalid json body")
+	if err := decodeJSONRequest(r, 1<<20, &body); err != nil {
+		writeBodyError(w, err, "invalid json body")
 		return
 	}
 	body.Path = strings.TrimSpace(body.Path)
@@ -1218,8 +1271,12 @@ func (s *Studio) telemetryEnvelope() map[string]any {
 }
 
 func (s *Studio) handleChaosUpdate(w http.ResponseWriter, r *http.Request) {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 128*1024))
+	body, err := readBodyLimited(r, 128*1024)
 	if err != nil {
+		if errors.Is(err, errRequestBodyTooLarge) {
+			writeBodyError(w, err, "")
+			return
+		}
 		writeErr(w, http.StatusBadRequest, "failed to read body")
 		return
 	}
@@ -1304,8 +1361,8 @@ func (s *Studio) handleExportJSON(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Format string `json:"format"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
-		writeErr(w, http.StatusBadRequest, "invalid json body")
+	if err := decodeJSONRequest(r, 1<<20, &body); err != nil {
+		writeBodyError(w, err, "invalid json body")
 		return
 	}
 	files, err := s.generateFiles(strings.ToLower(strings.TrimSpace(body.Format)))

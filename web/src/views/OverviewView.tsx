@@ -361,7 +361,7 @@ export function OverviewView(props: Props) {
                   {trends.check.degraded ? t("连续退化 {0}/{1}", [trends.check.consecutive_degradations, trends.check.window]) : t("基线稳定 · 连续退化 {0}/{1}", [trends.check.consecutive_degradations, trends.check.window])}
                 </Badge>
               )}
-              <button className="btn btn-ghost btn-sm" onClick={() => { setTrendNonce((n) => n + 1); void loadTrends(); }}><IconRefresh size={14} /> {t(" 刷新趋势")}</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setTrendNonce((n) => n + 1)}><IconRefresh size={14} /> {t(" 刷新趋势")}</button>
             </div>
           </div>
           {trendsErr && <div className="inline-error">{t("趋势加载失败：")}{trendsErr}</div>}

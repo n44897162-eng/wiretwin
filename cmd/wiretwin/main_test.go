@@ -879,3 +879,103 @@ func TestCLIUIAndDetachedBinary(t *testing.T) {
 		t.Fatalf("detached version: code=%d out=%q err=%q", code, out, errOut)
 	}
 }
+
+func TestCLIRecordValidationAndOutputGuards(t *testing.T) {
+	dir := t.TempDir()
+	saltDir := filepath.Join(dir, "salt-dir")
+	if err := os.MkdirAll(saltDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	badCases := []struct {
+		name string
+		out  string
+		args []string
+		want string
+	}{
+		{
+			name: "bad max-size",
+			out:  filepath.Join(dir, "bad-max.wt"),
+			args: []string{"record", "--upstream", "http://127.0.0.1:1", "--out", filepath.Join(dir, "bad-max.wt"), "--listen", "127.0.0.1:0", "--redact", "mask", "--salt-file", saltDir, "--max-size", "bogus"},
+			want: "invalid --max-size",
+		},
+		{
+			name: "non-loopback listen",
+			out:  filepath.Join(dir, "bad-listen.wt"),
+			args: []string{"record", "--upstream", "http://127.0.0.1:1", "--out", filepath.Join(dir, "bad-listen.wt"), "--listen", "0.0.0.0:0", "--redact", "mask", "--salt-file", saltDir},
+			want: "loopback",
+		},
+		{
+			name: "bad upstream scheme",
+			out:  filepath.Join(dir, "bad-upstream.wt"),
+			args: []string{"record", "--upstream", "ftp://example.test", "--out", filepath.Join(dir, "bad-upstream.wt"), "--listen", "127.0.0.1:0", "--redact", "off", "--salt-file", saltDir},
+			want: "unsupported upstream scheme",
+		},
+		{
+			name: "invalid redact mode",
+			out:  filepath.Join(dir, "bad-redact.wt"),
+			args: []string{"record", "--upstream", "http://127.0.0.1:1", "--out", filepath.Join(dir, "bad-redact.wt"), "--listen", "127.0.0.1:0", "--redact", "bogus", "--salt-file", saltDir},
+			want: "invalid redact mode",
+		},
+	}
+	for _, tc := range badCases {
+		code, _, errOut := runCLI(t, dir, nil, tc.args...)
+		if code != 2 || !strings.Contains(errOut, tc.want) {
+			t.Errorf("%s: code=%d stderr=%q want %q", tc.name, code, errOut, tc.want)
+		}
+		if _, err := os.Stat(tc.out); !os.IsNotExist(err) {
+			t.Errorf("%s: invalid record invocation should not create output session, stat err=%v", tc.name, err)
+		}
+	}
+	// Invalid HAR import must not leave an empty output session behind.
+	badHAR := filepath.Join(dir, "bad.har")
+	if err := os.WriteFile(badHAR, []byte("{not valid json"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	badHAROut := filepath.Join(dir, "bad-har.wt")
+	code, _, errOut := runCLI(t, dir, nil, "record", "--import-har", badHAR, "--out", badHAROut, "--redact", "mask", "--salt-file", saltDir)
+	if code != 2 || !strings.Contains(errOut, "import HAR") {
+		t.Fatalf("invalid HAR import: code=%d stderr=%q", code, errOut)
+	}
+	if _, err := os.Stat(badHAROut); !os.IsNotExist(err) {
+		t.Fatalf("failed HAR import should remove newly created output session, stat err=%v", err)
+	}
+
+	sessionPath, _ := createSessionFile(t, dir, true)
+	guardCases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{
+			name: "slice same path",
+			args: []string{"slice", "session.wt", "--out", sessionPath, "--force"},
+			want: "must differ",
+		},
+		{
+			name: "sanitize same path",
+			args: []string{"sanitize", sessionPath, "--out", sessionPath, "--force", "--regex", "secret"},
+			want: "must differ",
+		},
+		{
+			name: "sanitize report overwrites input",
+			args: []string{"sanitize", sessionPath, "--out", filepath.Join(dir, "sanitized.wt"), "--report", sessionPath, "--regex", "secret"},
+			want: "--report must differ",
+		},
+		{
+			name: "merge output matches input",
+			args: []string{"merge", sessionPath, sessionPath, "--out", sessionPath, "--force"},
+			want: "must differ",
+		},
+	}
+	for _, tc := range guardCases {
+		code, _, errOut := runCLI(t, dir, nil, tc.args...)
+		if code != 2 || !strings.Contains(errOut, tc.want) {
+			t.Errorf("%s: code=%d stderr=%q want %q", tc.name, code, errOut, tc.want)
+		}
+	}
+	// The source session must remain intact after rejected same-path invocations.
+	code, out, errOut := runCLI(t, dir, nil, "analyze", sessionPath, "--json")
+	if code != 0 || !strings.Contains(out, `"exchange_count"`) {
+		t.Fatalf("source session was damaged by rejected same-path output: code=%d err=%q out=%q", code, errOut, out)
+	}
+}

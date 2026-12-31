@@ -402,6 +402,7 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
   const selectEdge = (e: GraphEdgeView, ev?: { stopPropagation: () => void }) => {
     ev?.stopPropagation();
     setSelectedEdgeId(e.id);
+    onSelectNodeId(null);
     const first = e.edges?.[0];
     const mapping = first ? `${first.from_path} → ${first.to_location === 'body' ? '' : first.to_location + ':'}${first.to_path}` : e.mappings[0] || e.label;
     onInspect({ kind: 'edge', mode, title: mapping, subtitle: t("{0} → {1} · {2} 条映射", [e.source, e.target, e.count]), edge: e });

@@ -361,15 +361,20 @@ def ws_recv(sock, reader):
         return opcode, payload
 
 
-def run_ws(step):
+def run_ws(step, flow):
     try:
         parsed = urllib.parse.urlparse(BASE_URL)
         scheme = "wss" if parsed.scheme == "https" else "ws"
-        ws_url = urllib.parse.urlparse(f"{scheme}://{parsed.netloc}{step['path']}" + (("?" + step["query"]) if step.get("query") else ""))
+        path = flow.apply_path(step["path"])
+        query = flow.apply_query(step.get("query", ""))
+        ws_url = urllib.parse.urlparse(f"{scheme}://{parsed.netloc}{path}" + (("?" + query) if query else ""))
         sock, reader = ws_connect(ws_url)
         sock.settimeout(3.0)
         for msg in step["c2s"]:
-            ws_send(sock, msg["opcode"], base64.b64decode(msg["payload_b64"]))
+            payload = base64.b64decode(msg["payload_b64"])
+            if msg["opcode"] == 1:
+                payload = flow.apply_text(payload.decode("utf-8", errors="replace")).encode("utf-8")
+            ws_send(sock, msg["opcode"], payload)
         messages = []
         close_code = None
         expected = len(step["expected_s2c"])
@@ -384,8 +389,10 @@ def run_ws(step):
                     if opcode == 2:
                         entry["payload_b64"] = base64.b64encode(payload).decode()
                     if opcode == 1:
+                        text = payload.decode("utf-8", errors="replace")
+                        entry["text"] = text
                         try:
-                            entry["json"] = json.loads(payload.decode("utf-8"))
+                            entry["json"] = json.loads(text)
                         except Exception:
                             entry["json"] = None
                     messages.append(entry)
@@ -430,7 +437,7 @@ def flow_results():
     for step in DATA["http"]:
         results[step["seq"]] = flow.run_http(step)
     for step in DATA["ws"]:
-        results[step["seq"]] = run_ws(step)
+        results[step["seq"]] = run_ws(step, flow)
     return results
 
 

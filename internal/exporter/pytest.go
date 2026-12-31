@@ -38,6 +38,7 @@ type pyWSMsg struct {
 type pyWSExpected struct {
 	Opcode int    `json:"opcode"`
 	Schema any    `json:"schema,omitempty"`
+	Text   string `json:"text,omitempty"`
 	Size   int    `json:"size,omitempty"`
 	Sha256 string `json:"sha256,omitempty"`
 	Format string `json:"format,omitempty"`
@@ -176,6 +177,8 @@ func GeneratePytest(ctx *ExportContext) (map[string]string, error) {
 						exp := pyWSExpected{Opcode: 1}
 						if v, ok := decodeJSONValue(payload); ok {
 							exp.Schema = InferSchema([]any{v}, nil)
+						} else {
+							exp.Text = string(payload)
 						}
 						step.ExpectedS2C = append(step.ExpectedS2C, exp)
 					case 2:
@@ -286,8 +289,11 @@ func GeneratePytest(ctx *ExportContext) (map[string]string, error) {
 		tests.WriteString("    for idx, (msg, exp) in enumerate(zip(r[\"messages\"], step[\"expected_s2c\"])):\n")
 		tests.WriteString("        assert msg[\"opcode\"] == exp[\"opcode\"], f\"frame {idx}: expected opcode {exp['opcode']}, got {msg['opcode']}\"\n")
 		tests.WriteString("        if exp[\"opcode\"] == 1:\n")
-		tests.WriteString("            assert msg[\"json\"] is not None, f\"frame {idx}: server text frame is not JSON\"\n")
-		tests.WriteString("            validate_schema(msg[\"json\"], exp[\"schema\"], f\"$.ws[{idx}]\")\n")
+		tests.WriteString("            if exp.get(\"schema\") is not None:\n")
+		tests.WriteString("                assert msg[\"json\"] is not None, f\"frame {idx}: server text frame is not JSON\"\n")
+		tests.WriteString("                validate_schema(msg[\"json\"], exp[\"schema\"], f\"$.ws[{idx}]\")\n")
+		tests.WriteString("            else:\n")
+		tests.WriteString("                assert msg.get(\"text\", \"\") == exp.get(\"text\", \"\"), f\"frame {idx}: server text frame mismatch\"\n")
 		tests.WriteString("        elif exp.get(\"format\") == \"wts1\":\n")
 		tests.WriteString("            raw = base64.b64decode(msg.get(\"payload_b64\", \"\"))\n")
 		tests.WriteString("            assert len(raw) >= 8 and raw[:4] == b\"WTS1\", f\"frame {idx}: expected WTS1 binary envelope\"\n")
@@ -669,15 +675,20 @@ def ws_recv(sock, reader):
         return opcode, payload
 
 
-def run_ws(step):
+def run_ws(step, flow):
     try:
         parsed = urllib.parse.urlparse(BASE_URL)
         scheme = "wss" if parsed.scheme == "https" else "ws"
-        ws_url = urllib.parse.urlparse(f"{scheme}://{parsed.netloc}{step['path']}" + (("?" + step["query"]) if step.get("query") else ""))
+        path = flow.apply_path(step["path"])
+        query = flow.apply_query(step.get("query", ""))
+        ws_url = urllib.parse.urlparse(f"{scheme}://{parsed.netloc}{path}" + (("?" + query) if query else ""))
         sock, reader = ws_connect(ws_url)
         sock.settimeout(3.0)
         for msg in step["c2s"]:
-            ws_send(sock, msg["opcode"], base64.b64decode(msg["payload_b64"]))
+            payload = base64.b64decode(msg["payload_b64"])
+            if msg["opcode"] == 1:
+                payload = flow.apply_text(payload.decode("utf-8", errors="replace")).encode("utf-8")
+            ws_send(sock, msg["opcode"], payload)
         messages = []
         close_code = None
         expected = len(step["expected_s2c"])
@@ -692,8 +703,10 @@ def run_ws(step):
                     if opcode == 2:
                         entry["payload_b64"] = base64.b64encode(payload).decode()
                     if opcode == 1:
+                        text = payload.decode("utf-8", errors="replace")
+                        entry["text"] = text
                         try:
-                            entry["json"] = json.loads(payload.decode("utf-8"))
+                            entry["json"] = json.loads(text)
                         except Exception:
                             entry["json"] = None
                     messages.append(entry)
@@ -738,7 +751,7 @@ def flow_results():
     for step in DATA["http"]:
         results[step["seq"]] = flow.run_http(step)
     for step in DATA["ws"]:
-        results[step["seq"]] = run_ws(step)
+        results[step["seq"]] = run_ws(step, flow)
     return results
 
 

@@ -35,6 +35,9 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
     setIdx(0);
   }, [q]);
   useEffect(() => {
+    setIdx((i) => (filtered.length === 0 ? 0 : Math.min(i, filtered.length - 1)));
+  }, [filtered]);
+  useEffect(() => {
     const el = listRef.current?.querySelector('.palette-item.active');
     if (el) el.scrollIntoView({ block: 'nearest' });
   }, [idx]);
@@ -55,10 +58,10 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
       onClose();
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setIdx((i) => Math.min(filtered.length - 1, i + 1));
+      setIdx((i) => (filtered.length === 0 ? 0 : Math.min(filtered.length - 1, i + 1)));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setIdx((i) => Math.max(0, i - 1));
+      setIdx((i) => (filtered.length === 0 ? 0 : Math.max(0, i - 1)));
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const it = filtered[idx];

@@ -30,6 +30,7 @@ type SSEParser struct {
 	startUs   int64
 	index     int
 	atStart   bool
+	pendingCR bool
 }
 
 func NewSSEParser() *SSEParser {
@@ -39,42 +40,56 @@ func NewSSEParser() *SSEParser {
 func (p *SSEParser) Feed(chunk []byte, nowUs int64) []SSEEvent {
 	var out []SSEEvent
 	for _, b := range chunk {
+		if p.pendingCR {
+			p.pendingCR = false
+			if b == '\n' {
+				p.rawBuf = append(p.rawBuf, b)
+				p.endLine(nowUs, &out)
+				continue
+			}
+			p.endLine(nowUs, &out)
+		}
 		if len(p.rawBuf) == 0 && len(p.lineBuf) == 0 {
 			p.startUs = nowUs
 		}
 		p.rawBuf = append(p.rawBuf, b)
-		if b == '\n' {
-			line := p.lineBuf
-			p.lineBuf = p.lineBuf[:0]
-			if len(line) > 0 && line[len(line)-1] == '\r' {
-				line = line[:len(line)-1]
-			}
-			if p.atStart {
-				line = bytes.TrimPrefix(line, []byte{0xEF, 0xBB, 0xBF})
-				p.atStart = false
-			}
-			if len(line) == 0 {
-				if ev, ok := p.finish(nowUs); ok {
-					out = append(out, ev)
-				}
-			} else {
-				p.processLine(string(line))
-			}
-		} else {
+		switch b {
+		case '\n':
+			p.endLine(nowUs, &out)
+		case '\r':
+			p.pendingCR = true
+		default:
 			p.lineBuf = append(p.lineBuf, b)
 		}
 	}
 	return out
 }
 
+func (p *SSEParser) endLine(nowUs int64, out *[]SSEEvent) {
+	line := p.lineBuf
+	p.lineBuf = p.lineBuf[:0]
+	if p.atStart {
+		line = bytes.TrimPrefix(line, []byte{0xEF, 0xBB, 0xBF})
+		p.atStart = false
+	}
+	if len(line) == 0 {
+		if ev, ok := p.finish(nowUs); ok {
+			*out = append(*out, ev)
+		}
+		return
+	}
+	p.processLine(string(line))
+}
+
 func (p *SSEParser) Finish(nowUs int64) []SSEEvent {
 	var out []SSEEvent
+	if p.pendingCR {
+		p.pendingCR = false
+		p.endLine(nowUs, &out)
+	}
 	if len(p.lineBuf) > 0 {
 		line := p.lineBuf
 		p.lineBuf = nil
-		if len(line) > 0 && line[len(line)-1] == '\r' {
-			line = line[:len(line)-1]
-		}
 		if p.atStart {
 			line = bytes.TrimPrefix(line, []byte{0xEF, 0xBB, 0xBF})
 			p.atStart = false
@@ -91,7 +106,6 @@ func (p *SSEParser) Finish(nowUs int64) []SSEEvent {
 
 func (p *SSEParser) processLine(line string) {
 	if strings.HasPrefix(line, ":") {
-		p.hasField = true
 		return
 	}
 	field, value, found := strings.Cut(line, ":")

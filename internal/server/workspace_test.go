@@ -683,3 +683,254 @@ func TestStudioNoiseSnapshotIsolation(t *testing.T) {
 		t.Fatalf("auto should restore active finding, got %v", summary)
 	}
 }
+
+func TestStudioRecordStopSerializesWithStart(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "record-race-base.wt", "Base", []struct{ method, path, resp string }{
+		{"GET", "/api/base", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	upstreamHit := make(chan struct{}, 1)
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseAll := func() { releaseOnce.Do(func() { close(release) }) }
+	defer releaseAll()
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" {
+			select {
+			case upstreamHit <- struct{}{}:
+			default:
+			}
+			<-release
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"ok":true}`)
+	}))
+	defer upstream.Close()
+	code, out := apiJSON(t, "POST", ts.URL+"/api/record/start", map[string]any{
+		"name": "rec-race-1", "upstream": upstream.URL, "listen": "127.0.0.1:0", "redact": "mask",
+	})
+	if code != 200 || out["running"] != true {
+		t.Fatalf("first record start code=%d %v", code, out)
+	}
+	recURL1, _ := out["url"].(string)
+	slowDone := make(chan error, 1)
+	go func() {
+		resp, err := http.Get(recURL1 + "/slow")
+		if err == nil {
+			_, _ = io.Copy(io.Discard, resp.Body)
+			_ = resp.Body.Close()
+		}
+		slowDone <- err
+	}()
+	select {
+	case <-upstreamHit:
+	case <-time.After(3 * time.Second):
+		t.Fatal("recording proxy did not reach upstream")
+	}
+	client := &http.Client{Timeout: 10 * time.Second}
+	type apiRes struct {
+		status int
+		out    map[string]any
+		err    error
+	}
+	stopCh := make(chan apiRes, 1)
+	go func() {
+		st, m, _, err := rawJSONRequest(client, "POST", ts.URL+"/api/record/stop", nil)
+		stopCh <- apiRes{st, m, err}
+	}()
+	time.Sleep(200 * time.Millisecond)
+	startCh := make(chan apiRes, 1)
+	go func() {
+		st, m, _, err := rawJSONRequest(client, "POST", ts.URL+"/api/record/start", map[string]any{
+			"name": "rec-race-2", "upstream": upstream.URL, "listen": "127.0.0.1:0", "redact": "mask",
+		})
+		startCh <- apiRes{st, m, err}
+	}()
+	time.Sleep(200 * time.Millisecond)
+	releaseAll()
+	stopRes := <-stopCh
+	startRes := <-startCh
+	if err := <-slowDone; err != nil {
+		t.Fatalf("slow recorded request failed: %v", err)
+	}
+	if stopRes.err != nil || stopRes.status != 200 || stopRes.out["stopped"] != true {
+		t.Fatalf("stop result status=%d out=%v err=%v", stopRes.status, stopRes.out, stopRes.err)
+	}
+	if startRes.err != nil || startRes.status != 200 || startRes.out["running"] != true {
+		t.Fatalf("second start result status=%d out=%v err=%v", startRes.status, startRes.out, startRes.err)
+	}
+	code, statusOut := apiJSON(t, "GET", ts.URL+"/api/record/status", nil)
+	if code != 200 || statusOut["running"] != true || statusOut["name"] != "rec-race-2" {
+		t.Fatalf("second recording was clobbered by stop cleanup: code=%d status=%v", code, statusOut)
+	}
+	recURL2, _ := startRes.out["url"].(string)
+	resp, err := client.Get(recURL2 + "/after")
+	if err != nil {
+		t.Fatalf("second recording not serving: %v", err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != 200 || !strings.Contains(string(body), `"ok":true`) {
+		t.Fatalf("second recording response unexpected: %d %s", resp.StatusCode, body)
+	}
+}
+
+func TestStudioRecordStopSerializesWithSessionOpen(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "record-open-base.wt", "Base", []struct{ method, path, resp string }{
+		{"GET", "/api/base", `{"ok":true}`},
+	})
+	other := makeSessionFile(t, dir, "record-open-other.wt", "Race B", []struct{ method, path, resp string }{
+		{"GET", "/api/other", `{"name":"race-b"}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	upstreamHit := make(chan struct{}, 1)
+	release := make(chan struct{})
+	var releaseOnce sync.Once
+	releaseAll := func() { releaseOnce.Do(func() { close(release) }) }
+	defer releaseAll()
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/slow" {
+			select {
+			case upstreamHit <- struct{}{}:
+			default:
+			}
+			<-release
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"ok":true}`)
+	}))
+	defer upstream.Close()
+	code, out := apiJSON(t, "POST", ts.URL+"/api/record/start", map[string]any{
+		"name": "rec-open-race", "upstream": upstream.URL, "listen": "127.0.0.1:0", "redact": "mask",
+	})
+	if code != 200 || out["running"] != true {
+		t.Fatalf("record start code=%d %v", code, out)
+	}
+	recURL, _ := out["url"].(string)
+	slowDone := make(chan error, 1)
+	go func() {
+		resp, err := http.Get(recURL + "/slow")
+		if err == nil {
+			_, _ = io.Copy(io.Discard, resp.Body)
+			_ = resp.Body.Close()
+		}
+		slowDone <- err
+	}()
+	select {
+	case <-upstreamHit:
+	case <-time.After(3 * time.Second):
+		t.Fatal("recording proxy did not reach upstream")
+	}
+	client := &http.Client{Timeout: 10 * time.Second}
+	type apiRes struct {
+		status int
+		out    map[string]any
+		err    error
+	}
+	stopCh := make(chan apiRes, 1)
+	go func() {
+		st, m, _, err := rawJSONRequest(client, "POST", ts.URL+"/api/record/stop", nil)
+		stopCh <- apiRes{st, m, err}
+	}()
+	time.Sleep(200 * time.Millisecond)
+	openCh := make(chan apiRes, 1)
+	go func() {
+		st, m, _, err := rawJSONRequest(client, "POST", ts.URL+"/api/session/open", map[string]any{"path": other})
+		openCh <- apiRes{st, m, err}
+	}()
+	time.Sleep(200 * time.Millisecond)
+	releaseAll()
+	stopRes := <-stopCh
+	openRes := <-openCh
+	if err := <-slowDone; err != nil {
+		t.Fatalf("slow recorded request failed: %v", err)
+	}
+	if stopRes.err != nil || stopRes.status != 200 || stopRes.out["stopped"] != true {
+		t.Fatalf("stop result status=%d out=%v err=%v", stopRes.status, stopRes.out, stopRes.err)
+	}
+	if openRes.err != nil || openRes.status != 200 || openRes.out["status"] != "opened" {
+		t.Fatalf("session open result status=%d out=%v err=%v", openRes.status, openRes.out, openRes.err)
+	}
+	_, sess := apiJSON(t, "GET", ts.URL+"/api/session", nil)
+	so, _ := sess["session"].(map[string]any)
+	if so["name"] != "Race B" {
+		t.Fatalf("session open was overwritten by recording stop: %v", sess)
+	}
+}
+
+func TestStudioStrictJSONRequestBodies(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "strict-json.wt", "Strict", []struct{ method, path, resp string }{
+		{"GET", "/api/items", `{"ok":true}`},
+	})
+	_, ts := openStudioHTTP(t, cur, true)
+	client := &http.Client{Timeout: 10 * time.Second}
+	trailing := `{"path":"` + strings.ReplaceAll(cur, `\`, `\\`) + `"} {"extra":true}`
+	cases := []struct {
+		method string
+		path   string
+		body   string
+		want   string
+	}{
+		{"POST", "/api/session/open", trailing, "invalid json body"},
+		{"POST", "/api/import/har", trailing, "provide a multipart HAR file"},
+		{"POST", "/api/record/start", `{"upstream":"http://127.0.0.1:1"} {"extra":true}`, "invalid json body"},
+		{"POST", "/api/diff/run", `{"rounds":1} {"extra":true}`, "invalid json body"},
+		{"POST", "/api/noise", `{"path":"$.x","action":"ignore"} {"extra":true}`, "invalid json body"},
+		{"POST", "/api/export", `{"format":"openapi"} {"extra":true}`, "invalid json body"},
+		{"POST", "/api/replay/send", `{"exchange_id":1} {"extra":true}`, "invalid json body"},
+		{"POST", "/api/export/repro", `{"ids":[1]} {"extra":true}`, "invalid json body"},
+		{"PUT", "/api/mocks", `{"mocks":[]} {"extra":true}`, "invalid mocks json"},
+	}
+	for _, tc := range cases {
+		req, err := http.NewRequest(tc.method, ts.URL+tc.path, strings.NewReader(tc.body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: %v", tc.method, tc.path, err)
+		}
+		raw, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		if resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(raw), tc.want) {
+			t.Errorf("%s %s trailing JSON: status=%d body=%s want %q", tc.method, tc.path, resp.StatusCode, raw, tc.want)
+		}
+	}
+	// Oversized bodies are rejected with 413 rather than silently truncated.
+	big := `{"path":"$.x","action":"ignore","reason":"` + strings.Repeat("a", 1<<20) + `"}`
+	resp, err := client.Post(ts.URL+"/api/noise", "application/json", strings.NewReader(big))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusRequestEntityTooLarge || !strings.Contains(string(raw), "request body too large") {
+		t.Fatalf("oversized noise body: status=%d body=%s", resp.StatusCode, raw)
+	}
+	chaosBig := "enabled: true\nseed: 42\n" + strings.Repeat("# padding\n", 20000)
+	req, _ := http.NewRequest(http.MethodPut, ts.URL+"/api/replay/chaos", strings.NewReader(chaosBig))
+	req.Header.Set("Content-Type", "application/yaml")
+	resp, err = client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ = io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusRequestEntityTooLarge || !strings.Contains(string(raw), "request body too large") {
+		t.Fatalf("oversized chaos body: status=%d body=%s", resp.StatusCode, raw)
+	}
+	// Empty /api/diff/run body remains accepted as before (targets are not configured here).
+	resp, err = client.Post(ts.URL+"/api/diff/run", "application/json", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ = io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest || !strings.Contains(string(raw), "diff targets not configured") {
+		t.Fatalf("empty diff body should keep previous behavior: status=%d body=%s", resp.StatusCode, raw)
+	}
+}

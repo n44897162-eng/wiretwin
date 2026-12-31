@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T02:18:47Z",
-  "session_id": "sess_c4d5e0447d658633",
+  "generated_at": "2026-12-31T04:54:52Z",
+  "session_id": "sess_ab31d3fd652c148a",
   "session_name": "ai",
   "target_a": "http://127.0.0.1:19116",
   "target_b": "http://127.0.0.1:19117",
@@ -25,7 +25,7 @@
     "tool_call_drifts": 0,
     "finish_reason_changes": 0,
     "token_inflations": 0,
-    "noise_masked": 19,
+    "noise_masked": 20,
     "noise_fields": 6,
     "health_score": 100,
     "exit_code": 0,
@@ -94,57 +94,57 @@
       "has_stream": true,
       "stream_done_a": true,
       "stream_done_b": true,
-      "median_duration_a_ms": 26.644,
-      "median_duration_b_ms": 26.971,
-      "median_ttft_a_ms": 6.587,
-      "median_ttft_b_ms": 6.661,
+      "median_duration_a_ms": 27.341,
+      "median_duration_b_ms": 26.679,
+      "median_ttft_a_ms": 6.71,
+      "median_ttft_b_ms": 6.795,
       "samples_duration_a_ms": [
-        32.025,
-        26.186,
-        26.678,
-        27.022,
-        27.752,
-        25.709,
-        26.609,
-        26.802,
-        25.933,
-        25.276
+        30.07,
+        27.123,
+        26.294,
+        27.559,
+        26.469,
+        27.803,
+        25.847,
+        27.622,
+        26.022,
+        28.104
       ],
       "samples_duration_b_ms": [
-        27.301,
-        27.307,
-        27.121,
-        26.71,
-        25.713,
-        27.014,
-        26.997,
-        26.191,
-        26.786,
-        26.944
+        28.039,
+        26.155,
+        26.618,
+        26.544,
+        26.739,
+        27.223,
+        26.776,
+        26.098,
+        26.505,
+        28.337
       ],
       "samples_ttft_a_ms": [
-        12.032,
-        6.857,
-        6.753,
-        6.823,
-        6.598,
-        6.541,
-        6.467,
-        6.575,
-        6.299,
-        6.266
+        9.876,
+        6.416,
+        6.854,
+        6.715,
+        6.706,
+        6.911,
+        6.48,
+        6.404,
+        6.515,
+        6.714
       ],
       "samples_ttft_b_ms": [
-        7.435,
-        6.603,
-        6.527,
-        6.569,
-        6.719,
-        6.54,
-        6.73,
-        6.849,
-        6.784,
-        6.592
+        7.666,
+        6.817,
+        6.798,
+        6.665,
+        6.749,
+        7.065,
+        6.791,
+        6.585,
+        6.547,
+        6.86
       ],
       "noise_paths": [
         "$.sse[*].id",
@@ -215,62 +215,63 @@
       "has_stream": true,
       "stream_done_a": true,
       "stream_done_b": true,
-      "median_duration_a_ms": 26.237,
-      "median_duration_b_ms": 26.774,
-      "median_ttft_a_ms": 6.546,
-      "median_ttft_b_ms": 6.603,
+      "median_duration_a_ms": 27.072,
+      "median_duration_b_ms": 27.048,
+      "median_ttft_a_ms": 6.738,
+      "median_ttft_b_ms": 6.7,
       "samples_duration_a_ms": [
-        26.265,
-        27.02,
-        26.049,
-        27.08,
-        26.209,
-        27.728,
-        26.183,
-        25.807,
-        26.083,
-        26.833
+        28.163,
+        26.931,
+        27.519,
+        26.873,
+        27.525,
+        25.763,
+        27.141,
+        27.004,
+        26.817,
+        28.143
       ],
       "samples_duration_b_ms": [
-        26.669,
-        26.196,
-        25.798,
-        27.291,
-        27.538,
-        27.281,
-        27.098,
-        25.643,
-        26.879,
-        26.642
+        27.086,
+        27.144,
+        27.009,
+        27.921,
+        26.902,
+        27.507,
+        26.714,
+        26.284,
+        27.635,
+        26.889
       ],
       "samples_ttft_a_ms": [
-        6.527,
-        6.515,
-        6.493,
-        6.509,
-        6.782,
-        6.706,
-        6.564,
-        6.858,
-        6.454,
-        6.742
+        7.231,
+        6.218,
+        6.478,
+        6.961,
+        6.506,
+        6.016,
+        6.813,
+        6.663,
+        6.917,
+        6.819
       ],
       "samples_ttft_b_ms": [
-        6.607,
-        6.546,
-        6.728,
-        7.092,
-        6.598,
-        7.453,
-        6.456,
-        6.405,
-        6.464,
-        6.704
+        6.393,
+        6.803,
+        6.393,
+        6.83,
+        6.939,
+        6.703,
+        6.697,
+        6.436,
+        6.92,
+        6.038
       ],
       "noise_paths": [
         "$.sse[*].id",
         "header:Etag",
         "header:X-Request-Id",
+        "header:X-Runtime",
         "header:X-Trace-Id"
       ]
     },
@@ -335,57 +336,57 @@
       "has_stream": true,
       "stream_done_a": true,
       "stream_done_b": true,
-      "median_duration_a_ms": 26.976,
-      "median_duration_b_ms": 27.101,
-      "median_ttft_a_ms": 6.502,
-      "median_ttft_b_ms": 6.669,
+      "median_duration_a_ms": 27.134,
+      "median_duration_b_ms": 27.228,
+      "median_ttft_a_ms": 6.654,
+      "median_ttft_b_ms": 6.671,
       "samples_duration_a_ms": [
-        26.973,
-        27.468,
-        27.971,
-        26.978,
-        26.153,
-        27.396,
-        27.745,
-        26.265,
-        26.809,
-        26.284
+        26.013,
+        27.189,
+        26.785,
+        27.143,
+        25.864,
+        27.125,
+        26.634,
+        27.826,
+        28.411,
+        27.473
       ],
       "samples_duration_b_ms": [
-        26.278,
-        27.18,
-        28.015,
-        27.022,
-        26.036,
-        27.327,
-        26.807,
-        27.557,
-        27.209,
-        26.503
+        26.781,
+        27.159,
+        25.839,
+        28.046,
+        27.256,
+        27.199,
+        26.427,
+        27.986,
+        28.062,
+        27.751
       ],
       "samples_ttft_a_ms": [
-        6.266,
-        6.937,
-        6.495,
-        6.944,
-        6.486,
-        6.509,
-        6.712,
-        6.766,
-        6.487,
-        6.353
+        6.431,
+        6.906,
+        6.628,
+        6.917,
+        6.512,
+        6.474,
+        6.803,
+        6.68,
+        6.911,
+        6.506
       ],
       "samples_ttft_b_ms": [
-        6.845,
-        7.034,
-        6.683,
-        6.513,
-        6.655,
-        6.592,
-        6.522,
-        6.896,
-        6.926,
-        6.444
+        6.839,
+        6.423,
+        6.973,
+        7.652,
+        6.653,
+        6.688,
+        6.6,
+        6.931,
+        6.508,
+        6.579
       ],
       "noise_paths": [
         "$.sse[*].id",
@@ -466,57 +467,57 @@
       "has_stream": true,
       "stream_done_a": true,
       "stream_done_b": true,
-      "median_duration_a_ms": 23.723,
-      "median_duration_b_ms": 23.7,
-      "median_ttft_a_ms": 6.774,
-      "median_ttft_b_ms": 6.889,
+      "median_duration_a_ms": 23.975,
+      "median_duration_b_ms": 23.937,
+      "median_ttft_a_ms": 6.711,
+      "median_ttft_b_ms": 6.716,
       "samples_duration_a_ms": [
-        23.734,
-        24.097,
-        23.712,
-        23.583,
-        23.38,
-        22.381,
-        24.387,
-        22.81,
-        23.888,
-        23.916
+        22.433,
+        24.01,
+        23.157,
+        23.94,
+        24.509,
+        24.154,
+        23.492,
+        24.399,
+        24.756,
+        23.678
       ],
       "samples_duration_b_ms": [
-        22.993,
-        24.719,
-        23.348,
-        24.163,
-        23.623,
-        23.331,
-        23.855,
-        22.594,
-        24.277,
-        23.778
+        24.251,
+        23.75,
+        23.52,
+        24.41,
+        24.123,
+        23.488,
+        23.417,
+        24.416,
+        24.369,
+        23.445
       ],
       "samples_ttft_a_ms": [
-        7.09,
-        6.957,
-        6.794,
-        6.641,
-        6.553,
-        6.368,
-        6.872,
-        6.52,
-        7.108,
-        6.754
+        6.533,
+        6.686,
+        6.56,
+        6.698,
+        6.951,
+        7.076,
+        6.723,
+        6.859,
+        6.745,
+        6.573
       ],
       "samples_ttft_b_ms": [
-        6.906,
-        7.092,
-        6.842,
-        6.759,
-        6.876,
-        6.48,
-        7.09,
-        6.55,
-        6.901,
-        7.177
+        6.696,
+        6.702,
+        6.737,
+        7.071,
+        6.964,
+        6.543,
+        6.729,
+        7.027,
+        6.599,
+        6.529
       ],
       "noise_paths": [
         "$.sse[*].id",
@@ -542,10 +543,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"8d18db2f-6811-4613-8a96-4ef06bf92ab4\""
+        "\"5108f9fa-8e2c-455e-98e8-11225d11306b\""
       ],
       "b": [
-        "\"8f323f64-890a-4203-93a6-66909e100c1b\""
+        "\"115c3e70-6bf4-49d7-996d-1f7d07cf2b8d\""
       ],
       "breaking": true,
       "latency": false,
@@ -567,10 +568,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "45f8d76b-b282-4b72-80c9-328920865b5a"
+        "016a94a3-fc65-4498-9bdf-18caa6d7df31"
       ],
       "b": [
-        "0c1babbd-f26e-44be-9d52-dd57f4689905"
+        "676ec486-3ecc-4965-b3bd-b2574846d414"
       ],
       "breaking": true,
       "latency": false,
@@ -592,10 +593,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.40"
+        "0.30"
       ],
       "b": [
-        "0.50"
+        "0.60"
       ],
       "breaking": true,
       "latency": false,
@@ -617,10 +618,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "b405d4e8-1cee-474e-aa50-278f52559e9c"
+        "887395ed-a3e7-4045-adcf-f6d270a2360e"
       ],
       "b": [
-        "9ab1aea6-d558-4441-a4f0-31caccb6a3a8"
+        "3288abc4-bc9a-466c-b03a-9c43f8cef212"
       ],
       "breaking": true,
       "latency": false,
@@ -641,8 +642,8 @@
       "badge": "[VALUE CHANGE]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-e824ff35-d9e6-4d47-82f0-6976bb6bc342",
-      "b": "chatcmpl-7a7d93d6-9d89-491b-a646-933a261b3b22",
+      "a": "chatcmpl-0ae999dc-4fb2-4b4c-89f8-efc46eb1011d",
+      "b": "chatcmpl-5a9211c2-38a2-4d2d-a24d-3bf1b4a5e7f5",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -663,10 +664,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"29be7d00-a28e-4ad2-a206-4bf8edc23f15\""
+        "\"ab339442-356a-47a9-8f09-0bb0a17ebfd6\""
       ],
       "b": [
-        "\"56b5ba75-f94a-42e9-91a1-f3a97e9eedef\""
+        "\"07068a5b-9ee6-40ff-bad3-36f0e0cf8541\""
       ],
       "breaking": true,
       "latency": false,
@@ -688,10 +689,35 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "d6d70b4c-3d61-428e-a156-bbc14db9d151"
+        "ce570365-c37a-46b6-a371-989baf607ecd"
       ],
       "b": [
-        "bb541f6b-f65b-40fb-83c3-c2d02ceefff3"
+        "be7e0977-fee8-48ed-8e1d-fef19c241c8e"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ee81b7b7021dc721",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.20"
+      ],
+      "b": [
+        "0.60"
       ],
       "breaking": true,
       "latency": false,
@@ -713,10 +739,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "14d09642-9c41-4460-9d8c-07ea82c6c7be"
+        "40fcde58-dd47-4ae6-8e95-3ccb74db75cb"
       ],
       "b": [
-        "4f5999e2-0d22-49f2-a8eb-36eafdf97f25"
+        "22709cd6-8998-4194-b83f-36d7f2bb11be"
       ],
       "breaking": true,
       "latency": false,
@@ -737,8 +763,8 @@
       "badge": "[VALUE CHANGE]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-1b3da429-6338-4ef1-a8f2-d5e26207d855",
-      "b": "chatcmpl-e82d1a33-f85a-4e38-9e41-635bc7d0d990",
+      "a": "chatcmpl-587eb1d3-79be-4473-87b4-2ac762a66c2a",
+      "b": "chatcmpl-8dcd5185-abf6-4f4b-9c02-68d0564523f8",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -759,10 +785,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"bc1c96fb-df59-47b5-ae07-ae2b6549e1c9\""
+        "\"637febc4-c80f-4fcf-9902-4affe211d06f\""
       ],
       "b": [
-        "\"f12ee139-4b3a-4f48-b7c2-cdfd00d23890\""
+        "\"414ed33e-573c-490e-93ee-3c920916ab8f\""
       ],
       "breaking": true,
       "latency": false,
@@ -784,10 +810,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "12fee852-7a62-4166-a9a7-c6fabe939585"
+        "3176f5f6-66bc-4ca5-af79-597192d39ff5"
       ],
       "b": [
-        "0f120062-7d76-480b-a007-ded1513da485"
+        "b4373cc6-03b5-4e35-8bb2-d6a0a75ffbc3"
       ],
       "breaking": true,
       "latency": false,
@@ -809,10 +835,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.20"
+        "0.30"
       ],
       "b": [
-        "0.40"
+        "0.50"
       ],
       "breaking": true,
       "latency": false,
@@ -834,10 +860,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "f6b85a37-6723-4c2c-80f4-dcab8dd5d863"
+        "761e8657-e2d1-4eb8-829e-221fc4edbe01"
       ],
       "b": [
-        "6fda0d2f-97a4-466c-9853-11ec8a715d11"
+        "77b205e2-e863-4490-89df-6f9ef4c86408"
       ],
       "breaking": true,
       "latency": false,
@@ -858,8 +884,8 @@
       "badge": "[VALUE CHANGE]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-9f9362a9-4164-462f-a829-9e09314669b7",
-      "b": "chatcmpl-2e41919f-d890-421d-be2c-79ce8ab9c39a",
+      "a": "chatcmpl-b483cb24-bcaf-418d-8f19-cfa59c9f195f",
+      "b": "chatcmpl-0b6978e0-3ff8-4814-8f78-73eba8786baf",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -880,10 +906,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"15492c20-3df0-48f2-8591-33dbb05f8aba\""
+        "\"a6bc387f-9417-4171-9a70-9c90f586f6ec\""
       ],
       "b": [
-        "\"f2195e5b-eaf1-491e-af80-2f7a381ffeda\""
+        "\"88b589f0-e021-42ea-857a-4dfd3ade87ce\""
       ],
       "breaking": true,
       "latency": false,
@@ -905,10 +931,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "3fcf4ac2-9271-45f2-961a-1dce0338361a"
+        "582de755-f76a-4a7a-8566-0c2ff58c5343"
       ],
       "b": [
-        "34165c5c-33df-40ce-9c40-88ca6f84a243"
+        "2c600b68-34f6-40a7-8f42-ed74a67ee6fb"
       ],
       "breaking": true,
       "latency": false,
@@ -930,10 +956,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.50"
+        "0.60"
       ],
       "b": [
-        "0.20"
+        "0.50"
       ],
       "breaking": true,
       "latency": false,
@@ -955,10 +981,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "e0cf2e81-a8c7-4f22-ba09-622d3b9ec1c1"
+        "3963a871-e0b2-4331-bb01-c26223f6b3f1"
       ],
       "b": [
-        "98ac2317-2b69-4df5-9872-73c2f3584f8f"
+        "708f9c6b-8703-47ea-b98e-2d18ca65b8c6"
       ],
       "breaking": true,
       "latency": false,
@@ -979,8 +1005,8 @@
       "badge": "[VALUE CHANGE]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-a0b1bfaf-0e70-473a-a95b-32426515f477",
-      "b": "chatcmpl-a0bdada0-9882-4768-89dd-2d105de98a32",
+      "a": "chatcmpl-a9dadda1-08ab-4535-a5ad-433cc15a8ddf",
+      "b": "chatcmpl-e29d6ffd-ff44-4d6b-b194-731f028f0a64",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1003,8 +1029,8 @@
       "badge": "[NOISE MASKED]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-e824ff35-d9e6-4d47-82f0-6976bb6bc342",
-      "b": "chatcmpl-7a7d93d6-9d89-491b-a646-933a261b3b22",
+      "a": "chatcmpl-0ae999dc-4fb2-4b4c-89f8-efc46eb1011d",
+      "b": "chatcmpl-5a9211c2-38a2-4d2d-a24d-3bf1b4a5e7f5",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1025,10 +1051,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"8d18db2f-6811-4613-8a96-4ef06bf92ab4\""
+        "\"5108f9fa-8e2c-455e-98e8-11225d11306b\""
       ],
       "b": [
-        "\"8f323f64-890a-4203-93a6-66909e100c1b\""
+        "\"115c3e70-6bf4-49d7-996d-1f7d07cf2b8d\""
       ],
       "breaking": true,
       "latency": false,
@@ -1050,10 +1076,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "45f8d76b-b282-4b72-80c9-328920865b5a"
+        "016a94a3-fc65-4498-9bdf-18caa6d7df31"
       ],
       "b": [
-        "0c1babbd-f26e-44be-9d52-dd57f4689905"
+        "676ec486-3ecc-4965-b3bd-b2574846d414"
       ],
       "breaking": true,
       "latency": false,
@@ -1075,10 +1101,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.40"
+        "0.30"
       ],
       "b": [
-        "0.50"
+        "0.60"
       ],
       "breaking": true,
       "latency": false,
@@ -1100,10 +1126,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "b405d4e8-1cee-474e-aa50-278f52559e9c"
+        "887395ed-a3e7-4045-adcf-f6d270a2360e"
       ],
       "b": [
-        "9ab1aea6-d558-4441-a4f0-31caccb6a3a8"
+        "3288abc4-bc9a-466c-b03a-9c43f8cef212"
       ],
       "breaking": true,
       "latency": false,
@@ -1124,8 +1150,8 @@
       "badge": "[NOISE MASKED]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-1b3da429-6338-4ef1-a8f2-d5e26207d855",
-      "b": "chatcmpl-e82d1a33-f85a-4e38-9e41-635bc7d0d990",
+      "a": "chatcmpl-587eb1d3-79be-4473-87b4-2ac762a66c2a",
+      "b": "chatcmpl-8dcd5185-abf6-4f4b-9c02-68d0564523f8",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1146,10 +1172,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"29be7d00-a28e-4ad2-a206-4bf8edc23f15\""
+        "\"ab339442-356a-47a9-8f09-0bb0a17ebfd6\""
       ],
       "b": [
-        "\"56b5ba75-f94a-42e9-91a1-f3a97e9eedef\""
+        "\"07068a5b-9ee6-40ff-bad3-36f0e0cf8541\""
       ],
       "breaking": true,
       "latency": false,
@@ -1171,10 +1197,35 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "d6d70b4c-3d61-428e-a156-bbc14db9d151"
+        "ce570365-c37a-46b6-a371-989baf607ecd"
       ],
       "b": [
-        "bb541f6b-f65b-40fb-83c3-c2d02ceefff3"
+        "be7e0977-fee8-48ed-8e1d-fef19c241c8e"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_ee81b7b7021dc721",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"chunk-only\",\"role\":\"user\"}],\"model\":\"gpt-wiretwin\",\"stream\":true}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.20"
+      ],
+      "b": [
+        "0.60"
       ],
       "breaking": true,
       "latency": false,
@@ -1196,10 +1247,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "14d09642-9c41-4460-9d8c-07ea82c6c7be"
+        "40fcde58-dd47-4ae6-8e95-3ccb74db75cb"
       ],
       "b": [
-        "4f5999e2-0d22-49f2-a8eb-36eafdf97f25"
+        "22709cd6-8998-4194-b83f-36d7f2bb11be"
       ],
       "breaking": true,
       "latency": false,
@@ -1220,8 +1271,8 @@
       "badge": "[NOISE MASKED]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-9f9362a9-4164-462f-a829-9e09314669b7",
-      "b": "chatcmpl-2e41919f-d890-421d-be2c-79ce8ab9c39a",
+      "a": "chatcmpl-b483cb24-bcaf-418d-8f19-cfa59c9f195f",
+      "b": "chatcmpl-0b6978e0-3ff8-4814-8f78-73eba8786baf",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1242,10 +1293,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"bc1c96fb-df59-47b5-ae07-ae2b6549e1c9\""
+        "\"637febc4-c80f-4fcf-9902-4affe211d06f\""
       ],
       "b": [
-        "\"f12ee139-4b3a-4f48-b7c2-cdfd00d23890\""
+        "\"414ed33e-573c-490e-93ee-3c920916ab8f\""
       ],
       "breaking": true,
       "latency": false,
@@ -1267,10 +1318,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "12fee852-7a62-4166-a9a7-c6fabe939585"
+        "3176f5f6-66bc-4ca5-af79-597192d39ff5"
       ],
       "b": [
-        "0f120062-7d76-480b-a007-ded1513da485"
+        "b4373cc6-03b5-4e35-8bb2-d6a0a75ffbc3"
       ],
       "breaking": true,
       "latency": false,
@@ -1292,10 +1343,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.20"
+        "0.30"
       ],
       "b": [
-        "0.40"
+        "0.50"
       ],
       "breaking": true,
       "latency": false,
@@ -1317,10 +1368,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "f6b85a37-6723-4c2c-80f4-dcab8dd5d863"
+        "761e8657-e2d1-4eb8-829e-221fc4edbe01"
       ],
       "b": [
-        "6fda0d2f-97a4-466c-9853-11ec8a715d11"
+        "77b205e2-e863-4490-89df-6f9ef4c86408"
       ],
       "breaking": true,
       "latency": false,
@@ -1341,8 +1392,8 @@
       "badge": "[NOISE MASKED]",
       "path": "$.sse[*].id",
       "message": "noise-classified SSE field differs (masked)",
-      "a": "chatcmpl-a0b1bfaf-0e70-473a-a95b-32426515f477",
-      "b": "chatcmpl-a0bdada0-9882-4768-89dd-2d105de98a32",
+      "a": "chatcmpl-a9dadda1-08ab-4535-a5ad-433cc15a8ddf",
+      "b": "chatcmpl-e29d6ffd-ff44-4d6b-b194-731f028f0a64",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1363,10 +1414,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"15492c20-3df0-48f2-8591-33dbb05f8aba\""
+        "\"a6bc387f-9417-4171-9a70-9c90f586f6ec\""
       ],
       "b": [
-        "\"f2195e5b-eaf1-491e-af80-2f7a381ffeda\""
+        "\"88b589f0-e021-42ea-857a-4dfd3ade87ce\""
       ],
       "breaking": true,
       "latency": false,
@@ -1388,10 +1439,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "3fcf4ac2-9271-45f2-961a-1dce0338361a"
+        "582de755-f76a-4a7a-8566-0c2ff58c5343"
       ],
       "b": [
-        "34165c5c-33df-40ce-9c40-88ca6f84a243"
+        "2c600b68-34f6-40a7-8f42-ed74a67ee6fb"
       ],
       "breaking": true,
       "latency": false,
@@ -1413,10 +1464,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.50"
+        "0.60"
       ],
       "b": [
-        "0.20"
+        "0.50"
       ],
       "breaking": true,
       "latency": false,
@@ -1438,10 +1489,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "e0cf2e81-a8c7-4f22-ba09-622d3b9ec1c1"
+        "3963a871-e0b2-4331-bb01-c26223f6b3f1"
       ],
       "b": [
-        "98ac2317-2b69-4df5-9872-73c2f3584f8f"
+        "708f9c6b-8703-47ea-b98e-2d18ca65b8c6"
       ],
       "breaking": true,
       "latency": false,
@@ -1460,13 +1511,13 @@
       "path": "/v1/chat/completions",
       "n_a": 40,
       "n_b": 40,
-      "p50_a_ms": 26.237,
-      "p50_b_ms": 26.69,
-      "p95_a_ms": 27.763,
-      "p95_b_ms": 27.539,
-      "delta_p95_ms": -0.224,
-      "u": 739,
-      "p_value": 0.5604578889097231,
+      "p50_a_ms": 26.845,
+      "p50_b_ms": 26.757,
+      "p95_a_ms": 28.176,
+      "p95_b_ms": 28.047,
+      "delta_p95_ms": -0.129,
+      "u": 778,
+      "p_value": 0.8361005722635142,
       "significant": false,
       "threshold_ms": 20
     },
@@ -1479,13 +1530,13 @@
       "path": "/v1/chat/completions",
       "n_a": 40,
       "n_b": 40,
-      "p50_a_ms": 6.587,
-      "p50_b_ms": 6.711,
-      "p95_a_ms": 7.091,
-      "p95_b_ms": 7.19,
-      "delta_p95_ms": 0.099,
-      "u": 633,
-      "p_value": 0.10912310750968493,
+      "p50_a_ms": 6.702,
+      "p50_b_ms": 6.716,
+      "p95_a_ms": 7.084,
+      "p95_b_ms": 7.1,
+      "delta_p95_ms": 0.016,
+      "u": 719,
+      "p_value": 0.43856919415041085,
       "significant": false,
       "threshold_ms": 20
     }

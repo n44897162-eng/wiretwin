@@ -1,10 +1,10 @@
 # WireTwin Semantic Regression Report
 
-- **Session**: `ai` (sess_c4d5e0447d658633)
+- **Session**: `ai` (sess_ab31d3fd652c148a)
 - **Target A (baseline)**: `http://127.0.0.1:19116`
 - **Target B (candidate)**: `http://127.0.0.1:19117`
 - **Rounds**: 10 · **Latency threshold**: 20.0 ms · **TTFT threshold**: 20.0 ms · **p < 0.05**
-- **Generated**: 2026-12-31T02:18:47Z
+- **Generated**: 2026-12-31T04:54:52Z
 
 ## Regression Summary
 
@@ -22,7 +22,7 @@
 | Tool call schema drifts | 0 |
 | Finish reason changes | 0 |
 | Token inflations | 0 |
-| Noise-classified differences masked | 19 |
+| Noise-classified differences masked | 20 |
 | CI exit code | `0` |
 
 ## Active Regressions
@@ -33,32 +33,33 @@ No active regressions detected. All semantic checks passed.
 
 | Badge | Exchange | Field / Scope | A | B |
 | :--- | :--- | :--- | :--- | :--- |
-| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-e824ff35-d9e6-4d47-82f0-6976bb6bc342"` | `"chatcmpl-7a7d93d6-9d89-491b-a646-933a261b3b22"` |
-| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:Etag` | `["\"8d18db2f-6811-4613-8a96-4ef06bf92ab4\""]` | `["\"8f323f64-890a-4203-93a6-66909e100c1b\""]` |
-| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:X-Request-Id` | `["45f8d76b-b282-4b72-80c9-328920865b5a"]` | `["0c1babbd-f26e-44be-9d52-dd57f4689905"]` |
-| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.40"]` | `["0.50"]` |
-| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["b405d4e8-1cee-474e-aa50-278f52559e9c"]` | `["9ab1aea6-d558-4441-a4f0-31caccb6a3a8"]` |
-| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-1b3da429-6338-4ef1-a8f2-d5e26207d855"` | `"chatcmpl-e82d1a33-f85a-4e38-9e41-635bc7d0d990"` |
-| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:Etag` | `["\"29be7d00-a28e-4ad2-a206-4bf8edc23f15\""]` | `["\"56b5ba75-f94a-42e9-91a1-f3a97e9eedef\""]` |
-| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:X-Request-Id` | `["d6d70b4c-3d61-428e-a156-bbc14db9d151"]` | `["bb541f6b-f65b-40fb-83c3-c2d02ceefff3"]` |
-| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["14d09642-9c41-4460-9d8c-07ea82c6c7be"]` | `["4f5999e2-0d22-49f2-a8eb-36eafdf97f25"]` |
-| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-9f9362a9-4164-462f-a829-9e09314669b7"` | `"chatcmpl-2e41919f-d890-421d-be2c-79ce8ab9c39a"` |
-| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:Etag` | `["\"bc1c96fb-df59-47b5-ae07-ae2b6549e1c9\""]` | `["\"f12ee139-4b3a-4f48-b7c2-cdfd00d23890\""]` |
-| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:X-Request-Id` | `["12fee852-7a62-4166-a9a7-c6fabe939585"]` | `["0f120062-7d76-480b-a007-ded1513da485"]` |
-| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.20"]` | `["0.40"]` |
-| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["f6b85a37-6723-4c2c-80f4-dcab8dd5d863"]` | `["6fda0d2f-97a4-466c-9853-11ec8a715d11"]` |
-| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-a0b1bfaf-0e70-473a-a95b-32426515f477"` | `"chatcmpl-a0bdada0-9882-4768-89dd-2d105de98a32"` |
-| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:Etag` | `["\"15492c20-3df0-48f2-8591-33dbb05f8aba\""]` | `["\"f2195e5b-eaf1-491e-af80-2f7a381ffeda\""]` |
-| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:X-Request-Id` | `["3fcf4ac2-9271-45f2-961a-1dce0338361a"]` | `["34165c5c-33df-40ce-9c40-88ca6f84a243"]` |
-| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.50"]` | `["0.20"]` |
-| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["e0cf2e81-a8c7-4f22-ba09-622d3b9ec1c1"]` | `["98ac2317-2b69-4df5-9872-73c2f3584f8f"]` |
+| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-0ae999dc-4fb2-4b4c-89f8-efc46eb1011d"` | `"chatcmpl-5a9211c2-38a2-4d2d-a24d-3bf1b4a5e7f5"` |
+| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:Etag` | `["\"5108f9fa-8e2c-455e-98e8-11225d11306b\""]` | `["\"115c3e70-6bf4-49d7-996d-1f7d07cf2b8d\""]` |
+| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:X-Request-Id` | `["016a94a3-fc65-4498-9bdf-18caa6d7df31"]` | `["676ec486-3ecc-4965-b3bd-b2574846d414"]` |
+| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.30"]` | `["0.60"]` |
+| `[NOISE MASKED]` | #1 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["887395ed-a3e7-4045-adcf-f6d270a2360e"]` | `["3288abc4-bc9a-466c-b03a-9c43f8cef212"]` |
+| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-587eb1d3-79be-4473-87b4-2ac762a66c2a"` | `"chatcmpl-8dcd5185-abf6-4f4b-9c02-68d0564523f8"` |
+| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:Etag` | `["\"ab339442-356a-47a9-8f09-0bb0a17ebfd6\""]` | `["\"07068a5b-9ee6-40ff-bad3-36f0e0cf8541\""]` |
+| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:X-Request-Id` | `["ce570365-c37a-46b6-a371-989baf607ecd"]` | `["be7e0977-fee8-48ed-8e1d-fef19c241c8e"]` |
+| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.20"]` | `["0.60"]` |
+| `[NOISE MASKED]` | #2 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["40fcde58-dd47-4ae6-8e95-3ccb74db75cb"]` | `["22709cd6-8998-4194-b83f-36d7f2bb11be"]` |
+| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-b483cb24-bcaf-418d-8f19-cfa59c9f195f"` | `"chatcmpl-0b6978e0-3ff8-4814-8f78-73eba8786baf"` |
+| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:Etag` | `["\"637febc4-c80f-4fcf-9902-4affe211d06f\""]` | `["\"414ed33e-573c-490e-93ee-3c920916ab8f\""]` |
+| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:X-Request-Id` | `["3176f5f6-66bc-4ca5-af79-597192d39ff5"]` | `["b4373cc6-03b5-4e35-8bb2-d6a0a75ffbc3"]` |
+| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.30"]` | `["0.50"]` |
+| `[NOISE MASKED]` | #3 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["761e8657-e2d1-4eb8-829e-221fc4edbe01"]` | `["77b205e2-e863-4490-89df-6f9ef4c86408"]` |
+| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `$.sse[*].id` | `"chatcmpl-a9dadda1-08ab-4535-a5ad-433cc15a8ddf"` | `"chatcmpl-e29d6ffd-ff44-4d6b-b194-731f028f0a64"` |
+| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:Etag` | `["\"a6bc387f-9417-4171-9a70-9c90f586f6ec\""]` | `["\"88b589f0-e021-42ea-857a-4dfd3ade87ce\""]` |
+| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:X-Request-Id` | `["582de755-f76a-4a7a-8566-0c2ff58c5343"]` | `["2c600b68-34f6-40a7-8f42-ed74a67ee6fb"]` |
+| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:X-Runtime` | `["0.60"]` | `["0.50"]` |
+| `[NOISE MASKED]` | #4 `POST /v1/chat/completions` | `header:X-Trace-Id` | `["3963a871-e0b2-4331-bb01-c26223f6b3f1"]` | `["708f9c6b-8703-47ea-b98e-2d18ca65b8c6"]` |
 
 ## Latency Significance (Mann-Whitney U)
 
 | Kind | Scope | Endpoint | nA/nB | P50 A→B (ms) | P95 A→B (ms) | ΔP95 | U | p-value | Significant |
 | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| latency | template | `POST /v1/chat/completions` | 40/40 | 26.24 → 26.69 | 27.76 → 27.54 | -0.22 | 739.0 | 0.56046 | no |
-| ttft | template | `POST /v1/chat/completions` | 40/40 | 6.59 → 6.71 | 7.09 → 7.19 | +0.10 | 633.0 | 0.10912 | no |
+| latency | template | `POST /v1/chat/completions` | 40/40 | 26.84 → 26.76 | 28.18 → 28.05 | -0.13 | 778.0 | 0.83610 | no |
+| ttft | template | `POST /v1/chat/completions` | 40/40 | 6.70 → 6.72 | 7.08 → 7.10 | +0.02 | 719.0 | 0.43857 | no |
 
 ## Classified Noise Fields
 

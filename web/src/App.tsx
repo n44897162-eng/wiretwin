@@ -99,13 +99,15 @@ export default function App() {
   const toastTimer = useRef<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const exportSeqRef = useRef(0);
+  const diffSeqRef = useRef(0);
+  const sessionEpochRef = useRef(0);
 
   const {
     sessionInfo, setSessionInfo, overview, endpointsData, graphData, exchanges, setExchanges,
     diffPayload, setDiffPayload, replayInfo, setReplayInfo, chaosData, setChaosData,
     logs, setLogs, telemetry, setTelemetry, telemetryLive, bootLoading, fatalError,
     overviewErr, endpointsErr, graphErr, diffErr, exchangesErr,
-    loadAll, refreshSession, refreshOverview, refreshLogs,
+    loadAll, resetForSession, refreshSession, refreshOverview, refreshLogs,
   } = useStudioData();
 
   const [diffActionError, setDiffActionError] = useState<string | null>(null);
@@ -202,16 +204,20 @@ export default function App() {
   }, [selectedExchangeId, detailReloadKey]);
 
   const handleSessionChanged = useCallback(async () => {
+    sessionEpochRef.current++;
+    diffSeqRef.current++;
+    setBusy((prev) => (prev === 'diff' ? '' : prev));
+    setDiffActionError(null);
     setSelectedExchangeId(null);
     setExchangeDetail(null);
-    setExchanges([]);
     setSelectedFinding(null);
     setGraphSelection(null);
     setSelectedGraphNodeId(null);
     setEndpointFilter(null);
     setSelectedEndpointKey(null);
+    resetForSession();
     await loadAll();
-  }, [loadAll, setExchanges]);
+  }, [loadAll, resetForSession]);
 
   const endpoints = endpointsData?.endpoints || [];
   const selectedEndpoint = useMemo(() => endpoints.find((e) => e.key === selectedEndpointKey) || null, [endpoints, selectedEndpointKey]);
@@ -292,32 +298,45 @@ export default function App() {
       notify(msg, 'error');
       return;
     }
+    const seq = ++diffSeqRef.current;
+    const epoch = sessionEpochRef.current;
     setBusy('diff');
     setDiffActionError(null);
     try {
       const res = await apiPost<DiffPayload>('/api/diff/run', { target_a: ta, target_b: tb, rounds: rd });
+      if (seq !== diffSeqRef.current || epoch !== sessionEpochRef.current) return;
       setDiffPayload(res);
       const sum = res.result?.summary;
       notify(sum ? t("差分完成：{0} 条回归（{1} 破坏性），{2} 条噪声屏蔽", [sum.regressions, sum.breaking, sum.noise_masked]) : t("差分完成"), 'ok');
       await Promise.all([refreshOverview(), refreshSession(), refreshLogs()]);
     } catch (err) {
+      if (seq !== diffSeqRef.current || epoch !== sessionEpochRef.current) return;
       const msg = err instanceof Error ? err.message : String(err);
       setDiffActionError(msg);
       notify(t("差分失败：") + msg, 'error');
     } finally {
-      setBusy('');
+      setBusy((prev) => (prev === 'diff' ? '' : prev));
     }
   };
 
   const toggleNoise = async (path: string, action: 'ignore' | 'strong' | 'auto') => {
+    const seq = ++diffSeqRef.current;
+    const epoch = sessionEpochRef.current;
     try {
       const res = await apiPost<{ rules: NoiseRule[]; diff: DiffPayload }>('/api/noise', { path, action });
+      if (seq !== diffSeqRef.current || epoch !== sessionEpochRef.current) return;
       setDiffPayload(res.diff);
+      setSelectedFinding((prev) => {
+        if (!prev) return prev;
+        const all = res.diff.result?.all_findings || [];
+        return all.find((f) => f.id === prev.id) || null;
+      });
       setSessionInfo((prev) => (prev ? { ...prev, rules: res.rules, health_score: res.diff.result?.summary.health_score ?? prev.health_score } : prev));
       const label = action === 'ignore' ? t("已标记为噪声") : action === 'strong' ? t("已取消噪声（强校验）") : t("已恢复自动分类");
       notify(t("{0}：{1} → {2} 条活跃回归", [label, path, res.diff.result?.summary.regressions ?? 0]), 'ok');
       await Promise.all([refreshOverview(), refreshSession(), refreshLogs()]);
     } catch (err) {
+      if (seq !== diffSeqRef.current || epoch !== sessionEpochRef.current) return;
       const msg = err instanceof Error ? err.message : String(err);
       setDiffActionError(msg);
       notify(t("噪声规则更新失败：") + msg, 'error');
@@ -530,7 +549,12 @@ export default function App() {
       { id: 'refresh', section: t("操作"), label: t("刷新全部会话数据"), hint: 'Refresh', icon: <IconRefresh size={15} />, run: () => { void loadAll(); } },
     );
     return items;
-  }, [endpoints, theme, lang, localizedViews, toggleLang, replayInfo?.running, layout.leftOpen, layout.rightOpen, layout.dockOpen, loadAll]);
+  }, [
+    endpoints, theme, lang, localizedViews, toggleLang, replayInfo?.running, view,
+    layout.leftOpen, layout.rightOpen, layout.dockOpen, loadAll,
+    diffPayload?.targets.a, diffPayload?.targets.b, diffPayload?.rounds,
+    sessionInfo?.targets.a, sessionInfo?.targets.b, sessionInfo?.rounds,
+  ]);
 
   const renderView = () => {
     switch (view) {
@@ -551,7 +575,7 @@ export default function App() {
             onReplayStart={() => { void replayAction('start'); }}
             onReplayStop={() => { void replayAction('stop'); }}
             onRunDiff={() => { setView('diff'); void runDiff(); }}
-            onRefresh={() => { void Promise.all([refreshOverview(), refreshSession(), refreshLogs(), loadAll()]); }}
+            onRefresh={() => { void loadAll(); }}
           />
         );
       case 'endpoints':

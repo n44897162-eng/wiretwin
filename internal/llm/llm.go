@@ -153,7 +153,7 @@ func ParseResponse(body []byte, contentType, path string, streaming bool, durati
 		return p.finish()
 	}
 	if isSSE {
-		p.parseSSE(trimmed)
+		p.parseSSE(trimmed, path)
 	} else {
 		var obj map[string]any
 		if err := json.Unmarshal(trimmed, &obj); err == nil {
@@ -198,7 +198,7 @@ func DetectPath(path string) (provider, protocol string) {
 	return "", ""
 }
 
-func (p *parser) parseSSE(body []byte) {
+func (p *parser) parseSSE(body []byte, path string) {
 	dataLines := []string{}
 	flush := func() {
 		if len(dataLines) == 0 {
@@ -215,7 +215,7 @@ func (p *parser) parseSSE(body []byte) {
 			return
 		}
 		p.out.EventCount++
-		p.handleObject(obj, false, "")
+		p.handleObject(obj, false, path)
 	}
 	for _, rawLine := range strings.Split(string(body), "\n") {
 		line := strings.TrimSuffix(rawLine, "\r")

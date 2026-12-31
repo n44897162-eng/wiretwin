@@ -124,3 +124,13 @@ func TestInvalidToolArgumentsDetected(t *testing.T) {
 		t.Fatal("IsLLMExchange should detect chat completions path")
 	}
 }
+
+func TestParseResponseSSEPathFallback(t *testing.T) {
+	p := ParseResponse([]byte("data: {\"error\":\"upstream truncated\"}\n\n"), "text/event-stream", "/v1/chat/completions", true, 100, 20)
+	if !p.Detected || p.Provider != "openai" || p.Protocol != "chat_completions" {
+		t.Fatalf("SSE path fallback should detect provider/protocol: %+v", p)
+	}
+	if p.EventCount != 1 {
+		t.Fatalf("event count = %d, want 1", p.EventCount)
+	}
+}

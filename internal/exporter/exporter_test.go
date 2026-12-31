@@ -111,13 +111,17 @@ func newExportFixture(t *testing.T) *exporterFixture {
 	}
 	join := []byte(`{"action":"join","room":"general"}`)
 	chat := []byte(`{"action":"chat","text":"hello"}`)
+	clientBinary := []byte{0x01, 0x02, 0x03}
+	plainText := "plain server text"
 	binary := []byte{0xDE, 0xAD, 0xBE, 0xEF, 1, 2, 3, 4}
 	closePayload := websocket.FormatCloseMessage(1000, "bye")
 	frames := []model.Frame{
 		{Direction: model.DirC2S, Kind: model.FrameText, DataHash: blob(join), DataSize: len(join), Text: string(join), Meta: map[string]any{"opcode": float64(1), "fin": true}},
 		{Direction: model.DirS2C, Kind: model.FrameText, DataHash: blob([]byte(fxWSWelcome)), DataSize: len(fxWSWelcome), Text: fxWSWelcome, Meta: map[string]any{"opcode": float64(1)}},
 		{Direction: model.DirC2S, Kind: model.FrameText, DataHash: blob(chat), DataSize: len(chat), Text: string(chat), Meta: map[string]any{"opcode": float64(1), "fin": true}},
+		{Direction: model.DirC2S, Kind: model.FrameBinary, DataHash: blob(clientBinary), DataSize: len(clientBinary), Meta: map[string]any{"opcode": float64(2), "fin": true}},
 		{Direction: model.DirS2C, Kind: model.FrameText, DataHash: blob([]byte(fxWSEcho)), DataSize: len(fxWSEcho), Text: fxWSEcho, Meta: map[string]any{"opcode": float64(1)}},
+		{Direction: model.DirS2C, Kind: model.FrameText, DataHash: blob([]byte(plainText)), DataSize: len(plainText), Text: plainText, Meta: map[string]any{"opcode": float64(1)}},
 		{Direction: model.DirS2C, Kind: model.FrameBinary, DataHash: blob(binary), DataSize: len(binary), Meta: map[string]any{"opcode": float64(2)}},
 		{Direction: model.DirS2C, Kind: model.FrameClose, DataHash: blob(closePayload), DataSize: len(closePayload), Meta: map[string]any{"opcode": float64(8)}},
 	}
@@ -276,7 +280,7 @@ func TestGenerateK6Syntax(t *testing.T) {
 	if js == "" {
 		t.Fatal("k6 script missing")
 	}
-	for _, want := range []string{"import http from 'k6/http'", "export const options", "/api/orders", "WS_STEPS", "/v1/chat/completions", `"protocol":"sse"`} {
+	for _, want := range []string{"import http from 'k6/http'", "export const options", "/api/orders", "WS_STEPS", "/v1/chat/completions", `"protocol":"sse"`, "socket.sendBinary(encoding.b64decode(b64, 'std'))", "applyPath(step.path)", "applyQuery(step.query || '')"} {
 		if !strings.Contains(js, want) {
 			t.Errorf("k6 script missing %q", want)
 		}
@@ -364,7 +368,11 @@ func TestGeneratePytestRunsAgainstMockServer(t *testing.T) {
 			if _, _, err := conn.ReadMessage(); err != nil {
 				return
 			}
+			if _, _, err := conn.ReadMessage(); err != nil {
+				return
+			}
 			_ = conn.WriteMessage(websocket.TextMessage, []byte(fxWSEcho))
+			_ = conn.WriteMessage(websocket.TextMessage, []byte("plain server text"))
 			_ = conn.WriteMessage(websocket.BinaryMessage, []byte{0xDE, 0xAD, 0xBE, 0xEF, 1, 2, 3, 4})
 			_ = conn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(1000, "bye"))
 		default:

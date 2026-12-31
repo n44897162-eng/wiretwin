@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T02:18:51Z",
-  "session_id": "sess_2a64e50c5d2cf2b3",
+  "generated_at": "2026-12-31T04:54:56Z",
+  "session_id": "sess_7b1362b9d2af0842",
   "session_name": "orders",
   "target_a": "http://127.0.0.1:19123",
   "target_b": "http://127.0.0.1:19123",
@@ -72,15 +72,15 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 1.851,
-      "median_duration_b_ms": 0.848,
+      "median_duration_a_ms": 2.153,
+      "median_duration_b_ms": 0.317,
       "samples_duration_a_ms": [
-        3.7,
-        0.001
+        3.793,
+        0.512
       ],
       "samples_duration_b_ms": [
-        1.153,
-        0.542
+        0.001,
+        0.633
       ]
     },
     {
@@ -122,15 +122,15 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 0.258,
-      "median_duration_b_ms": 0.267,
+      "median_duration_a_ms": 0.502,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
-        0.514
+        1.004,
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.532
+        0.001
       ]
     },
     {
@@ -172,14 +172,14 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 0.262,
-      "median_duration_b_ms": 0.29,
+      "median_duration_a_ms": 0.256,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
-        0.523
+        0.511,
+        0.001
       ],
       "samples_duration_b_ms": [
-        0.578,
+        0.001,
         0.001
       ]
     },
@@ -222,11 +222,11 @@
         "stock": 10,
         "tags": []
       },
-      "median_duration_a_ms": 0.307,
+      "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
         0.001,
-        0.612
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
@@ -240,7 +240,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_626e56f12aec78ee2f5be670e4f5768e\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_b5ccf0006dc182402e343687660c0efd\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -271,14 +271,14 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.513,
-      "median_duration_b_ms": 0.257,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.514,
-        0.512
+        0.001,
+        0.001
       ],
       "samples_duration_b_ms": [
-        0.512,
+        0.001,
         0.001
       ]
     },
@@ -323,14 +323,14 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.257,
+      "median_duration_a_ms": 0.514,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
-        0.001
+        0.514,
+        0.513
       ],
       "samples_duration_b_ms": [
-        0.513,
+        0.001,
         0.001
       ]
     },
@@ -341,7 +341,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_626e56f12aec78ee2f5be670e4f5768e\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_b5ccf0006dc182402e343687660c0efd\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -372,14 +372,14 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.515,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.273,
       "samples_duration_a_ms": [
-        0.514,
-        0.516
+        0.001,
+        0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
+        0.545,
         0.001
       ]
     },
@@ -424,15 +424,15 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.528,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.551,
       "samples_duration_a_ms": [
-        0.513,
-        0.542
-      ],
-      "samples_duration_b_ms": [
         0.001,
         0.001
+      ],
+      "samples_duration_b_ms": [
+        0.572,
+        0.529
       ]
     },
     {
@@ -442,7 +442,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_626e56f12aec78ee2f5be670e4f5768e\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_b5ccf0006dc182402e343687660c0efd\",\"items\":[{\"product_id\":\"prod_tail\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -473,14 +473,14 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.313,
-      "median_duration_b_ms": 0.001,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.312,
       "samples_duration_a_ms": [
-        0.625,
+        0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.001,
+        0.623,
         0.001
       ]
     },
@@ -491,7 +491,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_626e56f12aec78ee2f5be670e4f5768e\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
+      "request_preview": "{\"customer_id\":\"hm_b5ccf0006dc182402e343687660c0efd\",\"items\":[{\"product_id\":\"prod_basic\",\"qty\":2}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -522,14 +522,14 @@
         },
         "status": "pending"
       },
-      "median_duration_a_ms": 0.26,
-      "median_duration_b_ms": 0.257,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
         0.001,
-        0.518
+        0.001
       ],
       "samples_duration_b_ms": [
-        0.512,
+        0.001,
         0.001
       ]
     },
@@ -540,7 +540,7 @@
       "request_path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "protocol": "http",
-      "request_preview": "{\"customer_id\":\"hm_626e56f12aec78ee2f5be670e4f5768e\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
+      "request_preview": "{\"customer_id\":\"hm_b5ccf0006dc182402e343687660c0efd\",\"items\":[{\"product_id\":\"prod_bundle\",\"qty\":1}]}",
       "a_status": 201,
       "b_status": 201,
       "a_body": {
@@ -615,10 +615,10 @@
         "page": 1,
         "total": 0
       },
-      "median_duration_a_ms": 0.001,
+      "median_duration_a_ms": 0.255,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
+        0.508,
         0.001
       ],
       "samples_duration_b_ms": [
@@ -641,12 +641,12 @@
       "n_a": 4,
       "n_b": 4,
       "p50_a_ms": 0.257,
-      "p50_b_ms": 0.001,
-      "p95_a_ms": 0.537,
-      "p95_b_ms": 0.436,
-      "delta_p95_ms": -0.101,
+      "p50_b_ms": 0.265,
+      "p95_a_ms": 0.514,
+      "p95_b_ms": 0.565,
+      "delta_p95_ms": 0.052,
       "u": 6,
-      "p_value": 0.6198391186854189,
+      "p_value": 0.6445521705158992,
       "significant": false,
       "threshold_ms": 5000
     },
@@ -659,13 +659,13 @@
       "path": "/api/v1/products/prod_tail",
       "n_a": 8,
       "n_b": 8,
-      "p50_a_ms": 0.258,
-      "p50_b_ms": 0.267,
-      "p95_a_ms": 2.619,
-      "p95_b_ms": 0.951,
-      "delta_p95_ms": -1.668,
-      "u": 31,
-      "p_value": 0.9552709265200459,
+      "p50_a_ms": 0.256,
+      "p50_b_ms": 0.001,
+      "p95_a_ms": 2.817,
+      "p95_b_ms": 0.412,
+      "delta_p95_ms": -2.405,
+      "u": 20,
+      "p_value": 0.14199084665073225,
       "significant": false,
       "threshold_ms": 5000
     },
@@ -678,13 +678,13 @@
       "path": "/api/v1/orders",
       "n_a": 10,
       "n_b": 10,
-      "p50_a_ms": 0.513,
+      "p50_a_ms": 0.001,
       "p50_b_ms": 0.001,
-      "p95_a_ms": 0.577,
-      "p95_b_ms": 0.513,
-      "delta_p95_ms": -0.064,
-      "u": 30.5,
-      "p_value": 0.11558316359226437,
+      "p95_a_ms": 0.001,
+      "p95_b_ms": 0.588,
+      "delta_p95_ms": 0.587,
+      "u": 35,
+      "p_value": 0.07787247147704086,
       "significant": false,
       "threshold_ms": 5000
     }

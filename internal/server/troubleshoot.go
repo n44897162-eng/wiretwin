@@ -133,8 +133,8 @@ func (s *Studio) handleReplaySend(w http.ResponseWriter, r *http.Request) {
 		Headers    map[string]string `json:"headers"`
 		Target     string            `json:"target"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "invalid json body")
+	if err := decodeJSONRequest(r, 8<<20, &req); err != nil {
+		writeBodyError(w, err, "invalid json body")
 		return
 	}
 	if req.ExchangeID <= 0 {
@@ -221,15 +221,28 @@ func (s *Studio) handleReplaySend(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpReq.Header = hdrs
-	client := &http.Client{Timeout: 20 * time.Second}
+	client := &http.Client{
+		Timeout: 20 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	started := time.Now()
 	resp, err := client.Do(httpReq)
 	if err != nil {
 		writeErr(w, http.StatusBadGateway, "replay request failed: "+err.Error())
 		return
 	}
-	liveBody, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	liveBody, err := io.ReadAll(io.LimitReader(resp.Body, (8<<20)+1))
 	resp.Body.Close()
+	if err != nil {
+		writeErr(w, http.StatusBadGateway, "read replay response: "+err.Error())
+		return
+	}
+	if len(liveBody) > 8<<20 {
+		writeErr(w, http.StatusBadGateway, "replay response body exceeds 8MB limit")
+		return
+	}
 	durationMs := float64(time.Since(started).Microseconds()) / 1000
 
 	recBody, _ := infer.DecodeExchangeBody(s.store, ex, false)
@@ -289,8 +302,8 @@ func (s *Studio) handleExportRepro(w http.ResponseWriter, r *http.Request) {
 		WithCausal *bool   `json:"with_causal"`
 		Name       string  `json:"name"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "invalid json body")
+	if err := decodeJSONRequest(r, 1<<20, &req); err != nil {
+		writeBodyError(w, err, "invalid json body")
 		return
 	}
 	if len(req.IDs) == 0 {

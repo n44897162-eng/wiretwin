@@ -263,18 +263,19 @@ func New(cfg Config) (*Proxy, error) {
 	pu, _ := url.Parse(cfg.PrimaryURL)
 	cu, _ := url.Parse(cfg.CandidateURL)
 	dialer := &net.Dialer{Timeout: cfg.Timeout, KeepAlive: 30 * time.Second}
-	mkClient := func() *http.Client {
+	mkClient := func(totalTimeout time.Duration) *http.Client {
 		return &http.Client{
-			Timeout: cfg.Timeout,
+			Timeout: totalTimeout,
 			Transport: &http.Transport{
 				Proxy: nil, DialContext: dialer.DialContext, ForceAttemptHTTP2: true,
+				TLSHandshakeTimeout: cfg.Timeout, ResponseHeaderTimeout: cfg.Timeout,
 				MaxIdleConns: 128, MaxIdleConnsPerHost: 64, IdleConnTimeout: 60 * time.Second,
 				DisableCompression: true,
 			},
 		}
 	}
 	p := &Proxy{
-		cfg: cfg, primaryURL: pu, candidateURL: cu, clientA: mkClient(), clientB: mkClient(),
+		cfg: cfg, primaryURL: pu, candidateURL: cu, clientA: mkClient(0), clientB: mkClient(cfg.Timeout),
 		jobs: make(chan mirrorJob, cfg.QueueSize), startedAt: time.Now(),
 		endpoints: map[string]*EndpointStat{}, latencyA: map[string][]float64{}, latencyB: map[string][]float64{},
 	}
@@ -848,7 +849,7 @@ func comparePair(job mirrorJob, statusB int, headersB model.Headers, bodyB []byt
 	}
 	for k, vv := range headersB {
 		lk := strings.ToLower(k)
-		if hopHeaders[lk] || lk == "content-length" {
+		if hopHeaders[lk] || lk == "content-length" || lk == "date" {
 			continue
 		}
 		cur := headerMap[lk]

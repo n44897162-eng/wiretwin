@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-31T02:18:29.454Z",
+  "started_at": "2026-12-31T04:54:34.435Z",
   "environment": {
     "os": "win32 10.0.26200 (x64)",
     "node": "v24.16.0",
@@ -118,8 +118,8 @@
         "transition_count": 14,
         "cycle_count": 1,
         "noise_field_count": 14,
-        "avg_latency_ms": 1.0437468666666667,
-        "p95_latency_ms": 3.021329999999999
+        "avg_latency_ms": 0.8721939333333334,
+        "p95_latency_ms": 3.110329999999998
       },
       "noise_fields": [
         "$.cancelled_at",
@@ -158,7 +158,7 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 1,
-        "bytes": 1403
+        "bytes": 1414
       },
       "stats": {
         "exchange_count": 4,
@@ -168,8 +168,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 2,
-        "avg_latency_ms": 27.28625,
-        "p95_latency_ms": 28.97653
+        "avg_latency_ms": 26.869825,
+        "p95_latency_ms": 29.862744999999997
       },
       "noise_fields": [
         "$.sse[*].created",
@@ -206,8 +206,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 0,
-        "avg_latency_ms": 51.9026,
-        "p95_latency_ms": 51.9026
+        "avg_latency_ms": 54.1365,
+        "p95_latency_ms": 54.1365
       },
       "noise_fields": [],
       "noise_headers": []
@@ -231,8 +231,8 @@
         "tool_call_drifts": 0,
         "finish_reason_changes": 0,
         "token_inflations": 0,
-        "noise_masked": 127,
-        "noise_fields": 18,
+        "noise_masked": 114,
+        "noise_fields": 19,
         "health_score": 0,
         "exit_code": 1,
         "rounds": 10,
@@ -250,11 +250,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.522,
-          "p95_b_ms": 0.29,
-          "delta_p95_ms": -0.232,
-          "u": 37,
-          "p_value": 0.21428947867143566,
+          "p95_a_ms": 0.531,
+          "p95_b_ms": 0.541,
+          "delta_p95_ms": 0.01,
+          "u": 45,
+          "p_value": 0.6897863301962214,
           "significant": false,
           "threshold_ms": 20
         },
@@ -269,11 +269,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.308,
-          "p95_b_ms": 0.525,
-          "delta_p95_ms": 0.216,
+          "p95_a_ms": 0.547,
+          "p95_b_ms": 0.542,
+          "delta_p95_ms": -0.006,
           "u": 46,
-          "p_value": 0.6704052955096477,
+          "p_value": 0.7562217044097798,
           "significant": false,
           "threshold_ms": 20
         },
@@ -287,12 +287,12 @@
           "n_a": 10,
           "n_b": 10,
           "p50_a_ms": 0.001,
-          "p50_b_ms": 0.001,
-          "p95_a_ms": 0.522,
-          "p95_b_ms": 0.283,
-          "delta_p95_ms": -0.239,
-          "u": 39.5,
-          "p_value": 0.27955935309331603,
+          "p50_b_ms": 0.256,
+          "p95_a_ms": 0.538,
+          "p95_b_ms": 0.539,
+          "delta_p95_ms": 0.001,
+          "u": 40.5,
+          "p_value": 0.44255249238767513,
           "significant": false,
           "threshold_ms": 20
         },
@@ -305,13 +305,13 @@
           "path": "/api/v1/orders/ord_1002/cancel",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.001,
+          "p50_a_ms": 0.255,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.513,
-          "p95_b_ms": 0.515,
-          "delta_p95_ms": 0.002,
-          "u": 43,
-          "p_value": 0.5184312812106575,
+          "p95_a_ms": 0.533,
+          "p95_b_ms": 0.516,
+          "delta_p95_ms": -0.017,
+          "u": 35.5,
+          "p_value": 0.21407874833497265,
           "significant": false,
           "threshold_ms": 20
         },
@@ -326,11 +326,11 @@
           "n_b": 10,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.518,
-          "p95_b_ms": 0.516,
-          "delta_p95_ms": -0.003,
-          "u": 45,
-          "p_value": 0.654825693865238,
+          "p95_a_ms": 0.284,
+          "p95_b_ms": 0.285,
+          "delta_p95_ms": 0.001,
+          "u": 49.5,
+          "p_value": 1,
           "significant": false,
           "threshold_ms": 20
         },
@@ -343,13 +343,13 @@
           "path": "/api/v1/orders",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.513,
-          "p50_b_ms": 0.514,
-          "p95_a_ms": 0.794,
-          "p95_b_ms": 0.543,
-          "delta_p95_ms": -0.251,
-          "u": 47,
-          "p_value": 0.8489235290078903,
+          "p50_a_ms": 0.256,
+          "p50_b_ms": 0.001,
+          "p95_a_ms": 0.515,
+          "p95_b_ms": 0.512,
+          "delta_p95_ms": -0.003,
+          "u": 33.5,
+          "p_value": 0.1556316906677355,
           "significant": false,
           "threshold_ms": 20
         },
@@ -364,11 +364,11 @@
           "n_b": 20,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.528,
-          "p95_b_ms": 0.527,
-          "delta_p95_ms": -0.001,
-          "u": 181.5,
-          "p_value": 0.4858847626146221,
+          "p95_a_ms": 0.538,
+          "p95_b_ms": 0.551,
+          "delta_p95_ms": 0.013,
+          "u": 196.5,
+          "p_value": 0.9241034665901904,
           "significant": false,
           "threshold_ms": 20
         },
@@ -381,16 +381,16 @@
           "path": "/api/v1/products/prod_tail",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 2.805,
-          "p50_b_ms": 47.929,
-          "p95_a_ms": 3.499,
-          "p95_b_ms": 48.685,
-          "delta_p95_ms": 45.186,
+          "p50_a_ms": 2.613,
+          "p50_b_ms": 47.83,
+          "p95_a_ms": 3.171,
+          "p95_b_ms": 48.109,
+          "delta_p95_ms": 44.938,
           "u": 0,
           "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_6b1b98a7fd3f244a"
+          "finding_id": "f_a2396a2e52578ef9"
         },
         {
           "id": "f_45a0eb7cca8e6eed",
@@ -403,11 +403,11 @@
           "n_b": 50,
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.642,
-          "p95_b_ms": 0.537,
-          "delta_p95_ms": -0.105,
-          "u": 1244.5,
-          "p_value": 0.9682504381392425,
+          "p95_a_ms": 0.585,
+          "p95_b_ms": 0.533,
+          "delta_p95_ms": -0.052,
+          "u": 1241.5,
+          "p_value": 0.9429926261817136,
           "significant": false,
           "threshold_ms": 20
         },
@@ -420,13 +420,13 @@
           "path": "/api/v1/orders/{id_1}/cancel",
           "n_a": 10,
           "n_b": 10,
-          "p50_a_ms": 0.001,
+          "p50_a_ms": 0.255,
           "p50_b_ms": 0.001,
-          "p95_a_ms": 0.513,
-          "p95_b_ms": 0.515,
-          "delta_p95_ms": 0.002,
-          "u": 43,
-          "p_value": 0.5184312812106575,
+          "p95_a_ms": 0.533,
+          "p95_b_ms": 0.516,
+          "delta_p95_ms": -0.017,
+          "u": 35.5,
+          "p_value": 0.21407874833497265,
           "significant": false,
           "threshold_ms": 20
         },
@@ -442,10 +442,10 @@
           "p50_a_ms": 0.001,
           "p50_b_ms": 0.001,
           "p95_a_ms": 0.522,
-          "p95_b_ms": 0.514,
-          "delta_p95_ms": -0.008,
-          "u": 169,
-          "p_value": 0.259209559199419,
+          "p95_b_ms": 0.539,
+          "delta_p95_ms": 0.017,
+          "u": 180,
+          "p_value": 0.4879267943635688,
           "significant": false,
           "threshold_ms": 20
         }
@@ -463,10 +463,10 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 32,
-        "bytes": 27811
+        "bytes": 27812
       },
       "active_findings": 32,
-      "masked_findings": 127
+      "masked_findings": 114
     },
     "ai": {
       "summary": {
@@ -502,16 +502,16 @@
           "path": "/v1/chat/completions",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 26.449,
-          "p50_b_ms": 81.279,
-          "p95_a_ms": 27.89,
-          "p95_b_ms": 84.889,
-          "delta_p95_ms": 56.999,
+          "p50_a_ms": 26.747,
+          "p50_b_ms": 80.61,
+          "p95_a_ms": 27.896,
+          "p95_b_ms": 84.28,
+          "delta_p95_ms": 56.384,
           "u": 0,
           "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_e57835f6a521f73c"
+          "finding_id": "f_b70c7ef5d1373430"
         },
         {
           "id": "f_f9dce594575c969c",
@@ -522,16 +522,16 @@
           "path": "/v1/chat/completions",
           "n_a": 40,
           "n_b": 40,
-          "p50_a_ms": 6.753,
-          "p50_b_ms": 67.069,
-          "p95_a_ms": 7.261,
-          "p95_b_ms": 67.838,
-          "delta_p95_ms": 60.576,
+          "p50_a_ms": 6.603,
+          "p50_b_ms": 66.969,
+          "p95_a_ms": 7.164,
+          "p95_b_ms": 67.523,
+          "delta_p95_ms": 60.359,
           "u": 0,
           "p_value": 1.435085306393683e-14,
           "significant": true,
           "threshold_ms": 20,
-          "finding_id": "f_b280d994548fbd79"
+          "finding_id": "f_e44ee3e2c04d283a"
         }
       ],
       "json": "testbed/evidence/ai-diff.json",
@@ -547,7 +547,7 @@
         "version": "2.1.0",
         "runs": 1,
         "results": 6,
-        "bytes": 8933
+        "bytes": 8932
       },
       "active_findings": 6,
       "masked_findings": 20
@@ -624,7 +624,7 @@
         "service": "orders",
         "name": "prod_tail 商品 +45ms 尾延迟退化",
         "pass": true,
-        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +45.2ms (A 3.5ms → B 48.7ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔP95=+45.2ms, n=40/40)"
+        "detail": "LATENCY_INCREASE latency:p95:GET /api/v1/products/prod_tail — P95 latency increased by +44.9ms (A 3.2ms → B 48.1ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔP95=+44.9ms, n=40/40)"
       },
       {
         "id": 5,
@@ -654,7 +654,7 @@
         "service": "ai",
         "name": "首字延迟 TTFT 退化 +60ms",
         "pass": true,
-        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.6ms (A 7.3ms → B 67.8ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔTTFT=+60.6ms, n=40/40)"
+        "detail": "TTFT_INCREASE ttft:p95:POST /v1/chat/completions — P95 TTFT increased by +60.4ms (A 7.2ms → B 67.5ms, p=0.0000, n=40/40) (Mann-Whitney p=1.44e-14, ΔTTFT=+60.4ms, n=40/40)"
       },
       {
         "id": 9,
@@ -707,7 +707,7 @@
         "tool_call_drifts": 0,
         "finish_reason_changes": 0,
         "token_inflations": 0,
-        "noise_masked": 80,
+        "noise_masked": 78,
         "noise_fields": 8,
         "health_score": 100,
         "exit_code": 0,
@@ -737,7 +737,7 @@
         "tool_call_drifts": 0,
         "finish_reason_changes": 0,
         "token_inflations": 0,
-        "noise_masked": 111,
+        "noise_masked": 130,
         "noise_fields": 18,
         "health_score": 100,
         "exit_code": 0,
@@ -765,7 +765,7 @@
         "tool_call_drifts": 0,
         "finish_reason_changes": 0,
         "token_inflations": 0,
-        "noise_masked": 19,
+        "noise_masked": 20,
         "noise_fields": 6,
         "health_score": 100,
         "exit_code": 0,
@@ -819,7 +819,7 @@
       },
       "k6": {
         "syntax_check": "passed",
-        "bytes": 19854,
+        "bytes": 20027,
         "log": "testbed/evidence/orders-k6-check.txt"
       },
       "rules": {
@@ -842,7 +842,7 @@
       },
       "k6": {
         "syntax_check": "passed",
-        "bytes": 6704,
+        "bytes": 6883,
         "log": "testbed/evidence/ai-k6-check.txt"
       },
       "rules": {
@@ -865,7 +865,7 @@
       },
       "k6": {
         "syntax_check": "passed",
-        "bytes": 5273,
+        "bytes": 5452,
         "log": "testbed/evidence/collab-k6-check.txt"
       },
       "rules": {
@@ -926,22 +926,22 @@
           "pass": true,
           "detail": {
             "status": 409,
-            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798683509970,\"request_id\":\"a24c6bd4-0731-4280-872b-4897cfe126a5\",\"timestamp\":\"2026-12-31T02:18:29.9700399Z\",\""
+            "body": "{\"error\":\"order_cancelled\",\"message\":\"cancelled orders cannot be paid\",\"meta\":{\"epoch_ms\":1798692875020,\"request_id\":\"efe405c4-31fa-431e-b873-28b32d23c4fd\",\"timestamp\":\"2026-12-31T04:54:35.0208811Z\",\""
           }
         }
       ]
     },
     "load": {
       "file": "testbed/evidence/orders-replay-load.json",
-      "requests": 445417,
+      "requests": 401991,
       "errors": 0,
-      "duration_s": 5.0006344,
-      "rps": 89072.09853213825,
+      "duration_s": 5.000047,
+      "rps": 80397.44426402391,
       "concurrency": 32,
-      "p50_ms": 0.509,
-      "p95_ms": 1.03,
-      "p99_ms": 1.309,
-      "max_ms": 6.689,
+      "p50_ms": 0.515,
+      "p95_ms": 1.077,
+      "p99_ms": 1.5480999999999767,
+      "max_ms": 6.203,
       "target": "http://127.0.0.1:19153/api/v1/orders/ord_1001"
     },
     "strict": {
@@ -1192,7 +1192,7 @@
         },
         "request_overrides": 2,
         "safe_only": true,
-        "session_id": "sess_2a64e50c5d2cf2b3",
+        "session_id": "sess_7b1362b9d2af0842",
         "status": "ok"
       }
     }
@@ -1238,8 +1238,8 @@
         "transition_count": 0,
         "cycle_count": 0,
         "noise_field_count": 2,
-        "avg_latency_ms": 1.607329,
-        "p95_latency_ms": 6.429169999999996
+        "avg_latency_ms": 1.684029,
+        "p95_latency_ms": 7.121509999999994
       },
       "noise_fields": [
         "$.trace_id",
@@ -1539,8 +1539,8 @@
         "transition_count": 5,
         "cycle_count": 0,
         "noise_field_count": 0,
-        "avg_latency_ms": 0.6787717142857144,
-        "p95_latency_ms": 1.9905899999999987
+        "avg_latency_ms": 0.243015,
+        "p95_latency_ms": 0.9838499999999996
       },
       "mcp_endpoints": [
         {
@@ -1608,7 +1608,7 @@
         "tool_call_drifts": 5,
         "finish_reason_changes": 3,
         "token_inflations": 6,
-        "noise_masked": 20,
+        "noise_masked": 17,
         "noise_fields": 4,
         "health_score": 0,
         "exit_code": 1,
@@ -1652,7 +1652,7 @@
     "pr_comment": {
       "file": "testbed/evidence/llm-pr-comment.md",
       "bytes": 2870,
-      "preview": "## WireTwin Semantic Diff — ❌ REGRESSION (health 0/100)\n\n**llm** `http://127.0.0.1:19135` → `http://127.0.0.1:19136` · session `sess_8fb4d61454e7b202` · 3 rounds\n\n| Regressions | Breaking | Type drift | Schema break | Value | Latency | TTFT | Tool drift | Finish | Token ↑ | Noise masked |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| **24** | 24 | 0 | 0 | 10 | 0 | 0 | 5 | 3 | 6 | 20 |\n"
+      "preview": "## WireTwin Semantic Diff — ❌ REGRESSION (health 0/100)\n\n**llm** `http://127.0.0.1:19135` → `http://127.0.0.1:19136` · session `sess_131c4103ff5c9907` · 3 rounds\n\n| Regressions | Breaking | Type drift | Schema break | Value | Latency | TTFT | Tool drift | Finish | Token ↑ | Noise masked |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| **24** | 24 | 0 | 0 | 10 | 0 | 0 | 5 | 3 | 6 | 17 |\n"
     },
     "studio_detail": {
       "chat": {
@@ -1698,10 +1698,10 @@
         "jsonpath": 1,
         "regex": 1
       },
-      "before_total": 44,
+      "before_total": 46,
       "before_by_type": {
         "api_key": 8,
-        "bank_card": 12,
+        "bank_card": 14,
         "email": 8,
         "jwt": 8,
         "phone": 8
@@ -1720,20 +1720,20 @@
       "exchanges": 2,
       "causal_edges": 0,
       "analyze_count": 2,
-      "stdout": "Sliced 2 exchanges into orders-slice (session sess_1b23651ef9ab6401, 0 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice.wt"
+      "stdout": "Sliced 2 exchanges into orders-slice (session sess_5802dcd97c9ccbf0, 0 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice.wt"
     },
     "slice_causal": {
       "output": "testbed/evidence/orders-slice-causal.wt",
       "exchanges": 15,
       "causal_edges": 61,
       "analyze_count": 15,
-      "stdout": "Sliced 15 exchanges into orders-slice-causal (session sess_a293da5f9994f38e, 61 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice-causal.wt"
+      "stdout": "Sliced 15 exchanges into orders-slice-causal (session sess_caec35c527095c83, 61 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-slice-causal.wt"
     },
     "merge": {
       "output": "testbed/evidence/orders-merge.wt",
       "exchanges": 17,
       "analyze_count": 17,
-      "stdout": "Merged 17 exchanges from 2 sessions into orders-merge (session sess_7f1cc1048edd5841, 75 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-merge.wt"
+      "stdout": "Merged 17 exchanges from 2 sessions into orders-merge (session sess_b9a4be9aa0012bd4, 75 causal edges)\n  output: F:\\WireTwin\\testbed\\evidence\\orders-merge.wt"
     }
   },
   "security": {
@@ -1768,7 +1768,7 @@
         "max_exchanges": 2,
         "max_size": 0,
         "recorded": 2,
-        "session_id": "sess_4855fcb2b0c2ae89",
+        "session_id": "sess_74e4d778b2c61bf3",
         "stored_bytes": 618
       },
       "recorded_exchanges": 2
@@ -1802,27 +1802,27 @@
       "mirror_errors": 0,
       "mismatches": 4,
       "active_findings": 4,
-      "noise_masked": 4,
+      "noise_masked": 0,
       "breaking_findings": 4,
       "mirror_writes": false
     },
     "baseline_latency": {
       "n": 40,
-      "p50_ms": 0.3538,
-      "p95_ms": 0.6063,
-      "p99_ms": 1.445,
-      "max_ms": 1.445,
-      "avg_ms": 0.4289624999999999
+      "p50_ms": 0.312,
+      "p95_ms": 0.6594,
+      "p99_ms": 1.3491,
+      "max_ms": 1.3491,
+      "avg_ms": 0.37380749999999996
     },
     "proxy_latency": {
       "n": 40,
-      "p50_ms": 0.4459,
-      "p95_ms": 0.9144,
-      "p99_ms": 1.2574,
-      "max_ms": 1.2574,
-      "avg_ms": 0.5146050000000001
+      "p50_ms": 0.4722,
+      "p95_ms": 0.868,
+      "p99_ms": 1.5227,
+      "max_ms": 1.5227,
+      "avg_ms": 0.546505
     },
-    "p99_delta_ms": -0.1876,
+    "p99_delta_ms": 0.17359999999999998,
     "within_1ms": true
   },
   "trends": {
@@ -1830,14 +1830,14 @@
     "runs": [
       {
         "id": 1,
-        "session_id": "sess_2a64e50c5d2cf2b3",
+        "session_id": "sess_7b1362b9d2af0842",
         "health_score": 100,
         "regressions": 0,
         "breaking": 0
       },
       {
         "id": 2,
-        "session_id": "sess_2a64e50c5d2cf2b3",
+        "session_id": "sess_7b1362b9d2af0842",
         "health_score": 0,
         "regressions": 32,
         "breaking": 24
@@ -1887,7 +1887,7 @@
       "mirror_errors": 0,
       "mismatches": 6,
       "active_findings": 9,
-      "noise_masked": 141,
+      "noise_masked": 123,
       "breaking_findings": 9,
       "mirror_writes": true
     },
@@ -1961,9 +1961,9 @@
         "mirrored": 4,
         "mismatches": 4,
         "errors": 0,
-        "avg_latency_a_ms": 0.127,
-        "avg_latency_b_ms": 0.565,
-        "avg_delta_ms": 0.438,
+        "avg_latency_a_ms": 0.386,
+        "avg_latency_b_ms": 0.127,
+        "avg_delta_ms": -0.258,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1973,9 +1973,9 @@
         "mirrored": 3,
         "mismatches": 0,
         "errors": 0,
-        "avg_latency_a_ms": 2.895,
-        "avg_latency_b_ms": 2.894,
-        "avg_delta_ms": 0,
+        "avg_latency_a_ms": 2.613,
+        "avg_latency_b_ms": 3.016,
+        "avg_delta_ms": 0.403,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1985,9 +1985,9 @@
         "mirrored": 3,
         "mismatches": 0,
         "errors": 0,
-        "avg_latency_a_ms": 2.727,
-        "avg_latency_b_ms": 2.983,
-        "avg_delta_ms": 0.256,
+        "avg_latency_a_ms": 2.47,
+        "avg_latency_b_ms": 2.593,
+        "avg_delta_ms": 0.123,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -1997,9 +1997,9 @@
         "mirrored": 3,
         "mismatches": 0,
         "errors": 0,
-        "avg_latency_a_ms": 2.594,
-        "avg_latency_b_ms": 48.531,
-        "avg_delta_ms": 45.937,
+        "avg_latency_a_ms": 2.735,
+        "avg_latency_b_ms": 48.221,
+        "avg_delta_ms": 45.486,
         "last_status_a": 200,
         "last_status_b": 200
       },
@@ -2009,15 +2009,15 @@
         "mirrored": 2,
         "mismatches": 2,
         "errors": 0,
-        "avg_latency_a_ms": 0.394,
-        "avg_latency_b_ms": 0.258,
-        "avg_delta_ms": -0.135,
+        "avg_latency_a_ms": 0.262,
+        "avg_latency_b_ms": 0.252,
+        "avg_delta_ms": -0.009,
         "last_status_a": 201,
         "last_status_b": 201
       }
     ],
-    "report_bytes": 37588,
-    "json_bytes": 91600
+    "report_bytes": 34407,
+    "json_bytes": 83068
   },
   "workspace": {
     "file": "testbed/evidence/studio-workspace.json",
@@ -2035,11 +2035,11 @@
     ],
     "mock": {
       "saved": {
-        "file": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\mocks.yaml",
+        "file": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\mocks.yaml",
         "mocks": [
           {
             "id": "mock-verify",
-            "session_id": "sess_2a64e50c5d2cf2b3",
+            "session_id": "sess_7b1362b9d2af0842",
             "method": "GET",
             "path": "/api/v1/products/{id}",
             "status": 209,
@@ -2050,13 +2050,13 @@
             "body": "{\"mocked\":true,\"source\":\"studio-mock\"}",
             "delay_ms": 12,
             "enabled": true,
-            "updated_at": 1798683543500
+            "updated_at": 1798692908420
           }
         ],
         "replay_running": true,
         "status": "saved"
       },
-      "yaml_file": "C:/Users/Lenovo/AppData/Local/Temp/wiretwin-verify-SiVm4f/studio/mocks.yaml",
+      "yaml_file": "C:/Users/Lenovo/AppData/Local/Temp/wiretwin-verify-6Z3Gi6/studio/mocks.yaml",
       "yaml_bytes": 347,
       "replay_status": 209,
       "replay_header": "mock-verify",
@@ -2064,11 +2064,11 @@
       "delay_ms_observed": 13,
       "export_status": 200,
       "export_bytes": 347,
-      "export_preview": "mocks:\n    - id: mock-verify\n      session_id: sess_2a64e50c5d2cf2b3\n      method: GET\n      path: /api/v1/products/{id}\n      status: 209"
+      "export_preview": "mocks:\n    - id: mock-verify\n      session_id: sess_7b1362b9d2af0842\n      method: GET\n      path: /api/v1/products/{id}\n      status: 209"
     },
     "trends": {
       "enabled": true,
-      "db": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\workspace-trend.wtdb",
+      "db": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\workspace-trend.wtdb",
       "runs": 2,
       "check": {
         "degraded": true,
@@ -2092,14 +2092,14 @@
         "sample_finding": {
           "category": "VALUE_CHANGE",
           "path": "$.created_at",
-          "message": "value changed (noise-classified): 2026-12-31T02:18:29.9616592Z → 2026-12-31T02:18:29.9664173Z"
+          "message": "value changed (noise-classified): 2026-12-31T04:54:35.0142775Z → 2026-12-31T04:54:35.0173968Z"
         },
         "live_body_has_ord_1002": true
       }
     },
     "repro_bundle": {
       "file": "testbed/evidence/repro-bundle.zip",
-      "bytes": 24840,
+      "bytes": 24585,
       "selected_ids": [
         6,
         7
@@ -2115,7 +2115,7 @@
         },
         {
           "name": "manifest.json",
-          "size": 3627
+          "size": 3641
         },
         {
           "name": "findings.json",
@@ -2133,7 +2133,7 @@
       }
     },
     "import_wt": {
-      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\uploaded-slice.wt",
+      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\uploaded-slice.wt",
       "session_name": "orders-slice",
       "exchange_count": 2,
       "reopened_orders": "orders",
@@ -2146,7 +2146,7 @@
       ]
     },
     "har_import": {
-      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\har-verify.wt",
+      "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\har-verify.wt",
       "session_name": "har-verify",
       "exchange_count": 1,
       "har_exchange": [
@@ -2155,23 +2155,23 @@
     },
     "record": {
       "started": {
-        "listen": "127.0.0.1:3685",
+        "listen": "127.0.0.1:4164",
         "name": "studio-rec-verify",
-        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\studio-rec-verify.wt",
+        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\studio-rec-verify.wt",
         "running": true,
-        "session_id": "sess_6ad4546d395612d0",
+        "session_id": "sess_7d6ce8fd8a520d20",
         "status": "recording",
         "upstream": "http://127.0.0.1:19152",
-        "url": "http://127.0.0.1:3685"
+        "url": "http://127.0.0.1:4164"
       },
       "status_while_running": {
         "error": "",
-        "listen": "127.0.0.1:3685",
+        "listen": "127.0.0.1:4164",
         "name": "studio-rec-verify",
-        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\studio-rec-verify.wt",
+        "path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\studio-rec-verify.wt",
         "running": true,
-        "session_id": "sess_6ad4546d395612d0",
-        "started_at": 1798683543559,
+        "session_id": "sess_7d6ce8fd8a520d20",
+        "started_at": 1798692908481,
         "stats": {
           "accepted": 0,
           "errors": 0,
@@ -2180,11 +2180,11 @@
           "max_exchanges": 0,
           "max_size": 0,
           "recorded": 1,
-          "session_id": "sess_6ad4546d395612d0",
+          "session_id": "sess_7d6ce8fd8a520d20",
           "stored_bytes": 309
         },
         "upstream": "http://127.0.0.1:19152",
-        "url": "http://127.0.0.1:3685"
+        "url": "http://127.0.0.1:4164"
       },
       "stop": {
         "replay": {
@@ -2208,17 +2208,17 @@
           },
           "running": true,
           "seed": 42,
-          "url": "http://127.0.0.1:3688"
+          "url": "http://127.0.0.1:4167"
         },
         "running": false,
         "session": {
-          "id": "sess_6ad4546d395612d0",
+          "id": "sess_7d6ce8fd8a520d20",
           "name": "studio-rec-verify",
           "source": "studio-record",
-          "created_at": 1798683543558,
-          "updated_at": 1798683543558
+          "created_at": 1798692908481,
+          "updated_at": 1798692908481
         },
-        "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\studio\\studio-rec-verify.wt",
+        "session_path": "C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\studio\\studio-rec-verify.wt",
         "stopped": true
       },
       "session_name": "studio-rec-verify",
@@ -2296,7 +2296,7 @@
         "rows": 1,
         "sparkline": 1,
         "verdict": "基线稳定：连续退化 0 次 < 窗口 5",
-        "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-SiVm4f\\ui-trend.wtdb基线稳定 · 连续退化 0/5  刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5基线稳定：连续退化 0 次 < 窗口 5#时间健康分回归破坏性LLM 漂移目标 A → B#12026/12/"
+        "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\ui-trend.wtdb基线稳定 · 连续退化 0/5  刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5基线稳定：连续退化 0 次 < 窗口 5#时间健康分回归破坏性LLM 漂移目标 A → B#12026/12/"
       },
       "endpoint_rows": 6,
       "traffic_exchange_items": 15,
@@ -2319,7 +2319,7 @@
           "copy_button": "复制代码"
         },
         "replay": {
-          "head": "录制 200  → 实际 2001.31 ms · 642 B12 条差异",
+          "head": "录制 200  → 实际 2001.04 ms · 646 B12 条差异",
           "sbs_panes": 2,
           "findings": 12
         }
@@ -2347,7 +2347,7 @@
             "action": "ignore",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798683567817
+            "created_at": 1798692932643
           }
         ],
         "after_strong": {
@@ -2358,7 +2358,7 @@
               "action": "strong",
               "reason": "Web Studio override",
               "source": "studio",
-              "created_at": 1798683569101
+              "created_at": 1798692933911
             }
           ]
         },
@@ -2382,7 +2382,7 @@
       "theme_light_attr": "light",
       "embedded_replay": {
         "running": true,
-        "url": "http://127.0.0.1:3750"
+        "url": "http://127.0.0.1:4229"
       },
       "chaos": {
         "layout": 1,
@@ -2421,7 +2421,7 @@
       },
       "ai_stream": {
         "llm_head": "LLM 语义分轨gpt-wiretwinopenaichat_completionsstreamingfinish: stop",
-        "llm_metrics": "TTFT7.6 msTPOT—总耗时29.0 ms输入 Token0输出 Token0总 Token0SSE 事件7",
+        "llm_metrics": "TTFT9.8 msTPOT—总耗时30.4 ms输入 Token0输出 Token0总 Token0SSE 事件7",
         "content": "你好，世界！WireTwin 流式网关工作正常。",
         "sse_events": 0,
         "play_label": "暂停",
@@ -2453,7 +2453,7 @@
         "exchange_items": 7,
         "chat": {
           "head": "LLM 语义分轨gpt-4o-miniopenaichat_completionsstreamingfinish: tool_calls",
-          "metrics": "TTFT2.6 msTPOT0.11 ms/tok总耗时2.6 ms输入 Token120输出 Token24总 Token144SSE 事件7",
+          "metrics": "TTFT1.2 msTPOT0.05 ms/tok总耗时1.2 ms输入 Token120输出 Token24总 Token144SSE 事件7",
           "thinking": "展开 / 折叠思考链内容The user asks about weather; call the weather tool.",
           "content": "I will check the weather.",
           "tool_cards": 1,
@@ -2485,8 +2485,8 @@
       "tool_call_drifts": 0,
       "finish_reason_changes": 0,
       "token_inflations": 0,
-      "noise_masked": 123,
-      "noise_fields": 18,
+      "noise_masked": 114,
+      "noise_fields": 19,
       "health_score": 0,
       "exit_code": 1,
       "rounds": 10,
@@ -2494,38 +2494,5 @@
     },
     "studio_diff_file": "testbed/evidence/orders-studio-diff.json"
   },
-  "finished_at": "2026-12-31T02:20:06.534Z",
-  "binary": {
-    "file": "bin/wiretwin.exe",
-    "version": "wiretwin 1.0.0 (windows/amd64)",
-    "sha256": "c695cad6449652b6315a4f6d065a895a6ae08223e6d6ef7348e9112ff423ceda",
-    "bytes": 25415168
-  },
-  "english_audit": {
-    "file": "testbed/evidence/i18n-audit.json",
-    "scans": 76,
-    "expected_findings": 76,
-    "unexpected_findings": 0,
-    "console_errors": 0,
-    "page_errors": 0,
-    "mobile_overflow": false,
-    "after_reload_heading": "Session Overview and Health Report"
-  },
-  "review": {
-    "date": "2026-12-31",
-    "go_test_functions": 145,
-    "go_test": "passed",
-    "go_test_race": "passed",
-    "go_vet": "passed",
-    "verify_duration_s": 97.1,
-    "cross_compile_targets": [
-      "linux/amd64",
-      "linux/arm64",
-      "darwin/amd64",
-      "darwin/arm64",
-      "windows/amd64"
-    ],
-    "linux_amd64_stripped_bytes": 17408160,
-    "notes": "Full code/UI/ergonomics/i18n audit; root-cause fixes across backend packages and frontend; 26 regression tests added; English audit 0 unexpected Chinese residue; Docker CLI and remote GitHub Actions not verified."
-  }
+  "finished_at": "2026-12-31T04:56:11.162Z"
 }

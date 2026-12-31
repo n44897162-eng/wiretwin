@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T02:19:00Z",
-  "started_at": "2026-12-31T02:18:59Z",
+  "generated_at": "2026-12-31T04:55:05Z",
+  "started_at": "2026-12-31T04:55:04Z",
   "primary_url": "http://127.0.0.1:19147",
   "candidate_url": "http://127.0.0.1:19148",
   "summary": {
@@ -13,7 +13,7 @@
     "mirror_errors": 0,
     "mismatches": 6,
     "active_findings": 9,
-    "noise_masked": 141,
+    "noise_masked": 123,
     "breaking_findings": 9,
     "mirror_writes": true
   },
@@ -24,9 +24,9 @@
       "mirrored": 4,
       "mismatches": 4,
       "errors": 0,
-      "avg_latency_a_ms": 0.127,
-      "avg_latency_b_ms": 0.565,
-      "avg_delta_ms": 0.438,
+      "avg_latency_a_ms": 0.386,
+      "avg_latency_b_ms": 0.127,
+      "avg_delta_ms": -0.258,
       "last_status_a": 200,
       "last_status_b": 200
     },
@@ -36,9 +36,9 @@
       "mirrored": 3,
       "mismatches": 0,
       "errors": 0,
-      "avg_latency_a_ms": 2.895,
-      "avg_latency_b_ms": 2.894,
-      "avg_delta_ms": 0,
+      "avg_latency_a_ms": 2.613,
+      "avg_latency_b_ms": 3.016,
+      "avg_delta_ms": 0.403,
       "last_status_a": 200,
       "last_status_b": 200
     },
@@ -48,9 +48,9 @@
       "mirrored": 3,
       "mismatches": 0,
       "errors": 0,
-      "avg_latency_a_ms": 2.727,
-      "avg_latency_b_ms": 2.983,
-      "avg_delta_ms": 0.256,
+      "avg_latency_a_ms": 2.47,
+      "avg_latency_b_ms": 2.593,
+      "avg_delta_ms": 0.123,
       "last_status_a": 200,
       "last_status_b": 200
     },
@@ -60,9 +60,9 @@
       "mirrored": 3,
       "mismatches": 0,
       "errors": 0,
-      "avg_latency_a_ms": 2.594,
-      "avg_latency_b_ms": 48.531,
-      "avg_delta_ms": 45.937,
+      "avg_latency_a_ms": 2.735,
+      "avg_latency_b_ms": 48.221,
+      "avg_delta_ms": 45.486,
       "last_status_a": 200,
       "last_status_b": 200
     },
@@ -72,9 +72,9 @@
       "mirrored": 2,
       "mismatches": 2,
       "errors": 0,
-      "avg_latency_a_ms": 0.394,
-      "avg_latency_b_ms": 0.258,
-      "avg_delta_ms": -0.135,
+      "avg_latency_a_ms": 0.262,
+      "avg_latency_b_ms": 0.252,
+      "avg_delta_ms": -0.009,
       "last_status_a": 201,
       "last_status_b": 201
     }
@@ -82,16 +82,18 @@
   "findings": [
     {
       "id": "shadow-2-1",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"5cee13ea-39a8-4b73-bcc2-1a04cf68b72f\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"963798cf-1be1-44fa-98f2-a6bd6e866cbe\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -100,18 +102,18 @@
     },
     {
       "id": "shadow-2-2",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"56cce023-90e4-4d5a-a1b6-f4f39a92ec06\""
+        "bb72a703-923f-4daf-b79f-2fe7c36cf982"
       ],
       "b": [
-        "\"ec931765-b946-4471-8302-117d11badfe1\""
+        "e8c310be-94a7-458b-a5a4-9581b3cf3d0f"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -120,18 +122,18 @@
     },
     {
       "id": "shadow-2-3",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "24b546bb-8987-43b4-9ff2-b6779f9fa0b3"
+        "ec49cf75-11f2-4530-a6a9-9470d46f360c"
       ],
       "b": [
-        "e90966dd-bb6d-45e2-b4c1-21afb5e64467"
+        "383cfb23-4ab5-4a34-87c9-bcb01ab2fbe4"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -140,19 +142,15 @@
     },
     {
       "id": "shadow-2-4",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
-      "a": [
-        "0.15"
-      ],
-      "b": [
-        "0.35"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904493 → 1798692904496",
+      "a": 1798692904493,
+      "b": 1798692904496,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -160,19 +158,15 @@
     },
     {
       "id": "shadow-2-5",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "96582109-a083-40aa-9c0e-88e8e0eef51c"
-      ],
-      "b": [
-        "f4461a55-ff66-488c-80a3-ff8bbe490b0f"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 098790ba-b95f-468c-b25b-d61bc270e016 → 22adee29-993f-45da-b16e-22815d669218",
+      "a": "098790ba-b95f-468c-b25b-d61bc270e016",
+      "b": "22adee29-993f-45da-b16e-22815d669218",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -180,15 +174,15 @@
     },
     {
       "id": "shadow-2-6",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539559 → 1798683539562",
-      "a": 1798683539559,
-      "b": 1798683539562,
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.4932274Z → 2026-12-31T04:55:04.4961022Z",
+      "a": "2026-12-31T04:55:04.4932274Z",
+      "b": "2026-12-31T04:55:04.4961022Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -196,47 +190,15 @@
     },
     {
       "id": "shadow-2-7",
-      "time": 1798683539562,
-      "method": "GET",
-      "path": "/api/v1/products/prod_basic",
-      "template": "/api/v1/products/prod_basic",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 82237bbf-5963-4140-a6ff-2acd8c298871 → 69155976-f859-4360-bf49-55e2976d64ef",
-      "a": "82237bbf-5963-4140-a6ff-2acd8c298871",
-      "b": "69155976-f859-4360-bf49-55e2976d64ef",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-2-8",
-      "time": 1798683539562,
-      "method": "GET",
-      "path": "/api/v1/products/prod_basic",
-      "template": "/api/v1/products/prod_basic",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.559208Z → 2026-12-31T02:18:59.5622546Z",
-      "a": "2026-12-31T02:18:59.559208Z",
-      "b": "2026-12-31T02:18:59.5622546Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-2-9",
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 4ea48f82-f019-4d77-aef9-fbe3c0d4d1c3 → 79ed4367-2fe4-48db-b9b7-d257635a5395",
-      "a": "4ea48f82-f019-4d77-aef9-fbe3c0d4d1c3",
-      "b": "79ed4367-2fe4-48db-b9b7-d257635a5395",
+      "message": "value changed (noise-classified): ab80a6ac-edab-4ba5-a677-210912c7633e → 1ee0d093-a8c0-4abe-99a1-060259e561e9",
+      "a": "ab80a6ac-edab-4ba5-a677-210912c7633e",
+      "b": "1ee0d093-a8c0-4abe-99a1-060259e561e9",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -244,16 +206,18 @@
     },
     {
       "id": "shadow-3-1",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"015de6c0-ae97-4582-b240-0616439c4cc2\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"d41fb21a-a4c6-4e0b-9aa3-e9ab865f485e\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -262,18 +226,18 @@
     },
     {
       "id": "shadow-3-2",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"0d64da37-48f9-4b14-b27a-86c38f2fb212\""
+        "52b8ae2d-0176-4c17-bbc3-a76ede992a20"
       ],
       "b": [
-        "\"9f006ecf-0ef0-4365-a87d-58cc2a16ba2d\""
+        "94da3978-34fc-4913-89bc-23b494a2fa7f"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -282,18 +246,18 @@
     },
     {
       "id": "shadow-3-3",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "2308f643-e429-43df-99c1-e7e6303d49a4"
+        "0.35"
       ],
       "b": [
-        "1d8d455a-7598-46b4-9dcb-f3100e03e56a"
+        "0.45"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -302,18 +266,18 @@
     },
     {
       "id": "shadow-3-4",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.15"
+        "00eb38f9-4037-415b-9f00-c04ec6ccaf5d"
       ],
       "b": [
-        "0.35"
+        "ae55e060-fe13-4a79-b77e-07c3534af2f5"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -322,19 +286,15 @@
     },
     {
       "id": "shadow-3-5",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "377dd88d-055a-4329-af65-dc93c69d204d"
-      ],
-      "b": [
-        "d947a426-bec4-46c9-ae7f-cc5af3026bbb"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904496 → 1798692904498",
+      "a": 1798692904496,
+      "b": 1798692904498,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -342,15 +302,15 @@
     },
     {
       "id": "shadow-3-6",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539562 → 1798683539565",
-      "a": 1798683539562,
-      "b": 1798683539565,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 0f7b4ea9-a456-4c74-9fd5-b0add020eae3 → 740e0240-a0a4-498b-92d9-263e6d08fecc",
+      "a": "0f7b4ea9-a456-4c74-9fd5-b0add020eae3",
+      "b": "740e0240-a0a4-498b-92d9-263e6d08fecc",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -358,15 +318,15 @@
     },
     {
       "id": "shadow-3-7",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 26583832-d9b1-4a5a-b914-7fb709aec46a → 45418a26-d295-4b6a-8a97-3ff10caa0134",
-      "a": "26583832-d9b1-4a5a-b914-7fb709aec46a",
-      "b": "45418a26-d295-4b6a-8a97-3ff10caa0134",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.4961022Z → 2026-12-31T04:55:04.4986903Z",
+      "a": "2026-12-31T04:55:04.4961022Z",
+      "b": "2026-12-31T04:55:04.4986903Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -374,31 +334,15 @@
     },
     {
       "id": "shadow-3-8",
-      "time": 1798683539565,
-      "method": "GET",
-      "path": "/api/v1/products/prod_bundle",
-      "template": "/api/v1/products/prod_bundle",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5627712Z → 2026-12-31T02:18:59.5653262Z",
-      "a": "2026-12-31T02:18:59.5627712Z",
-      "b": "2026-12-31T02:18:59.5653262Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-3-9",
-      "time": 1798683539565,
+      "time": 1798692904499,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): e68ee5c3-e448-4481-bf69-a9c589ef0f15 → 3ddb3de4-6923-43cf-9339-a4c1f41d50ef",
-      "a": "e68ee5c3-e448-4481-bf69-a9c589ef0f15",
-      "b": "3ddb3de4-6923-43cf-9339-a4c1f41d50ef",
+      "message": "value changed (noise-classified): 05150e57-3fd1-4a7c-ab1c-2d7de224d331 → ff26ffc9-c26e-423a-bad0-142b2dbff469",
+      "a": "05150e57-3fd1-4a7c-ab1c-2d7de224d331",
+      "b": "ff26ffc9-c26e-423a-bad0-142b2dbff469",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -406,16 +350,18 @@
     },
     {
       "id": "shadow-5-1",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"08afa48c-62c9-4b35-a1f0-561d893afdc9\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"9c95d286-7f06-427a-86ed-b6c24c34b962\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -424,18 +370,18 @@
     },
     {
       "id": "shadow-5-2",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"5125abf5-5675-4611-b651-35ca32382d16\""
+        "6d8b48d6-b7b6-46e8-bb26-c6afcce70b65"
       ],
       "b": [
-        "\"69f2e2bc-26b2-49dd-887a-b00cacaebafe\""
+        "767fcb98-3fc1-450e-b14d-2afc0e502704"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -444,18 +390,18 @@
     },
     {
       "id": "shadow-5-3",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "7cee8ab0-d39e-4cff-b246-6534ffd71ca4"
+        "5dd17daa-1ff1-4a34-9e78-3f83c688c380"
       ],
       "b": [
-        "13a64a30-7e69-43de-b245-60edd43180c7"
+        "d0d4efc8-a5b9-4335-bda3-b2d153b29a31"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -464,19 +410,15 @@
     },
     {
       "id": "shadow-5-4",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
-      "a": [
-        "0.35"
-      ],
-      "b": [
-        "0.25"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904501 → 1798692904504",
+      "a": 1798692904501,
+      "b": 1798692904504,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -484,19 +426,15 @@
     },
     {
       "id": "shadow-5-5",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "819fd3fe-2de7-4465-89df-81f931da4d1e"
-      ],
-      "b": [
-        "2944ea2c-30c7-489a-be82-df016f480427"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 829304ca-740b-4714-9388-fcbcf1c7494b → 958bc682-7c32-45c0-b319-11b9c0a00fdc",
+      "a": "829304ca-740b-4714-9388-fcbcf1c7494b",
+      "b": "958bc682-7c32-45c0-b319-11b9c0a00fdc",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -504,15 +442,15 @@
     },
     {
       "id": "shadow-5-6",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539568 → 1798683539571",
-      "a": 1798683539568,
-      "b": 1798683539571,
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5018581Z → 2026-12-31T04:55:04.5049293Z",
+      "a": "2026-12-31T04:55:04.5018581Z",
+      "b": "2026-12-31T04:55:04.5049293Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -520,47 +458,15 @@
     },
     {
       "id": "shadow-5-7",
-      "time": 1798683539572,
-      "method": "GET",
-      "path": "/api/v1/products/prod_basic",
-      "template": "/api/v1/products/prod_basic",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 9c066d5f-424f-4265-a124-963072b8473d → 2807d1fc-7616-4b44-ace5-752b9c265bd5",
-      "a": "9c066d5f-424f-4265-a124-963072b8473d",
-      "b": "2807d1fc-7616-4b44-ace5-752b9c265bd5",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-5-8",
-      "time": 1798683539572,
-      "method": "GET",
-      "path": "/api/v1/products/prod_basic",
-      "template": "/api/v1/products/prod_basic",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5684366Z → 2026-12-31T02:18:59.5715141Z",
-      "a": "2026-12-31T02:18:59.5684366Z",
-      "b": "2026-12-31T02:18:59.5715141Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-5-9",
-      "time": 1798683539572,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): ecbd529e-a8f2-447a-a5e1-3d6384367781 → 1bca068a-e9b3-4b76-b0ea-583b92c0202b",
-      "a": "ecbd529e-a8f2-447a-a5e1-3d6384367781",
-      "b": "1bca068a-e9b3-4b76-b0ea-583b92c0202b",
+      "message": "value changed (noise-classified): 692bce5a-c89f-450f-8884-923511ccf5aa → 719ca681-5ef5-4f1e-b1e4-52070a0aee31",
+      "a": "692bce5a-c89f-450f-8884-923511ccf5aa",
+      "b": "719ca681-5ef5-4f1e-b1e4-52070a0aee31",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -568,16 +474,18 @@
     },
     {
       "id": "shadow-6-1",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"3e445d56-c1d4-4e9e-a435-4a842f211fc1\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"67077ede-dbb4-46ce-b23e-80b69c2e159c\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -586,18 +494,18 @@
     },
     {
       "id": "shadow-6-2",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"81f53706-8283-4979-8bb8-ca84b017e9dc\""
+        "9acbc4ce-dde7-4bd5-b510-9fbcb8508e3d"
       ],
       "b": [
-        "\"b69b7fe9-346d-4038-9184-cfe15de62798\""
+        "729d74ce-ad3b-46af-b759-9d273f469a83"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -606,18 +514,18 @@
     },
     {
       "id": "shadow-6-3",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "3bf69176-f34c-44be-ac6b-95034f19be8f"
+        "0.25"
       ],
       "b": [
-        "8debcb1d-9e7b-4c7a-9097-a036e29bf7d7"
+        "0.15"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -626,18 +534,18 @@
     },
     {
       "id": "shadow-6-4",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.15"
+        "038121be-db16-4193-be31-06d51669cdcb"
       ],
       "b": [
-        "0.25"
+        "59757dd4-79f3-4fe8-be59-baff9f045865"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -646,19 +554,15 @@
     },
     {
       "id": "shadow-6-5",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "3d1923e9-3402-4457-997e-19c2f09753c5"
-      ],
-      "b": [
-        "4f3bf21d-7e06-4135-91ba-20726bc074f9"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904504 → 1798692904507",
+      "a": 1798692904504,
+      "b": 1798692904507,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -666,15 +570,15 @@
     },
     {
       "id": "shadow-6-6",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539571 → 1798683539574",
-      "a": 1798683539571,
-      "b": 1798683539574,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): b1c0da18-8990-4ef8-8d4c-d2802af0ca8a → dee22de8-be3f-4244-95a1-03be1e971cb1",
+      "a": "b1c0da18-8990-4ef8-8d4c-d2802af0ca8a",
+      "b": "dee22de8-be3f-4244-95a1-03be1e971cb1",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -682,15 +586,15 @@
     },
     {
       "id": "shadow-6-7",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 6d8a3973-08a7-41ea-bcdd-6b20bb6a35da → 7bb71ac3-7b84-4efe-8f1f-219236596985",
-      "a": "6d8a3973-08a7-41ea-bcdd-6b20bb6a35da",
-      "b": "7bb71ac3-7b84-4efe-8f1f-219236596985",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5049293Z → 2026-12-31T04:55:04.5074928Z",
+      "a": "2026-12-31T04:55:04.5049293Z",
+      "b": "2026-12-31T04:55:04.5074928Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -698,31 +602,15 @@
     },
     {
       "id": "shadow-6-8",
-      "time": 1798683539574,
-      "method": "GET",
-      "path": "/api/v1/products/prod_bundle",
-      "template": "/api/v1/products/prod_bundle",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5710004Z → 2026-12-31T02:18:59.5746881Z",
-      "a": "2026-12-31T02:18:59.5710004Z",
-      "b": "2026-12-31T02:18:59.5746881Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-6-9",
-      "time": 1798683539574,
+      "time": 1798692904508,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 0b8513db-9dfe-4136-a3d5-bac4f2b78a40 → dbe77d73-8f6d-468f-bb63-b656a3eae996",
-      "a": "0b8513db-9dfe-4136-a3d5-bac4f2b78a40",
-      "b": "dbe77d73-8f6d-468f-bb63-b656a3eae996",
+      "message": "value changed (noise-classified): 76af691f-3b75-472f-9fe7-2013ee617043 → b37f2c60-6748-431d-82d3-1c09f58e6ff7",
+      "a": "76af691f-3b75-472f-9fe7-2013ee617043",
+      "b": "b37f2c60-6748-431d-82d3-1c09f58e6ff7",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -730,16 +618,18 @@
     },
     {
       "id": "shadow-8-1",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"9522d2e7-e22b-4caa-ab24-6d58f508dd91\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"2e363286-5318-428e-aa7b-1f247fe701bc\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -748,18 +638,18 @@
     },
     {
       "id": "shadow-8-2",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"28600e07-f390-4425-aff3-91154b3f072d\""
+        "61b96934-5565-4028-bc23-cb0b19ee787d"
       ],
       "b": [
-        "\"a0616aeb-078c-48a9-8102-77e18712fbd6\""
+        "9282a8cc-6138-4236-bf91-a65cedf039db"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -768,18 +658,18 @@
     },
     {
       "id": "shadow-8-3",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "04e9bbad-1ce9-4719-ba84-cfbee1fc169c"
+        "0.35"
       ],
       "b": [
-        "050dfce8-b32a-420a-98cc-91fd8143f7d9"
+        "0.45"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -788,18 +678,18 @@
     },
     {
       "id": "shadow-8-4",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.35"
+        "329403ad-70f3-4ff3-8c65-f0d21cec5d10"
       ],
       "b": [
-        "0.25"
+        "85f6162d-93d8-4e59-abd0-5794539358ac"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -808,19 +698,15 @@
     },
     {
       "id": "shadow-8-5",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "ada41455-d6d0-4c9e-b26a-0412384de57a"
-      ],
-      "b": [
-        "c7ef9792-9538-4071-a03e-252331785fdf"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904511 → 1798692904514",
+      "a": 1798692904511,
+      "b": 1798692904514,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -828,15 +714,15 @@
     },
     {
       "id": "shadow-8-6",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539578 → 1798683539580",
-      "a": 1798683539578,
-      "b": 1798683539580,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 1661273d-8ccd-43ef-8435-008c7f4856c9 → 1e07582a-a1a2-4c5a-a423-8638f2b25db3",
+      "a": "1661273d-8ccd-43ef-8435-008c7f4856c9",
+      "b": "1e07582a-a1a2-4c5a-a423-8638f2b25db3",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -844,15 +730,15 @@
     },
     {
       "id": "shadow-8-7",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 7005da95-4215-4694-abe9-3f2d69fcdbd4 → 0bcd6e1e-af1d-4913-9076-f1d7a86dd59a",
-      "a": "7005da95-4215-4694-abe9-3f2d69fcdbd4",
-      "b": "0bcd6e1e-af1d-4913-9076-f1d7a86dd59a",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5111166Z → 2026-12-31T04:55:04.5142187Z",
+      "a": "2026-12-31T04:55:04.5111166Z",
+      "b": "2026-12-31T04:55:04.5142187Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -860,31 +746,15 @@
     },
     {
       "id": "shadow-8-8",
-      "time": 1798683539581,
-      "method": "GET",
-      "path": "/api/v1/products/prod_basic",
-      "template": "/api/v1/products/prod_basic",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5783774Z → 2026-12-31T02:18:59.5809341Z",
-      "a": "2026-12-31T02:18:59.5783774Z",
-      "b": "2026-12-31T02:18:59.5809341Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-8-9",
-      "time": 1798683539581,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 910c2fd2-75fd-48f1-8e6d-289b0e5cbef4 → 354ba5af-6176-4923-981f-86449cc672cd",
-      "a": "910c2fd2-75fd-48f1-8e6d-289b0e5cbef4",
-      "b": "354ba5af-6176-4923-981f-86449cc672cd",
+      "message": "value changed (noise-classified): 16ae42de-7153-4466-97f0-4ab9a566504e → 34a53477-4c50-498f-9806-4152e44d4fd4",
+      "a": "16ae42de-7153-4466-97f0-4ab9a566504e",
+      "b": "34a53477-4c50-498f-9806-4152e44d4fd4",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -892,16 +762,18 @@
     },
     {
       "id": "shadow-9-1",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"d1273aed-7c4c-4533-9393-192a29030ad1\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"bb023eb5-fbfd-4816-bee6-fd9c3e2a03ee\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -910,18 +782,18 @@
     },
     {
       "id": "shadow-9-2",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"c3e1f546-d666-4756-86e8-6751d270672f\""
+        "39365211-f97b-4b92-b4b4-5c5a91c04aed"
       ],
       "b": [
-        "\"302db46f-6825-49c4-a75e-97bb568d2fa9\""
+        "7d7f4990-fcde-4092-919f-3ba7cf1a2c56"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -930,18 +802,18 @@
     },
     {
       "id": "shadow-9-3",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "98b6085d-7910-422e-8944-b1c0c97fada9"
+        "0.45"
       ],
       "b": [
-        "0c45a682-3419-47a3-b12c-7efb8f486343"
+        "0.35"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -950,18 +822,18 @@
     },
     {
       "id": "shadow-9-4",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.25"
+        "d7394ce1-3596-4a1b-b3e0-c42d51d5d953"
       ],
       "b": [
-        "0.45"
+        "a64a3483-e40b-4009-bec1-3bd6c10a20c3"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -970,19 +842,15 @@
     },
     {
       "id": "shadow-9-5",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "229dc6d3-6bac-4998-8ace-f29471527265"
-      ],
-      "b": [
-        "236e0eb5-3e18-4c81-9791-12d241804745"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904514 → 1798692904517",
+      "a": 1798692904514,
+      "b": 1798692904517,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -990,15 +858,15 @@
     },
     {
       "id": "shadow-9-6",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539580 → 1798683539584",
-      "a": 1798683539580,
-      "b": 1798683539584,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): da2b4cc9-7ca9-4e62-a753-82ba6ef53502 → 814fb1c5-8d8b-41dc-866b-d2a3b16abc08",
+      "a": "da2b4cc9-7ca9-4e62-a753-82ba6ef53502",
+      "b": "814fb1c5-8d8b-41dc-866b-d2a3b16abc08",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1006,15 +874,15 @@
     },
     {
       "id": "shadow-9-7",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): de1053fd-765a-4a3f-9225-025261d71922 → c1449e27-9aa0-41c7-9bea-cde2b812f393",
-      "a": "de1053fd-765a-4a3f-9225-025261d71922",
-      "b": "c1449e27-9aa0-41c7-9bea-cde2b812f393",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5142187Z → 2026-12-31T04:55:04.517381Z",
+      "a": "2026-12-31T04:55:04.5142187Z",
+      "b": "2026-12-31T04:55:04.517381Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1022,31 +890,15 @@
     },
     {
       "id": "shadow-9-8",
-      "time": 1798683539584,
-      "method": "GET",
-      "path": "/api/v1/products/prod_bundle",
-      "template": "/api/v1/products/prod_bundle",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5809341Z → 2026-12-31T02:18:59.5842007Z",
-      "a": "2026-12-31T02:18:59.5809341Z",
-      "b": "2026-12-31T02:18:59.5842007Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-9-9",
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 2e1d4a49-9f81-4c49-8644-71fd365ff95f → 6f7655d9-b1d1-4acd-9091-dc5c2fca06c9",
-      "a": "2e1d4a49-9f81-4c49-8644-71fd365ff95f",
-      "b": "6f7655d9-b1d1-4acd-9091-dc5c2fca06c9",
+      "message": "value changed (noise-classified): 2a633c62-5564-4dd8-b98e-3e46a569d7b2 → 1e266899-1962-45aa-bb65-7314ccb35a7a",
+      "a": "2a633c62-5564-4dd8-b98e-3e46a569d7b2",
+      "b": "1e266899-1962-45aa-bb65-7314ccb35a7a",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1054,16 +906,18 @@
     },
     {
       "id": "shadow-10-1",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"9ff30152-fae7-4f3d-9734-79ce990ca23a\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"ea77c12a-7b74-4d02-b999-10e75feaa805\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1072,18 +926,18 @@
     },
     {
       "id": "shadow-10-2",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"fcd757c5-2459-477f-a533-38b9e09dd91c\""
+        "b8b351b8-0c9c-4c1b-a69c-491a3c92cc07"
       ],
       "b": [
-        "\"f40acc9e-3b98-40d7-b3ff-d349d41f7350\""
+        "b6573c81-c08f-4236-a725-2394802ab03d"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1092,18 +946,18 @@
     },
     {
       "id": "shadow-10-3",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "041068eb-abb5-44b6-b11a-7713e3a6c961"
+        "0.45"
       ],
       "b": [
-        "23caa141-5a51-4f64-add0-5f4115d31eea"
+        "0.35"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1112,18 +966,18 @@
     },
     {
       "id": "shadow-10-4",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.35"
+        "64311b4f-860a-4ca2-8906-005cd3fd3e6f"
       ],
       "b": [
-        "0.25"
+        "c6958186-08ff-49c0-9460-c33945d35f65"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1132,19 +986,15 @@
     },
     {
       "id": "shadow-10-5",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "1140b8bd-7aa9-4307-9e0c-84f56c4ac22a"
-      ],
-      "b": [
-        "1506f486-85d8-40cd-b01c-570a127f24aa"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.created_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 201,
@@ -1152,15 +1002,15 @@
     },
     {
       "id": "shadow-10-6",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "VALUE_CHANGE",
-      "field_path": "$.created_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904515 → 1798692904517",
+      "a": 1798692904515,
+      "b": 1798692904517,
       "breaking": true,
       "noise_classified": true,
       "status_a": 201,
@@ -1168,15 +1018,15 @@
     },
     {
       "id": "shadow-10-7",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539582 → 1798683539585",
-      "a": 1798683539582,
-      "b": 1798683539585,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 814c2bb2-905a-442f-95bf-56a7375d9c8c → 0f48fe01-b64a-4dda-a224-db70a8ccd55b",
+      "a": "814c2bb2-905a-442f-95bf-56a7375d9c8c",
+      "b": "0f48fe01-b64a-4dda-a224-db70a8ccd55b",
       "breaking": true,
       "noise_classified": true,
       "status_a": 201,
@@ -1184,15 +1034,15 @@
     },
     {
       "id": "shadow-10-8",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 41f9a4c8-91ed-43b5-970c-161732065205 → 62fc3bac-5cad-4dc7-9a62-1f27a15e7fe9",
-      "a": "41f9a4c8-91ed-43b5-970c-161732065205",
-      "b": "62fc3bac-5cad-4dc7-9a62-1f27a15e7fe9",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 201,
@@ -1200,15 +1050,15 @@
     },
     {
       "id": "shadow-10-9",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): a453a660-43fb-4493-a531-6dab392a5b5a → d57a0bc2-9cd7-4768-9999-33e26435c052",
+      "a": "a453a660-43fb-4493-a531-6dab392a5b5a",
+      "b": "d57a0bc2-9cd7-4768-9999-33e26435c052",
       "breaking": true,
       "noise_classified": true,
       "status_a": 201,
@@ -1216,23 +1066,7 @@
     },
     {
       "id": "shadow-10-10",
-      "time": 1798683539585,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): f13a525f-1c5a-4886-a1c4-ef4fd5e70fba → 1fbc9883-4630-40a7-b352-171ddaf36ca7",
-      "a": "f13a525f-1c5a-4886-a1c4-ef4fd5e70fba",
-      "b": "1fbc9883-4630-40a7-b352-171ddaf36ca7",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-10-11",
-      "time": 1798683539585,
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
@@ -1247,8 +1081,8 @@
       "status_b": 201
     },
     {
-      "id": "shadow-10-12",
-      "time": 1798683539585,
+      "id": "shadow-10-11",
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
@@ -1262,16 +1096,16 @@
       "status_b": 201
     },
     {
-      "id": "shadow-10-13",
-      "time": 1798683539585,
+      "id": "shadow-10-12",
+      "time": 1798692904518,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "category": "VALUE_CHANGE",
       "field_path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 201,
@@ -1279,16 +1113,18 @@
     },
     {
       "id": "shadow-1-1",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"6438d9c2-6d4f-4b36-92e6-49805a4dc96c\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"30031b89-e5de-4eaa-b8d9-3d3e972b4f43\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1297,18 +1133,18 @@
     },
     {
       "id": "shadow-1-2",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"0aa45d26-e8d7-4d75-a4af-435c84afb973\""
+        "72a87020-8558-4b75-a732-07b132f5e23f"
       ],
       "b": [
-        "\"f1e95095-189f-43f4-bb7f-e7444465aeda\""
+        "c5d9547f-46a8-46a4-8eac-c46da2379846"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1317,18 +1153,18 @@
     },
     {
       "id": "shadow-1-3",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "be91696a-3c6a-429d-a26f-308a4083f5ff"
+        "0.25"
       ],
       "b": [
-        "2299d560-1801-460f-b6a3-7f31b0e89c31"
+        "0.45"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1337,18 +1173,18 @@
     },
     {
       "id": "shadow-1-4",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.15"
+        "65fbcf9f-da0e-4199-a362-baf70c6e4ec5"
       ],
       "b": [
-        "0.45"
+        "9ded1a4f-f4e9-4c88-bf29-da19500972a5"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1357,19 +1193,15 @@
     },
     {
       "id": "shadow-1-5",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "bf99843f-bac7-4dc5-9482-ce1878b9c7a4"
-      ],
-      "b": [
-        "fbcb9401-1783-4f89-b5a1-23f55be9f534"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904490 → 1798692904538",
+      "a": 1798692904490,
+      "b": 1798692904538,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1377,15 +1209,15 @@
     },
     {
       "id": "shadow-1-6",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539555 → 1798683539604",
-      "a": 1798683539555,
-      "b": 1798683539604,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 2199dde3-ad27-4473-947c-dcf84a0397d0 → c8af1fe1-03d0-4175-a226-fc976ca3501a",
+      "a": "2199dde3-ad27-4473-947c-dcf84a0397d0",
+      "b": "c8af1fe1-03d0-4175-a226-fc976ca3501a",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1393,15 +1225,15 @@
     },
     {
       "id": "shadow-1-7",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 42a0159c-af14-48da-99a0-880f66f30255 → 9f88cdcd-904e-453c-8252-b4f6729ff9f3",
-      "a": "42a0159c-af14-48da-99a0-880f66f30255",
-      "b": "9f88cdcd-904e-453c-8252-b4f6729ff9f3",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.4900661Z → 2026-12-31T04:55:04.5383199Z",
+      "a": "2026-12-31T04:55:04.4900661Z",
+      "b": "2026-12-31T04:55:04.5383199Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1409,31 +1241,15 @@
     },
     {
       "id": "shadow-1-8",
-      "time": 1798683539605,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5556724Z → 2026-12-31T02:18:59.6049463Z",
-      "a": "2026-12-31T02:18:59.5556724Z",
-      "b": "2026-12-31T02:18:59.6049463Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-1-9",
-      "time": 1798683539605,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): f5c1ffb4-df0f-431e-b9b8-a69a05809cb2 → cea23ae2-b5ea-4eaa-81d3-1fe027c14dc2",
-      "a": "f5c1ffb4-df0f-431e-b9b8-a69a05809cb2",
-      "b": "cea23ae2-b5ea-4eaa-81d3-1fe027c14dc2",
+      "message": "value changed (noise-classified): 9b30a7d3-3204-4a8b-bea3-4fd52c13090a → 1108894f-64eb-4876-ae53-46c1f212cdd3",
+      "a": "9b30a7d3-3204-4a8b-bea3-4fd52c13090a",
+      "b": "1108894f-64eb-4876-ae53-46c1f212cdd3",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1441,16 +1257,18 @@
     },
     {
       "id": "shadow-4-1",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"ec2ff3c2-8df5-4d4d-a77f-8f2b7f5ecb36\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"96b7790a-8e76-4e0f-8c77-dad48bcb72a5\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1459,18 +1277,18 @@
     },
     {
       "id": "shadow-4-2",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"21ddc492-c38d-46b7-8831-4499668058fd\""
+        "a305c2b9-200a-4c08-8438-241ff81a11ad"
       ],
       "b": [
-        "\"76b65db4-5dc6-49e9-92ea-9e3dc665ed0c\""
+        "b119f918-e280-43f4-abc6-d20859d1b89f"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1479,18 +1297,18 @@
     },
     {
       "id": "shadow-4-3",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
       "a": [
-        "eddbb050-d717-4c44-8d81-94352ab5a89a"
+        "0.45"
       ],
       "b": [
-        "a5ae3b54-b41b-4f82-88fd-0640ee6e30d7"
+        "0.25"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1499,18 +1317,18 @@
     },
     {
       "id": "shadow-4-4",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "0.35"
+        "7d45e741-cd79-4833-ae9f-6fdbb35d2f77"
       ],
       "b": [
-        "0.45"
+        "96af165d-5008-4155-8ffd-7b2937a40e38"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1519,19 +1337,15 @@
     },
     {
       "id": "shadow-4-5",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "a98a0c51-9234-491d-a898-c15881b6ea20"
-      ],
-      "b": [
-        "ca54d573-f7d7-4a6f-ae21-e94d1ae12886"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904498 → 1798692904547",
+      "a": 1798692904498,
+      "b": 1798692904547,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1539,15 +1353,15 @@
     },
     {
       "id": "shadow-4-6",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539565 → 1798683539613",
-      "a": 1798683539565,
-      "b": 1798683539613,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): b2ef5d30-cc2f-4430-9480-b2265021b055 → c7da368e-4d02-44d7-893c-53fb444cc9b6",
+      "a": "b2ef5d30-cc2f-4430-9480-b2265021b055",
+      "b": "c7da368e-4d02-44d7-893c-53fb444cc9b6",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1555,15 +1369,15 @@
     },
     {
       "id": "shadow-4-7",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 51300e2d-f6e8-4ebd-9a84-1d8276f1d730 → 42cd7397-48b0-4aff-8f27-38036b345267",
-      "a": "51300e2d-f6e8-4ebd-9a84-1d8276f1d730",
-      "b": "42cd7397-48b0-4aff-8f27-38036b345267",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.4986903Z → 2026-12-31T04:55:04.5473433Z",
+      "a": "2026-12-31T04:55:04.4986903Z",
+      "b": "2026-12-31T04:55:04.5473433Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1571,31 +1385,15 @@
     },
     {
       "id": "shadow-4-8",
-      "time": 1798683539613,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5653262Z → 2026-12-31T02:18:59.6133167Z",
-      "a": "2026-12-31T02:18:59.5653262Z",
-      "b": "2026-12-31T02:18:59.6133167Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-4-9",
-      "time": 1798683539613,
+      "time": 1798692904547,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "VALUE_CHANGE",
       "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 0501fd0c-6d50-406c-80c9-8a9e293149cc → f646a7da-ba65-417c-8386-d6eb4a2cef9a",
-      "a": "0501fd0c-6d50-406c-80c9-8a9e293149cc",
-      "b": "f646a7da-ba65-417c-8386-d6eb4a2cef9a",
+      "message": "value changed (noise-classified): 3740fc25-18f2-41b8-8312-752f87b95db6 → fc420292-0bd7-49f5-97f2-d3091d083bb8",
+      "a": "3740fc25-18f2-41b8-8312-752f87b95db6",
+      "b": "fc420292-0bd7-49f5-97f2-d3091d083bb8",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -1603,16 +1401,18 @@
     },
     {
       "id": "shadow-7-1",
-      "time": 1798683539624,
+      "time": 1798692904556,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"6cd7e634-d93b-4de5-9bfb-848652addae8\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
+        "\"27026819-3dd0-41e5-bb61-65ec5ab3cc57\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1621,18 +1421,18 @@
     },
     {
       "id": "shadow-7-2",
-      "time": 1798683539624,
+      "time": 1798692904556,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"b75453ae-b346-4558-8957-8db881033612\""
+        "e7258789-f92f-4949-8a70-7af8ef4c0dea"
       ],
       "b": [
-        "\"f0e033f4-3445-4afb-b9cc-62f0baef3e60\""
+        "5fc0c258-a0f5-45a4-a574-a511979cd534"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -1641,387 +1441,15 @@
     },
     {
       "id": "shadow-7-3",
-      "time": 1798683539624,
+      "time": 1798692904556,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
-      "a": [
-        "00d783ab-809e-4d43-af79-76f2483703c9"
-      ],
-      "b": [
-        "ddb7b55b-3538-4790-b54b-830b3c596b62"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-7-4",
-      "time": 1798683539624,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "8a81f6be-ab2e-4686-8046-20fcc5677898"
-      ],
-      "b": [
-        "0cc3b445-e3cf-403e-8f36-fd043b36e5e2"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-7-5",
-      "time": 1798683539624,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539575 → 1798683539622",
-      "a": 1798683539575,
-      "b": 1798683539622,
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-7-6",
-      "time": 1798683539624,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): a0c03260-4508-4c1c-baf7-3005724c8615 → 79488244-4e3e-408d-8505-b44059618792",
-      "a": "a0c03260-4508-4c1c-baf7-3005724c8615",
-      "b": "79488244-4e3e-408d-8505-b44059618792",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-7-7",
-      "time": 1798683539624,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.5752813Z → 2026-12-31T02:18:59.6229917Z",
-      "a": "2026-12-31T02:18:59.5752813Z",
-      "b": "2026-12-31T02:18:59.6229917Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-7-8",
-      "time": 1798683539624,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): f9cdb3da-0881-4dcf-840c-fa50391278e7 → 9503f91b-acd2-4457-983c-80aba27dec29",
-      "a": "f9cdb3da-0881-4dcf-840c-fa50391278e7",
-      "b": "9503f91b-acd2-4457-983c-80aba27dec29",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-11-1",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
-      "b": [
-        "Thu, 31 Dec 2026 02:18:59 GMT"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-2",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
-      "a": [
-        "\"52288523-890e-4b35-b513-21da0a1d7048\""
-      ],
-      "b": [
-        "\"4f5c0912-3224-40eb-b767-af443b3e96e4\""
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-3",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
-      "a": [
-        "d700cf52-ff3b-40aa-bbb6-68faca99d95e"
-      ],
-      "b": [
-        "d862c9b1-ad22-48a7-9cfe-f3fb7bd46ba3"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-4",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
       "category": "HEADER_CHANGE",
       "field_path": "header:x-runtime",
       "message": "header x-runtime changed",
       "a": [
-        "0.25"
-      ],
-      "b": [
         "0.45"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-5",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "878fdcc7-ec96-457e-9ce4-5dd6ae904c09"
-      ],
-      "b": [
-        "29020dc6-3750-4269-812b-29821512ecac"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-6",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.created_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-7",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683539833 → 1798683539834",
-      "a": 1798683539833,
-      "b": 1798683539834,
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-8",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 070946c8-c6bf-4ee2-86ee-f091ae59c3a1 → d083069f-41db-4aac-9756-fe0d3421eb77",
-      "a": "070946c8-c6bf-4ee2-86ee-f091ae59c3a1",
-      "b": "d083069f-41db-4aac-9756-fe0d3421eb77",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-9",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-10",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 2ee56411-2b97-42e8-b4c0-6efef857624a → 7da9e3f5-5eda-49d3-9b9e-8af4d2732bbb",
-      "a": "2ee56411-2b97-42e8-b4c0-6efef857624a",
-      "b": "7da9e3f5-5eda-49d3-9b9e-8af4d2732bbb",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-11",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "TYPE_DRIFT",
-      "field_path": "$.price",
-      "message": "type drift: number → string",
-      "a": 129.5,
-      "b": "129.50",
-      "breaking": true,
-      "noise_classified": false,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-11-12",
-      "time": 1798683539835,
-      "method": "POST",
-      "path": "/api/v1/orders",
-      "template": "/api/v1/orders",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 201,
-      "status_b": 201
-    },
-    {
-      "id": "shadow-12-1",
-      "time": 1798683540101,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
-      "b": [
-        "Thu, 31 Dec 2026 02:19:00 GMT"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-12-2",
-      "time": 1798683540101,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
-      "a": [
-        "\"a38e32ee-bff5-417a-ac7f-4f9b9acef7e8\""
-      ],
-      "b": [
-        "\"8118480e-7bd4-4769-b5e9-47e293d0856e\""
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-12-3",
-      "time": 1798683540101,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
-      "a": [
-        "9f05ae07-651f-4fc3-b33a-91f712e6394e"
-      ],
-      "b": [
-        "68f58cf7-b5d3-4f7e-87e8-e6a7f80def66"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-12-4",
-      "time": 1798683540101,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-runtime",
-      "message": "header x-runtime changed",
-      "a": [
-        "0.25"
       ],
       "b": [
         "0.15"
@@ -2032,8 +1460,344 @@
       "status_b": 200
     },
     {
-      "id": "shadow-12-5",
-      "time": 1798683540101,
+      "id": "shadow-7-4",
+      "time": 1798692904556,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
+      "a": [
+        "b1f999b7-4655-4cb7-8a42-00156cdff9e4"
+      ],
+      "b": [
+        "4e019e36-6492-4549-9643-185476315e66"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-7-5",
+      "time": 1798692904556,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904508 → 1798692904555",
+      "a": 1798692904508,
+      "b": 1798692904555,
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-7-6",
+      "time": 1798692904556,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 448d9e07-a1f3-4fc4-84cd-9d94b82967fe → 9e8674c2-6d39-4b5f-a31c-615e07ec2492",
+      "a": "448d9e07-a1f3-4fc4-84cd-9d94b82967fe",
+      "b": "9e8674c2-6d39-4b5f-a31c-615e07ec2492",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-7-7",
+      "time": 1798692904556,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5080083Z → 2026-12-31T04:55:04.5557648Z",
+      "a": "2026-12-31T04:55:04.5080083Z",
+      "b": "2026-12-31T04:55:04.5557648Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-7-8",
+      "time": 1798692904556,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): 9de23193-3537-48c6-8fad-4483ccd8d8fd → f9e5bcea-fce9-46aa-b498-f7e5f35ac068",
+      "a": "9de23193-3537-48c6-8fad-4483ccd8d8fd",
+      "b": "f9e5bcea-fce9-46aa-b498-f7e5f35ac068",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-11-1",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"630ccd24-9f32-4608-9ff4-6ceb5efc61c1\""
+      ],
+      "b": [
+        "\"898f7a11-9130-43f5-a3b6-0d5267a27e30\""
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-2",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
+      "a": [
+        "bf6bbcfb-8835-4688-8cf5-6ef49e193959"
+      ],
+      "b": [
+        "fa740f5d-bd60-4177-92e8-e37386b30cbd"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-3",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
+      "a": [
+        "0.35"
+      ],
+      "b": [
+        "0.15"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-4",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
+      "a": [
+        "08453e9d-d410-4be6-92f4-22f7a31b6db2"
+      ],
+      "b": [
+        "e3e15219-03b2-4673-8002-cc6b1a9b7d09"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-5",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.created_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-6",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692904778 → 1798692904779",
+      "a": 1798692904778,
+      "b": 1798692904779,
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-7",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): d272845f-b63f-4812-a0b8-ca70a3c46267 → 6a2697ea-d8e4-4f7b-92f1-26adb87bd5e7",
+      "a": "d272845f-b63f-4812-a0b8-ca70a3c46267",
+      "b": "6a2697ea-d8e4-4f7b-92f1-26adb87bd5e7",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-8",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-9",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): 89b8db70-bbb6-4d33-8ad4-1a9ec874b983 → b9248c01-15fa-4837-abcc-be3ce0dd0508",
+      "a": "89b8db70-bbb6-4d33-8ad4-1a9ec874b983",
+      "b": "b9248c01-15fa-4837-abcc-be3ce0dd0508",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-10",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "TYPE_DRIFT",
+      "field_path": "$.price",
+      "message": "type drift: number → string",
+      "a": 129.5,
+      "b": "129.50",
+      "breaking": true,
+      "noise_classified": false,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-11-11",
+      "time": 1798692904779,
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "template": "/api/v1/orders",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 201,
+      "status_b": 201
+    },
+    {
+      "id": "shadow-12-1",
+      "time": 1798692905042,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"2de4162b-49c8-413e-9a90-956c6b73a4bf\""
+      ],
+      "b": [
+        "\"9b89c44b-3cca-4d94-8914-2325454086a5\""
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-12-2",
+      "time": 1798692905042,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
+      "a": [
+        "c1c218c7-5bd2-4984-886d-516017d86e2a"
+      ],
+      "b": [
+        "b5f16eed-297c-4619-aaa6-43d1ec837eb3"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-12-3",
+      "time": 1798692905042,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-runtime",
+      "message": "header x-runtime changed",
+      "a": [
+        "0.45"
+      ],
+      "b": [
+        "0.25"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-12-4",
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
@@ -2041,11 +1805,27 @@
       "field_path": "header:x-trace-id",
       "message": "header x-trace-id changed",
       "a": [
-        "46ff88e2-1124-44e1-ad8a-8e08d27c5b35"
+        "3d3aa0a3-0c56-4540-a756-1499e27e7e69"
       ],
       "b": [
-        "1fcf3edc-93b3-4c5f-9bf7-2a0cbe68de7e"
+        "5abd2afa-1dc5-4995-aa93-af243ba8d4ab"
       ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-12-5",
+      "time": 1798692905042,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.created_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2053,15 +1833,15 @@
     },
     {
       "id": "shadow-12-6",
-      "time": 1798683540101,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.created_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "field_path": "$.meta.epoch_ms",
+      "message": "value changed (noise-classified): 1798692905041 → 1798692905042",
+      "a": 1798692905041,
+      "b": 1798692905042,
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2069,15 +1849,15 @@
     },
     {
       "id": "shadow-12-7",
-      "time": 1798683540101,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683540099 → 1798683540100",
-      "a": 1798683540099,
-      "b": 1798683540100,
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 786a0e76-fe4b-49d1-b161-634e73269de9 → 89d03db8-34e3-4050-92f4-95b283843076",
+      "a": "786a0e76-fe4b-49d1-b161-634e73269de9",
+      "b": "89d03db8-34e3-4050-92f4-95b283843076",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2085,15 +1865,15 @@
     },
     {
       "id": "shadow-12-8",
-      "time": 1798683540101,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): dad0f1c5-1a92-4399-9156-16fdb0b985c3 → f16c346e-1f1b-4ff8-867d-99c22da8668e",
-      "a": "dad0f1c5-1a92-4399-9156-16fdb0b985c3",
-      "b": "f16c346e-1f1b-4ff8-867d-99c22da8668e",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:05.0417947Z → 2026-12-31T04:55:05.0423017Z",
+      "a": "2026-12-31T04:55:05.0417947Z",
+      "b": "2026-12-31T04:55:05.0423017Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2101,15 +1881,15 @@
     },
     {
       "id": "shadow-12-9",
-      "time": 1798683540101,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:19:00.0999937Z → 2026-12-31T02:19:00.100514Z",
-      "a": "2026-12-31T02:19:00.0999937Z",
-      "b": "2026-12-31T02:19:00.100514Z",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): 4841ff99-37a7-449f-a0fe-ab1371bcae08 → e0fe8683-c9ce-4314-b1fe-2745ddf1bcbb",
+      "a": "4841ff99-37a7-449f-a0fe-ab1371bcae08",
+      "b": "e0fe8683-c9ce-4314-b1fe-2745ddf1bcbb",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2117,23 +1897,7 @@
     },
     {
       "id": "shadow-12-10",
-      "time": 1798683540101,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): c4e66282-1d0f-40d4-ae68-ac783f509e36 → b00eb6d9-0839-4b41-b25e-625d501af1ec",
-      "a": "c4e66282-1d0f-40d4-ae68-ac783f509e36",
-      "b": "b00eb6d9-0839-4b41-b25e-625d501af1ec",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-12-11",
-      "time": 1798683540101,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
@@ -2148,8 +1912,8 @@
       "status_b": 200
     },
     {
-      "id": "shadow-12-12",
-      "time": 1798683540101,
+      "id": "shadow-12-11",
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
@@ -2163,16 +1927,16 @@
       "status_b": 200
     },
     {
-      "id": "shadow-12-13",
-      "time": 1798683540101,
+      "id": "shadow-12-12",
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
       "field_path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2180,16 +1944,18 @@
     },
     {
       "id": "shadow-13-1",
-      "time": 1798683540102,
+      "time": 1798692905043,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"d3ab6a8c-dba7-481d-8a96-343f2e469392\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:19:00 GMT"
+        "\"febf0d88-c62e-402c-8b30-3174fb2bb436\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -2198,18 +1964,18 @@
     },
     {
       "id": "shadow-13-2",
-      "time": 1798683540102,
+      "time": 1798692905043,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"598a0a2b-4b86-49e6-b41a-8d95b7bd2518\""
+        "574c3280-2278-4ffc-81f4-56eedc86cb6a"
       ],
       "b": [
-        "\"890f57d3-3ffa-4ee6-ad13-70968526ffb4\""
+        "7ee5ce3e-2502-49f3-8f41-b878b767d0f5"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -2218,225 +1984,15 @@
     },
     {
       "id": "shadow-13-3",
-      "time": 1798683540102,
+      "time": 1798692905043,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
-      "a": [
-        "05d4b0da-03b3-420a-ac50-2b955029683c"
-      ],
-      "b": [
-        "b2f35af2-8ef7-4ba4-a8a9-8d9d986cffb1"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-4",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "14d59f97-f3f3-4450-bc66-14d1c5522438"
-      ],
-      "b": [
-        "67d34ada-d450-4f1d-b138-5322568748a8"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-5",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.created_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-6",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.epoch_ms",
-      "message": "value changed (noise-classified): 1798683540100 → 1798683540101",
-      "a": 1798683540100,
-      "b": 1798683540101,
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-7",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 48b3bfb0-8534-497d-b04c-5cf6033b35f8 → ef06b9e0-750a-49bd-93c2-f010dca3b011",
-      "a": "48b3bfb0-8534-497d-b04c-5cf6033b35f8",
-      "b": "ef06b9e0-750a-49bd-93c2-f010dca3b011",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-8",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:19:00.100514Z → 2026-12-31T02:19:00.1010336Z",
-      "a": "2026-12-31T02:19:00.100514Z",
-      "b": "2026-12-31T02:19:00.1010336Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-9",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): e98b81e5-6106-44a0-b4ac-67878624960d → b66c1a97-1d25-49e3-8631-9920e6e77306",
-      "a": "e98b81e5-6106-44a0-b4ac-67878624960d",
-      "b": "b66c1a97-1d25-49e3-8631-9920e6e77306",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-10",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "TYPE_DRIFT",
-      "field_path": "$.price",
-      "message": "type drift: number → string",
-      "a": 129.5,
-      "b": "129.50",
-      "breaking": true,
-      "noise_classified": false,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-13-11",
-      "time": 1798683540102,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-1",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
-      "b": [
-        "Thu, 31 Dec 2026 02:19:00 GMT"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-2",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
-      "a": [
-        "\"a200a367-0f20-486f-8d74-bffdabdcfc5b\""
-      ],
-      "b": [
-        "\"06d70000-3c17-4cf9-b780-ae37d0b5724e\""
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-3",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
-      "a": [
-        "2ba452ae-be27-477e-9129-f7d09a3c2f6b"
-      ],
-      "b": [
-        "0e9d0b59-2db1-435f-8ec2-9aa91af03516"
-      ],
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-4",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "HEADER_CHANGE",
       "field_path": "header:x-runtime",
       "message": "header x-runtime changed",
       "a": [
-        "0.15"
+        "0.25"
       ],
       "b": [
         "0.35"
@@ -2447,8 +2003,164 @@
       "status_b": 200
     },
     {
-      "id": "shadow-14-5",
-      "time": 1798683540103,
+      "id": "shadow-13-4",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
+      "a": [
+        "dbe3510d-938c-4488-91ce-58f83704e748"
+      ],
+      "b": [
+        "622dd1ca-0f84-4b94-9560-8920e6bfe940"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-13-5",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.created_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-13-6",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 6a1b7b5c-0f0c-4f6b-838a-ec49800e7446 → 74e28c25-e6cf-4eed-9ed7-49879ac10506",
+      "a": "6a1b7b5c-0f0c-4f6b-838a-ec49800e7446",
+      "b": "74e28c25-e6cf-4eed-9ed7-49879ac10506",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-13-7",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.timestamp",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:05.0423017Z → 2026-12-31T04:55:05.042815Z",
+      "a": "2026-12-31T04:55:05.0423017Z",
+      "b": "2026-12-31T04:55:05.042815Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-13-8",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): 066314c9-d227-49e7-81e2-f2085eda8ca8 → d22e1faa-fefa-4d2c-acd9-b0175d121c81",
+      "a": "066314c9-d227-49e7-81e2-f2085eda8ca8",
+      "b": "d22e1faa-fefa-4d2c-acd9-b0175d121c81",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-13-9",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "TYPE_DRIFT",
+      "field_path": "$.price",
+      "message": "type drift: number → string",
+      "a": 129.5,
+      "b": "129.50",
+      "breaking": true,
+      "noise_classified": false,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-13-10",
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.updated_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-14-1",
+      "time": 1798692905044,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"f62dd4ea-0a8d-4044-af52-7f64e9459a66\""
+      ],
+      "b": [
+        "\"2adc1a07-c24c-4fd3-89f1-5f8b9f0c52ef\""
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-14-2",
+      "time": 1798692905044,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "HEADER_CHANGE",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
+      "a": [
+        "c0bea7b3-8ac9-4c9e-80d6-0a90d49b0305"
+      ],
+      "b": [
+        "2e5cc7d6-f374-4e34-a0df-e0e2bf56ae08"
+      ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-14-3",
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
@@ -2456,11 +2168,43 @@
       "field_path": "header:x-trace-id",
       "message": "header x-trace-id changed",
       "a": [
-        "b0f8226a-581a-4bf0-a574-2b226322181a"
+        "7b8245f5-9bf8-4e3b-a136-6ba965667c3a"
       ],
       "b": [
-        "a9e8187c-6514-48a0-9784-d6ca2c5d8668"
+        "1673c4e8-37e3-4ff3-aa83-91e12afd5464"
       ],
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-14-4",
+      "time": 1798692905044,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.created_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
+      "breaking": true,
+      "noise_classified": true,
+      "status_a": 200,
+      "status_b": 200
+    },
+    {
+      "id": "shadow-14-5",
+      "time": 1798692905044,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "category": "VALUE_CHANGE",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 9b8e853c-b755-4db3-b3eb-659cfc78ed2a → 4276a749-0a03-4f6f-b459-a1cb21dc785d",
+      "a": "9b8e853c-b755-4db3-b3eb-659cfc78ed2a",
+      "b": "4276a749-0a03-4f6f-b459-a1cb21dc785d",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2468,15 +2212,15 @@
     },
     {
       "id": "shadow-14-6",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.created_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): 871587fa-251c-4809-9a37-acbb2c716596 → 5cf398c8-3187-4e9f-98dc-fb6fcb854084",
+      "a": "871587fa-251c-4809-9a37-acbb2c716596",
+      "b": "5cf398c8-3187-4e9f-98dc-fb6fcb854084",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2484,55 +2228,7 @@
     },
     {
       "id": "shadow-14-7",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): 1749c763-bac9-49d2-bbc1-3a0d7c81a96c → bea0e373-23e1-4b29-ac17-f018b3e0d9b5",
-      "a": "1749c763-bac9-49d2-bbc1-3a0d7c81a96c",
-      "b": "bea0e373-23e1-4b29-ac17-f018b3e0d9b5",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-8",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.timestamp",
-      "message": "value changed (noise-classified): 2026-12-31T02:19:00.1010336Z → 2026-12-31T02:19:00.1015594Z",
-      "a": "2026-12-31T02:19:00.1010336Z",
-      "b": "2026-12-31T02:19:00.1015594Z",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-9",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): cc783817-dc03-417d-a8c0-8314c6372824 → d3de306e-bcce-482d-b510-f354b994d2e2",
-      "a": "cc783817-dc03-417d-a8c0-8314c6372824",
-      "b": "d3de306e-bcce-482d-b510-f354b994d2e2",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-14-10",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
@@ -2547,8 +2243,8 @@
       "status_b": 200
     },
     {
-      "id": "shadow-14-11",
-      "time": 1798683540103,
+      "id": "shadow-14-8",
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
@@ -2562,16 +2258,16 @@
       "status_b": 200
     },
     {
-      "id": "shadow-14-12",
-      "time": 1798683540103,
+      "id": "shadow-14-9",
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
       "field_path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.582021Z → 2026-12-31T02:18:59.5852553Z",
-      "a": "2026-12-31T02:18:59.582021Z",
-      "b": "2026-12-31T02:18:59.5852553Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.5152759Z → 2026-12-31T04:55:04.5178902Z",
+      "a": "2026-12-31T04:55:04.5152759Z",
+      "b": "2026-12-31T04:55:04.5178902Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2579,16 +2275,18 @@
     },
     {
       "id": "shadow-15-1",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "HEADER_CHANGE",
-      "field_path": "header:date",
-      "message": "header date changed",
-      "a": null,
+      "field_path": "header:etag",
+      "message": "header etag changed",
+      "a": [
+        "\"5fadd23e-c4bb-42f3-b29e-65a346eabae4\""
+      ],
       "b": [
-        "Thu, 31 Dec 2026 02:19:00 GMT"
+        "\"c25aaf40-1237-4201-a161-44c1617f53d0\""
       ],
       "breaking": true,
       "noise_classified": true,
@@ -2597,18 +2295,18 @@
     },
     {
       "id": "shadow-15-2",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "HEADER_CHANGE",
-      "field_path": "header:etag",
-      "message": "header etag changed",
+      "field_path": "header:x-request-id",
+      "message": "header x-request-id changed",
       "a": [
-        "\"895c73fe-14c8-45f8-8648-ec1d6acd65ce\""
+        "eeae991c-954e-420f-9f74-cf7129f09aae"
       ],
       "b": [
-        "\"adc19cc0-07e3-4ead-a9a5-3908a2573146\""
+        "59bf57b4-53e9-4bc9-9151-dcadc72ed4c4"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -2617,18 +2315,18 @@
     },
     {
       "id": "shadow-15-3",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "HEADER_CHANGE",
-      "field_path": "header:x-request-id",
-      "message": "header x-request-id changed",
+      "field_path": "header:x-trace-id",
+      "message": "header x-trace-id changed",
       "a": [
-        "01d54fb9-f6b1-4d78-ad1f-e4517e629b9b"
+        "aa02101f-e092-4415-b04c-893d4e83731a"
       ],
       "b": [
-        "28db3c9b-e0d3-4a7f-8248-447d94d36859"
+        "0c1fd9cc-481f-482c-a88d-71c496424473"
       ],
       "breaking": true,
       "noise_classified": true,
@@ -2637,19 +2335,15 @@
     },
     {
       "id": "shadow-15-4",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
-      "category": "HEADER_CHANGE",
-      "field_path": "header:x-trace-id",
-      "message": "header x-trace-id changed",
-      "a": [
-        "0e228688-af95-49af-97e7-570272ec5bbc"
-      ],
-      "b": [
-        "5e61c286-9fda-4e8e-9b25-46a75371d37f"
-      ],
+      "category": "VALUE_CHANGE",
+      "field_path": "$.created_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2657,15 +2351,15 @@
     },
     {
       "id": "shadow-15-5",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.created_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
+      "field_path": "$.meta.request_id",
+      "message": "value changed (noise-classified): 1380c9fd-b1c6-4157-bd8d-69e8b6172423 → c1fba488-222f-4089-8b7e-fdb36df73d94",
+      "a": "1380c9fd-b1c6-4157-bd8d-69e8b6172423",
+      "b": "c1fba488-222f-4089-8b7e-fdb36df73d94",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2673,15 +2367,15 @@
     },
     {
       "id": "shadow-15-6",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
-      "field_path": "$.meta.request_id",
-      "message": "value changed (noise-classified): b292929d-eec9-4781-be9a-dbd9fe1f2fc2 → 6eb88aa5-e0f8-423b-bed0-0ee31179c407",
-      "a": "b292929d-eec9-4781-be9a-dbd9fe1f2fc2",
-      "b": "6eb88aa5-e0f8-423b-bed0-0ee31179c407",
+      "field_path": "$.meta.trace_id",
+      "message": "value changed (noise-classified): dd4f952f-de2f-4d7b-8bff-25d3938d53bd → d997c77b-33f3-4b92-a307-5fc625d3a9bb",
+      "a": "dd4f952f-de2f-4d7b-8bff-25d3938d53bd",
+      "b": "d997c77b-33f3-4b92-a307-5fc625d3a9bb",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2689,23 +2383,7 @@
     },
     {
       "id": "shadow-15-7",
-      "time": 1798683540103,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "category": "VALUE_CHANGE",
-      "field_path": "$.meta.trace_id",
-      "message": "value changed (noise-classified): 797f54d5-323b-46f3-bffc-38ffce147e7a → 1452aa20-bec2-43e5-b45c-f1c2780278f2",
-      "a": "797f54d5-323b-46f3-bffc-38ffce147e7a",
-      "b": "1452aa20-bec2-43e5-b45c-f1c2780278f2",
-      "breaking": true,
-      "noise_classified": true,
-      "status_a": 200,
-      "status_b": 200
-    },
-    {
-      "id": "shadow-15-8",
-      "time": 1798683540103,
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
@@ -2720,16 +2398,16 @@
       "status_b": 200
     },
     {
-      "id": "shadow-15-9",
-      "time": 1798683540103,
+      "id": "shadow-15-8",
+      "time": 1798692905044,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "category": "VALUE_CHANGE",
       "field_path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:59.8338917Z → 2026-12-31T02:18:59.8346803Z",
-      "a": "2026-12-31T02:18:59.8338917Z",
-      "b": "2026-12-31T02:18:59.8346803Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:55:04.7788242Z → 2026-12-31T04:55:04.7793284Z",
+      "a": "2026-12-31T04:55:04.7788242Z",
+      "b": "2026-12-31T04:55:04.7793284Z",
       "breaking": true,
       "noise_classified": true,
       "status_a": 200,
@@ -2739,157 +2417,157 @@
   "recent": [
     {
       "id": 2,
-      "time": 1798683539562,
+      "time": 1798692904496,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 3.032,
-      "latency_b_ms": 3.047,
-      "latency_delta_ms": 0.015,
-      "bytes_a": 309,
+      "latency_a_ms": 2.633,
+      "latency_b_ms": 2.875,
+      "latency_delta_ms": 0.242,
+      "bytes_a": 310,
       "bytes_b": 310,
       "findings": 0,
-      "noise_masked": 9,
+      "noise_masked": 7,
       "noise_fields": [
         "$.meta.epoch_ms",
         "$.meta.request_id",
         "$.meta.timestamp",
         "$.meta.trace_id"
       ],
-      "primary_duration_ms": 3.032
+      "primary_duration_ms": 2.633
     },
     {
       "id": 3,
-      "time": 1798683539565,
+      "time": 1798692904498,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 3.059,
-      "latency_b_ms": 2.555,
-      "latency_delta_ms": -0.503,
+      "latency_a_ms": 2.339,
+      "latency_b_ms": 2.588,
+      "latency_delta_ms": 0.249,
       "bytes_a": 316,
       "bytes_b": 316,
       "findings": 0,
-      "noise_masked": 9,
+      "noise_masked": 8,
       "noise_fields": [
         "$.meta.epoch_ms",
         "$.meta.request_id",
         "$.meta.timestamp",
         "$.meta.trace_id"
       ],
-      "primary_duration_ms": 3.059
+      "primary_duration_ms": 2.339
     },
     {
       "id": 5,
-      "time": 1798683539571,
+      "time": 1798692904504,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 3.11,
-      "latency_b_ms": 3.078,
-      "latency_delta_ms": -0.032,
+      "latency_a_ms": 2.623,
+      "latency_b_ms": 3.071,
+      "latency_delta_ms": 0.448,
       "bytes_a": 310,
       "bytes_b": 310,
       "findings": 0,
-      "noise_masked": 9,
+      "noise_masked": 7,
       "noise_fields": [
         "$.meta.epoch_ms",
         "$.meta.request_id",
         "$.meta.timestamp",
         "$.meta.trace_id"
       ],
-      "primary_duration_ms": 3.11
+      "primary_duration_ms": 2.623
     },
     {
       "id": 6,
-      "time": 1798683539574,
+      "time": 1798692904507,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 2.564,
-      "latency_b_ms": 3.688,
-      "latency_delta_ms": 1.124,
+      "latency_a_ms": 2.533,
+      "latency_b_ms": 2.564,
+      "latency_delta_ms": 0.03,
       "bytes_a": 316,
       "bytes_b": 316,
       "findings": 0,
-      "noise_masked": 9,
+      "noise_masked": 8,
       "noise_fields": [
         "$.meta.epoch_ms",
         "$.meta.request_id",
         "$.meta.timestamp",
         "$.meta.trace_id"
       ],
-      "primary_duration_ms": 2.564
+      "primary_duration_ms": 2.533
     },
     {
       "id": 8,
-      "time": 1798683539580,
+      "time": 1798692904514,
       "method": "GET",
       "path": "/api/v1/products/prod_basic",
       "template": "/api/v1/products/prod_basic",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 2.541,
-      "latency_b_ms": 2.557,
-      "latency_delta_ms": 0.015,
+      "latency_a_ms": 2.581,
+      "latency_b_ms": 3.102,
+      "latency_delta_ms": 0.521,
       "bytes_a": 310,
       "bytes_b": 310,
       "findings": 0,
-      "noise_masked": 9,
+      "noise_masked": 8,
       "noise_fields": [
         "$.meta.epoch_ms",
         "$.meta.request_id",
         "$.meta.timestamp",
         "$.meta.trace_id"
       ],
-      "primary_duration_ms": 2.541
+      "primary_duration_ms": 2.581
     },
     {
       "id": 9,
-      "time": 1798683539584,
+      "time": 1798692904517,
       "method": "GET",
       "path": "/api/v1/products/prod_bundle",
       "template": "/api/v1/products/prod_bundle",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 2.557,
-      "latency_b_ms": 2.707,
-      "latency_delta_ms": 0.15,
+      "latency_a_ms": 2.537,
+      "latency_b_ms": 2.629,
+      "latency_delta_ms": 0.091,
       "bytes_a": 316,
-      "bytes_b": 316,
+      "bytes_b": 315,
       "findings": 0,
-      "noise_masked": 9,
+      "noise_masked": 8,
       "noise_fields": [
         "$.meta.epoch_ms",
         "$.meta.request_id",
         "$.meta.timestamp",
         "$.meta.trace_id"
       ],
-      "primary_duration_ms": 2.557
+      "primary_duration_ms": 2.537
     },
     {
       "id": 10,
-      "time": 1798683539585,
+      "time": 1798692904517,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "status_a": 201,
       "status_b": 201,
-      "latency_a_ms": 0,
-      "latency_b_ms": 0.516,
-      "latency_delta_ms": 0.516,
-      "bytes_a": 577,
+      "latency_a_ms": 0.524,
+      "latency_b_ms": 0,
+      "latency_delta_ms": -0.523,
+      "bytes_a": 580,
       "bytes_b": 568,
       "findings": 2,
-      "noise_masked": 11,
+      "noise_masked": 10,
       "noise_fields": [
         "$.created_at",
         "$.meta.epoch_ms",
@@ -2898,69 +2576,19 @@
         "$.meta.trace_id",
         "$.updated_at"
       ],
-      "primary_duration_ms": 0
+      "primary_duration_ms": 0.524
     },
     {
       "id": 1,
-      "time": 1798683539604,
+      "time": 1798692904538,
       "method": "GET",
       "path": "/api/v1/products/prod_tail",
       "template": "/api/v1/products/prod_tail",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 3.055,
-      "latency_b_ms": 49.274,
-      "latency_delta_ms": 46.219,
-      "bytes_a": 307,
-      "bytes_b": 307,
-      "findings": 0,
-      "noise_masked": 9,
-      "noise_fields": [
-        "$.created_at",
-        "$.meta.epoch_ms",
-        "$.meta.request_id",
-        "$.meta.timestamp",
-        "$.meta.trace_id",
-        "$.updated_at"
-      ],
-      "primary_duration_ms": 3.055
-    },
-    {
-      "id": 4,
-      "time": 1798683539613,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "status_a": 200,
-      "status_b": 200,
-      "latency_a_ms": 2.039,
-      "latency_b_ms": 47.991,
-      "latency_delta_ms": 45.951,
-      "bytes_a": 307,
-      "bytes_b": 307,
-      "findings": 0,
-      "noise_masked": 9,
-      "noise_fields": [
-        "$.created_at",
-        "$.meta.epoch_ms",
-        "$.meta.request_id",
-        "$.meta.timestamp",
-        "$.meta.trace_id",
-        "$.updated_at"
-      ],
-      "primary_duration_ms": 2.039
-    },
-    {
-      "id": 7,
-      "time": 1798683539623,
-      "method": "GET",
-      "path": "/api/v1/products/prod_tail",
-      "template": "/api/v1/products/prod_tail",
-      "status_a": 200,
-      "status_b": 200,
-      "latency_a_ms": 2.688,
-      "latency_b_ms": 48.329,
-      "latency_delta_ms": 45.641,
+      "latency_a_ms": 3.044,
+      "latency_b_ms": 48.254,
+      "latency_delta_ms": 45.21,
       "bytes_a": 307,
       "bytes_b": 307,
       "findings": 0,
@@ -2973,70 +2601,70 @@
         "$.meta.trace_id",
         "$.updated_at"
       ],
-      "primary_duration_ms": 2.688
+      "primary_duration_ms": 3.044
+    },
+    {
+      "id": 4,
+      "time": 1798692904547,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "status_a": 200,
+      "status_b": 200,
+      "latency_a_ms": 2.588,
+      "latency_b_ms": 48.653,
+      "latency_delta_ms": 46.065,
+      "bytes_a": 307,
+      "bytes_b": 307,
+      "findings": 0,
+      "noise_masked": 8,
+      "noise_fields": [
+        "$.created_at",
+        "$.meta.epoch_ms",
+        "$.meta.request_id",
+        "$.meta.timestamp",
+        "$.meta.trace_id",
+        "$.updated_at"
+      ],
+      "primary_duration_ms": 2.588
+    },
+    {
+      "id": 7,
+      "time": 1798692904555,
+      "method": "GET",
+      "path": "/api/v1/products/prod_tail",
+      "template": "/api/v1/products/prod_tail",
+      "status_a": 200,
+      "status_b": 200,
+      "latency_a_ms": 2.572,
+      "latency_b_ms": 47.757,
+      "latency_delta_ms": 45.185,
+      "bytes_a": 307,
+      "bytes_b": 307,
+      "findings": 0,
+      "noise_masked": 8,
+      "noise_fields": [
+        "$.created_at",
+        "$.meta.epoch_ms",
+        "$.meta.request_id",
+        "$.meta.timestamp",
+        "$.meta.trace_id",
+        "$.updated_at"
+      ],
+      "primary_duration_ms": 2.572
     },
     {
       "id": 11,
-      "time": 1798683539834,
+      "time": 1798692904779,
       "method": "POST",
       "path": "/api/v1/orders",
       "template": "/api/v1/orders",
       "status_a": 201,
       "status_b": 201,
-      "latency_a_ms": 0.789,
-      "latency_b_ms": 0,
-      "latency_delta_ms": -0.788,
-      "bytes_a": 580,
-      "bytes_b": 583,
-      "findings": 1,
-      "noise_masked": 11,
-      "noise_fields": [
-        "$.created_at",
-        "$.meta.epoch_ms",
-        "$.meta.request_id",
-        "$.meta.timestamp",
-        "$.meta.trace_id",
-        "$.updated_at"
-      ],
-      "primary_duration_ms": 0.789
-    },
-    {
-      "id": 12,
-      "time": 1798683540100,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1001",
-      "template": "/api/v1/orders/{id}",
-      "status_a": 200,
-      "status_b": 200,
-      "latency_a_ms": 0.507,
-      "latency_b_ms": 0.52,
-      "latency_delta_ms": 0.013,
-      "bytes_a": 578,
-      "bytes_b": 567,
-      "findings": 2,
-      "noise_masked": 11,
-      "noise_fields": [
-        "$.created_at",
-        "$.meta.epoch_ms",
-        "$.meta.request_id",
-        "$.meta.timestamp",
-        "$.meta.trace_id",
-        "$.updated_at"
-      ],
-      "primary_duration_ms": 0.507
-    },
-    {
-      "id": 13,
-      "time": 1798683540101,
-      "method": "GET",
-      "path": "/api/v1/orders/ord_1002",
-      "template": "/api/v1/orders/{id}",
-      "status_a": 200,
-      "status_b": 200,
       "latency_a_ms": 0,
-      "latency_b_ms": 0.52,
-      "latency_delta_ms": 0.52,
-      "bytes_a": 579,
+      "latency_b_ms": 0.504,
+      "latency_delta_ms": 0.504,
+      "bytes_a": 580,
       "bytes_b": 583,
       "findings": 1,
       "noise_masked": 10,
@@ -3051,17 +2679,17 @@
       "primary_duration_ms": 0
     },
     {
-      "id": 14,
-      "time": 1798683540101,
+      "id": 12,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1001",
       "template": "/api/v1/orders/{id}",
       "status_a": 200,
       "status_b": 200,
       "latency_a_ms": 0,
-      "latency_b_ms": 0.526,
-      "latency_delta_ms": 0.526,
-      "bytes_a": 578,
+      "latency_b_ms": 0.507,
+      "latency_delta_ms": 0.507,
+      "bytes_a": 580,
       "bytes_b": 568,
       "findings": 2,
       "noise_masked": 10,
@@ -3076,20 +2704,20 @@
       "primary_duration_ms": 0
     },
     {
-      "id": 15,
-      "time": 1798683540102,
+      "id": 13,
+      "time": 1798692905042,
       "method": "GET",
       "path": "/api/v1/orders/ord_1002",
       "template": "/api/v1/orders/{id}",
       "status_a": 200,
       "status_b": 200,
-      "latency_a_ms": 0,
-      "latency_b_ms": 0.695,
-      "latency_delta_ms": 0.695,
+      "latency_a_ms": 0.513,
+      "latency_b_ms": 0,
+      "latency_delta_ms": -0.512,
       "bytes_a": 580,
-      "bytes_b": 583,
+      "bytes_b": 582,
       "findings": 1,
-      "noise_masked": 8,
+      "noise_masked": 9,
       "noise_fields": [
         "$.created_at",
         "$.meta.epoch_ms",
@@ -3098,7 +2726,57 @@
         "$.meta.trace_id",
         "$.updated_at"
       ],
-      "primary_duration_ms": 0
+      "primary_duration_ms": 0.513
+    },
+    {
+      "id": 14,
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1001",
+      "template": "/api/v1/orders/{id}",
+      "status_a": 200,
+      "status_b": 200,
+      "latency_a_ms": 0.515,
+      "latency_b_ms": 0,
+      "latency_delta_ms": -0.514,
+      "bytes_a": 580,
+      "bytes_b": 568,
+      "findings": 2,
+      "noise_masked": 7,
+      "noise_fields": [
+        "$.created_at",
+        "$.meta.epoch_ms",
+        "$.meta.request_id",
+        "$.meta.timestamp",
+        "$.meta.trace_id",
+        "$.updated_at"
+      ],
+      "primary_duration_ms": 0.515
+    },
+    {
+      "id": 15,
+      "time": 1798692905043,
+      "method": "GET",
+      "path": "/api/v1/orders/ord_1002",
+      "template": "/api/v1/orders/{id}",
+      "status_a": 200,
+      "status_b": 200,
+      "latency_a_ms": 0.517,
+      "latency_b_ms": 0,
+      "latency_delta_ms": -0.516,
+      "bytes_a": 580,
+      "bytes_b": 583,
+      "findings": 1,
+      "noise_masked": 7,
+      "noise_fields": [
+        "$.created_at",
+        "$.meta.epoch_ms",
+        "$.meta.request_id",
+        "$.meta.timestamp",
+        "$.meta.trace_id",
+        "$.updated_at"
+      ],
+      "primary_duration_ms": 0.517
     }
   ],
   "noise_fields": [

@@ -483,27 +483,48 @@ func cmdRecord(args []string) error {
 	if *out == "" {
 		return &exitErr{Code: 2, Msg: "wiretwin record: --out <session.wt> is required"}
 	}
-	salt, err := redact.LoadOrCreateSalt(*saltFile)
-	if err != nil {
-		return &exitErr{Code: 2, Msg: fmt.Sprintf("load redaction salt: %v", err)}
+	mode := strings.ToLower(strings.TrimSpace(*redactMode))
+	if mode == "" {
+		mode = "hmac"
 	}
-	red, err := redact.New(*redactMode, salt)
+	var salt []byte
+	if mode == "hmac" {
+		var err error
+		salt, err = redact.LoadOrCreateSalt(*saltFile)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("load redaction salt: %v", err)}
+		}
+	}
+	red, err := redact.New(mode, salt)
 	if err != nil {
 		return &exitErr{Code: 2, Msg: err.Error()}
 	}
-	st, err := storage.Open(*out)
-	if err != nil {
-		return &exitErr{Code: 2, Msg: fmt.Sprintf("open output session: %v", err)}
-	}
-	defer st.Close()
+	_, outStatErr := os.Stat(*out)
+	outExisted := outStatErr == nil
 
 	if *importHAR != "" {
+		if _, statErr := os.Stat(*importHAR); statErr != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("import HAR: %v", statErr)}
+		}
+		st, err := storage.Open(*out)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("open output session: %v", err)}
+		}
+		defer st.Close()
 		sess, err := proxy.ImportHAR(st, *importHAR, red, *name)
 		if err != nil {
+			_ = st.Close()
+			if !outExisted {
+				removeStoreFiles(*out)
+			}
 			return &exitErr{Code: 2, Msg: fmt.Sprintf("import HAR: %v", err)}
 		}
 		a, aerr := infer.AnalyzeAndSave(st, sess.ID, nil)
 		if aerr != nil {
+			_ = st.Close()
+			if !outExisted {
+				removeStoreFiles(*out)
+			}
 			return &exitErr{Code: 2, Msg: fmt.Sprintf("analyze imported session: %v", aerr)}
 		}
 		fmt.Printf("Imported HAR into session %s (%d exchanges, %d endpoints, %d causal edges)\n  session: %s\n", sess.ID, a.Stats.ExchangeCount, a.Stats.EndpointCount, a.Stats.EdgeCount, *out)
@@ -523,22 +544,6 @@ func cmdRecord(args []string) error {
 		}
 		upstreamURL = u
 	}
-	var ca *proxy.CA
-	if upstreamURL == nil {
-		ca, err = proxy.InitCA(*caDir)
-		if err != nil {
-			return &exitErr{Code: 2, Msg: fmt.Sprintf("init MITM CA: %v", err)}
-		}
-	}
-	sessionName := *name
-	if sessionName == "" {
-		base := filepath.Base(*out)
-		sessionName = strings.TrimSuffix(base, filepath.Ext(base))
-	}
-	sess, err := st.CreateSession(sessionName, "proxy")
-	if err != nil {
-		return &exitErr{Code: 2, Msg: err.Error()}
-	}
 	if err := netguard.ValidateListen(*listen, *authToken, *allowInsecure); err != nil {
 		return &exitErr{Code: 2, Msg: "wiretwin record: " + err.Error()}
 	}
@@ -546,16 +551,43 @@ func cmdRecord(args []string) error {
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("invalid --max-size: %v", err)}
 	}
+	ln, err := listenOrSuggest(*listen)
+	if err != nil {
+		return err
+	}
+	var ca *proxy.CA
+	if upstreamURL == nil {
+		ca, err = proxy.InitCA(*caDir)
+		if err != nil {
+			_ = ln.Close()
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("init MITM CA: %v", err)}
+		}
+	}
+	st, err := storage.Open(*out)
+	if err != nil {
+		_ = ln.Close()
+		return &exitErr{Code: 2, Msg: fmt.Sprintf("open output session: %v", err)}
+	}
+	defer st.Close()
+	sessionName := *name
+	if sessionName == "" {
+		base := filepath.Base(*out)
+		sessionName = strings.TrimSuffix(base, filepath.Ext(base))
+	}
+	sess, err := st.CreateSession(sessionName, "proxy")
+	if err != nil {
+		_ = ln.Close()
+		if !outExisted {
+			_ = st.Close()
+			removeStoreFiles(*out)
+		}
+		return &exitErr{Code: 2, Msg: err.Error()}
+	}
 	recOpts := []proxy.RecorderOption{proxy.WithCA(ca), proxy.WithLimits(maxBytes, *maxExchanges)}
 	if *insecureUpstream {
 		recOpts = append(recOpts, proxy.WithUpstreamTLSConfig(&tls.Config{InsecureSkipVerify: true}))
 	}
 	rec := proxy.NewRecorder(st, sess.ID, upstreamURL, red, recOpts...)
-	ln, err := listenOrSuggest(*listen)
-	if err != nil {
-		rec.Close()
-		return err
-	}
 	shutdownCh := make(chan struct{})
 	var once sync.Once
 	triggerShutdown := func() { once.Do(func() { close(shutdownCh) }) }
@@ -1190,14 +1222,43 @@ func cmdBaseline(args []string) error {
 	}
 }
 
+func removeStoreFiles(path string) {
+	for _, suffix := range []string{"", "-wal", "-shm"} {
+		_ = os.Remove(path + suffix)
+	}
+}
+
+func sameFilePath(a, b string) bool {
+	if fa, err := os.Stat(a); err == nil {
+		if fb, err := os.Stat(b); err == nil {
+			return os.SameFile(fa, fb)
+		}
+	}
+	absA, errA := filepath.Abs(a)
+	absB, errB := filepath.Abs(b)
+	if errA != nil || errB != nil {
+		return filepath.Clean(a) == filepath.Clean(b)
+	}
+	if resolved, err := filepath.EvalSymlinks(absA); err == nil {
+		absA = resolved
+	}
+	if resolved, err := filepath.EvalSymlinks(absB); err == nil {
+		absB = resolved
+	}
+	absA = filepath.Clean(absA)
+	absB = filepath.Clean(absB)
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(absA, absB)
+	}
+	return absA == absB
+}
+
 func openNewStore(path string, force bool) (*storage.Store, error) {
 	if _, err := os.Stat(path); err == nil {
 		if !force {
 			return nil, &exitErr{Code: 2, Msg: fmt.Sprintf("output %s already exists (use --force to overwrite)", path)}
 		}
-		for _, suffix := range []string{"", "-wal", "-shm"} {
-			_ = os.Remove(path + suffix)
-		}
+		removeStoreFiles(path)
 	}
 	st, err := storage.Open(path)
 	if err != nil {
@@ -1244,6 +1305,9 @@ func cmdSlice(args []string) error {
 	}
 	if len(pos) == 0 || *out == "" {
 		return &exitErr{Code: 2, Msg: "wiretwin slice: <session.wt> and --out are required\n\n" + sliceHelp}
+	}
+	if sameFilePath(pos[0], *out) {
+		return &exitErr{Code: 2, Msg: "wiretwin slice: --out must differ from the input session path"}
 	}
 	src, err := openStore(pos[0])
 	if err != nil {
@@ -1301,6 +1365,12 @@ func cmdSanitize(args []string) error {
 	}
 	if len(pos) == 0 || *out == "" {
 		return &exitErr{Code: 2, Msg: "wiretwin sanitize: <session.wt> and --out are required\n\n" + sanitizeHelp}
+	}
+	if sameFilePath(pos[0], *out) {
+		return &exitErr{Code: 2, Msg: "wiretwin sanitize: --out must differ from the input session path"}
+	}
+	if *reportFile != "" && (sameFilePath(*reportFile, pos[0]) || sameFilePath(*reportFile, *out)) {
+		return &exitErr{Code: 2, Msg: "wiretwin sanitize: --report must differ from the input and output session paths"}
 	}
 	var rules sessionops.SanitizeRules
 	rules.Replacement = *replacement
@@ -1374,6 +1444,11 @@ func cmdMerge(args []string) error {
 	}
 	if len(pos) < 2 || *out == "" {
 		return &exitErr{Code: 2, Msg: "wiretwin merge: at least two input sessions and --out are required\n\n" + mergeHelp}
+	}
+	for _, p := range pos {
+		if sameFilePath(p, *out) {
+			return &exitErr{Code: 2, Msg: "wiretwin merge: --out must differ from every input session path"}
+		}
 	}
 	var inputs []sessionops.MergeInput
 	var closers []*storage.Store

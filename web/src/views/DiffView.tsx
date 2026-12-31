@@ -95,6 +95,11 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
     });
   }, [active, masked, showMasked, breakingOnly, latencyOnly, category, q]);
 
+  const resultKey = result ? `${result.session_id}|${result.generated_at}|${result.target_a}|${result.target_b}` : '';
+  useEffect(() => {
+    setCompareId(null);
+  }, [resultKey]);
+
   const selectedComparison = useMemo(() => {
     if (comparisons.length === 0) return null;
     if (compareId !== null) {

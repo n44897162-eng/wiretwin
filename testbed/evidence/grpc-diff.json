@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T02:18:53Z",
-  "session_id": "sess_958e24180af05fc8",
+  "generated_at": "2026-12-31T04:54:58Z",
+  "session_id": "sess_b616bd93168adbc3",
   "session_name": "grpc",
   "target_a": "http://127.0.0.1:19128",
   "target_b": "http://127.0.0.1:19129",
@@ -72,8 +72,8 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "f10fa551-483e-4672-832b-c3c2c4b83c03",
-        "updated_at": "2026-12-31T02:18:53.4497961Z"
+        "trace_id": "0a62f354-4fb4-4876-9b8e-75b81e72bf14",
+        "updated_at": "2026-12-31T04:54:58.4259719Z"
       },
       "b_body": {
         "address": {
@@ -104,20 +104,20 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "20cd2614-d0bb-4f6d-b6fb-1ce65362a3d8",
-        "updated_at": "2026-12-31T02:18:53.4513506Z"
+        "trace_id": "53d4812b-3d01-4d55-befa-7481ec60780e",
+        "updated_at": "2026-12-31T04:54:58.4270598Z"
       },
-      "median_duration_a_ms": 0.506,
-      "median_duration_b_ms": 0.543,
+      "median_duration_a_ms": 0.001,
+      "median_duration_b_ms": 0.506,
       "samples_duration_a_ms": [
-        4.058,
+        4.164,
         0.001,
-        0.506
+        0.001
       ],
       "samples_duration_b_ms": [
-        1.034,
-        0.543,
-        0.513
+        1.038,
+        0.506,
+        0.504
       ],
       "noise_paths": [
         "$.trace_id",
@@ -163,8 +163,8 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "e168a8e5-f677-4986-b689-db259fa045c3",
-        "updated_at": "2026-12-31T02:18:53.4513506Z"
+        "trace_id": "e1b8567e-205e-415b-9747-40dba8f94164",
+        "updated_at": "2026-12-31T04:54:58.4275759Z"
       },
       "b_body": {
         "address": {
@@ -195,24 +195,23 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "9dbe16df-9417-420e-addb-8dfc6edee8df",
-        "updated_at": "2026-12-31T02:18:53.4518728Z"
+        "trace_id": "59b946d5-36c2-43a2-a2da-50640bb681b0",
+        "updated_at": "2026-12-31T04:54:58.4275759Z"
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.001,
+      "median_duration_b_ms": 0.515,
       "samples_duration_a_ms": [
         0.001,
-        0.001,
-        0.525
-      ],
-      "samples_duration_b_ms": [
         0.522,
-        0.001,
         0.001
       ],
+      "samples_duration_b_ms": [
+        0.515,
+        0.524,
+        0.513
+      ],
       "noise_paths": [
-        "$.trace_id",
-        "$.updated_at"
+        "$.trace_id"
       ]
     },
     {
@@ -254,8 +253,8 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "5b98c112-7a00-483d-ac60-f67bc2a67117",
-        "updated_at": "2026-12-31T02:18:53.4518728Z"
+        "trace_id": "e652a50d-0ab5-437a-af5c-30d920766f12",
+        "updated_at": "2026-12-31T04:54:58.4280912Z"
       },
       "b_body": {
         "address": {
@@ -286,15 +285,15 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "978062c7-bcc5-428f-9a09-f0e89ae6b6b9",
-        "updated_at": "2026-12-31T02:18:53.4523893Z"
+        "trace_id": "5a6fde6c-66d5-4713-ba18-682942a7680f",
+        "updated_at": "2026-12-31T04:54:58.4280912Z"
       },
-      "median_duration_a_ms": 0.517,
+      "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.517,
         0.001,
-        0.519
+        0.001,
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
@@ -302,8 +301,7 @@
         0.001
       ],
       "noise_paths": [
-        "$.trace_id",
-        "$.updated_at"
+        "$.trace_id"
       ]
     },
     {
@@ -345,8 +343,8 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "34ff1d46-0df4-4925-87c5-f1a4e8fed28c",
-        "updated_at": "2026-12-31T02:18:53.4523893Z"
+        "trace_id": "c1cc07c9-adc7-424f-ac6d-7211dd8856e2",
+        "updated_at": "2026-12-31T04:54:58.4280912Z"
       },
       "b_body": {
         "address": {
@@ -377,20 +375,20 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "08892bc6-b14c-4e32-8608-ff421c4b4ec9",
-        "updated_at": "2026-12-31T02:18:53.4529104Z"
+        "trace_id": "8930a4e5-b1f4-4945-931b-74d5a87fc62e",
+        "updated_at": "2026-12-31T04:54:58.4286072Z"
       },
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.513,
+      "median_duration_a_ms": 0.516,
+      "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
+        0.516,
         0.001,
-        0.001,
-        0.001
+        0.528
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.514,
-        0.513
+        0.513,
+        0.001
       ],
       "noise_paths": [
         "$.trace_id",
@@ -436,8 +434,8 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "50c1725f-72bf-4649-9480-f3a3ad587bcd",
-        "updated_at": "2026-12-31T02:18:53.4529104Z"
+        "trace_id": "a0e54200-2e26-4d16-9ca5-5746db2278d4",
+        "updated_at": "2026-12-31T04:54:58.4286072Z"
       },
       "b_body": {
         "address": {
@@ -468,20 +466,20 @@
           "finance",
           "urgent"
         ],
-        "trace_id": "1098097d-d67c-4826-86e7-91afc8ceb456",
-        "updated_at": "2026-12-31T02:18:53.4529104Z"
+        "trace_id": "e9dd46a3-9f4c-4851-8521-2140240a83af",
+        "updated_at": "2026-12-31T04:54:58.4286072Z"
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.514,
+      "median_duration_b_ms": 0.511,
       "samples_duration_a_ms": [
         0.001,
         0.001,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.514,
-        0.516,
-        0.001
+        0.513,
+        0.001,
+        0.511
       ],
       "noise_paths": [
         "$.trace_id"
@@ -531,8 +529,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "6fd6e258-1b58-498e-abed-42fcb305da17",
-            "updated_at": "2026-12-31T02:18:53.4534239Z"
+            "trace_id": "e3b3782e-5532-4adf-9273-d65e1bb3d26e",
+            "updated_at": "2026-12-31T04:54:58.4291204Z"
           },
           {
             "address": {
@@ -563,8 +561,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "69e9728f-6fbf-46e0-8be0-d03451656736",
-            "updated_at": "2026-12-31T02:18:53.4534239Z"
+            "trace_id": "12b250ad-9d72-4210-81c9-412d1f362a3f",
+            "updated_at": "2026-12-31T04:54:58.4291204Z"
           }
         ]
       },
@@ -602,8 +600,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "f279af33-d0b8-44fa-bf4d-bb0103bcc64b",
-            "updated_at": "2026-12-31T02:18:53.4534239Z"
+            "trace_id": "7b3bbd6f-924f-40cf-8615-d5a1221ad71c",
+            "updated_at": "2026-12-31T04:54:58.4296336Z"
           },
           {
             "address": {
@@ -634,18 +632,18 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "944e13e5-370c-4269-907d-05081f6fe3bf",
-            "updated_at": "2026-12-31T02:18:53.4534239Z"
+            "trace_id": "c28d870e-31d7-413c-892e-5cf3f51bf613",
+            "updated_at": "2026-12-31T04:54:58.4296336Z"
           }
         ]
       },
       "has_stream": true,
-      "median_duration_a_ms": 0.532,
+      "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
+        0.513,
         0.001,
-        0.557,
-        0.532
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
@@ -653,7 +651,8 @@
         0.001
       ],
       "noise_paths": [
-        "$.grpc.frames[*].trace_id"
+        "$.grpc.frames[*].trace_id",
+        "$.grpc.frames[*].updated_at"
       ]
     },
     {
@@ -700,8 +699,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "4d707f46-e2be-4788-a4af-50aba81e4708",
-            "updated_at": "2026-12-31T02:18:53.4539363Z"
+            "trace_id": "f04327f3-9dd3-4e28-b47f-df420f555f97",
+            "updated_at": "2026-12-31T04:54:58.4296336Z"
           },
           {
             "address": {
@@ -732,8 +731,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "06607d7d-9781-496f-a6ac-8a8d976ec1c2",
-            "updated_at": "2026-12-31T02:18:53.4564572Z"
+            "trace_id": "7e161dc9-5f3f-4e31-98f1-211a2910ea97",
+            "updated_at": "2026-12-31T04:54:58.4321581Z"
           },
           {
             "address": {
@@ -764,8 +763,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "e8a75576-0551-4e6f-bcdc-05307b3277bc",
-            "updated_at": "2026-12-31T02:18:53.4585972Z"
+            "trace_id": "2f9db95d-d909-4a38-b9fb-974a31e30853",
+            "updated_at": "2026-12-31T04:54:58.4346761Z"
           }
         ]
       },
@@ -803,8 +802,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "48f74715-51f4-444a-b31b-416a51ce19ef",
-            "updated_at": "2026-12-31T02:18:53.4606661Z"
+            "trace_id": "efb758e2-ac96-4e2e-ba4e-673e8e427884",
+            "updated_at": "2026-12-31T04:54:58.4371974Z"
           },
           {
             "address": {
@@ -835,8 +834,8 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "2c2445bf-5742-4bc9-822a-b29c24e2db90",
-            "updated_at": "2026-12-31T02:18:53.4632653Z"
+            "trace_id": "cd0ffe32-58d4-47ad-ad54-d4457025e150",
+            "updated_at": "2026-12-31T04:54:58.4397431Z"
           },
           {
             "address": {
@@ -867,23 +866,23 @@
               "finance",
               "urgent"
             ],
-            "trace_id": "35731b5b-a965-4b9c-bbb4-72de431e7cdf",
-            "updated_at": "2026-12-31T02:18:53.4653803Z"
+            "trace_id": "abe12b14-4674-4e63-a4a5-d9c9644defd5",
+            "updated_at": "2026-12-31T04:54:58.4418202Z"
           }
         ]
       },
       "has_stream": true,
-      "median_duration_a_ms": 7.455,
-      "median_duration_b_ms": 7.142,
+      "median_duration_a_ms": 7.564,
+      "median_duration_b_ms": 7.182,
       "samples_duration_a_ms": [
-        6.73,
-        7.455,
-        7.565
+        7.564,
+        7.704,
+        7.508
       ],
       "samples_duration_b_ms": [
-        7.336,
-        7.142,
-        6.999
+        7.182,
+        7.687,
+        6.877
       ],
       "noise_paths": [
         "$.grpc.frames[*].trace_id",
@@ -935,7 +934,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_c4b6d79d016608db",
+      "id": "f_982e2dbc9770a285",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "POST",
@@ -946,9 +945,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): f10fa551-483e-4672-832b-c3c2c4b83c03 → 20cd2614-d0bb-4f6d-b6fb-1ce65362a3d8",
-      "a": "f10fa551-483e-4672-832b-c3c2c4b83c03",
-      "b": "20cd2614-d0bb-4f6d-b6fb-1ce65362a3d8",
+      "message": "value changed (noise-classified): 0a62f354-4fb4-4876-9b8e-75b81e72bf14 → 53d4812b-3d01-4d55-befa-7481ec60780e",
+      "a": "0a62f354-4fb4-4876-9b8e-75b81e72bf14",
+      "b": "53d4812b-3d01-4d55-befa-7481ec60780e",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -956,7 +955,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_26fc6450581e32b0",
+      "id": "f_5b8c5fdb40922255",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "POST",
@@ -967,9 +966,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4497961Z → 2026-12-31T02:18:53.4513506Z",
-      "a": "2026-12-31T02:18:53.4497961Z",
-      "b": "2026-12-31T02:18:53.4513506Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4259719Z → 2026-12-31T04:54:58.4270598Z",
+      "a": "2026-12-31T04:54:58.4259719Z",
+      "b": "2026-12-31T04:54:58.4270598Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1019,7 +1018,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_07a81d50deeff3e4",
+      "id": "f_d1bb3119ca3fb147",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "POST",
@@ -1030,30 +1029,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): e168a8e5-f677-4986-b689-db259fa045c3 → 9dbe16df-9417-420e-addb-8dfc6edee8df",
-      "a": "e168a8e5-f677-4986-b689-db259fa045c3",
-      "b": "9dbe16df-9417-420e-addb-8dfc6edee8df",
-      "breaking": true,
-      "latency": false,
-      "noise_classified": true,
-      "severity": "high",
-      "source": "semantic"
-    },
-    {
-      "id": "f_bb146c1ba8fbd98b",
-      "exchange_seq": 2,
-      "exchange_id": 2,
-      "method": "POST",
-      "request_path": "/approval.ApprovalService/GetApproval",
-      "template": "/approval.ApprovalService/GetApproval",
-      "protocol": "grpc",
-      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
-      "category": "VALUE_CHANGE",
-      "badge": "[VALUE CHANGE]",
-      "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4513506Z → 2026-12-31T02:18:53.4518728Z",
-      "a": "2026-12-31T02:18:53.4513506Z",
-      "b": "2026-12-31T02:18:53.4518728Z",
+      "message": "value changed (noise-classified): e1b8567e-205e-415b-9747-40dba8f94164 → 59b946d5-36c2-43a2-a2da-50640bb681b0",
+      "a": "e1b8567e-205e-415b-9747-40dba8f94164",
+      "b": "59b946d5-36c2-43a2-a2da-50640bb681b0",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1103,7 +1081,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1a8378dccd6f0fd6",
+      "id": "f_cf4b0e887267eacc",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "POST",
@@ -1114,30 +1092,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): 5b98c112-7a00-483d-ac60-f67bc2a67117 → 978062c7-bcc5-428f-9a09-f0e89ae6b6b9",
-      "a": "5b98c112-7a00-483d-ac60-f67bc2a67117",
-      "b": "978062c7-bcc5-428f-9a09-f0e89ae6b6b9",
-      "breaking": true,
-      "latency": false,
-      "noise_classified": true,
-      "severity": "high",
-      "source": "semantic"
-    },
-    {
-      "id": "f_9479e5067cf905f6",
-      "exchange_seq": 3,
-      "exchange_id": 3,
-      "method": "POST",
-      "request_path": "/approval.ApprovalService/GetApproval",
-      "template": "/approval.ApprovalService/GetApproval",
-      "protocol": "grpc",
-      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
-      "category": "VALUE_CHANGE",
-      "badge": "[VALUE CHANGE]",
-      "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4518728Z → 2026-12-31T02:18:53.4523893Z",
-      "a": "2026-12-31T02:18:53.4518728Z",
-      "b": "2026-12-31T02:18:53.4523893Z",
+      "message": "value changed (noise-classified): e652a50d-0ab5-437a-af5c-30d920766f12 → 5a6fde6c-66d5-4713-ba18-682942a7680f",
+      "a": "e652a50d-0ab5-437a-af5c-30d920766f12",
+      "b": "5a6fde6c-66d5-4713-ba18-682942a7680f",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1187,7 +1144,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_1fac6e3f02d223cd",
+      "id": "f_ca77fece49029a4e",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "POST",
@@ -1198,9 +1155,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): 34ff1d46-0df4-4925-87c5-f1a4e8fed28c → 08892bc6-b14c-4e32-8608-ff421c4b4ec9",
-      "a": "34ff1d46-0df4-4925-87c5-f1a4e8fed28c",
-      "b": "08892bc6-b14c-4e32-8608-ff421c4b4ec9",
+      "message": "value changed (noise-classified): c1cc07c9-adc7-424f-ac6d-7211dd8856e2 → 8930a4e5-b1f4-4945-931b-74d5a87fc62e",
+      "a": "c1cc07c9-adc7-424f-ac6d-7211dd8856e2",
+      "b": "8930a4e5-b1f4-4945-931b-74d5a87fc62e",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1208,7 +1165,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ddb5f7b45cbf1b86",
+      "id": "f_966c61762d32923e",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "POST",
@@ -1219,9 +1176,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4523893Z → 2026-12-31T02:18:53.4529104Z",
-      "a": "2026-12-31T02:18:53.4523893Z",
-      "b": "2026-12-31T02:18:53.4529104Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4280912Z → 2026-12-31T04:54:58.4286072Z",
+      "a": "2026-12-31T04:54:58.4280912Z",
+      "b": "2026-12-31T04:54:58.4286072Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1271,7 +1228,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_36f647fa1d9c5ac6",
+      "id": "f_56e573c4e7d52430",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "POST",
@@ -1282,9 +1239,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): 50c1725f-72bf-4649-9480-f3a3ad587bcd → 1098097d-d67c-4826-86e7-91afc8ceb456",
-      "a": "50c1725f-72bf-4649-9480-f3a3ad587bcd",
-      "b": "1098097d-d67c-4826-86e7-91afc8ceb456",
+      "message": "value changed (noise-classified): a0e54200-2e26-4d16-9ca5-5746db2278d4 → e9dd46a3-9f4c-4851-8521-2140240a83af",
+      "a": "a0e54200-2e26-4d16-9ca5-5746db2278d4",
+      "b": "e9dd46a3-9f4c-4851-8521-2140240a83af",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1334,7 +1291,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_cb2332e02b582514",
+      "id": "f_517f854b3449809e",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "POST",
@@ -1345,9 +1302,30 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[0].trace_id",
-      "message": "value changed (noise-classified): 6fd6e258-1b58-498e-abed-42fcb305da17 → f279af33-d0b8-44fa-bf4d-bb0103bcc64b",
-      "a": "6fd6e258-1b58-498e-abed-42fcb305da17",
-      "b": "f279af33-d0b8-44fa-bf4d-bb0103bcc64b",
+      "message": "value changed (noise-classified): e3b3782e-5532-4adf-9273-d65e1bb3d26e → 7b3bbd6f-924f-40cf-8615-d5a1221ad71c",
+      "a": "e3b3782e-5532-4adf-9273-d65e1bb3d26e",
+      "b": "7b3bbd6f-924f-40cf-8615-d5a1221ad71c",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_3c68657cf49ee4d0",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.grpc.frames[0].updated_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4291204Z → 2026-12-31T04:54:58.4296336Z",
+      "a": "2026-12-31T04:54:58.4291204Z",
+      "b": "2026-12-31T04:54:58.4296336Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1397,7 +1375,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_5714489077d0b2f3",
+      "id": "f_47cfaf904411d8bb",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "POST",
@@ -1408,9 +1386,30 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[1].trace_id",
-      "message": "value changed (noise-classified): 69e9728f-6fbf-46e0-8be0-d03451656736 → 944e13e5-370c-4269-907d-05081f6fe3bf",
-      "a": "69e9728f-6fbf-46e0-8be0-d03451656736",
-      "b": "944e13e5-370c-4269-907d-05081f6fe3bf",
+      "message": "value changed (noise-classified): 12b250ad-9d72-4210-81c9-412d1f362a3f → c28d870e-31d7-413c-892e-5cf3f51bf613",
+      "a": "12b250ad-9d72-4210-81c9-412d1f362a3f",
+      "b": "c28d870e-31d7-413c-892e-5cf3f51bf613",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_dcbb4008f5698683",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
+      "category": "VALUE_CHANGE",
+      "badge": "[VALUE CHANGE]",
+      "path": "$.grpc.frames[1].updated_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4291204Z → 2026-12-31T04:54:58.4296336Z",
+      "a": "2026-12-31T04:54:58.4291204Z",
+      "b": "2026-12-31T04:54:58.4296336Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1460,7 +1459,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_87b216202c3d29fc",
+      "id": "f_6b74382d1e057408",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -1471,9 +1470,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[0].trace_id",
-      "message": "value changed (noise-classified): 4d707f46-e2be-4788-a4af-50aba81e4708 → 48f74715-51f4-444a-b31b-416a51ce19ef",
-      "a": "4d707f46-e2be-4788-a4af-50aba81e4708",
-      "b": "48f74715-51f4-444a-b31b-416a51ce19ef",
+      "message": "value changed (noise-classified): f04327f3-9dd3-4e28-b47f-df420f555f97 → efb758e2-ac96-4e2e-ba4e-673e8e427884",
+      "a": "f04327f3-9dd3-4e28-b47f-df420f555f97",
+      "b": "efb758e2-ac96-4e2e-ba4e-673e8e427884",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1481,7 +1480,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_f61a2f040394ee9f",
+      "id": "f_3b4c5c224a0a6ba7",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -1492,9 +1491,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[0].updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4539363Z → 2026-12-31T02:18:53.4606661Z",
-      "a": "2026-12-31T02:18:53.4539363Z",
-      "b": "2026-12-31T02:18:53.4606661Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4296336Z → 2026-12-31T04:54:58.4371974Z",
+      "a": "2026-12-31T04:54:58.4296336Z",
+      "b": "2026-12-31T04:54:58.4371974Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1544,7 +1543,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_32346d3d4e99f192",
+      "id": "f_e4fd07841ab48cf5",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -1555,9 +1554,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[1].trace_id",
-      "message": "value changed (noise-classified): 06607d7d-9781-496f-a6ac-8a8d976ec1c2 → 2c2445bf-5742-4bc9-822a-b29c24e2db90",
-      "a": "06607d7d-9781-496f-a6ac-8a8d976ec1c2",
-      "b": "2c2445bf-5742-4bc9-822a-b29c24e2db90",
+      "message": "value changed (noise-classified): 7e161dc9-5f3f-4e31-98f1-211a2910ea97 → cd0ffe32-58d4-47ad-ad54-d4457025e150",
+      "a": "7e161dc9-5f3f-4e31-98f1-211a2910ea97",
+      "b": "cd0ffe32-58d4-47ad-ad54-d4457025e150",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1565,7 +1564,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_a15294ff090245f5",
+      "id": "f_252f857be21f43a9",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -1576,9 +1575,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[1].updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4564572Z → 2026-12-31T02:18:53.4632653Z",
-      "a": "2026-12-31T02:18:53.4564572Z",
-      "b": "2026-12-31T02:18:53.4632653Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4321581Z → 2026-12-31T04:54:58.4397431Z",
+      "a": "2026-12-31T04:54:58.4321581Z",
+      "b": "2026-12-31T04:54:58.4397431Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1628,7 +1627,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_75b7b6e14a019233",
+      "id": "f_1fe718d3bf4705e7",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -1639,9 +1638,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[2].trace_id",
-      "message": "value changed (noise-classified): e8a75576-0551-4e6f-bcdc-05307b3277bc → 35731b5b-a965-4b9c-bbb4-72de431e7cdf",
-      "a": "e8a75576-0551-4e6f-bcdc-05307b3277bc",
-      "b": "35731b5b-a965-4b9c-bbb4-72de431e7cdf",
+      "message": "value changed (noise-classified): 2f9db95d-d909-4a38-b9fb-974a31e30853 → abe12b14-4674-4e63-a4a5-d9c9644defd5",
+      "a": "2f9db95d-d909-4a38-b9fb-974a31e30853",
+      "b": "abe12b14-4674-4e63-a4a5-d9c9644defd5",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -1649,7 +1648,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_acf83a1974890b12",
+      "id": "f_3e678b703233a1e7",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -1660,9 +1659,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[VALUE CHANGE]",
       "path": "$.grpc.frames[2].updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4585972Z → 2026-12-31T02:18:53.4653803Z",
-      "a": "2026-12-31T02:18:53.4585972Z",
-      "b": "2026-12-31T02:18:53.4653803Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4346761Z → 2026-12-31T04:54:58.4418202Z",
+      "a": "2026-12-31T04:54:58.4346761Z",
+      "b": "2026-12-31T04:54:58.4418202Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2094,7 +2093,7 @@
   ],
   "masked": [
     {
-      "id": "f_c4b6d79d016608db",
+      "id": "f_982e2dbc9770a285",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "POST",
@@ -2105,9 +2104,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): f10fa551-483e-4672-832b-c3c2c4b83c03 → 20cd2614-d0bb-4f6d-b6fb-1ce65362a3d8",
-      "a": "f10fa551-483e-4672-832b-c3c2c4b83c03",
-      "b": "20cd2614-d0bb-4f6d-b6fb-1ce65362a3d8",
+      "message": "value changed (noise-classified): 0a62f354-4fb4-4876-9b8e-75b81e72bf14 → 53d4812b-3d01-4d55-befa-7481ec60780e",
+      "a": "0a62f354-4fb4-4876-9b8e-75b81e72bf14",
+      "b": "53d4812b-3d01-4d55-befa-7481ec60780e",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2115,7 +2114,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_26fc6450581e32b0",
+      "id": "f_5b8c5fdb40922255",
       "exchange_seq": 1,
       "exchange_id": 1,
       "method": "POST",
@@ -2126,9 +2125,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4497961Z → 2026-12-31T02:18:53.4513506Z",
-      "a": "2026-12-31T02:18:53.4497961Z",
-      "b": "2026-12-31T02:18:53.4513506Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4259719Z → 2026-12-31T04:54:58.4270598Z",
+      "a": "2026-12-31T04:54:58.4259719Z",
+      "b": "2026-12-31T04:54:58.4270598Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2136,7 +2135,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_07a81d50deeff3e4",
+      "id": "f_d1bb3119ca3fb147",
       "exchange_seq": 2,
       "exchange_id": 2,
       "method": "POST",
@@ -2147,9 +2146,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): e168a8e5-f677-4986-b689-db259fa045c3 → 9dbe16df-9417-420e-addb-8dfc6edee8df",
-      "a": "e168a8e5-f677-4986-b689-db259fa045c3",
-      "b": "9dbe16df-9417-420e-addb-8dfc6edee8df",
+      "message": "value changed (noise-classified): e1b8567e-205e-415b-9747-40dba8f94164 → 59b946d5-36c2-43a2-a2da-50640bb681b0",
+      "a": "e1b8567e-205e-415b-9747-40dba8f94164",
+      "b": "59b946d5-36c2-43a2-a2da-50640bb681b0",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2157,28 +2156,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_bb146c1ba8fbd98b",
-      "exchange_seq": 2,
-      "exchange_id": 2,
-      "method": "POST",
-      "request_path": "/approval.ApprovalService/GetApproval",
-      "template": "/approval.ApprovalService/GetApproval",
-      "protocol": "grpc",
-      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
-      "category": "VALUE_CHANGE",
-      "badge": "[NOISE MASKED]",
-      "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4513506Z → 2026-12-31T02:18:53.4518728Z",
-      "a": "2026-12-31T02:18:53.4513506Z",
-      "b": "2026-12-31T02:18:53.4518728Z",
-      "breaking": true,
-      "latency": false,
-      "noise_classified": true,
-      "severity": "high",
-      "source": "semantic"
-    },
-    {
-      "id": "f_1a8378dccd6f0fd6",
+      "id": "f_cf4b0e887267eacc",
       "exchange_seq": 3,
       "exchange_id": 3,
       "method": "POST",
@@ -2189,9 +2167,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): 5b98c112-7a00-483d-ac60-f67bc2a67117 → 978062c7-bcc5-428f-9a09-f0e89ae6b6b9",
-      "a": "5b98c112-7a00-483d-ac60-f67bc2a67117",
-      "b": "978062c7-bcc5-428f-9a09-f0e89ae6b6b9",
+      "message": "value changed (noise-classified): e652a50d-0ab5-437a-af5c-30d920766f12 → 5a6fde6c-66d5-4713-ba18-682942a7680f",
+      "a": "e652a50d-0ab5-437a-af5c-30d920766f12",
+      "b": "5a6fde6c-66d5-4713-ba18-682942a7680f",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2199,28 +2177,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_9479e5067cf905f6",
-      "exchange_seq": 3,
-      "exchange_id": 3,
-      "method": "POST",
-      "request_path": "/approval.ApprovalService/GetApproval",
-      "template": "/approval.ApprovalService/GetApproval",
-      "protocol": "grpc",
-      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
-      "category": "VALUE_CHANGE",
-      "badge": "[NOISE MASKED]",
-      "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4518728Z → 2026-12-31T02:18:53.4523893Z",
-      "a": "2026-12-31T02:18:53.4518728Z",
-      "b": "2026-12-31T02:18:53.4523893Z",
-      "breaking": true,
-      "latency": false,
-      "noise_classified": true,
-      "severity": "high",
-      "source": "semantic"
-    },
-    {
-      "id": "f_1fac6e3f02d223cd",
+      "id": "f_ca77fece49029a4e",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "POST",
@@ -2231,9 +2188,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): 34ff1d46-0df4-4925-87c5-f1a4e8fed28c → 08892bc6-b14c-4e32-8608-ff421c4b4ec9",
-      "a": "34ff1d46-0df4-4925-87c5-f1a4e8fed28c",
-      "b": "08892bc6-b14c-4e32-8608-ff421c4b4ec9",
+      "message": "value changed (noise-classified): c1cc07c9-adc7-424f-ac6d-7211dd8856e2 → 8930a4e5-b1f4-4945-931b-74d5a87fc62e",
+      "a": "c1cc07c9-adc7-424f-ac6d-7211dd8856e2",
+      "b": "8930a4e5-b1f4-4945-931b-74d5a87fc62e",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2241,7 +2198,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_ddb5f7b45cbf1b86",
+      "id": "f_966c61762d32923e",
       "exchange_seq": 4,
       "exchange_id": 4,
       "method": "POST",
@@ -2252,9 +2209,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4523893Z → 2026-12-31T02:18:53.4529104Z",
-      "a": "2026-12-31T02:18:53.4523893Z",
-      "b": "2026-12-31T02:18:53.4529104Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4280912Z → 2026-12-31T04:54:58.4286072Z",
+      "a": "2026-12-31T04:54:58.4280912Z",
+      "b": "2026-12-31T04:54:58.4286072Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2262,7 +2219,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_36f647fa1d9c5ac6",
+      "id": "f_56e573c4e7d52430",
       "exchange_seq": 5,
       "exchange_id": 5,
       "method": "POST",
@@ -2273,9 +2230,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.trace_id",
-      "message": "value changed (noise-classified): 50c1725f-72bf-4649-9480-f3a3ad587bcd → 1098097d-d67c-4826-86e7-91afc8ceb456",
-      "a": "50c1725f-72bf-4649-9480-f3a3ad587bcd",
-      "b": "1098097d-d67c-4826-86e7-91afc8ceb456",
+      "message": "value changed (noise-classified): a0e54200-2e26-4d16-9ca5-5746db2278d4 → e9dd46a3-9f4c-4851-8521-2140240a83af",
+      "a": "a0e54200-2e26-4d16-9ca5-5746db2278d4",
+      "b": "e9dd46a3-9f4c-4851-8521-2140240a83af",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2283,7 +2240,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_cb2332e02b582514",
+      "id": "f_517f854b3449809e",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "POST",
@@ -2294,9 +2251,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[0].trace_id",
-      "message": "value changed (noise-classified): 6fd6e258-1b58-498e-abed-42fcb305da17 → f279af33-d0b8-44fa-bf4d-bb0103bcc64b",
-      "a": "6fd6e258-1b58-498e-abed-42fcb305da17",
-      "b": "f279af33-d0b8-44fa-bf4d-bb0103bcc64b",
+      "message": "value changed (noise-classified): e3b3782e-5532-4adf-9273-d65e1bb3d26e → 7b3bbd6f-924f-40cf-8615-d5a1221ad71c",
+      "a": "e3b3782e-5532-4adf-9273-d65e1bb3d26e",
+      "b": "7b3bbd6f-924f-40cf-8615-d5a1221ad71c",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2304,7 +2261,28 @@
       "source": "semantic"
     },
     {
-      "id": "f_5714489077d0b2f3",
+      "id": "f_3c68657cf49ee4d0",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.grpc.frames[0].updated_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4291204Z → 2026-12-31T04:54:58.4296336Z",
+      "a": "2026-12-31T04:54:58.4291204Z",
+      "b": "2026-12-31T04:54:58.4296336Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_47cfaf904411d8bb",
       "exchange_seq": 6,
       "exchange_id": 6,
       "method": "POST",
@@ -2315,9 +2293,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[1].trace_id",
-      "message": "value changed (noise-classified): 69e9728f-6fbf-46e0-8be0-d03451656736 → 944e13e5-370c-4269-907d-05081f6fe3bf",
-      "a": "69e9728f-6fbf-46e0-8be0-d03451656736",
-      "b": "944e13e5-370c-4269-907d-05081f6fe3bf",
+      "message": "value changed (noise-classified): 12b250ad-9d72-4210-81c9-412d1f362a3f → c28d870e-31d7-413c-892e-5cf3f51bf613",
+      "a": "12b250ad-9d72-4210-81c9-412d1f362a3f",
+      "b": "c28d870e-31d7-413c-892e-5cf3f51bf613",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2325,7 +2303,28 @@
       "source": "semantic"
     },
     {
-      "id": "f_87b216202c3d29fc",
+      "id": "f_dcbb4008f5698683",
+      "exchange_seq": 6,
+      "exchange_id": 6,
+      "method": "POST",
+      "request_path": "/approval.ApprovalService/WatchApprovals",
+      "template": "/approval.ApprovalService/WatchApprovals",
+      "protocol": "grpc",
+      "request_preview": "base64:AAAAAAoKCGFwcl8xMDAx",
+      "category": "VALUE_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "$.grpc.frames[1].updated_at",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4291204Z → 2026-12-31T04:54:58.4296336Z",
+      "a": "2026-12-31T04:54:58.4291204Z",
+      "b": "2026-12-31T04:54:58.4296336Z",
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_6b74382d1e057408",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -2336,9 +2335,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[0].trace_id",
-      "message": "value changed (noise-classified): 4d707f46-e2be-4788-a4af-50aba81e4708 → 48f74715-51f4-444a-b31b-416a51ce19ef",
-      "a": "4d707f46-e2be-4788-a4af-50aba81e4708",
-      "b": "48f74715-51f4-444a-b31b-416a51ce19ef",
+      "message": "value changed (noise-classified): f04327f3-9dd3-4e28-b47f-df420f555f97 → efb758e2-ac96-4e2e-ba4e-673e8e427884",
+      "a": "f04327f3-9dd3-4e28-b47f-df420f555f97",
+      "b": "efb758e2-ac96-4e2e-ba4e-673e8e427884",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2346,7 +2345,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_f61a2f040394ee9f",
+      "id": "f_3b4c5c224a0a6ba7",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -2357,9 +2356,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[0].updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4539363Z → 2026-12-31T02:18:53.4606661Z",
-      "a": "2026-12-31T02:18:53.4539363Z",
-      "b": "2026-12-31T02:18:53.4606661Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4296336Z → 2026-12-31T04:54:58.4371974Z",
+      "a": "2026-12-31T04:54:58.4296336Z",
+      "b": "2026-12-31T04:54:58.4371974Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2367,7 +2366,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_32346d3d4e99f192",
+      "id": "f_e4fd07841ab48cf5",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -2378,9 +2377,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[1].trace_id",
-      "message": "value changed (noise-classified): 06607d7d-9781-496f-a6ac-8a8d976ec1c2 → 2c2445bf-5742-4bc9-822a-b29c24e2db90",
-      "a": "06607d7d-9781-496f-a6ac-8a8d976ec1c2",
-      "b": "2c2445bf-5742-4bc9-822a-b29c24e2db90",
+      "message": "value changed (noise-classified): 7e161dc9-5f3f-4e31-98f1-211a2910ea97 → cd0ffe32-58d4-47ad-ad54-d4457025e150",
+      "a": "7e161dc9-5f3f-4e31-98f1-211a2910ea97",
+      "b": "cd0ffe32-58d4-47ad-ad54-d4457025e150",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2388,7 +2387,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_a15294ff090245f5",
+      "id": "f_252f857be21f43a9",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -2399,9 +2398,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[1].updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4564572Z → 2026-12-31T02:18:53.4632653Z",
-      "a": "2026-12-31T02:18:53.4564572Z",
-      "b": "2026-12-31T02:18:53.4632653Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4321581Z → 2026-12-31T04:54:58.4397431Z",
+      "a": "2026-12-31T04:54:58.4321581Z",
+      "b": "2026-12-31T04:54:58.4397431Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2409,7 +2408,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_75b7b6e14a019233",
+      "id": "f_1fe718d3bf4705e7",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -2420,9 +2419,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[2].trace_id",
-      "message": "value changed (noise-classified): e8a75576-0551-4e6f-bcdc-05307b3277bc → 35731b5b-a965-4b9c-bbb4-72de431e7cdf",
-      "a": "e8a75576-0551-4e6f-bcdc-05307b3277bc",
-      "b": "35731b5b-a965-4b9c-bbb4-72de431e7cdf",
+      "message": "value changed (noise-classified): 2f9db95d-d909-4a38-b9fb-974a31e30853 → abe12b14-4674-4e63-a4a5-d9c9644defd5",
+      "a": "2f9db95d-d909-4a38-b9fb-974a31e30853",
+      "b": "abe12b14-4674-4e63-a4a5-d9c9644defd5",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2430,7 +2429,7 @@
       "source": "semantic"
     },
     {
-      "id": "f_acf83a1974890b12",
+      "id": "f_3e678b703233a1e7",
       "exchange_seq": 7,
       "exchange_id": 7,
       "method": "POST",
@@ -2441,9 +2440,9 @@
       "category": "VALUE_CHANGE",
       "badge": "[NOISE MASKED]",
       "path": "$.grpc.frames[2].updated_at",
-      "message": "value changed (noise-classified): 2026-12-31T02:18:53.4585972Z → 2026-12-31T02:18:53.4653803Z",
-      "a": "2026-12-31T02:18:53.4585972Z",
-      "b": "2026-12-31T02:18:53.4653803Z",
+      "message": "value changed (noise-classified): 2026-12-31T04:54:58.4346761Z → 2026-12-31T04:54:58.4418202Z",
+      "a": "2026-12-31T04:54:58.4346761Z",
+      "b": "2026-12-31T04:54:58.4418202Z",
       "breaking": true,
       "latency": false,
       "noise_classified": true,
@@ -2462,12 +2461,12 @@
       "n_a": 12,
       "n_b": 12,
       "p50_a_ms": 0.001,
-      "p50_b_ms": 0.257,
-      "p95_a_ms": 2.115,
-      "p95_b_ms": 0.764,
-      "delta_p95_ms": -1.35,
-      "u": 67,
-      "p_value": 0.7770385836731541,
+      "p50_b_ms": 0.505,
+      "p95_a_ms": 2.164,
+      "p95_b_ms": 0.755,
+      "delta_p95_ms": -1.409,
+      "u": 63,
+      "p_value": 0.592721612902676,
       "significant": false,
       "threshold_ms": 20
     }
@@ -2491,7 +2490,7 @@
       "source": "auto",
       "confidence": 0.95,
       "samples": 30,
-      "distinct": 26
+      "distinct": 23
     }
   ],
   "noise_headers": [

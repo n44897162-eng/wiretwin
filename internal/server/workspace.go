@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"crypto/rand"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -170,14 +169,16 @@ func (s *Studio) handleSessionOpen(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Path string `json:"path"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
-		writeErr(w, http.StatusBadRequest, "invalid json body")
+	if err := decodeJSONRequest(r, 1<<20, &body); err != nil {
+		writeBodyError(w, err, "invalid json body")
 		return
 	}
 	if strings.TrimSpace(body.Path) == "" {
 		writeErr(w, http.StatusBadRequest, "path is required")
 		return
 	}
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
 	sess, err := s.switchSession(body.Path)
 	if err != nil {
 		switch {
@@ -419,7 +420,15 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 			Path string `json:"path"`
 			Name string `json:"name"`
 		}
-		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil || strings.TrimSpace(body.Path) == "" {
+		if err := decodeJSONRequest(r, 1<<20, &body); err != nil {
+			if errors.Is(err, errRequestBodyTooLarge) {
+				writeBodyError(w, err, "")
+				return
+			}
+			writeErr(w, http.StatusBadRequest, "provide a multipart HAR file or JSON {\"path\": \"file.har\"}")
+			return
+		}
+		if strings.TrimSpace(body.Path) == "" {
 			writeErr(w, http.StatusBadRequest, "provide a multipart HAR file or JSON {\"path\": \"file.har\"}")
 			return
 		}
@@ -502,8 +511,8 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 		Listen   string `json:"listen"`
 		Redact   string `json:"redact"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
-		writeErr(w, http.StatusBadRequest, "invalid json body")
+	if err := decodeJSONRequest(r, 1<<20, &body); err != nil {
+		writeBodyError(w, err, "invalid json body")
 		return
 	}
 	body.Upstream = strings.TrimSpace(body.Upstream)
@@ -550,15 +559,15 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "studio-rec-" + time.Now().Format("20060102-150405")
 	}
+	baseDir := filepath.Dir(s.sessionPathSnapshot())
+	if baseDir == "" || baseDir == "." {
+		baseDir, _ = os.Getwd()
+	}
 	s.recordMu.Lock()
 	if s.record != nil && s.record.Running {
 		s.recordMu.Unlock()
 		writeErr(w, http.StatusConflict, "a recording is already running")
 		return
-	}
-	baseDir := filepath.Dir(s.sessionPathSnapshot())
-	if baseDir == "" || baseDir == "." {
-		baseDir, _ = os.Getwd()
 	}
 	outPath := filepath.Join(baseDir, sanitizeFileStem(name)+".wt")
 	if _, err := os.Stat(outPath); err == nil {
@@ -609,7 +618,9 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Studio) handleRecordStop(w http.ResponseWriter, r *http.Request) {
-	stopped, path, err := s.stopRecordingInternal(true)
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
+	stopped, path, err := s.stopRecordingInternal()
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
@@ -631,52 +642,46 @@ func (s *Studio) handleRecordStop(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"stopped": true, "running": false, "session": sess, "session_path": path, "replay": s.replayInfo()})
 }
 
-func (s *Studio) stopRecordingInternal(switchSession bool) (bool, string, error) {
+func (s *Studio) stopRecordingInternal() (bool, string, error) {
 	s.recordMu.Lock()
+	defer s.recordMu.Unlock()
 	rec := s.record
 	if rec == nil || !rec.Running {
-		s.recordMu.Unlock()
 		return false, "", nil
 	}
 	rec.Running = false
 	path := rec.Path
-	hs, recorder, store := rec.srv, rec.rec, rec.store
-	s.recordMu.Unlock()
-
 	var firstErr error
-	if hs != nil {
+	if rec.srv != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		if err := hs.Shutdown(ctx); err != nil {
-			_ = hs.Close()
+		if err := rec.srv.Shutdown(ctx); err != nil {
+			_ = rec.srv.Close()
 		}
 		cancel()
 	}
-	if recorder != nil {
-		recorder.Close()
+	if rec.rec != nil {
+		rec.rec.Close()
 	}
-	if store != nil {
-		if err := store.Checkpoint(); err != nil && firstErr == nil {
+	if rec.store != nil {
+		if err := rec.store.Checkpoint(); err != nil && firstErr == nil {
 			firstErr = err
 		}
-		if err := store.Close(); err != nil && firstErr == nil {
+		if err := rec.store.Close(); err != nil && firstErr == nil {
 			firstErr = err
 		}
 	}
-	s.recordMu.Lock()
-	if s.record != nil {
-		s.record.rec = nil
-		s.record.srv = nil
-		s.record.ln = nil
-		s.record.store = nil
-		s.record.Running = false
-	}
-	s.recordMu.Unlock()
-	_ = switchSession
+	rec.rec = nil
+	rec.srv = nil
+	rec.ln = nil
+	rec.store = nil
+	rec.Running = false
 	return true, path, firstErr
 }
 
 func (s *Studio) stopRecording() {
-	_, _, _ = s.stopRecordingInternal(false)
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
+	_, _, _ = s.stopRecordingInternal()
 }
 
 func (s *Studio) handleMocksGet(w http.ResponseWriter, r *http.Request) {
@@ -695,17 +700,21 @@ func (s *Studio) handleMocksSave(w http.ResponseWriter, r *http.Request) {
 	defer s.mocksSaveMu.Unlock()
 	s.stateMu.RLock()
 	defer s.stateMu.RUnlock()
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 8<<20))
+	raw, err := readBodyLimited(r, 8<<20)
 	if err != nil {
+		if errors.Is(err, errRequestBodyTooLarge) {
+			writeBodyError(w, err, "")
+			return
+		}
 		writeErr(w, http.StatusBadRequest, "read body failed")
 		return
 	}
 	var body struct {
 		Mocks []model.MockRule `json:"mocks"`
 	}
-	if err := json.Unmarshal(raw, &body); err != nil {
+	if err := decodeJSONStrict(raw, &body); err != nil {
 		var arr []model.MockRule
-		if err2 := json.Unmarshal(raw, &arr); err2 != nil {
+		if err2 := decodeJSONStrict(raw, &arr); err2 != nil {
 			writeErr(w, http.StatusBadRequest, "invalid mocks json")
 			return
 		}

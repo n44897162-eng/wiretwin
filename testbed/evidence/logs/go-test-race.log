@@ -1,17 +1,21 @@
-ok  	wiretwin/cmd/wiretwin	13.325s
-ok  	wiretwin/internal/chaos	1.415s
-?   	wiretwin/internal/codec	[no test files]
-ok  	wiretwin/internal/diff	8.435s
-ok  	wiretwin/internal/exporter	4.614s
-ok  	wiretwin/internal/grpcproto	1.673s
-ok  	wiretwin/internal/infer	2.643s
+ok  	wiretwin/cmd/wiretwin	8.190s
+ok  	wiretwin/internal/chaos	1.429s
+ok  	wiretwin/internal/codec	1.555s
+ok  	wiretwin/internal/diff	8.815s
+ok  	wiretwin/internal/exporter	5.622s
+ok  	wiretwin/internal/grpcproto	1.703s
+ok  	wiretwin/internal/infer	2.665s
+ok  	wiretwin/internal/llm	1.384s
 ?   	wiretwin/internal/model	[no test files]
-ok  	wiretwin/internal/proxy	3.330s
-ok  	wiretwin/internal/redact	1.448s
-ok  	wiretwin/internal/replay	6.305s
-ok  	wiretwin/internal/reqopt	4.943s
-ok  	wiretwin/internal/server	4.490s
-ok  	wiretwin/internal/shadow	2.702s
-ok  	wiretwin/internal/storage	9.470s
+ok  	wiretwin/internal/netguard	1.490s
+ok  	wiretwin/internal/proxy	3.561s
+ok  	wiretwin/internal/redact	1.520s
+ok  	wiretwin/internal/replay	6.580s
+ok  	wiretwin/internal/reqopt	5.008s
+ok  	wiretwin/internal/server	7.814s
+ok  	wiretwin/internal/sessionops	2.853s
+ok  	wiretwin/internal/shadow	2.577s
+ok  	wiretwin/internal/storage	7.809s
+ok  	wiretwin/internal/trend	1.948s
 ?   	wiretwin/testbed/cmd/testbed	[no test files]
 ?   	wiretwin/testbed/loadgen	[no test files]

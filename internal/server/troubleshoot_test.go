@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -240,4 +241,70 @@ func itoa64(v int64) string {
 func str(v any) string {
 	s, _ := v.(string)
 	return s
+}
+
+func TestStudioReplaySendRedirectAndBodyLimits(t *testing.T) {
+	f := newMainStudioFixture(t)
+	var redirectedHits atomic.Int64
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/orders/ord_1001":
+			http.Redirect(w, r, "/redirected", http.StatusFound)
+		case "/redirected":
+			redirectedHits.Add(1)
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"redirected":true}`)
+		case "/big":
+			w.Header().Set("Content-Type", "text/plain")
+			_, _ = w.Write(bytes.Repeat([]byte("x"), (8<<20)+1))
+		case "/partial":
+			w.Header().Set("Content-Type", "text/plain")
+			w.Header().Set("Content-Length", "100")
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, "short")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer target.Close()
+	studio, err := New(f.store, Options{SessionID: f.session.ID, NoReplay: true, TargetA: target.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	hs := startStudio(t, studio)
+	client := &http.Client{Timeout: 20 * time.Second}
+
+	status, redirect, _ := doJSONRequest(t, client, "POST", hs.URL+"/api/replay/send", map[string]any{
+		"exchange_id": f.exs["order"].ID, "method": "GET", "path": "/api/orders/ord_1001",
+	})
+	if status != 200 {
+		t.Fatalf("redirect replay status=%d body=%v", status, redirect)
+	}
+	live, _ := redirect["live"].(map[string]any)
+	if live["status"].(float64) != http.StatusFound {
+		t.Fatalf("replay/send followed redirect: live=%v", live)
+	}
+	if redirectedHits.Load() != 0 {
+		t.Fatalf("replay/send followed redirect %d time(s)", redirectedHits.Load())
+	}
+	findings, _ := redirect["findings"].([]any)
+	if len(findings) == 0 {
+		t.Fatalf("expected status change finding for 200 -> 302, got %v", redirect)
+	}
+	if f := findings[0].(map[string]any); f["id"] != "replay_status" {
+		t.Fatalf("unexpected first finding: %v", f)
+	}
+
+	status, big, _ := doJSONRequest(t, client, "POST", hs.URL+"/api/replay/send", map[string]any{
+		"exchange_id": f.exs["order"].ID, "method": "GET", "path": "/big",
+	})
+	if status != http.StatusBadGateway || !strings.Contains(str(big["error"]), "exceeds 8MB limit") {
+		t.Fatalf("oversized replay response should be explicit 502, got %d %v", status, big)
+	}
+	status, partial, _ := doJSONRequest(t, client, "POST", hs.URL+"/api/replay/send", map[string]any{
+		"exchange_id": f.exs["order"].ID, "method": "GET", "path": "/partial",
+	})
+	if status != http.StatusBadGateway || !strings.Contains(str(partial["error"]), "read replay response") {
+		t.Fatalf("truncated replay response should be explicit 502, got %d %v", status, partial)
+	}
 }

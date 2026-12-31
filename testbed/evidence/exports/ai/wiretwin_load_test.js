@@ -141,10 +141,13 @@ export default function () {
   if (WS_STEPS.length > 0 && __VU === 1 && __ITER === 0) {
     const base = BASE_URL.replace(/^http/, 'ws');
     WS_STEPS.forEach((step) => {
-      const url = base + step.path + (step.query ? '?' + step.query : '');
+      const path = applyPath(step.path);
+      const query = applyQuery(step.query || '');
+      const url = base + path + (query ? '?' + query : '');
       ws.connect(url, {}, function (socket) {
         socket.on('open', function () {
           (step.texts || []).forEach((text) => socket.send(applyText(text)));
+          (step.binary_b64 || []).forEach((b64) => socket.sendBinary(encoding.b64decode(b64, 'std')));
         });
         socket.on('message', function () {});
         socket.setTimeout(function () { socket.close(); }, 400);

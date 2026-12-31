@@ -215,7 +215,7 @@ func SniffMagic(data []byte) string {
 		return "gif"
 	case len(data) >= 4 && bytes.Equal(data[:4], []byte{0x50, 0x4B, 0x03, 0x04}):
 		return "zip"
-	case len(data) >= 4 && bytes.Equal(data[:4], []byte{0x1F, 0x8B, 0x08, 0x00}):
+	case len(data) >= 3 && data[0] == 0x1F && data[1] == 0x8B && data[2] == 0x08:
 		return "gzip"
 	case len(data) >= 4 && bytes.Equal(data[:4], []byte{0x28, 0xB5, 0x2F, 0xFD}):
 		return "zstd"

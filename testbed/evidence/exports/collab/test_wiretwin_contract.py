@@ -10,7 +10,7 @@ import urllib.request
 
 import pytest
 
-DATA = json.loads(base64.b64decode("eyJiYXNlX3VybCI6Imh0dHA6Ly8xMjcuMC4wLjE6MTgwODAiLCJodHRwIjpbXSwid3MiOlt7InNlcSI6MSwicGF0aCI6Ii93cy9yb29tcy9yb29tLTEiLCJxdWVyeSI6InRva2VuPWhtXzYwYzk3YTYyZTQ2ZWExNTUwOThkYTNhZjk5ZDEyODI4XHUwMDI2dXNlcj1hbGljZSIsImMycyI6W3sib3Bjb2RlIjoxLCJwYXlsb2FkX2I2NCI6ImV5SjBlWEJsSWpvaWNHbHVaeUo5In0seyJvcGNvZGUiOjEsInBheWxvYWRfYjY0IjoiZXlKMGVYQmxJam9pY0dsdVp5SjkifSx7Im9wY29kZSI6MSwicGF5bG9hZF9iNjQiOiJleUowZVhCbElqb2ljR2x1WnlKOSJ9LHsib3Bjb2RlIjoxLCJwYXlsb2FkX2I2NCI6ImV5SjBlWEJsSWpvaWFtOXBiaUlzSW5WelpYSWlPaUpoYkdsalpTSjkifSx7Im9wY29kZSI6MSwicGF5bG9hZF9iNjQiOiJleUowWlhoMElqb2lhR1ZzYkc4Z2RIZHBiaUlzSW5SNWNHVWlPaUpqYUdGMEluMD0ifSx7Im9wY29kZSI6MSwicGF5bG9hZF9iNjQiOiJleUowZVhCbElqb2ljMjVoY0hOb2IzUWlmUT09In0seyJvcGNvZGUiOjEsInBheWxvYWRfYjY0IjoiZXlKMGVYQmxJam9pWlhod2JHOWtaU0o5In0seyJvcGNvZGUiOjEsInBheWxvYWRfYjY0IjoiZXlKMFpYaDBJam9pWVdaMFpYSXRaWGh3Ykc5a1pTSXNJblI1Y0dVaU9pSmphR0YwSW4wPSJ9XSwiZXhwZWN0ZWRfczJjIjpbeyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7Im5vbmNlIjp7ImZvcm1hdCI6InV1aWQiLCJ0eXBlIjoic3RyaW5nIn0sInJvb20iOnsidHlwZSI6InN0cmluZyJ9LCJzZXEiOnsidHlwZSI6ImludGVnZXIifSwic2VydmVyX3RpbWUiOnsiZm9ybWF0IjoiZGF0ZS10aW1lIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidXNlciI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJub25jZSIsInJvb20iLCJzZXEiLCJzZXJ2ZXJfdGltZSIsInR5cGUiLCJ1c2VyIl0sInR5cGUiOiJvYmplY3QiLCJ4LWZpZWxkLXByb2JhYmlsaXR5Ijp7Im5vbmNlIjoxLCJyb29tIjoxLCJzZXEiOjEsInNlcnZlcl90aW1lIjoxLCJ0eXBlIjoxLCJ1c2VyIjoxfX19LHsib3Bjb2RlIjoxLCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiXSwidHlwZSI6Im9iamVjdCIsIngtZmllbGQtcHJvYmFiaWxpdHkiOnsidHlwZSI6MX19fSx7Im9wY29kZSI6MSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJ0eXBlIl0sInR5cGUiOiJvYmplY3QiLCJ4LWZpZWxkLXByb2JhYmlsaXR5Ijp7InR5cGUiOjF9fX0seyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJ0eXBlIjoxfX19LHsib3Bjb2RlIjoxLCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJyb29tIjp7InR5cGUiOiJzdHJpbmcifSwic2VxIjp7InR5cGUiOiJpbnRlZ2VyIn0sInNlcnZlcl90aW1lIjp7ImZvcm1hdCI6ImRhdGUtdGltZSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInVzZXJzIjp7Iml0ZW1zIjp7InR5cGUiOiJzdHJpbmcifSwidHlwZSI6ImFycmF5In19LCJyZXF1aXJlZCI6WyJub25jZSIsInJvb20iLCJzZXEiLCJzZXJ2ZXJfdGltZSIsInR5cGUiLCJ1c2VycyJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJub25jZSI6MSwicm9vbSI6MSwic2VxIjoxLCJzZXJ2ZXJfdGltZSI6MSwidHlwZSI6MSwidXNlcnMiOjF9fX0seyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImZyb20iOnsidHlwZSI6InN0cmluZyJ9LCJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJyb29tIjp7InR5cGUiOiJzdHJpbmcifSwic2VxIjp7InR5cGUiOiJpbnRlZ2VyIn0sInNlcnZlcl90aW1lIjp7ImZvcm1hdCI6ImRhdGUtdGltZSIsInR5cGUiOiJzdHJpbmcifSwidGV4dCI6eyJ0eXBlIjoic3RyaW5nIn0sInRzIjp7InR5cGUiOiJpbnRlZ2VyIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsiZnJvbSIsIm5vbmNlIiwicm9vbSIsInNlcSIsInNlcnZlcl90aW1lIiwidGV4dCIsInRzIiwidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJmcm9tIjoxLCJub25jZSI6MSwicm9vbSI6MSwic2VxIjoxLCJzZXJ2ZXJfdGltZSI6MSwidGV4dCI6MSwidHMiOjEsInR5cGUiOjF9fX0seyJvcGNvZGUiOjIsImZvcm1hdCI6Ind0czEifSx7Im9wY29kZSI6MSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsiY29kZSI6eyJ0eXBlIjoic3RyaW5nIn0sIm1lc3NhZ2UiOnsidHlwZSI6InN0cmluZyJ9LCJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJzZXJ2ZXJfdGltZSI6eyJmb3JtYXQiOiJkYXRlLXRpbWUiLCJ0eXBlIjoic3RyaW5nIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsiY29kZSIsIm1lc3NhZ2UiLCJub25jZSIsInNlcnZlcl90aW1lIiwidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJjb2RlIjoxLCJtZXNzYWdlIjoxLCJub25jZSI6MSwic2VydmVyX3RpbWUiOjEsInR5cGUiOjF9fX0seyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImZyb20iOnsidHlwZSI6InN0cmluZyJ9LCJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJyb29tIjp7InR5cGUiOiJzdHJpbmcifSwic2VxIjp7InR5cGUiOiJpbnRlZ2VyIn0sInNlcnZlcl90aW1lIjp7ImZvcm1hdCI6ImRhdGUtdGltZSIsInR5cGUiOiJzdHJpbmcifSwidGV4dCI6eyJ0eXBlIjoic3RyaW5nIn0sInRzIjp7InR5cGUiOiJpbnRlZ2VyIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsiZnJvbSIsIm5vbmNlIiwicm9vbSIsInNlcSIsInNlcnZlcl90aW1lIiwidGV4dCIsInRzIiwidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJmcm9tIjoxLCJub25jZSI6MSwicm9vbSI6MSwic2VxIjoxLCJzZXJ2ZXJfdGltZSI6MSwidGV4dCI6MSwidHMiOjEsInR5cGUiOjF9fX1dLCJleHBlY3RlZF9jbG9zZV9jb2RlIjoxMDAwfV19").decode("utf-8"))
+DATA = json.loads(base64.b64decode("eyJiYXNlX3VybCI6Imh0dHA6Ly8xMjcuMC4wLjE6MTgwODAiLCJodHRwIjpbXSwid3MiOlt7InNlcSI6MSwicGF0aCI6Ii93cy9yb29tcy9yb29tLTEiLCJxdWVyeSI6InRva2VuPWhtX2I0YmVkNDUxMDhiMzM4MzA1Yzk4M2IwMDkxYmRhNmNiXHUwMDI2dXNlcj1hbGljZSIsImMycyI6W3sib3Bjb2RlIjoxLCJwYXlsb2FkX2I2NCI6ImV5SjBlWEJsSWpvaWNHbHVaeUo5In0seyJvcGNvZGUiOjEsInBheWxvYWRfYjY0IjoiZXlKMGVYQmxJam9pY0dsdVp5SjkifSx7Im9wY29kZSI6MSwicGF5bG9hZF9iNjQiOiJleUowZVhCbElqb2ljR2x1WnlKOSJ9LHsib3Bjb2RlIjoxLCJwYXlsb2FkX2I2NCI6ImV5SjBlWEJsSWpvaWFtOXBiaUlzSW5WelpYSWlPaUpoYkdsalpTSjkifSx7Im9wY29kZSI6MSwicGF5bG9hZF9iNjQiOiJleUowWlhoMElqb2lhR1ZzYkc4Z2RIZHBiaUlzSW5SNWNHVWlPaUpqYUdGMEluMD0ifSx7Im9wY29kZSI6MSwicGF5bG9hZF9iNjQiOiJleUowZVhCbElqb2ljMjVoY0hOb2IzUWlmUT09In0seyJvcGNvZGUiOjEsInBheWxvYWRfYjY0IjoiZXlKMGVYQmxJam9pWlhod2JHOWtaU0o5In0seyJvcGNvZGUiOjEsInBheWxvYWRfYjY0IjoiZXlKMFpYaDBJam9pWVdaMFpYSXRaWGh3Ykc5a1pTSXNJblI1Y0dVaU9pSmphR0YwSW4wPSJ9XSwiZXhwZWN0ZWRfczJjIjpbeyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7Im5vbmNlIjp7ImZvcm1hdCI6InV1aWQiLCJ0eXBlIjoic3RyaW5nIn0sInJvb20iOnsidHlwZSI6InN0cmluZyJ9LCJzZXEiOnsidHlwZSI6ImludGVnZXIifSwic2VydmVyX3RpbWUiOnsiZm9ybWF0IjoiZGF0ZS10aW1lIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidXNlciI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJub25jZSIsInJvb20iLCJzZXEiLCJzZXJ2ZXJfdGltZSIsInR5cGUiLCJ1c2VyIl0sInR5cGUiOiJvYmplY3QiLCJ4LWZpZWxkLXByb2JhYmlsaXR5Ijp7Im5vbmNlIjoxLCJyb29tIjoxLCJzZXEiOjEsInNlcnZlcl90aW1lIjoxLCJ0eXBlIjoxLCJ1c2VyIjoxfX19LHsib3Bjb2RlIjoxLCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiXSwidHlwZSI6Im9iamVjdCIsIngtZmllbGQtcHJvYmFiaWxpdHkiOnsidHlwZSI6MX19fSx7Im9wY29kZSI6MSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJ0eXBlIl0sInR5cGUiOiJvYmplY3QiLCJ4LWZpZWxkLXByb2JhYmlsaXR5Ijp7InR5cGUiOjF9fX0seyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7InR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJ0eXBlIjoxfX19LHsib3Bjb2RlIjoxLCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJyb29tIjp7InR5cGUiOiJzdHJpbmcifSwic2VxIjp7InR5cGUiOiJpbnRlZ2VyIn0sInNlcnZlcl90aW1lIjp7ImZvcm1hdCI6ImRhdGUtdGltZSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInVzZXJzIjp7Iml0ZW1zIjp7InR5cGUiOiJzdHJpbmcifSwidHlwZSI6ImFycmF5In19LCJyZXF1aXJlZCI6WyJub25jZSIsInJvb20iLCJzZXEiLCJzZXJ2ZXJfdGltZSIsInR5cGUiLCJ1c2VycyJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJub25jZSI6MSwicm9vbSI6MSwic2VxIjoxLCJzZXJ2ZXJfdGltZSI6MSwidHlwZSI6MSwidXNlcnMiOjF9fX0seyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImZyb20iOnsidHlwZSI6InN0cmluZyJ9LCJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJyb29tIjp7InR5cGUiOiJzdHJpbmcifSwic2VxIjp7InR5cGUiOiJpbnRlZ2VyIn0sInNlcnZlcl90aW1lIjp7ImZvcm1hdCI6ImRhdGUtdGltZSIsInR5cGUiOiJzdHJpbmcifSwidGV4dCI6eyJ0eXBlIjoic3RyaW5nIn0sInRzIjp7InR5cGUiOiJpbnRlZ2VyIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsiZnJvbSIsIm5vbmNlIiwicm9vbSIsInNlcSIsInNlcnZlcl90aW1lIiwidGV4dCIsInRzIiwidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJmcm9tIjoxLCJub25jZSI6MSwicm9vbSI6MSwic2VxIjoxLCJzZXJ2ZXJfdGltZSI6MSwidGV4dCI6MSwidHMiOjEsInR5cGUiOjF9fX0seyJvcGNvZGUiOjIsImZvcm1hdCI6Ind0czEifSx7Im9wY29kZSI6MSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsiY29kZSI6eyJ0eXBlIjoic3RyaW5nIn0sIm1lc3NhZ2UiOnsidHlwZSI6InN0cmluZyJ9LCJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJzZXJ2ZXJfdGltZSI6eyJmb3JtYXQiOiJkYXRlLXRpbWUiLCJ0eXBlIjoic3RyaW5nIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsiY29kZSIsIm1lc3NhZ2UiLCJub25jZSIsInNlcnZlcl90aW1lIiwidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJjb2RlIjoxLCJtZXNzYWdlIjoxLCJub25jZSI6MSwic2VydmVyX3RpbWUiOjEsInR5cGUiOjF9fX0seyJvcGNvZGUiOjEsInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImZyb20iOnsidHlwZSI6InN0cmluZyJ9LCJub25jZSI6eyJmb3JtYXQiOiJ1dWlkIiwidHlwZSI6InN0cmluZyJ9LCJyb29tIjp7InR5cGUiOiJzdHJpbmcifSwic2VxIjp7InR5cGUiOiJpbnRlZ2VyIn0sInNlcnZlcl90aW1lIjp7ImZvcm1hdCI6ImRhdGUtdGltZSIsInR5cGUiOiJzdHJpbmcifSwidGV4dCI6eyJ0eXBlIjoic3RyaW5nIn0sInRzIjp7InR5cGUiOiJpbnRlZ2VyIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsiZnJvbSIsIm5vbmNlIiwicm9vbSIsInNlcSIsInNlcnZlcl90aW1lIiwidGV4dCIsInRzIiwidHlwZSJdLCJ0eXBlIjoib2JqZWN0IiwieC1maWVsZC1wcm9iYWJpbGl0eSI6eyJmcm9tIjoxLCJub25jZSI6MSwicm9vbSI6MSwic2VxIjoxLCJzZXJ2ZXJfdGltZSI6MSwidGV4dCI6MSwidHMiOjEsInR5cGUiOjF9fX1dLCJleHBlY3RlZF9jbG9zZV9jb2RlIjoxMDAwfV19").decode("utf-8"))
 BASE_URL = os.environ.get("WIRETWIN_BASE_URL", DATA["base_url"]).rstrip("/")
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -361,15 +361,20 @@ def ws_recv(sock, reader):
         return opcode, payload
 
 
-def run_ws(step):
+def run_ws(step, flow):
     try:
         parsed = urllib.parse.urlparse(BASE_URL)
         scheme = "wss" if parsed.scheme == "https" else "ws"
-        ws_url = urllib.parse.urlparse(f"{scheme}://{parsed.netloc}{step['path']}" + (("?" + step["query"]) if step.get("query") else ""))
+        path = flow.apply_path(step["path"])
+        query = flow.apply_query(step.get("query", ""))
+        ws_url = urllib.parse.urlparse(f"{scheme}://{parsed.netloc}{path}" + (("?" + query) if query else ""))
         sock, reader = ws_connect(ws_url)
         sock.settimeout(3.0)
         for msg in step["c2s"]:
-            ws_send(sock, msg["opcode"], base64.b64decode(msg["payload_b64"]))
+            payload = base64.b64decode(msg["payload_b64"])
+            if msg["opcode"] == 1:
+                payload = flow.apply_text(payload.decode("utf-8", errors="replace")).encode("utf-8")
+            ws_send(sock, msg["opcode"], payload)
         messages = []
         close_code = None
         expected = len(step["expected_s2c"])
@@ -384,8 +389,10 @@ def run_ws(step):
                     if opcode == 2:
                         entry["payload_b64"] = base64.b64encode(payload).decode()
                     if opcode == 1:
+                        text = payload.decode("utf-8", errors="replace")
+                        entry["text"] = text
                         try:
-                            entry["json"] = json.loads(payload.decode("utf-8"))
+                            entry["json"] = json.loads(text)
                         except Exception:
                             entry["json"] = None
                     messages.append(entry)
@@ -430,7 +437,7 @@ def flow_results():
     for step in DATA["http"]:
         results[step["seq"]] = flow.run_http(step)
     for step in DATA["ws"]:
-        results[step["seq"]] = run_ws(step)
+        results[step["seq"]] = run_ws(step, flow)
     return results
 
 
@@ -443,8 +450,11 @@ def test_01_ws_ws_rooms_room_1(flow_results):
     for idx, (msg, exp) in enumerate(zip(r["messages"], step["expected_s2c"])):
         assert msg["opcode"] == exp["opcode"], f"frame {idx}: expected opcode {exp['opcode']}, got {msg['opcode']}"
         if exp["opcode"] == 1:
-            assert msg["json"] is not None, f"frame {idx}: server text frame is not JSON"
-            validate_schema(msg["json"], exp["schema"], f"$.ws[{idx}]")
+            if exp.get("schema") is not None:
+                assert msg["json"] is not None, f"frame {idx}: server text frame is not JSON"
+                validate_schema(msg["json"], exp["schema"], f"$.ws[{idx}]")
+            else:
+                assert msg.get("text", "") == exp.get("text", ""), f"frame {idx}: server text frame mismatch"
         elif exp.get("format") == "wts1":
             raw = base64.b64decode(msg.get("payload_b64", ""))
             assert len(raw) >= 8 and raw[:4] == b"WTS1", f"frame {idx}: expected WTS1 binary envelope"

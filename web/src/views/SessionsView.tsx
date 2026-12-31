@@ -3,7 +3,7 @@ import { apiDownload, apiGet, apiPost, apiPut, apiUpload } from '../api';
 import { Badge, EmptyState, ErrorPanel } from '../components';
 import { IconCheck, IconCopy, IconRefresh, IconTerminal, IconTraffic } from '../icons';
 import type { ExchangeDetail, ExchangeItem, MockRule, MocksPayload, RecordStatus, SessionEntry, SessionInfo, SessionsPayload } from '../types';
-import { fmtBytes, fmtClock } from '../util';
+import { copyText as copyToClipboard, fmtBytes, fmtClock } from '../util';
 import { t } from '../i18n';
 
 interface Props {
@@ -379,24 +379,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   };
 
   const copyText = async (text: string) => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const copied = document.execCommand('copy');
-        ta.remove();
-        if (!copied) throw new Error('copy command rejected');
-      }
-      notify(t("已复制：") + text, 'ok');
-    } catch {
-      notify(t("复制失败，请手动选择文本"), 'error');
-    }
+    if (await copyToClipboard(text)) notify(t("已复制：") + text, 'ok');
+    else notify(t("复制失败，请手动选择文本"), 'error');
   };
 
   const currentPath = sessionInfo?.session_path || '';

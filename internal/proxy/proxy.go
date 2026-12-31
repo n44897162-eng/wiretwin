@@ -50,6 +50,7 @@ type spool struct {
 	size    int64
 	preview []byte
 	closed  bool
+	err     error
 }
 
 func newSpool() *spool { return &spool{} }
@@ -99,6 +100,9 @@ func (sp *spool) write(p []byte) error {
 	if !sp.spilled {
 		f, err := os.CreateTemp("", "wiretwin-body-*")
 		if err != nil {
+			if sp.err == nil {
+				sp.err = err
+			}
 			return err
 		}
 		sp.f = f
@@ -106,12 +110,18 @@ func (sp *spool) write(p []byte) error {
 		sp.spilled = true
 		if len(sp.mem) > 0 {
 			if _, err := f.Write(sp.mem); err != nil {
+				if sp.err == nil {
+					sp.err = err
+				}
 				return err
 			}
 			sp.mem = nil
 		}
 	}
 	if _, err := sp.f.Write(p); err != nil {
+		if sp.err == nil {
+			sp.err = err
+		}
 		return err
 	}
 	sp.size += int64(len(p))
@@ -123,6 +133,9 @@ func (sp *spool) finish() error {
 		err := sp.f.Close()
 		sp.f = nil
 		sp.closed = true
+		if err != nil && sp.err == nil {
+			sp.err = err
+		}
 		return err
 	}
 	sp.closed = true
@@ -133,7 +146,13 @@ func (sp *spool) Bytes() []byte {
 	if !sp.spilled {
 		return sp.mem
 	}
-	b, _ := os.ReadFile(sp.tmpPath)
+	b, err := os.ReadFile(sp.tmpPath)
+	if err != nil {
+		if sp.err == nil {
+			sp.err = err
+		}
+		return nil
+	}
 	return b
 }
 
@@ -414,18 +433,28 @@ func (r *Recorder) persistJob(job recordJob) error {
 	ex.ResponseHeaders = r.redactor.RedactHeaders(ex.ResponseHeaders)
 	ex.Trailers = r.redactor.RedactHeaders(ex.Trailers)
 
-	reqHash, reqSize, reqPreview := r.storeSpooled(job.reqSpool, ex.RequestContentType, ex.RequestHeaders.Get("Content-Encoding"))
+	reqHash, reqSize, reqPreview, reqErr := r.storeSpooled(job.reqSpool, ex.RequestContentType, ex.RequestHeaders.Get("Content-Encoding"))
 	ex.RequestBodyHash = reqHash
 	ex.RequestBodySize = reqSize
-	if ex.RequestHeaders.Get("Content-Length") != "" {
+	if reqErr != nil {
+		if ex.Meta == nil {
+			ex.Meta = map[string]any{}
+		}
+		ex.Meta["request_capture_error"] = reqErr.Error()
+	} else if ex.RequestHeaders.Get("Content-Length") != "" {
 		ex.RequestHeaders.Set("Content-Length", strconv.FormatInt(reqSize, 10))
 	}
 	ex.RequestPreview = reqPreview
 
-	respHash, respSize, respPreview := r.storeSpooled(job.respSpool, ex.ResponseContentType, ex.ResponseHeaders.Get("Content-Encoding"))
+	respHash, respSize, respPreview, respErr := r.storeSpooled(job.respSpool, ex.ResponseContentType, ex.ResponseHeaders.Get("Content-Encoding"))
 	ex.ResponseBodyHash = respHash
 	ex.ResponseBodySize = respSize
-	if ex.ResponseHeaders.Get("Content-Length") != "" {
+	if respErr != nil {
+		if ex.Meta == nil {
+			ex.Meta = map[string]any{}
+		}
+		ex.Meta["response_capture_error"] = respErr.Error()
+	} else if ex.ResponseHeaders.Get("Content-Length") != "" {
 		ex.ResponseHeaders.Set("Content-Length", strconv.FormatInt(respSize, 10))
 	}
 	ex.ResponsePreview = respPreview
@@ -539,27 +568,36 @@ func previewFromBytes(data []byte, contentType string) string {
 	return "base64:" + base64.StdEncoding.EncodeToString(data[:n])
 }
 
-func (r *Recorder) storeSpooled(sp *spool, contentType, contentEncoding string) (string, int64, string) {
+func (r *Recorder) storeSpooled(sp *spool, contentType, contentEncoding string) (string, int64, string, error) {
 	if sp == nil || sp.size == 0 {
-		return "", 0, ""
+		if sp != nil && sp.err != nil {
+			return "", 0, "", sp.err
+		}
+		return "", 0, "", nil
 	}
 	preview := previewFromBytes(sp.preview, contentType)
 	if !strings.HasPrefix(preview, "base64:") {
 		preview = r.redactor.RedactText(preview)
 	}
+	if sp.err != nil {
+		return "", 0, preview, sp.err
+	}
 	if sp.size > redactLimit {
 		rc, err := sp.Open()
 		if err != nil {
-			return "", 0, preview
+			return "", 0, preview, err
 		}
 		hash, n, err := r.store.PutBlobReader(rc)
-		rc.Close()
+		_ = rc.Close()
 		if err != nil {
-			return "", 0, preview
+			return "", 0, preview, err
 		}
-		return hash, n, preview
+		return hash, n, preview, nil
 	}
 	data := sp.Bytes()
+	if sp.err != nil {
+		return "", 0, preview, sp.err
+	}
 	enc := strings.TrimSpace(contentEncoding)
 	if enc != "" && !strings.EqualFold(enc, "identity") {
 		if decoded, err := codec.Decode(data, enc); err == nil && len(decoded) <= decodeLimit {
@@ -580,9 +618,9 @@ func (r *Recorder) storeSpooled(sp *spool, contentType, contentEncoding string) 
 	}
 	hash, err := r.store.PutBlobBytes(data)
 	if err != nil {
-		return "", 0, preview
+		return "", 0, preview, err
 	}
-	return hash, int64(len(data)), preview
+	return hash, int64(len(data)), preview, nil
 }
 
 func (r *Recorder) targetURL(req *http.Request) (*url.URL, error) {
@@ -1227,7 +1265,10 @@ func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 		w.WriteHeader(resp.StatusCode)
-		_, _ = w.Write(bodySpool.Bytes())
+		if rc, oerr := bodySpool.Open(); oerr == nil {
+			_, _ = io.Copy(w, rc)
+			_ = rc.Close()
+		}
 		ex.Error = "websocket_upgrade_rejected"
 		ex.DurationNs = time.Since(started).Nanoseconds()
 		r.enqueue(recordJob{ex: ex, reqSpool: newSpool(), respSpool: bodySpool})

@@ -38,3 +38,20 @@ func TestCodecRejectsInvalidAndUnsupported(t *testing.T) {
 		t.Fatalf("identity decode mismatch: %q %v", out, err)
 	}
 }
+
+func TestSniffMagicGzipFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data []byte
+		want string
+	}{
+		{"gzip-flags", []byte{0x1F, 0x8B, 0x08, 0x04, 0x00, 0x00}, "gzip"},
+		{"gzip-fname", []byte{0x1F, 0x8B, 0x08, 0x08}, "gzip"},
+		{"gzip-too-short", []byte{0x1F, 0x8B}, "binary"},
+		{"png", []byte{0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A}, "png"},
+	} {
+		if got := SniffMagic(tc.data); got != tc.want {
+			t.Errorf("%s: SniffMagic = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}

@@ -661,3 +661,26 @@ func TestHARImportAndCA(t *testing.T) {
 		t.Fatalf("exported PEM invalid: %v", err)
 	}
 }
+
+func TestSSEParserCREndingsAndComments(t *testing.T) {
+	evs := ParseSSE([]byte("data: a\r\rdata: b\rid: 7\r\r"))
+	if len(evs) != 2 || evs[0].Data != "a" || evs[1].Data != "b" || evs[1].ID != "7" {
+		t.Fatalf("CR-only SSE parse mismatch: %+v", evs)
+	}
+	p := NewSSEParser()
+	if got := p.Feed([]byte("data: x\r"), 100); len(got) != 0 {
+		t.Fatalf("CR at chunk boundary should wait for possible LF, got %+v", got)
+	}
+	got := p.Feed([]byte("\n\r\n"), 200)
+	if len(got) != 1 || got[0].Data != "x" || string(got[0].Raw) != "data: x\r\n\r\n" {
+		t.Fatalf("CRLF split across chunks mismatch: %+v", got)
+	}
+	evs = ParseSSE([]byte(": keepalive\n\ndata: ok\n\n: another comment\r\n\r\n"))
+	if len(evs) != 1 || evs[0].Data != "ok" || evs[0].Index != 0 {
+		t.Fatalf("comment-only blocks should not dispatch events: %+v", evs)
+	}
+	evs = ParseSSE([]byte(": inside event\ndata: mixed\n\n"))
+	if len(evs) != 1 || evs[0].Data != "mixed" {
+		t.Fatalf("comment inside data event mismatch: %+v", evs)
+	}
+}
