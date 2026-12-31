@@ -16,6 +16,7 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
   const [idx, setIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const paletteRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -24,7 +25,11 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
   }, [items, q]);
 
   useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     inputRef.current?.focus();
+    return () => {
+      if (previous && document.contains(previous)) previous.focus();
+    };
   }, []);
   useEffect(() => {
     setIdx(0);
@@ -61,12 +66,27 @@ export function CommandPalette({ items, onClose }: { items: PaletteItem[]; onClo
         onClose();
         it.run();
       }
+    } else if (e.key === 'Tab') {
+      const root = paletteRef.current;
+      if (!root) return;
+      const items = Array.from(root.querySelectorAll<HTMLElement>('input, button:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.getClientRects().length > 0);
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !root.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   };
 
   return (
     <div className="palette-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label={t("命令面板")} onKeyDown={onKeyDown}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t("命令面板")} onKeyDown={onKeyDown} ref={paletteRef} tabIndex={-1}>
         <div className="palette-input-row">
           <IconSearch size={18} />
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("跳转端点、切换视图、切换主题或执行导出…")} aria-label={t("命令面板搜索")} />

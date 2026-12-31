@@ -49,6 +49,19 @@ func Decode(data []byte, contentEncoding string) ([]byte, error) {
 	return cur, nil
 }
 
+const maxDecodedBytes = 256 << 20
+
+func readDecoded(r io.Reader) ([]byte, error) {
+	out, err := io.ReadAll(io.LimitReader(r, maxDecodedBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(out) > maxDecodedBytes {
+		return nil, fmt.Errorf("decoded content exceeds %d bytes", maxDecodedBytes)
+	}
+	return out, nil
+}
+
 func decodeOne(data []byte, enc string) ([]byte, error) {
 	switch enc {
 	case "gzip", "x-gzip":
@@ -57,11 +70,11 @@ func decodeOne(data []byte, enc string) ([]byte, error) {
 			return nil, err
 		}
 		defer zr.Close()
-		return io.ReadAll(zr)
+		return readDecoded(zr)
 	case "deflate":
 		// Most servers send zlib-wrapped deflate; some send raw DEFLATE.
 		if zr, err := zlib.NewReader(bytes.NewReader(data)); err == nil {
-			out, rerr := io.ReadAll(zr)
+			out, rerr := readDecoded(zr)
 			_ = zr.Close()
 			if rerr == nil {
 				return out, nil
@@ -69,25 +82,41 @@ func decodeOne(data []byte, enc string) ([]byte, error) {
 		}
 		fr := flate.NewReader(bytes.NewReader(data))
 		defer fr.Close()
-		return io.ReadAll(fr)
+		return readDecoded(fr)
 	case "br":
-		return io.ReadAll(brotli.NewReader(bytes.NewReader(data)))
+		return readDecoded(brotli.NewReader(bytes.NewReader(data)))
 	case "zstd":
 		dec, err := zstd.NewReader(bytes.NewReader(data))
 		if err != nil {
 			return nil, err
 		}
 		defer dec.Close()
-		return io.ReadAll(dec)
+		return readDecoded(dec)
 	}
 	return nil, fmt.Errorf("unsupported content-encoding %q", enc)
 }
 
 func Encode(data []byte, contentEncoding string) ([]byte, error) {
-	enc := NormalizeEncoding(contentEncoding)
-	switch enc {
-	case "", "identity":
+	if strings.TrimSpace(contentEncoding) == "" {
 		return data, nil
+	}
+	cur := data
+	for _, raw := range strings.Split(contentEncoding, ",") {
+		enc := NormalizeEncoding(raw)
+		if enc == "" || enc == "identity" {
+			continue
+		}
+		var err error
+		cur, err = encodeOne(cur, enc)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return cur, nil
+}
+
+func encodeOne(data []byte, enc string) ([]byte, error) {
+	switch enc {
 	case "gzip", "x-gzip":
 		var buf bytes.Buffer
 		zw := gzip.NewWriter(&buf)
@@ -126,7 +155,7 @@ func Encode(data []byte, contentEncoding string) ([]byte, error) {
 		defer enc.Close()
 		return enc.EncodeAll(data, nil), nil
 	}
-	return nil, fmt.Errorf("unsupported content-encoding %q", contentEncoding)
+	return nil, fmt.Errorf("unsupported content-encoding %q", enc)
 }
 
 func MediaType(contentType string) string {

@@ -88,6 +88,14 @@ func NormalizeMocks(mocks []model.MockRule) ([]model.MockRule, error) {
 				return nil, fmt.Errorf("mock #%d (%s %s): invalid body_base64: %v", i+1, r.Method, r.Path, err)
 			}
 		}
+		for k, v := range r.Headers {
+			if !validMockHeaderName(k) {
+				return nil, fmt.Errorf("mock #%d (%s %s): invalid header name %q", i+1, r.Method, r.Path, k)
+			}
+			if !validMockHeaderValue(v) {
+				return nil, fmt.Errorf("mock #%d (%s %s): invalid value for header %q", i+1, r.Method, r.Path, k)
+			}
+		}
 		if r.ID == "" {
 			r.ID = fmt.Sprintf("mock-%d", i+1)
 		}
@@ -105,6 +113,34 @@ func NormalizeMocks(mocks []model.MockRule) ([]model.MockRule, error) {
 		out = append(out, r)
 	}
 	return out, nil
+}
+
+func validMockHeaderName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') {
+			continue
+		}
+		switch c {
+		case '!', '#', '$', '%', '&', '\'', '*', '+', '-', '.', '^', '_', '`', '|', '~':
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func validMockHeaderValue(value string) bool {
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if c == 0x7f || (c < 0x20 && c != '\t') {
+			return false
+		}
+	}
+	return true
 }
 
 func ParseMocks(data []byte) ([]model.MockRule, error) {

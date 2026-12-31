@@ -82,7 +82,7 @@ func GenerateK6(ctx *ExportContext) (string, error) {
 	wsJSON, _ := json.Marshal(wsSteps)
 	js := strings.Replace(k6Template, "__STEPS__", string(stepsJSON), 1)
 	js = strings.Replace(js, "__WS_STEPS__", string(wsJSON), 1)
-	js = strings.Replace(js, "__SESSION__", ctx.Session.Name, 1)
+	js = strings.Replace(js, "__SESSION__", strings.NewReplacer("\r", " ", "\n", " ").Replace(ctx.Session.Name), 1)
 	return js, nil
 }
 

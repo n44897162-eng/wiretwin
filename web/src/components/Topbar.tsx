@@ -33,7 +33,7 @@ export function Topbar({
   const ViewIcon = currentView.icon;
   return (
     <header className="topbar">
-      <button className="icon-btn mobile-menu-btn" onClick={onToggleMobileMenu} aria-label={t("打开资源树")}><IconMenu size={18} /></button>
+      <button className="icon-btn mobile-menu-btn" onClick={onToggleMobileMenu} aria-label={t("打开资源树")} aria-expanded={mobileSidebarOpen}><IconMenu size={18} /></button>
       <div className="brand-crumb">
         <span className="brand-name">WireTwin</span>
         <span className="crumb-sep">/</span>
@@ -48,11 +48,11 @@ export function Topbar({
           <span>{t("搜索 / 命令")}</span>
           <kbd>⌘K</kbd>
         </button>
-        <button className="icon-btn" onClick={onOpenExport} title={t("导出契约")}><IconExport size={17} /></button>
-        <button className="icon-btn" onClick={onToggleTheme} title={t("切换主题")}>{theme === 'dark' ? <IconSun size={17} /> : <IconMoon size={17} />}</button>
-        <button className={`icon-btn ${(isNarrow ? mobileSidebarOpen : leftOpen) ? 'active' : ''}`} onClick={onToggleLeft} title={t("切换左侧资源树")}><IconPanelLeft size={17} /></button>
-        <button className={`icon-btn ${rightOpen ? 'active' : ''}`} onClick={onToggleRight} title={t("切换右侧检查器")}><IconPanelRight size={17} /></button>
-        <button className={`icon-btn ${dockOpen ? 'active' : ''}`} onClick={onToggleDock} title={t("切换底部 Dock")}><IconTerminal size={17} /></button>
+        <button className="icon-btn" onClick={onOpenExport} title={t("导出契约")} aria-label={t("导出契约")}><IconExport size={17} /></button>
+        <button className="icon-btn" onClick={onToggleTheme} title={t("切换主题")} aria-label={t("切换主题")}>{theme === 'dark' ? <IconSun size={17} /> : <IconMoon size={17} />}</button>
+        <button className={`icon-btn ${(isNarrow ? mobileSidebarOpen : leftOpen) ? 'active' : ''}`} onClick={onToggleLeft} title={t("切换左侧资源树")} aria-label={t("切换左侧资源树")} aria-pressed={isNarrow ? mobileSidebarOpen : leftOpen}><IconPanelLeft size={17} /></button>
+        <button className={`icon-btn ${rightOpen ? 'active' : ''}`} onClick={onToggleRight} title={t("切换右侧检查器")} aria-label={t("切换右侧检查器")} aria-pressed={rightOpen}><IconPanelRight size={17} /></button>
+        <button className={`icon-btn ${dockOpen ? 'active' : ''}`} onClick={onToggleDock} title={t("切换底部 Dock")} aria-label={t("切换底部 Dock")} aria-pressed={dockOpen}><IconTerminal size={17} /></button>
       </div>
       <span className="sr-only">{view}</span>
     </header>

@@ -333,6 +333,7 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
 
   useEffect(() => {
     setSelectedEdgeId(null);
+    onSelectNodeId(null);
     onInspect(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
@@ -398,8 +399,8 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
     onInspect({ kind: 'node', mode, title: n.label, subtitle: n.sub, node: n });
   };
 
-  const selectEdge = (e: GraphEdgeView, ev: React.MouseEvent) => {
-    ev.stopPropagation();
+  const selectEdge = (e: GraphEdgeView, ev?: { stopPropagation: () => void }) => {
+    ev?.stopPropagation();
     setSelectedEdgeId(e.id);
     const first = e.edges?.[0];
     const mapping = first ? `${first.from_path} → ${first.to_location === 'body' ? '' : first.to_location + ':'}${first.to_path}` : e.mappings[0] || e.label;
@@ -444,13 +445,13 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
       <div className="graph-stage" ref={wrapRef}>
         <div className="graph-toolbar">
           <div className="seg-control">
-            <button className={mode === 'fsm' ? 'active' : ''} onClick={() => setMode('fsm')}>{t("FSM 状态机")}</button>
-            <button className={mode === 'causal' ? 'active' : ''} onClick={() => setMode('causal')}>{t("因果 DAG")}</button>
+            <button type="button" aria-pressed={mode === 'fsm'} className={mode === 'fsm' ? 'active' : ''} onClick={() => setMode('fsm')}>{t("FSM 状态机")}</button>
+            <button type="button" aria-pressed={mode === 'causal'} className={mode === 'causal' ? 'active' : ''} onClick={() => setMode('causal')}>{t("因果 DAG")}</button>
           </div>
           <span className="toolbar-sep" />
           <div className="seg-control">
-            <button className={layout === 'hier' ? 'active' : ''} onClick={() => setLayout('hier')}>{t("分层拓扑")}</button>
-            <button className={layout === 'force' ? 'active' : ''} onClick={() => setLayout('force')}>{t("力导向")}</button>
+            <button type="button" aria-pressed={layout === 'hier'} className={layout === 'hier' ? 'active' : ''} onClick={() => setLayout('hier')}>{t("分层拓扑")}</button>
+            <button type="button" aria-pressed={layout === 'force'} className={layout === 'force' ? 'active' : ''} onClick={() => setLayout('force')}>{t("力导向")}</button>
           </div>
           <span className="toolbar-sep" />
           <div className="zoom-control">
@@ -542,7 +543,22 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
                   const isUp = highlight && highlight.up.has(e.source) && highlight.nodes.has(e.target);
                   const isDown = highlight && highlight.down.has(e.target) && highlight.nodes.has(e.source);
                   return (
-                    <g key={e.id} data-edge="1" className={`graph-edge ${isSel ? 'selected' : ''} ${active ? '' : 'dim'} ${isUp ? 'edge-up' : ''} ${isDown ? 'edge-down' : ''}`} onClick={(ev) => selectEdge(e, ev)}>
+                    <g
+                      key={e.id}
+                      data-edge="1"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${e.source} → ${e.target} · ${e.label}`}
+                      className={`graph-edge ${isSel ? 'selected' : ''} ${active ? '' : 'dim'} ${isUp ? 'edge-up' : ''} ${isDown ? 'edge-down' : ''}`}
+                      onClick={(ev) => selectEdge(e, ev)}
+                      onKeyDown={(ev) => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          selectEdge(e);
+                        }
+                      }}
+                    >
                       <path d={d} className="edge-hit" fill="none" stroke="transparent" strokeWidth="14" />
                       <path d={d} className="edge-line" fill="none" markerEnd={`url(#arrow-${markerId})`} />
                       {laid.edges.length <= 26 && e.count > 1 && (
@@ -558,11 +574,21 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
                     <g
                       key={n.id}
                       data-node="1"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${n.label} · ${n.sub}`}
                       className={`graph-node role-${role} ${isSelected ? 'selected' : ''}`}
                       transform={`translate(${n.x},${n.y})`}
                       onClick={(ev) => {
                         ev.stopPropagation();
                         selectNode(n);
+                      }}
+                      onKeyDown={(ev) => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                          ev.preventDefault();
+                          ev.stopPropagation();
+                          selectNode(n);
+                        }
                       }}
                     >
                       <rect x="-88" y="-32" width="176" height="64" rx="15" className="node-halo" />
@@ -605,7 +631,7 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
               </div>
             )}
 
-            <div className="minimap" aria-label={t("缩略图")}>
+            <div className="minimap" role="group" aria-label={t("缩略图")}>
               <svg
                 width="190"
                 height="116"
@@ -638,7 +664,7 @@ export function GraphView({ graph, loading, error, onRetry, onInspect, selectedN
                   className="mini-viewport"
                 />
               </svg>
-              <div className="minimap-label">Minimap</div>
+              <div className="minimap-label">{t("缩略图")}</div>
             </div>
           </>
         )}

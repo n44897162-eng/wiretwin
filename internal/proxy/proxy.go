@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net"
 	"net/http"
 	"net/url"
@@ -23,6 +24,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
@@ -239,10 +241,14 @@ func ParseByteSize(raw string) (int64, error) {
 		}
 	}
 	v, err := strconv.ParseFloat(s, 64)
-	if err != nil || v < 0 {
+	if err != nil || v < 0 || math.IsNaN(v) || math.IsInf(v, 0) {
 		return 0, fmt.Errorf("invalid size %q", raw)
 	}
-	return int64(v * float64(mult)), nil
+	scaled := v * float64(mult)
+	if scaled >= float64(math.MaxInt64) {
+		return 0, fmt.Errorf("size %q is too large", raw)
+	}
+	return int64(scaled), nil
 }
 
 func (r *Recorder) withinLimits() bool {
@@ -520,7 +526,7 @@ func previewFromBytes(data []byte, contentType string) string {
 	if len(data) == 0 {
 		return ""
 	}
-	if codec.IsTextual(contentType) || contentType == "" {
+	if codec.IsTextual(contentType) || (contentType == "" && utf8.Valid(data)) {
 		if len(data) > previewLimit {
 			data = data[:previewLimit]
 		}
@@ -537,7 +543,10 @@ func (r *Recorder) storeSpooled(sp *spool, contentType, contentEncoding string) 
 	if sp == nil || sp.size == 0 {
 		return "", 0, ""
 	}
-	preview := r.redactor.RedactText(string(sp.preview))
+	preview := previewFromBytes(sp.preview, contentType)
+	if !strings.HasPrefix(preview, "base64:") {
+		preview = r.redactor.RedactText(preview)
+	}
 	if sp.size > redactLimit {
 		rc, err := sp.Open()
 		if err != nil {
@@ -558,13 +567,15 @@ func (r *Recorder) storeSpooled(sp *spool, contentType, contentEncoding string) 
 			if reenc, err2 := codec.Encode(red, enc); err2 == nil {
 				data = reenc
 				preview = previewFromBytes(red, contentType)
+			} else {
+				preview = previewFromBytes(data, "application/octet-stream")
 			}
+		} else {
+			preview = previewFromBytes(data, "application/octet-stream")
 		}
 	} else {
 		red := r.redactor.RedactBody(contentType, data)
-		if !bytes.Equal(red, data) || codec.IsTextual(contentType) {
-			preview = previewFromBytes(red, contentType)
-		}
+		preview = previewFromBytes(red, contentType)
 		data = red
 	}
 	hash, err := r.store.PutBlobBytes(data)
@@ -734,6 +745,7 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 		}
 		go func() {
 			defer close(reqDone)
+			defer func() { _ = reqSpool.finish() }()
 			defer pw.Close()
 			p := newGRPCParser(model.DirC2S)
 			buf := make([]byte, 32*1024)
@@ -761,7 +773,6 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 					reqFramesMu.Lock()
 					reqFrames = append(reqFrames, fs...)
 					reqFramesMu.Unlock()
-					_ = reqSpool.finish()
 					return
 				}
 				if rerr != nil {
@@ -793,6 +804,9 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 		_ = req.Body.Close()
 		if reqPipeW != nil {
 			_ = reqPipeW.Close()
+		}
+		if outReq != nil && outReq.Body != nil {
+			_ = outReq.Body.Close()
 		}
 		<-reqDone
 		reqDone = nil
@@ -843,6 +857,7 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 
 	if !r.acquireExchangeSlot() {
+		finishReq()
 		reqSpool.Cleanup()
 		r.rejectLimit(w)
 		return
@@ -1239,6 +1254,11 @@ func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
 	clientConn, clientBuf, err := hj.Hijack()
 	if err != nil {
 		upRW.Close()
+		http.Error(w, `{"error":"websocket_hijack_failed"}`, http.StatusInternalServerError)
+		ex.Error = "websocket_hijack_failed: " + err.Error()
+		ex.Status = http.StatusInternalServerError
+		ex.DurationNs = time.Since(started).Nanoseconds()
+		r.enqueue(recordJob{ex: ex, reqSpool: newSpool(), respSpool: newSpool()})
 		return
 	}
 	var hs bytes.Buffer
@@ -1260,6 +1280,9 @@ func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
 	if _, err := clientConn.Write(hs.Bytes()); err != nil {
 		clientConn.Close()
 		upRW.Close()
+		ex.Error = "websocket_handshake_write_failed: " + err.Error()
+		ex.DurationNs = time.Since(started).Nanoseconds()
+		r.enqueue(recordJob{ex: ex, reqSpool: newSpool(), respSpool: newSpool()})
 		return
 	}
 
@@ -1279,7 +1302,7 @@ func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
 			}
 		}
 		mu.Lock()
-		frames = append(frames, capturedFrame{Direction: direction, Kind: WSFrameKind(f.Opcode), OffsetUs: offUs, Payload: append([]byte(nil), f.Payload...), Meta: meta})
+		frames = append(frames, capturedFrame{Direction: direction, Kind: WSFrameKind(f.Opcode), OffsetUs: offUs, Payload: f.Payload, Meta: meta})
 		mu.Unlock()
 	}
 	pump := func(direction string, src *bufio.Reader, dst io.Writer, onClose *atomic.Bool) error {
@@ -1321,33 +1344,38 @@ func (r *Recorder) handleWS(w http.ResponseWriter, req *http.Request) {
 	}()
 	done := 0
 	var firstErr error
-	var timer *time.Timer
+	var graceTimer *time.Timer
+	var graceC <-chan time.Time
+	hardTimer := time.NewTimer(30 * time.Second)
+	hardC := hardTimer.C
 	for done < 2 {
-		var res pumpResult
 		select {
-		case res = <-results:
+		case res := <-results:
 			done++
 			if res.err != nil && firstErr == nil {
 				firstErr = res.err
-			}
-			if res.dir == model.DirC2S && res.err == nil {
-				timer = time.AfterFunc(3*time.Second, func() { clientConn.Close(); upRW.Close() })
-			}
-			if res.dir == model.DirS2C && res.err == nil {
-				timer = time.AfterFunc(3*time.Second, func() { clientConn.Close(); upRW.Close() })
 			}
 			if done == 1 && firstErr != nil {
 				clientConn.Close()
 				upRW.Close()
 			}
-		case <-time.After(30 * time.Second):
+			if res.err == nil && graceTimer == nil {
+				graceTimer = time.NewTimer(3 * time.Second)
+				graceC = graceTimer.C
+			}
+		case <-graceC:
 			clientConn.Close()
 			upRW.Close()
-			done = 2
+			graceC = nil
+		case <-hardC:
+			clientConn.Close()
+			upRW.Close()
+			hardC = nil
 		}
 	}
-	if timer != nil {
-		timer.Stop()
+	hardTimer.Stop()
+	if graceTimer != nil {
+		graceTimer.Stop()
 	}
 	clientConn.Close()
 	upRW.Close()

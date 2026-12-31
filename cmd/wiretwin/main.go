@@ -87,6 +87,11 @@ const recordHelp = `Usage: wiretwin record --out <session.wt> [flags]
   --name <name>          Session name
   --ca-dir <dir>         MITM CA directory (default ~/.wiretwin/ca)
   --salt-file <file>     HMAC salt file (default ~/.wiretwin/redact.salt)
+  --max-size <size>      Maximum stored body bytes (e.g. 500MB; 0 = unlimited)
+  --max-exchanges <n>    Maximum recorded exchanges (0 = unlimited)
+  --auth-token <token>   Require Bearer/header token on all endpoints
+  --allow-insecure-remote  Allow non-loopback listen without auth token
+  --insecure-upstream    Skip upstream TLS certificate verification (local test targets)
 `
 
 const analyzeHelp = `Usage: wiretwin analyze <session.wt> [flags]
@@ -110,6 +115,8 @@ const replayHelp = `Usage: wiretwin replay <session.wt> --listen <addr> [flags]
   --safe-only            Reject mutating methods (GET/HEAD/OPTIONS only, plus --allow-path matches)
   --allow-path <glob>    Path or "METHOD /path" glob allowed in safe-only mode (repeatable)
   --mock-file <file>     Mock response templates YAML (default: session sidecar .wiretwin-mocks.yaml)
+  --auth-token <token>   Require Bearer/header token on all endpoints
+  --allow-insecure-remote  Allow non-loopback listen without auth token
   --session <id>         Session id inside the database (default: latest)
 `
 
@@ -122,6 +129,7 @@ const diffHelp = `Usage: wiretwin diff <session.wt> --target-a <url> --target-b 
   --rounds <n>           Sampling rounds per exchange (default 10)
   --latency-threshold-ms <ms>  P95 latency delta threshold (default 20)
   --ttft-threshold-ms <ms>     P95 TTFT delta threshold (default 20)
+  --token-threshold-pct <pct>  Token usage inflation threshold percent (default 20)
   --epsilon <float>      Float tolerance for JSON diff (default 1e-9)
   --timeout <duration>   Per-request timeout (default 15s)
   --header <h>           Extra request header "Name: Value" (repeatable; overrides recorded headers)
@@ -161,6 +169,9 @@ const uiHelp = `Usage: wiretwin ui <session.wt> --listen <addr> [flags]
   --mock-file <file>     Mock response templates YAML (default: session sidecar)
   --session-dir <dir>    Extra directory scanned for .wt sessions (repeatable)
   --no-replay            Do not auto-start the embedded replay server
+  --auth-token <token>   Require Bearer/header token on API/WS endpoints
+  --allow-insecure-remote  Allow non-loopback listen without auth token
+  --trend-db <file>      Baseline history SQLite database
   --session <id>         Session id inside the database (default: latest)
 `
 
@@ -172,10 +183,15 @@ const shadowHelp = `Usage: wiretwin shadow --primary <url> --candidate <url> --l
   --sample-rate <0..1>   Fraction of eligible requests mirrored (default 1)
   --timeout <duration>   Per-request upstream timeout (default 10s)
   --max-body-bytes <n>   Maximum body bytes captured/compared (default 8388608)
+  --max-inflight <n>     Maximum concurrent candidate mirror requests (default 4)
+  --max-queue <n>        Maximum queued mirror requests (default 512)
+  --drop-policy <p>      Queue overflow policy: newest|oldest (default newest)
   --rules <file>         Noise rules YAML
   --header <h>           Extra request header "Name: Value" for both upstreams (repeatable)
   --report <file>        Markdown report path (written on shutdown)
   --json <file>          JSON report path (written on shutdown)
+  --auth-token <token>   Require Bearer/header token on all endpoints
+  --allow-insecure-remote  Allow non-loopback listen without auth token
   --fail-on-diff         Exit 1 when active findings were observed
 `
 
@@ -537,6 +553,7 @@ func cmdRecord(args []string) error {
 	rec := proxy.NewRecorder(st, sess.ID, upstreamURL, red, recOpts...)
 	ln, err := listenOrSuggest(*listen)
 	if err != nil {
+		rec.Close()
 		return err
 	}
 	shutdownCh := make(chan struct{})
@@ -837,6 +854,9 @@ func cmdDiff(args []string) error {
 	if *report == "" {
 		return &exitErr{Code: 2, Msg: "wiretwin diff: --report <out> is required (use '-' for stdout)"}
 	}
+	if *rounds < 1 || *rounds > 50 {
+		return &exitErr{Code: 2, Msg: "wiretwin diff: --rounds must be between 1 and 50"}
+	}
 	fmtName, err := inferFormat(*report, *format)
 	if err != nil {
 		return err
@@ -969,6 +989,7 @@ func cmdShadow(args []string) error {
 	}
 	ln, err := listenOrSuggest(*listen)
 	if err != nil {
+		proxySrv.Close()
 		return err
 	}
 	shutdownCh := make(chan struct{})
@@ -1467,6 +1488,9 @@ func cmdUI(args []string) error {
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin ui: <session.wt> is required\n\n" + uiHelp}
+	}
+	if *rounds < 1 || *rounds > 50 {
+		return &exitErr{Code: 2, Msg: "wiretwin ui: --rounds must be between 1 and 50"}
 	}
 	if err := netguard.ValidateListen(*listen, *authToken, *allowInsecure); err != nil {
 		return &exitErr{Code: 2, Msg: "wiretwin ui: " + err.Error()}

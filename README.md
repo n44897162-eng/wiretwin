@@ -2,7 +2,7 @@
 
 **有状态流量因果孪生与流式差分回归引擎**。单文件零运行时依赖二进制（Go 后端 + `go:embed` 内嵌离线 Web Studio），覆盖 HTTP/1.1、HTTP/2（h2c 与 TLS ALPN h2）、gRPC（`.proto` / Server Reflection 语义解码、server/client/bidi 流式与逐帧回放）、SSE、WebSocket（心跳折叠）、GraphQL 与 HTTPS MITM 录制、LLM/MCP 语义解析、因果 FSM 推导、动态噪声屏蔽、确定性流式混沌、有状态回放、Live Shadow Diff（背压/卡死隔离）、会话 slice/sanitize/merge、SQLite 趋势基线与 PR Comment、Studio 一键录制/多会话/HAR/.wt/Mock/排障工作台，以及 OpenAPI 3.1 / pytest / k6 / 噪声规则 YAML 资产合成。
 
-- 预编译二进制：`bin/wiretwin.exe`（Windows x64，纯 Go，无 CGO 依赖）
+- 预编译二进制：`bin/wiretwin.exe`（Windows x64，纯 Go，无 CGO 依赖；SHA-256 `c695cad6449652b6315a4f6d065a895a6ae08223e6d6ef7348e9112ff423ceda`）
 - 端到端验证报告：[testbed/verification_report.md](testbed/verification_report.md)
 - 长程进度与 8 阶段门禁证据：[PROGRESS.md](PROGRESS.md)
 
@@ -24,7 +24,7 @@
 | 确定性混沌 | 固定 Seed SplitMix64；UTF-8 多字节强拆、SSE 帧抖动/长尾、TCP 断流、带宽限速、429/502/503/504 注入、时钟偏移；运行中热更新 |
 | 有状态回放 | 内存 FSM 数字孪生，动态创建 ID 贯穿 GET/cancel/pay 生命周期；状态推断完全基于录制样本中的状态字段/冲突状态，不使用业务词启发式；未知 ID 合成或 `--strict` 404；Mock 响应模板（状态码/头/体/base64/延迟/启停）从 `.wiretwin-mocks.yaml` 加载并热更新；内嵌实时遥测 |
 | 导出器 | OpenAPI 3.1（Schema 联合类型/枚举/概率/噪声跳过 + 结构校验）、可执行 pytest 契约脚本、k6 负载脚本、`.wiretwin-rules.yaml` 噪声规则 YAML |
-| Web Studio | React + TypeScript + Vite，零外部 CDN/UI 库，`go:embed` 单二进制；暗/浅主题、中/英双语界面（`i18n.ts` 821 条英文词条、`wt.lang` 持久化、`html lang` 与日期/数字 locale 同步）、Bento 仪表盘与基线趋势面板、无限画布图谱、瀑布流组合筛选（协议/状态/耗时/关键词/仅回归/仅噪声）与多选最小复现包导出、SSE/WS/gRPC/LLM 解码播放器（LLM 语义分轨、gRPC 请求/响应帧、WS 心跳折叠）、Split/Unified 差分、混沌编排与实时遥测、会话/一键录制/HAR 与 .wt 上传/Mock 模板与 YAML 导出、Inspector Copy-as-Code 与编辑重放 Side-by-Side、响应式与 `Ctrl/⌘+K` 命令面板；样式按视图拆分到 `web/src/styles/*`（`tokens.css`/`layout.css` 等），数据/壳层拆分为 `state/useStudioData` 与 `components/{Topbar,Sidebar,Dock}` |
+| Web Studio | React + TypeScript + Vite，零外部 CDN/UI 库，`go:embed` 单二进制；暗/浅主题、中/英双语界面（`i18n.ts` 836 条英文词条、`wt.lang` 持久化、`html lang` 与日期/数字 locale 同步）、Bento 仪表盘与基线趋势面板、无限画布图谱、瀑布流组合筛选（协议/状态/耗时/关键词/仅回归/仅噪声）与多选最小复现包导出、SSE/WS/gRPC/LLM 解码播放器（LLM 语义分轨、gRPC 请求/响应帧、WS 心跳折叠）、Split/Unified 差分、混沌编排与实时遥测、会话/一键录制/HAR 与 .wt 上传/Mock 模板与 YAML 导出、Inspector Copy-as-Code 与编辑重放 Side-by-Side、响应式与 `Ctrl/⌘+K` 命令面板；样式按视图拆分到 `web/src/styles/*`（`tokens.css`/`layout.css` 等），数据/壳层拆分为 `state/useStudioData` 与 `components/{Topbar,Sidebar,Dock}` |
 
 ## 2. 安装与构建
 
@@ -76,7 +76,7 @@ docker compose -f docker-compose.shadow.yml up --build
 # 如远程暴露：移除 --allow-insecure-remote 并添加 --auth-token <secret>，Studio 打开 http://host:8090/?token=<secret>
 ```
 
-> 说明：本次交付环境未安装 Docker CLI，因此镜像未实际构建；已通过 `linux/amd64` 等 5 个 Release 目标交叉编译验证（linux/amd64 剥离后 17,281,184 B，约 16.5 MiB，加 CA 证书仍低于 25MB 目标）。
+> 说明：本次交付环境未安装 Docker CLI，因此镜像未实际构建；已通过 `linux/amd64` 等 5 个 Release 目标交叉编译验证（linux/amd64 剥离后 17,408,160 B，约 16.6 MiB，加 CA 证书仍低于 25MB 目标）。
 
 ### 2.3 测试
 
@@ -465,20 +465,21 @@ wiretwin/
 
 正式验证结果（详见 [testbed/verification_report.md](testbed/verification_report.md)）：
 
-- 12/12 埋雷自动检出；动态噪声自比对 10 轮 0 误报（`noise-self` 同实例 0 回归 / 79 噪声屏蔽 + orders/ai/collab 同版本全量自比对 0 回归）。
+- 12/12 埋雷自动检出；动态噪声自比对 10 轮 0 误报（`noise-self` 同实例 0 回归 / 80 噪声屏蔽 + orders/ai/collab 同版本全量自比对 0 回归，分别屏蔽 111 / 19 / 12）。
 - pytest：orders 15 passed、ai 4 passed、collab 1 passed；OpenAPI 3.1 内置校验通过；k6 `node --check` 通过。
-- 回放：动态创建/查询/取消/支付生命周期、未知 ID 冷启动合成、`--strict` 404；loadgen 32 并发 5s 实测 **64,206.8 RPS**、0 errors、P50 0.547ms、P95 1.143ms、P99 **1.582ms**、Max 6.189ms。
+- 回放：动态创建/查询/取消/支付生命周期、未知 ID 冷启动合成、`--strict` 404；loadgen 32 并发 5s 实测 **89,072.1 RPS**、0 errors、P50 0.509ms、P95 1.030ms、P99 **1.309ms**、Max 6.689ms（445,417 请求）。
 - 混沌：seed=777 的 40 次 SSE 请求触发 `status_inject` / `utf8_split` / `tcp_cut` / `long_tail` / `sse_jitter` / `chunk_split`；同 Seed 5 次逐字节确定性由 Go 测试验证；热更新成功。
 - 鉴权/只读/钩子/规则：`diff --safe-only --allow-path ... --header ... --auth-hook ... --before-round ... --after-round ...` 48 次鉴权请求全部通过、0 未授权、跳过 3 个危险交换；`.wiretwin-rules.yaml` 导出并回灌 `analyze --rules` 成功。
-- gRPC：h2c 录制 `grpc.wt` 7 个交换（含 Chat bidi 3+3 帧）；`analyze --proto approval.proto` 与 `--grpc-reflect` 均识别 `$.trace_id`/`$.updated_at`；`diff --proto` 检出 14 个回归（`$.amount` 12.5→13.5、`$.decision` PENDING→APPROVED、双向流 `$.grpc.frames[0].amount` 12.5→13.5），噪声屏蔽 11。TLS h2 录制 `grpc-tls.wt` 协商 `upstream_proto=HTTP/2.0`、`client_proto=HTTP/2.0`、`grpc_status=0`。
-- LLM/MCP：`llm.wt` 7 个交换，`analyze` 产出 4 个 MCP 虚拟端点（`/mcp#mcp:initialize`、`tools/list`、`tools/call:get_weather`、`tools/call:get_time`）与 3 条 MCP 生命周期边；`diff` 检出 24 个回归（`tool_call_drifts=5`、`finish_reason_changes=3`、`token_inflations=6`），噪声屏蔽 18；`llm-pr-comment.md`（2,870 B）为真实 `--format pr-comment` 输出；Studio LLM detail API 验证 OpenAI SSE 与 Anthropic 语义。
-- 会话变换与安全：`slice --endpoint '*pay*'` 得到 2 个交换、`--with-causal` 展开 15 个交换/61 条因果边；`sanitize` 对合成 PII/密钥从 42 处泄露（api_key 8、bank_card 10、email 8、jwt 8、phone 8）降至 0，并验证 regex/JSONPath 标记；`merge` 得到 17 个交换。非 loopback 监听无 token 拒绝退出码 2；录制代理与 Studio token 未授权 401、Bearer/header/query 200；`--max-exchanges 2` 第 3 次请求返回 507 + `X-Wiretwin-Limit: reached`。
+- gRPC：h2c 录制 `grpc.wt` 7 个交换（含 Chat bidi 3+3 帧）；`analyze --proto approval.proto` 与 `--grpc-reflect` 均识别 `$.trace_id`/`$.updated_at`；`diff --proto` 检出 20 个回归（`$.amount` 12.5→13.5、`$.decision` PENDING→APPROVED、双向流 `$.grpc.frames[0].amount` 12.5→13.5），噪声屏蔽 17。TLS h2 录制 `grpc-tls.wt` 协商 `upstream_proto=HTTP/2.0`、`client_proto=HTTP/2.0`、`grpc_status=0`。
+- LLM/MCP：`llm.wt` 7 个交换，`analyze` 产出 4 个 MCP 虚拟端点（`/mcp#mcp:initialize`、`tools/list`、`tools/call:get_weather`、`tools/call:get_time`）与 3 条 MCP 生命周期边；`diff` 检出 24 个回归（`tool_call_drifts=5`、`finish_reason_changes=3`、`token_inflations=6`），噪声屏蔽 20；`llm-pr-comment.md`（2,870 B）为真实 `--format pr-comment` 输出；Studio LLM detail API 验证 OpenAI SSE 与 Anthropic 语义。
+- 会话变换与安全：`slice --endpoint '*pay*'` 得到 2 个交换、`--with-causal` 展开 15 个交换/61 条因果边；`sanitize` 对合成 PII/密钥从 44 处泄露（api_key 8、bank_card 12、email 8、jwt 8、phone 8）降至 0，并验证 regex/JSONPath 标记；`merge` 得到 17 个交换。非 loopback 监听无 token 拒绝退出码 2；录制代理与 Studio token 未授权 401、Bearer/header/query 200；`--max-exchanges 2` 第 3 次请求返回 507 + `X-Wiretwin-Limit: reached`。
 - 趋势基线：真实 diff 报告写入 `trend-history.wtdb` 后，`baseline check --window 5` 退出码 0（连续退化 2/5），`--window 2` 退出码 1（2/2）；Studio 差分自动落库 1 条 run，`/api/trends?window=2` 返回 degraded=true。
-- Live Shadow Diff：orders v1 primary / v2 candidate，`--mirror-writes` 下转发/镜像/比较 15 个请求，检出 9 个活跃发现（全部 breaking），动态噪声屏蔽 137，报告 `testbed/evidence/shadow-report.md` / `.json`。
-- Shadow 背压与卡死隔离：candidate 延迟 600ms，`--max-inflight 2 --max-queue 2 --drop-policy newest` 下 40 次主链路请求全部成功，mirrored=6、dropped=37、mirror_errors=0；直连 primary P99 1.154ms → 经 Shadow P99 1.996ms（Δ +0.842ms < 1ms）。
-- Studio 工作台：会话列表与 orders⇄ai 切换、Mock 保存 sidecar 并热应用（HTTP 209、`X-Wiretwin-Mock: mock-verify`、延迟 14ms、YAML 导出 347 B）、HAR 1.2 导入自动打开（1 交换）、`.wt` 上传自动打开（orders-slice，2 交换）、一键录制启动/停止并自动打开（1 交换，录制中切换会话 409）、编辑重放修改路径产生 10 条差异、最小复现包 zip（24,364 B，15 个交换 + 61 条因果边，含 `repro.wt`/`README.md`/`manifest.json`/`findings.json`）；均经 `studio-workspace.json` 记录。
+- Live Shadow Diff：orders v1 primary / v2 candidate，`--mirror-writes` 下转发/镜像/比较 15 个请求，检出 9 个活跃发现（全部 breaking），动态噪声屏蔽 141，报告 `testbed/evidence/shadow-report.md` / `.json`。
+- Shadow 背压与卡死隔离：candidate 延迟 600ms，`--max-inflight 2 --max-queue 2 --drop-policy newest` 下 40 次主链路请求全部成功，mirrored=6、dropped=37、mirror_errors=0；直连 primary P99 1.445ms → 经 Shadow P99 1.257ms（Δ -0.188ms < 1ms）。
+- Studio 工作台：会话列表与 orders⇄ai 切换、Mock 保存 sidecar 并热应用（HTTP 209、`X-Wiretwin-Mock: mock-verify`、延迟 13ms、YAML 导出 347 B）、HAR 1.2 导入自动打开（1 交换）、`.wt` 上传自动打开（orders-slice，2 交换）、一键录制启动/停止并自动打开（1 交换，录制中切换会话 409）、编辑重放修改路径产生 10 条差异、最小复现包 zip（24,840 B，15 个交换 + 61 条因果边，含 `repro.wt`/`README.md`/`manifest.json`/`findings.json`）；均经 `studio-workspace.json` 记录。
 - Web Studio：0 控制台错误、0 页面异常、0 外部 origin 请求；噪声 ignore→strong→auto 三态回滚正常；趋势面板、瀑布流组合筛选/多选复现导出、Copy-as-Code、编辑重放 Side-by-Side、WS 心跳折叠（13→19→13 bubbles）、gRPC 双向流请求帧与 LLM 语义分轨（OpenAI/Anthropic）均通过；30 张截图来自正式证据。
-- 测试：全量 `go test ./...` 与 `CGO_ENABLED=1 go test -race ./...` 全绿（119 个 Test 函数）；Fuzz 冒烟 `FuzzParseSSE` 通过、`FuzzCompareJSONValues` 12.6s 内 196,706 次执行 0 崩溃；跨平台编译 Linux amd64/arm64、macOS amd64/arm64、Windows amd64 通过。Docker CLI 未安装，镜像未实际构建（已用 linux/amd64 静态二进制 17,281,184 B 验证体积目标）。
+- 测试：全量 `go test ./...` 与 `CGO_ENABLED=1 go test -race ./...` 全绿（145 个 Test 函数）；Fuzz 冒烟为既有历史记录（`FuzzParseSSE` 通过、`FuzzCompareJSONValues` 12.6s 内 196,706 次执行 0 崩溃，本轮未重跑）；跨平台编译 Linux amd64/arm64、macOS amd64/arm64、Windows amd64 通过。Docker CLI 未安装，镜像未实际构建（已用 linux/amd64 剥离后静态二进制 17,408,160 B 验证体积目标）。
+- 全面审查与回归（2026-12-31）：对前端交互/可访问性/多语言与全部后端包逐项审查，修复会话并发写入与排序稳定、slice 时间过滤、sanitize 编码/二进制/路径模板与 JSON 尾随、codec 多编码与解压上限、代理 WS 超时竞态/预览脱敏/大小解析、回放 WS 静态路由优先/GraphQL 未知操作 404/状态码规范化/遥测秒桶/Mock 头注入校验、diff h2c 与超时/响应体上限、shadow 请求体上限与 Finding ID、Studio 深拷贝/上传清理/导入互斥/帧 Hex 截断提示、redact 畸形 query 回退与空 Content-Type 嗅探、趋势报告校验、CLI 帮助补全与监听失败清理、前端 URL token 清理/trends 请求序号/混沌 YAML 严格校验等；新增 26 个回归测试；英文审计 76 次扫描仅剩语言按钮原生标签 `中文`（预期），0 console/page error、390px 无横向溢出；`node testbed/verify.mjs` 全绿（97.1s）。
 
 ## 8. 性能
 
@@ -490,7 +491,7 @@ wiretwin/
 | `BenchmarkReplayServerSSE` | 15,357 ns/op · 6,447 B/op · 56 allocs/op | 1,015 ns/op · 937 B/op · 12 allocs/op | **565.3 ns/op · 730 B/op · 5 allocs/op** | 27.2× 更快，allocs −91.1% |
 | `BenchmarkEngineGetRecorded` | 11,845 ns/op · 7,987 B/op · 128 allocs/op | 546.8 ns/op · 688 B/op · 7 allocs/op | **356.2 ns/op · 496 B/op · 3 allocs/op** | 33.3× 更快，allocs −97.7% |
 
-最终正式 `orders.wt` 回放负载（32 并发，5s，warmup 500ms，最终验证运行）：321,044 请求，0 errors，**64,206.8 RPS**，P50 0.547ms，P95 1.143ms，P99 1.582ms，Max 6.189ms（门禁要求 ≥ 5,000 RPS；RPS 随机器负载波动，报告以当次 `orders-replay-load.json` 为准）。优化前未运行 loadgen（不伪造优化前 RPS/P99），基线与优化后均保留真实 `go test -bench` 数据及 pprof CPU/Heap 档案。
+最终正式 `orders.wt` 回放负载（32 并发，5s，warmup 500ms，2026-12-31 最终验证运行）：445,417 请求，0 errors，**89,072.1 RPS**，P50 0.509ms，P95 1.030ms，P99 1.309ms，Max 6.689ms（门禁要求 ≥ 5,000 RPS；RPS 随机器负载波动，报告以当次 `orders-replay-load.json` 为准）。优化前未运行 loadgen（不伪造优化前 RPS/P99），基线与优化后均保留真实 `go test -bench` 数据及 pprof CPU/Heap 档案。
 
 ## 9. 安全与说明
 
@@ -503,4 +504,4 @@ wiretwin/
 - Live Shadow Diff 管理端点强制 loopback；默认不镜像写方法（需显式 `--mirror-writes`），避免误向候选服务写入。
 - Studio 一键录制强制 loopback 监听（`127.0.0.1:0` / `localhost` / `::1`，非 loopback 返回 400；远程录制请使用 `wiretwin record --listen <addr> --auth-token <token>`）、`mask` 脱敏；`hmac` 使用进程内临时随机盐（不落盘）；并发启动录制串行化，录制中禁止切换会话与导入会话（UI 禁用导入区并给出提示）；`/api/session/open` 仅允许已配置会话目录/当前会话目录内的 `.wt`（越界 403），相对 `--session` 路径会规范化为绝对路径；HAR 导入上限 64MB、`.wt` 上传上限 256MB（`http.MaxBytesReader` + 计数复制，超限返回 413 且不落盘，multipart 临时文件自动清理）且默认脱敏；Mock 模板仅支持本地回放，`delay_ms` 上限 60000ms。
 - gRPC 支持边界（如实说明）：内置 proto3 子集解析器支持常见标量/枚举/嵌套消息/oneof/map/repeated/service/import 与 `google.protobuf` 常用类型；支持 length-prefixed 帧、gzip 帧、h2c/TLS ALPN h2、client/server/bidi streaming 录制与按记录 offset 的逐帧回放、h2c/TLS 上的 Server Reflection（v1alpha/v1）与 FileDescriptorSet；不依赖官方 protobuf 运行时，不保留未知字段，不完整支持 proto2 groups/复杂自定义选项/全部 descriptor 依赖图解析。
-- Docker / CI 说明：Dockerfile 与 Compose 示例已提供并通过 YAML 语法检查，但本次交付环境无 Docker CLI，未实际执行 `docker build`/`docker compose`；Release 工作流 5 个目标均已本地交叉编译通过，Docker 镜像体积目标基于 linux/amd64 静态二进制（17,281,184 B）估算。
+- Docker / CI 说明：Dockerfile 与 Compose 示例已提供并通过 YAML 语法检查，但本次交付环境无 Docker CLI，未实际执行 `docker build`/`docker compose`；Release 工作流 5 个目标均已本地交叉编译通过，Docker 镜像体积目标基于 linux/amd64 剥离后静态二进制（17,408,160 B）估算。

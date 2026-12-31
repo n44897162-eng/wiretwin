@@ -438,7 +438,11 @@ func AnalyzeWithOptions(store *storage.Store, sessionID string, explicitRules []
 	}
 
 	epMap := map[string]*model.EndpointInfo{}
+	durByID := map[int64]int64{}
 	for _, ex := range exchanges {
+		if ex.DurationNs > 0 {
+			durByID[ex.ID] = ex.DurationNs
+		}
 		key := ex.Method + " " + ex.Template
 		ep := epMap[key]
 		if ep == nil {
@@ -475,10 +479,8 @@ func AnalyzeWithOptions(store *storage.Store, sessionID string, explicitRules []
 		ep.ContentTypes = uniqueStrings(ep.ContentTypes)
 		var durs []int64
 		for _, id := range ep.ExchangeIDs {
-			for _, ex := range exchanges {
-				if ex.ID == id && ex.DurationNs > 0 {
-					durs = append(durs, ex.DurationNs)
-				}
+			if d, ok := durByID[id]; ok {
+				durs = append(durs, d)
 			}
 		}
 		if len(durs) > 0 {

@@ -250,12 +250,19 @@ func Slice(src *storage.Store, srcSessionID string, dst *storage.Store, opts Sli
 			selected[ex.ID] = true
 			continue
 		}
-		match := idSet[ex.ID]
-		for _, p := range opts.Endpoints {
-			if matchEndpointPattern(p, ex) {
-				match = true
-				break
+		match := false
+		if len(opts.IDs) > 0 || len(opts.Endpoints) > 0 {
+			match = idSet[ex.ID]
+			if !match {
+				for _, p := range opts.Endpoints {
+					if matchEndpointPattern(p, ex) {
+						match = true
+						break
+					}
+				}
 			}
+		} else {
+			match = true
 		}
 		if opts.From != nil || opts.To != nil {
 			ts := time.Unix(0, ex.StartedAtNs)
@@ -348,10 +355,12 @@ func Merge(inputs []MergeInput, dst *storage.Store, name string) (*model.Session
 		idx int
 	}
 	var items []item
+	usable := 0
 	for i, in := range inputs {
 		if in.Store == nil {
 			continue
 		}
+		usable++
 		sid := in.SessionID
 		if sid == "" {
 			sess, err := in.Store.LatestSession()
@@ -370,6 +379,9 @@ func Merge(inputs []MergeInput, dst *storage.Store, name string) (*model.Session
 		for _, ex := range exs {
 			items = append(items, item{src: in.Store, ex: ex, sid: sid, idx: i})
 		}
+	}
+	if usable == 0 {
+		return nil, nil, 0, errors.New("merge requires at least one input session with a store")
 	}
 	sort.SliceStable(items, func(i, j int) bool {
 		a, b := items[i], items[j]

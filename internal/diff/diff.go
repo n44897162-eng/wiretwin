@@ -271,6 +271,9 @@ func normalizeOptions(opts Options) (Options, error) {
 	if opts.Rounds <= 0 {
 		opts.Rounds = 10
 	}
+	if opts.Rounds > 50 {
+		return opts, fmt.Errorf("rounds must be between 1 and 50")
+	}
 	if opts.LatencyThresholdMs <= 0 {
 		opts.LatencyThresholdMs = 20
 	}
@@ -467,7 +470,7 @@ func httpClient(timeout time.Duration) *http.Client {
 	}
 	return &http.Client{
 		Transport: tr,
-		Timeout:   0,
+		Timeout:   timeout,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			return http.ErrUseLastResponse
 		},

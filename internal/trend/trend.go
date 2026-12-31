@@ -140,8 +140,13 @@ func RunFromDiffJSON(data []byte) (Run, error) {
 		return Run{}, fmt.Errorf("parse diff report: %w", err)
 	}
 	var raw map[string]any
-	_ = json.Unmarshal(data, &raw)
-	summary, _ := raw["summary"].(map[string]any)
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return Run{}, fmt.Errorf("parse diff report: %w", err)
+	}
+	summary, ok := raw["summary"].(map[string]any)
+	if !ok {
+		return Run{}, errors.New("diff report missing summary object")
+	}
 	run := Run{
 		SessionID: rep.SessionID, SessionName: rep.SessionName, TargetA: rep.TargetA, TargetB: rep.TargetB,
 		HealthScore: rep.Summary.HealthScore, Regressions: rep.Summary.Regressions, Breaking: rep.Summary.Breaking,

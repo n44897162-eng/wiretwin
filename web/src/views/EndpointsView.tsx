@@ -106,8 +106,16 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
                     <tr
                       key={e.key}
                       className={active?.key === e.key ? 'selected' : ''}
+                      tabIndex={0}
+                      aria-selected={active?.key === e.key}
                       onClick={() => onSelectEndpoint(e.key)}
                       onDoubleClick={() => onOpenTraffic(e.key)}
+                      onKeyDown={(ev) => {
+                        if (ev.key === 'Enter' || ev.key === ' ') {
+                          ev.preventDefault();
+                          onSelectEndpoint(e.key);
+                        }
+                      }}
                     >
                       <td>
                         <div className="ep-cell">
@@ -123,7 +131,7 @@ export function EndpointsView({ data, exchanges, selectedEndpoint, onSelectEndpo
                           {e.status_codes.slice(0, 5).map((s, i) => (
                             <StatusBadge key={`${s}-${i}`} status={s} />
                           ))}
-                          {e.error_count > 0 && <Badge tone="bad">{e.error_count} err</Badge>}
+                          {e.error_count > 0 && <Badge tone="bad">{t("{0} 个错误", [e.error_count])}</Badge>}
                         </div>
                       </td>
                     </tr>

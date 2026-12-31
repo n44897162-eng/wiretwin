@@ -98,6 +98,7 @@ export default function App() {
   const [toast, setToast] = useState<{ text: string; kind: 'info' | 'error' | 'ok' } | null>(null);
   const toastTimer = useRef<number | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const exportSeqRef = useRef(0);
 
   const {
     sessionInfo, setSessionInfo, overview, endpointsData, graphData, exchanges, setExchanges,
@@ -179,6 +180,7 @@ export default function App() {
       return;
     }
     let cancelled = false;
+    setExchangeDetail(null);
     setExchangeLoading(true);
     setExchangeError(null);
     apiGet<ExchangeDetail>(`/api/exchanges/${selectedExchangeId}`)
@@ -361,16 +363,19 @@ export default function App() {
   };
 
   const loadExport = async (fmt: string) => {
+    const seq = ++exportSeqRef.current;
     setExportLoading(true);
     setExportError(null);
     try {
       const res = await apiPost<ExportPayload>('/api/export', { format: fmt });
+      if (seq !== exportSeqRef.current) return;
       setExportFiles(res.files || []);
     } catch (err) {
+      if (seq !== exportSeqRef.current) return;
       setExportError(err instanceof Error ? err.message : String(err));
       setExportFiles([]);
     } finally {
-      setExportLoading(false);
+      if (seq === exportSeqRef.current) setExportLoading(false);
     }
   };
 
@@ -401,9 +406,32 @@ export default function App() {
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  };
+
+  const onResizeKey = (kind: 'left' | 'right' | 'dock', e: React.KeyboardEvent) => {
+    let delta = 0;
+    if (kind === 'left') {
+      if (e.key === 'ArrowLeft') delta = -16;
+      else if (e.key === 'ArrowRight') delta = 16;
+      else return;
+      setLayout((l) => ({ ...l, leftW: clamp(l.leftW + delta, 240, 360) }));
+    } else if (kind === 'right') {
+      if (e.key === 'ArrowLeft') delta = 16;
+      else if (e.key === 'ArrowRight') delta = -16;
+      else return;
+      setLayout((l) => ({ ...l, rightW: clamp(l.rightW + delta, 320, 480) }));
+    } else {
+      if (e.key === 'ArrowUp') delta = 16;
+      else if (e.key === 'ArrowDown') delta = -16;
+      else return;
+      setLayout((l) => ({ ...l, dockH: clamp(l.dockH + delta, 180, 320) }));
+    }
+    e.preventDefault();
   };
 
   const filteredRef = useRef(filteredExchanges);
@@ -730,7 +758,7 @@ export default function App() {
             open={isNarrow ? mobileSidebarOpen : layout.leftOpen}
           />
 
-          <div className="resizer resizer-left" onPointerDown={(e) => startResize('left', e)} title={t("拖拽调整资源树宽度")} />
+          <div className="resizer resizer-left" role="separator" aria-orientation="vertical" tabIndex={0} onPointerDown={(e) => startResize('left', e)} onKeyDown={(e) => onResizeKey('left', e)} title={t("拖拽调整资源树宽度")} aria-label={t("拖拽调整资源树宽度")} />
 
           <main className="main-area">
             <div className="main-scroll">
@@ -738,7 +766,7 @@ export default function App() {
             </div>
           </main>
 
-          <div className="resizer resizer-right" onPointerDown={(e) => startResize('right', e)} title={t("拖拽调整检查器宽度")} />
+          <div className="resizer resizer-right" role="separator" aria-orientation="vertical" tabIndex={0} onPointerDown={(e) => startResize('right', e)} onKeyDown={(e) => onResizeKey('right', e)} title={t("拖拽调整检查器宽度")} aria-label={t("拖拽调整检查器宽度")} />
 
           <div className={`inspector-wrap ${layout.rightOpen ? 'open' : ''}`}>
             <ErrorBoundary key={`inspector-${selectedFinding?.id || ''}-${selectedExchangeId ?? ''}-${selectedEndpointKey || ''}-${graphSelection?.title || ''}`} label={t("属性检查器")}>
@@ -763,7 +791,7 @@ export default function App() {
           {layout.rightOpen && <div className="inspector-backdrop" onClick={() => setLayout((l) => ({ ...l, rightOpen: false }))} />}
         </div>
 
-        <div className="dock-resizer" onPointerDown={(e) => startResize('dock', e)} title={t("拖拽调整底部 Dock 高度")} />
+        <div className="dock-resizer" role="separator" aria-orientation="horizontal" tabIndex={0} onPointerDown={(e) => startResize('dock', e)} onKeyDown={(e) => onResizeKey('dock', e)} title={t("拖拽调整底部 Dock 高度")} aria-label={t("拖拽调整底部 Dock 高度")} />
         <Dock
           logs={logs}
           exchanges={exchanges}

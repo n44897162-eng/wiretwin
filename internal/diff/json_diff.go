@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math"
 	"sort"
 	"strconv"
@@ -393,6 +394,9 @@ func DecodeJSONUseNumber(data []byte) (any, bool) {
 	dec.UseNumber()
 	var v any
 	if err := dec.Decode(&v); err != nil {
+		return nil, false
+	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
 		return nil, false
 	}
 	return v, true

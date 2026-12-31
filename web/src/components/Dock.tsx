@@ -22,6 +22,12 @@ export function Dock({
   logs, exchanges, selectedExchangeId, dockTab, setDockTab, dockOpen, onToggleDock, onOpenDock,
   runningReplay, telemetryLive, selectExchange,
 }: Props) {
+  const onRowKey = (e: React.KeyboardEvent, run: () => void) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      run();
+    }
+  };
   return (
     <section className={`dock ${dockOpen ? 'open' : 'collapsed'}`} aria-label={t("实时日志与代理流量")}>
       <div className="dock-head">
@@ -35,7 +41,7 @@ export function Dock({
         </div>
         <div className="dock-head-right">
           <span className={`live-pill ${runningReplay ? 'live' : ''}`}><i className="dot" /> {runningReplay ? t("回放运行中") : t("回放空闲")}</span>
-          <span className="muted small mono">{telemetryLive ? 'WS telemetry' : 'poll telemetry'}</span>
+          <span className="muted small mono">{telemetryLive ? t("WebSocket 实时") : t("轮询回退")}</span>
           <button className="icon-btn tiny" onClick={onToggleDock} title={dockOpen ? t("折叠 Dock") : t("展开 Dock")} aria-label={t("切换 Dock")}>
             {dockOpen ? '▾' : '▴'}
           </button>
@@ -48,14 +54,24 @@ export function Dock({
               <div className="dock-empty">{t("暂无日志。录制、回放、差分与噪声规则变更事件会实时出现在这里。")}</div>
             ) : (
               <div className="log-list">
-                {logs.map((l) => (
-                  <div key={`${l.id}-${l.time}`} className={`log-row level-${l.level}`} onClick={() => { if (l.exchange_id) selectExchange(l.exchange_id, true); }}>
-                    <span className="mono log-time">{fmtClock(l.time)}</span>
-                    <span className={`log-level lv-${l.level}`}>{l.level.toUpperCase()}</span>
-                    <span className="mono log-source">{l.source}</span>
-                    <span className="log-msg">{l.message}</span>
-                  </div>
-                ))}
+                {logs.map((l) => {
+                  const exchangeId = l.exchange_id;
+                  return (
+                    <div
+                      key={`${l.id}-${l.time}`}
+                      className={`log-row level-${l.level} ${exchangeId ? 'clickable' : ''}`}
+                      role={exchangeId ? 'button' : undefined}
+                      tabIndex={exchangeId ? 0 : undefined}
+                      onClick={() => { if (exchangeId) selectExchange(exchangeId, true); }}
+                      onKeyDown={(e) => { if (exchangeId) onRowKey(e, () => selectExchange(exchangeId, true)); }}
+                    >
+                      <span className="mono log-time">{fmtClock(l.time)}</span>
+                      <span className={`log-level lv-${l.level}`}>{l.level.toUpperCase()}</span>
+                      <span className="mono log-source">{l.source}</span>
+                      <span className="log-msg">{l.message}</span>
+                    </div>
+                  );
+                })}
               </div>
             )
           ) : exchanges.length === 0 ? (
@@ -63,7 +79,14 @@ export function Dock({
           ) : (
             <div className="log-list">
               {exchanges.map((ex) => (
-                <div key={ex.id} className={`log-row traffic-row ${selectedExchangeId === ex.id ? 'active' : ''}`} onClick={() => selectExchange(ex.id, true)}>
+                <div
+                  key={ex.id}
+                  className={`log-row traffic-row ${selectedExchangeId === ex.id ? 'active' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => selectExchange(ex.id, true)}
+                  onKeyDown={(e) => onRowKey(e, () => selectExchange(ex.id, true))}
+                >
                   <span className="mono log-time">#{String(ex.seq).padStart(2, '0')}</span>
                   <MethodBadge method={ex.method} />
                   <span className="mono log-source">{ex.protocol.toUpperCase()}</span>

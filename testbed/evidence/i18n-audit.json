@@ -1,0 +1,2077 @@
+{
+  "scans": [
+    {
+      "label": "overview",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "graph-node-selected",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "graph-edge-selected",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-tab-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-tab-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-tab-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-tab-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-tab-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-tab-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-stream-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-stream-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-0-stream-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-tab-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-tab-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-tab-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-tab-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-tab-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-tab-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-stream-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-stream-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-1-stream-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-tab-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-tab-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-tab-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-tab-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-tab-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-tab-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-stream-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-stream-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-2-stream-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-tab-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-tab-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-tab-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-tab-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-tab-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-tab-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-stream-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-stream-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-3-stream-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-tab-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-tab-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-tab-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-tab-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-tab-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-tab-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-stream-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-stream-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-4-stream-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-tab-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-tab-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-tab-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-tab-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-tab-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-tab-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-stream-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-stream-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "traffic-exchange-5-stream-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-4",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-5",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "nav-6",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "endpoints-search-empty",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "export-modal-default",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "export-modal-format-0",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "export-modal-format-1",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "export-modal-format-2",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "export-modal-format-3",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "guide-modal",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "palette",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "palette-hint",
+          "modal": true
+        }
+      ]
+    },
+    {
+      "label": "palette-search-export",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "palette-search-empty",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "mobile-390",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "中文",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "Switch language",
+          "btnAria": "Switch language",
+          "modal": false
+        }
+      ]
+    },
+    {
+      "label": "zh-after-toggle",
+      "findings": [
+        {
+          "kind": "text",
+          "text": "总览",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "会话总览",
+          "btnAria": "会话总览",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "端点目录",
+          "btnAria": "端点目录",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "图谱",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "因果图谱",
+          "btnAria": "因果图谱",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "流量",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "瀑布流与流",
+          "btnAria": "瀑布流与流",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "差分",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "语义差分",
+          "btnAria": "语义差分",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "混沌",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "混沌与遥测",
+          "btnAria": "混沌与遥测",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "会话",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "会话、录制与 Mock",
+          "btnAria": "会话、录制与 Mock",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "指南",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "功能指南 (?)",
+          "btnAria": "功能指南",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "命令",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "命令面板 (Ctrl/⌘+K)",
+          "btnAria": "命令面板",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "主题",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "切换暗/浅主题",
+          "btnAria": "切换主题",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "健康",
+          "tag": "SPAN",
+          "cls": "badge tone-ok",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点目录",
+          "tag": "DIV",
+          "cls": "topbar-view-title",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "搜索 / 命令",
+          "tag": "SPAN",
+          "cls": "",
+          "btnTitle": "搜索端点 / 命令 (Ctrl/⌘+K)",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "总览",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "图谱",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "流量",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "差分",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "混沌",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "会话",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "请求",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "因果边",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "全部协议",
+          "tag": "OPTION",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "全部状态",
+          "tag": "OPTION",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点资源树",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "全部端点",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "交换请求",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "15 条录制请求",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "j/k 选择",
+          "tag": "SPAN",
+          "cls": "mono",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点资源与契约画像",
+          "tag": "H1",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "URL Trie 聚类、GraphQL AST 哈希与状态码/延迟画像，全部来自当前会话分析结果。",
+          "tag": "P",
+          "cls": "view-sub",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "推导端点",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "总请求",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "平均延迟",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "P95 延迟",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "噪声字段",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点目录",
+          "tag": "H3",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "个端点",
+          "tag": "SPAN",
+          "cls": "panel-sub",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "全部",
+          "tag": "BUTTON",
+          "cls": "pill active",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点",
+          "tag": "TH",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "协议",
+          "tag": "TH",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "请求",
+          "tag": "TH",
+          "cls": "num",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "状态码",
+          "tag": "TH",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点详情",
+          "tag": "H3",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "选中端点契约与样本",
+          "tag": "SPAN",
+          "cls": "panel-sub",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "查看流量",
+          "tag": "BUTTON",
+          "cls": "btn btn-sm",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "协议",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "请求数",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "错误数",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "内容类型",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "端点样本交换",
+          "tag": "DIV",
+          "cls": "section-label",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "噪声分类器",
+          "tag": "H3",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "个字段 ·",
+          "tag": "SPAN",
+          "cls": "panel-sub",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "个响应头",
+          "tag": "SPAN",
+          "cls": "panel-sub",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "交换详情",
+          "tag": "DIV",
+          "cls": "inspector-title",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "在瀑布流中查看",
+          "tag": "BUTTON",
+          "cls": "btn btn-sm",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "概览",
+          "tag": "BUTTON",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "请求",
+          "tag": "BUTTON",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "响应",
+          "tag": "BUTTON",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "分帧",
+          "tag": "BUTTON",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "代码",
+          "tag": "BUTTON",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "编辑重放",
+          "tag": "BUTTON",
+          "cls": "active",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "编辑并重发单个请求",
+          "tag": "B",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "发送到 Target A 或内嵌回放，立即与录制响应做 Side-by-Side Diff",
+          "tag": "SPAN",
+          "cls": "muted small",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "方法",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "路径",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "目标覆盖（可选，默认 Target A / 内嵌回放）",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "请求头（每行 Name: Value）",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "请求体",
+          "tag": "SPAN",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "发送并对比",
+          "tag": "BUTTON",
+          "cls": "btn btn-primary",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "实时日志",
+          "tag": "BUTTON",
+          "cls": "dock-tab active",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "代理流量",
+          "tag": "BUTTON",
+          "cls": "dock-tab ",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "回放空闲",
+          "tag": "SPAN",
+          "cls": "live-pill ",
+          "modal": false
+        },
+        {
+          "kind": "text",
+          "text": "WebSocket 实时",
+          "tag": "SPAN",
+          "cls": "muted small mono",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "主导航",
+          "tag": "ASIDE",
+          "cls": "icon-rail",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "会话总览",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "会话总览",
+          "btnAria": "会话总览",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "会话总览",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "会话总览",
+          "btnAria": "会话总览",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "端点目录",
+          "tag": "BUTTON",
+          "cls": "rail-btn active",
+          "btnTitle": "端点目录",
+          "btnAria": "端点目录",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "端点目录",
+          "tag": "BUTTON",
+          "cls": "rail-btn active",
+          "btnTitle": "端点目录",
+          "btnAria": "端点目录",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "因果图谱",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "因果图谱",
+          "btnAria": "因果图谱",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "因果图谱",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "因果图谱",
+          "btnAria": "因果图谱",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "瀑布流与流",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "瀑布流与流",
+          "btnAria": "瀑布流与流",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "瀑布流与流",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "瀑布流与流",
+          "btnAria": "瀑布流与流",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "语义差分",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "语义差分",
+          "btnAria": "语义差分",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "语义差分",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "语义差分",
+          "btnAria": "语义差分",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "混沌与遥测",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "混沌与遥测",
+          "btnAria": "混沌与遥测",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "混沌与遥测",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "混沌与遥测",
+          "btnAria": "混沌与遥测",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "会话、录制与 Mock",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "会话、录制与 Mock",
+          "btnAria": "会话、录制与 Mock",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "会话、录制与 Mock",
+          "tag": "BUTTON",
+          "cls": "rail-btn ",
+          "btnTitle": "会话、录制与 Mock",
+          "btnAria": "会话、录制与 Mock",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "功能指南 (?)",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "功能指南 (?)",
+          "btnAria": "功能指南",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "功能指南",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "功能指南 (?)",
+          "btnAria": "功能指南",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "命令面板 (Ctrl/⌘+K)",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "命令面板 (Ctrl/⌘+K)",
+          "btnAria": "命令面板",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "命令面板",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "命令面板 (Ctrl/⌘+K)",
+          "btnAria": "命令面板",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换界面语言",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "切换界面语言",
+          "btnAria": "切换界面语言",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换界面语言",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "切换界面语言",
+          "btnAria": "切换界面语言",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换暗/浅主题",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "切换暗/浅主题",
+          "btnAria": "切换主题",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换主题",
+          "tag": "BUTTON",
+          "cls": "rail-btn",
+          "btnTitle": "切换暗/浅主题",
+          "btnAria": "切换主题",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "打开资源树",
+          "tag": "BUTTON",
+          "cls": "icon-btn mobile-menu-btn",
+          "btnAria": "打开资源树",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换会话 / 录制 / Mock",
+          "tag": "BUTTON",
+          "cls": "session-crumb session-switch-btn",
+          "btnTitle": "切换会话 / 录制 / Mock",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "搜索端点 / 命令 (Ctrl/⌘+K)",
+          "tag": "BUTTON",
+          "cls": "search-trigger",
+          "btnTitle": "搜索端点 / 命令 (Ctrl/⌘+K)",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "导出契约",
+          "tag": "BUTTON",
+          "cls": "icon-btn",
+          "btnTitle": "导出契约",
+          "btnAria": "导出契约",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "导出契约",
+          "tag": "BUTTON",
+          "cls": "icon-btn",
+          "btnTitle": "导出契约",
+          "btnAria": "导出契约",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换主题",
+          "tag": "BUTTON",
+          "cls": "icon-btn",
+          "btnTitle": "切换主题",
+          "btnAria": "切换主题",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换主题",
+          "tag": "BUTTON",
+          "cls": "icon-btn",
+          "btnTitle": "切换主题",
+          "btnAria": "切换主题",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换左侧资源树",
+          "tag": "BUTTON",
+          "cls": "icon-btn active",
+          "btnTitle": "切换左侧资源树",
+          "btnAria": "切换左侧资源树",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换左侧资源树",
+          "tag": "BUTTON",
+          "cls": "icon-btn active",
+          "btnTitle": "切换左侧资源树",
+          "btnAria": "切换左侧资源树",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换右侧检查器",
+          "tag": "BUTTON",
+          "cls": "icon-btn ",
+          "btnTitle": "切换右侧检查器",
+          "btnAria": "切换右侧检查器",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换右侧检查器",
+          "tag": "BUTTON",
+          "cls": "icon-btn ",
+          "btnTitle": "切换右侧检查器",
+          "btnAria": "切换右侧检查器",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "切换底部 Dock",
+          "tag": "BUTTON",
+          "cls": "icon-btn active",
+          "btnTitle": "切换底部 Dock",
+          "btnAria": "切换底部 Dock",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换底部 Dock",
+          "tag": "BUTTON",
+          "cls": "icon-btn active",
+          "btnTitle": "切换底部 Dock",
+          "btnAria": "切换底部 Dock",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "移动端导航",
+          "tag": "NAV",
+          "cls": "mobile-nav",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "资源树",
+          "tag": "ASIDE",
+          "cls": "sidebar open",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "搜索请求",
+          "tag": "INPUT",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "attr:placeholder",
+          "text": "搜索路径 / 方法…  ( / )",
+          "tag": "INPUT",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "协议筛选",
+          "tag": "SELECT",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "状态码筛选",
+          "tag": "SELECT",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "拖拽调整资源树宽度",
+          "tag": "DIV",
+          "cls": "resizer resizer-left",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "拖拽调整资源树宽度",
+          "tag": "DIV",
+          "cls": "resizer resizer-left",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "筛选端点",
+          "tag": "INPUT",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "attr:placeholder",
+          "text": "筛选方法 / 路径…",
+          "tag": "INPUT",
+          "cls": "",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "拖拽调整检查器宽度",
+          "tag": "DIV",
+          "cls": "resizer resizer-right",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "拖拽调整检查器宽度",
+          "tag": "DIV",
+          "cls": "resizer resizer-right",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "关闭检查器",
+          "tag": "BUTTON",
+          "cls": "icon-btn inspector-close",
+          "btnAria": "关闭检查器",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "拖拽调整底部 Dock 高度",
+          "tag": "DIV",
+          "cls": "dock-resizer",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "拖拽调整底部 Dock 高度",
+          "tag": "DIV",
+          "cls": "dock-resizer",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "实时日志与代理流量",
+          "tag": "SECTION",
+          "cls": "dock open",
+          "modal": false
+        },
+        {
+          "kind": "attr:title",
+          "text": "折叠 Dock",
+          "tag": "BUTTON",
+          "cls": "icon-btn tiny",
+          "btnTitle": "折叠 Dock",
+          "btnAria": "切换 Dock",
+          "modal": false
+        },
+        {
+          "kind": "attr:aria-label",
+          "text": "切换 Dock",
+          "tag": "BUTTON",
+          "cls": "icon-btn tiny",
+          "btnTitle": "折叠 Dock",
+          "btnAria": "切换 Dock",
+          "modal": false
+        }
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "mobileOverflow": {
+    "scrollWidth": 390,
+    "innerWidth": 390
+  },
+  "afterToggle": {
+    "lang": "zh-CN",
+    "stored": "zh",
+    "railTitle": "切换界面语言"
+  },
+  "afterToggleBack": {
+    "lang": "en",
+    "stored": "en",
+    "railTitle": "Switch language"
+  },
+  "afterReload": {
+    "lang": "en",
+    "stored": "en",
+    "heading": "Session Overview and Health Report"
+  },
+  "totalFindings": 204
+}

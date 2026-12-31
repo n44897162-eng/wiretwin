@@ -117,6 +117,13 @@ func ImportHAR(store *storage.Store, path string, red *redact.Redactor, name str
 		if err != nil {
 			continue
 		}
+		if u.Path == "" {
+			u.Path = "/"
+		}
+		escPath := u.EscapedPath()
+		if escPath == "" {
+			escPath = "/"
+		}
 		reqH := harHeaders(entry.Request.Headers)
 		respH := harHeaders(entry.Response.Headers)
 		reqCT := reqH.Get("Content-Type")
@@ -176,7 +183,7 @@ func ImportHAR(store *storage.Store, path string, red *redact.Redactor, name str
 			Host:                u.Host,
 			Path:                u.Path,
 			Query:               queryRedacted,
-			URL:                 u.Scheme + "://" + u.Host + u.Path,
+			URL:                 u.Scheme + "://" + u.Host + escPath,
 			Protocol:            protocol,
 			Status:              entry.Response.Status,
 			RequestHeaders:      reqHR,

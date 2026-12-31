@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/textproto"
 	"os"
@@ -45,6 +46,9 @@ func ParseHeaderText(text string) (model.Headers, error) {
 		dec.UseNumber()
 		if err := dec.Decode(&raw); err != nil {
 			return nil, fmt.Errorf("parse header JSON: %w", err)
+		}
+		if err := dec.Decode(&struct{}{}); err != io.EOF {
+			return nil, fmt.Errorf("parse header JSON: unexpected trailing data")
 		}
 		for k, v := range raw {
 			if err := validateHeaderName(k); err != nil {

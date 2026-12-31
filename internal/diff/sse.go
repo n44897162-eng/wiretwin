@@ -1,7 +1,6 @@
 package diff
 
 import (
-	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -57,10 +56,9 @@ func parseSSEForDiff(raw []byte, side string, ctx findingContext, noise *infer.N
 		if !utf8.ValidString(ev.Data) {
 			res.encodingBad = true
 		}
-		dec := json.NewDecoder(strings.NewReader(ev.Data))
-		dec.UseNumber()
-		var obj map[string]any
-		if err := dec.Decode(&obj); err != nil || obj == nil {
+		v, ok := DecodeJSONUseNumber([]byte(ev.Data))
+		obj, _ := v.(map[string]any)
+		if !ok || obj == nil {
 			res.content += ev.Data + "\n"
 			continue
 		}
@@ -388,10 +386,9 @@ func SSELogical(raw []byte) (content string, done bool, eventCount int) {
 			done = true
 			continue
 		}
-		dec := json.NewDecoder(strings.NewReader(ev.Data))
-		dec.UseNumber()
-		var obj map[string]any
-		if err := dec.Decode(&obj); err != nil || obj == nil {
+		v, ok := DecodeJSONUseNumber([]byte(ev.Data))
+		obj, _ := v.(map[string]any)
+		if !ok || obj == nil {
 			b.WriteString(ev.Data)
 			b.WriteByte('\n')
 			continue

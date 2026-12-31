@@ -1,6 +1,7 @@
 package replay
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -19,6 +20,7 @@ import (
 
 	"wiretwin/internal/chaos"
 	"wiretwin/internal/model"
+	"wiretwin/internal/proxy"
 	"wiretwin/internal/reqopt"
 	"wiretwin/internal/storage"
 )
@@ -81,7 +83,7 @@ type Telemetry struct {
 	totalBytes     int64
 	faultCounts    map[string]int64
 	ttftCounts     [8]int64
-	reqTimes       []int64
+	secCounts      map[int64]int64
 	recent         []RequestLog
 	recentPos      int
 	nextID         int64
@@ -90,7 +92,7 @@ type Telemetry struct {
 var ttftLabels = []string{"0-5ms", "5-10ms", "10-20ms", "20-40ms", "40-80ms", "80-160ms", "160-320ms", ">320ms"}
 
 func NewTelemetry() *Telemetry {
-	return &Telemetry{start: time.Now(), faultCounts: map[string]int64{}}
+	return &Telemetry{start: time.Now(), faultCounts: map[string]int64{}, secCounts: map[int64]int64{}}
 }
 
 func (t *Telemetry) IncActiveRequests() { t.activeRequests.Add(1) }
@@ -140,14 +142,15 @@ func (t *Telemetry) Record(e RequestLog) {
 			t.ttftCounts[7]++
 		}
 	}
-	t.reqTimes = append(t.reqTimes, e.Time)
-	cutoff := e.Time - 65000
-	i := 0
-	for i < len(t.reqTimes) && t.reqTimes[i] < cutoff {
-		i++
+	if t.secCounts == nil {
+		t.secCounts = map[int64]int64{}
 	}
-	if i > 0 {
-		t.reqTimes = append(t.reqTimes[:0], t.reqTimes[i:]...)
+	t.secCounts[e.Time/1000]++
+	cutoffSec := (e.Time - 65000) / 1000
+	for sec := range t.secCounts {
+		if sec < cutoffSec {
+			delete(t.secCounts, sec)
+		}
 	}
 	if len(t.recent) < 300 {
 		t.recent = append(t.recent, e)
@@ -177,21 +180,11 @@ func (t *Telemetry) Snapshot() Snapshot {
 	lastSec := now / 1000
 	s.RPSeries = make([]RPSPoint, 0, 30)
 	seriesStart := lastSec - 29
-	counts := make([]int64, 30)
-	var lastSecCount int64
-	for _, ts := range t.reqTimes {
-		sec := ts / 1000
-		if sec == lastSec {
-			lastSecCount++
-		}
-		if sec >= seriesStart && sec <= lastSec {
-			counts[sec-seriesStart]++
-		}
-	}
 	for i := 0; i < 30; i++ {
-		s.RPSeries = append(s.RPSeries, RPSPoint{T: (seriesStart + int64(i)) * 1000, RPS: float64(counts[i])})
+		sec := seriesStart + int64(i)
+		s.RPSeries = append(s.RPSeries, RPSPoint{T: sec * 1000, RPS: float64(t.secCounts[sec])})
 	}
-	s.RPS = float64(lastSecCount)
+	s.RPS = float64(t.secCounts[lastSec])
 	s.TTFTBuckets = make([]HistBucket, 8)
 	for i, l := range ttftLabels {
 		s.TTFTBuckets[i] = HistBucket{Label: l, Count: t.ttftCounts[i]}
@@ -231,7 +224,7 @@ func (t *Telemetry) Reset() {
 	t.totalBytes = 0
 	t.faultCounts = map[string]int64{}
 	t.ttftCounts = [8]int64{}
-	t.reqTimes = nil
+	t.secCounts = map[int64]int64{}
 	t.recent = nil
 	t.recentPos = 0
 }
@@ -497,6 +490,20 @@ func roundMs(d time.Duration) float64 {
 	return math.Round(float64(d.Microseconds())/10) / 100
 }
 
+func sleepWithContext(ctx context.Context, d time.Duration) bool {
+	if d <= 0 {
+		return ctx.Err() == nil
+	}
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return true
+	case <-ctx.Done():
+		return false
+	}
+}
+
 func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	trigger := s.reqCounter.Add(1)
@@ -536,7 +543,11 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 	if tmpl := s.engine.TemplateForPath(r.Method, r.URL.Path); true {
 		if mock, ok := s.engine.MockFor(r.Method, r.URL.Path, tmpl); ok {
 			if mock.DelayMs > 0 {
-				time.Sleep(time.Duration(mock.DelayMs) * time.Millisecond)
+				if !sleepWithContext(r.Context(), time.Duration(mock.DelayMs)*time.Millisecond) {
+					status = 0
+					errStr = "client_disconnected"
+					return
+				}
 			}
 			hdr := w.Header()
 			for k, v := range mock.Headers {
@@ -555,6 +566,7 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 			if st == 0 {
 				st = http.StatusOK
 			}
+			st = normalizeStatus(st, http.StatusInternalServerError)
 			if mock.ID != "" {
 				hdr.Set("X-Wiretwin-Mock", mock.ID)
 			} else {
@@ -572,6 +584,7 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 
 	if cfg.Enabled && cfg.StatusRate > 0 && len(cfg.StatusCodes) > 0 {
 		if pre := chaos.StatusCodeFor(cfg, trigger); pre != 0 {
+			pre = normalizeStatus(pre, http.StatusServiceUnavailable)
 			status = pre
 			protocol = model.ProtoHTTP
 			faults = appendFault(faults, "status_inject")
@@ -589,7 +602,7 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 	}
 
 	resp := s.engine.HandleRequest(r)
-	status = resp.Status
+	status = normalizeStatus(resp.Status, http.StatusBadGateway)
 	protocol = resp.Protocol
 	fallback = resp.Fallback
 	frames := resp.SSEFrames
@@ -602,13 +615,14 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 		plan = *chaos.BuildStreamPlan(cfg, trigger, resp.IsSSE, frames, resp.Body)
 	}
 	if plan.StatusCode != 0 {
-		status = plan.StatusCode
+		code := normalizeStatus(plan.StatusCode, http.StatusServiceUnavailable)
+		status = code
 		faults = appendFault(faults, "status_inject")
-		s.addTrace(trigger, "status_inject", 0, map[string]any{"code": plan.StatusCode})
+		s.addTrace(trigger, "status_inject", 0, map[string]any{"code": code})
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Wiretwin-Chaos", "status_inject")
-		w.WriteHeader(plan.StatusCode)
-		n, _ := w.Write([]byte(fmt.Sprintf(`{"error":"chaos_injected","code":%d,"trigger":%d}`, plan.StatusCode, trigger)))
+		w.WriteHeader(code)
+		n, _ := w.Write([]byte(fmt.Sprintf(`{"error":"chaos_injected","code":%d,"trigger":%d}`, code, trigger)))
 		bytesSent = int64(n)
 		return
 	}
@@ -641,11 +655,12 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	bandwidthSleep := func(n int) {
+	bandwidthSleep := func(n int) bool {
 		if plan.BandwidthKbps > 0 && n > 0 {
 			sec := float64(n*8) / (plan.BandwidthKbps * 1000)
-			time.Sleep(time.Duration(sec * float64(time.Second)))
+			return sleepWithContext(r.Context(), time.Duration(sec*float64(time.Second)))
 		}
+		return true
 	}
 
 	if resp.IsGRPC {
@@ -771,7 +786,11 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 				fp = chaos.FramePlan{Index: fi, Chunks: []chaos.ChunkRange{{Start: 0, End: len(frame)}}}
 			}
 			if fp.DelayMs > 0 {
-				time.Sleep(time.Duration(fp.DelayMs * float64(time.Millisecond)))
+				if !sleepWithContext(r.Context(), time.Duration(fp.DelayMs*float64(time.Millisecond))) {
+					status = 0
+					errStr = "client_disconnected"
+					return
+				}
 				if fp.LongTail {
 					faults = appendFault(faults, "long_tail")
 				} else {
@@ -828,7 +847,11 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 				if flusher != nil {
 					flusher.Flush()
 				}
-				bandwidthSleep(n)
+				if !bandwidthSleep(n) {
+					status = 0
+					errStr = "client_disconnected"
+					return
+				}
 			}
 			if plan.TCPCut && plan.TCPCutAfterFrames > 0 && fi+1 >= plan.TCPCutAfterFrames {
 				if flusher != nil {
@@ -840,6 +863,16 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 				errStr = "chaos_tcp_cut"
 				panic(http.ErrAbortHandler)
 			}
+		}
+		if plan.TCPCut && plan.TCPCutAfterBytes > 0 && total >= plan.TCPCutAfterBytes {
+			if flusher != nil {
+				flusher.Flush()
+			}
+			faults = appendFault(faults, "tcp_cut")
+			s.addTrace(trigger, "tcp_cut", len(frames), map[string]any{"after_bytes": total, "after_frames": len(frames)})
+			status = 0
+			errStr = "chaos_tcp_cut"
+			panic(http.ErrAbortHandler)
 		}
 		return
 	}
@@ -913,7 +946,11 @@ func (s *Server) handleReplay(w http.ResponseWriter, r *http.Request) {
 			if streaming && flusher != nil {
 				flusher.Flush()
 			}
-			bandwidthSleep(n)
+			if !bandwidthSleep(n) {
+				status = 0
+				errStr = "client_disconnected"
+				return
+			}
 		}
 	}
 	if plan.TCPCut && plan.TCPCutAfterBytes > 0 && total >= plan.TCPCutAfterBytes {
@@ -947,7 +984,16 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	trigger := s.reqCounter.Add(1)
 	cfg := s.ChaosConfig()
-	if pre := chaos.StatusCodeFor(cfg, trigger); pre != 0 {
+	if s.safeOnly && !reqopt.IsSafeOrAllowed(r.Method, r.URL.Path, s.allowPaths) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("X-Wiretwin-Safe-Only", "blocked")
+		w.WriteHeader(http.StatusForbidden)
+		body := []byte(fmt.Sprintf(`{"error":"safe_only_mode","method":%q,"path":%q,"hint":"use --allow-path or disable --safe-only"}`, r.Method, r.URL.Path))
+		n, _ := w.Write(body)
+		s.telemetry.Record(RequestLog{Trigger: trigger, Method: r.Method, Path: r.URL.Path, Status: http.StatusForbidden, DurationMs: roundMs(time.Since(start)), Protocol: model.ProtoWS, Error: "safe_only_mode", Bytes: int64(n)})
+		return
+	}
+	if pre := normalizeStatus(chaos.StatusCodeFor(cfg, trigger), 0); pre != 0 {
 		s.addTrace(trigger, "status_inject", 0, map[string]any{"code": pre})
 		s.telemetry.Record(RequestLog{Trigger: trigger, Method: r.Method, Path: r.URL.Path, Status: pre, Protocol: model.ProtoWS, Faults: []string{"status_inject"}})
 		w.Header().Set("Content-Type", "application/json")
@@ -967,6 +1013,7 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
+	conn.SetReadLimit(proxy.MaxWSFramePayload)
 	s.telemetry.IncActiveRequests()
 	s.telemetry.IncActiveStreams()
 	var ttftMs float64

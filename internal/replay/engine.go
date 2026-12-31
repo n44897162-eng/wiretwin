@@ -347,6 +347,12 @@ func NewEngine(store *storage.Store, sessionID string, seed int64, strict bool) 
 		return e.routes[i].order < e.routes[j].order
 	})
 	sort.SliceStable(e.gqlRoutes, func(i, j int) bool { return e.gqlRoutes[i].order < e.gqlRoutes[j].order })
+	sort.SliceStable(e.wsRoutes, func(i, j int) bool {
+		if e.wsRoutes[i].staticCount != e.wsRoutes[j].staticCount {
+			return e.wsRoutes[i].staticCount > e.wsRoutes[j].staticCount
+		}
+		return e.wsRoutes[i].order < e.wsRoutes[j].order
+	})
 	e.inferStateRules()
 	return e, nil
 }
@@ -835,6 +841,9 @@ func decodeJSON(data []byte) (any, bool) {
 	if err := dec.Decode(&v); err != nil {
 		return nil, false
 	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
+		return nil, false
+	}
 	return v, true
 }
 
@@ -1031,6 +1040,13 @@ func (e *Engine) WSScript(path string) (*WSScript, bool) {
 	return r.wsScript, true
 }
 
+func normalizeStatus(status, fallback int) int {
+	if status < 100 || status > 599 {
+		return fallback
+	}
+	return status
+}
+
 func jsonResponse(status int, v any, headers model.Headers) *Response {
 	b, _ := json.Marshal(v)
 	h := headers.Clone()
@@ -1043,7 +1059,7 @@ func jsonResponse(status int, v any, headers model.Headers) *Response {
 	if h.Get("Content-Type") == "" {
 		h.Set("Content-Type", "application/json")
 	}
-	return &Response{Status: status, Headers: h, Body: b, JSON: v, Protocol: model.ProtoHTTP}
+	return &Response{Status: normalizeStatus(status, http.StatusBadGateway), Headers: h, Body: b, JSON: v, Protocol: model.ProtoHTTP}
 }
 
 func (e *Engine) HandleRequest(r *http.Request) *Response {
@@ -1115,9 +1131,6 @@ func (e *Engine) handleGraphQL(r *http.Request, body []byte) *Response {
 			}
 		}
 	}
-	if chosen == nil && len(e.gqlRoutes) > 0 {
-		chosen = e.gqlRoutes[0]
-	}
 	if chosen == nil {
 		return jsonResponse(http.StatusNotFound, map[string]any{"error": "no_graphql_operation", "wiretwin": "fallback"}, model.Headers{"X-Wiretwin-Fallback": {"unmatched"}})
 	}
@@ -1154,7 +1167,7 @@ func (e *Engine) serveSSE(rt *route) *Response {
 	if h == nil {
 		h = headersForSample(sample, nil)
 	}
-	return &Response{Status: sample.status, Headers: h, Body: sample.sseBody, IsSSE: true, SSEFrames: sample.sseFrames, Protocol: model.ProtoSSE, Template: rt.template, EndpointKey: rt.key}
+	return &Response{Status: normalizeStatus(sample.status, http.StatusOK), Headers: h, Body: sample.sseBody, IsSSE: true, SSEFrames: sample.sseFrames, Protocol: model.ProtoSSE, Template: rt.template, EndpointKey: rt.key}
 }
 
 func (e *Engine) serveGRPC(rt *route, reqBody []byte) *Response {

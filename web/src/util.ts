@@ -189,43 +189,64 @@ export function parseChaosYAML(text: string, fallback: ChaosConfig): ChaosConfig
   const cfg: ChaosConfig = { ...fallback, status_codes: [...fallback.status_codes] };
   const lines = text.split(/\r?\n/);
   let inStatusCodes = false;
-  const codes: number[] = [];
   let sawAny = false;
+  let sawStatusCodes = false;
+  const codes: number[] = [];
+  const known = new Set([
+    'enabled',
+    'seed',
+    'status_rate',
+    'status_codes',
+    'utf8_split_rate',
+    'jitter_ms',
+    'long_tail_rate',
+    'long_tail_ms',
+    'tcp_cut_rate',
+    'bandwidth_kbps',
+    'clock_skew_ms',
+  ]);
+  const validCode = (n: number) => Number.isInteger(n) && n >= 100 && n <= 599;
+  const parseCodes = (s: string): number[] | null => {
+    const parts = s
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return null;
+    const nums = parts.map(Number);
+    if (nums.some((n) => !validCode(n))) return null;
+    return nums;
+  };
   for (const raw of lines) {
     const line = raw.replace(/#.*$/, '');
     if (!line.trim()) continue;
     const listMatch = line.match(/^\s*-\s*(-?\d+(?:\.\d+)?)\s*$/);
     if (listMatch && inStatusCodes) {
-      codes.push(Number(listMatch[1]));
+      const n = Number(listMatch[1]);
+      if (!validCode(n)) return null;
+      codes.push(n);
       continue;
     }
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(.*)$/);
     if (!m) return null;
     const key = m[1];
     const val = m[2].trim();
+    if (!known.has(key)) return null;
     if (key === 'status_codes') {
-      inStatusCodes = true;
-      const inline = val.match(/^\[(.*)\]$/);
-      if (inline) {
-        const nums = inline[1]
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map(Number);
-        if (nums.some((n) => !Number.isFinite(n))) return null;
-        codes.push(...nums);
-        inStatusCodes = false;
-      } else if (val !== '') {
-        const nums = val
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .map(Number);
-        if (nums.some((n) => !Number.isFinite(n))) return null;
-        codes.push(...nums);
-        inStatusCodes = false;
-      }
+      sawStatusCodes = true;
       sawAny = true;
+      inStatusCodes = false;
+      if (val === '') {
+        inStatusCodes = true;
+      } else if (val.startsWith('[')) {
+        if (!val.endsWith(']')) return null;
+        const nums = parseCodes(val.slice(1, -1));
+        if (!nums) return null;
+        codes.push(...nums);
+      } else {
+        const nums = parseCodes(val);
+        if (!nums) return null;
+        codes.push(...nums);
+      }
       continue;
     }
     inStatusCodes = false;
@@ -236,25 +257,28 @@ export function parseChaosYAML(text: string, fallback: ChaosConfig): ChaosConfig
       cfg.enabled = /^true$/i.test(unquote);
     } else if (key === 'seed' || key === 'clock_skew_ms') {
       const n = Number(unquote);
-      if (!Number.isFinite(n)) return null;
-      if (key === 'seed') cfg.seed = Math.trunc(n);
-      else cfg.clock_skew_ms = Math.trunc(n);
-    } else if (
-      key === 'status_rate' ||
-      key === 'utf8_split_rate' ||
-      key === 'jitter_ms' ||
-      key === 'long_tail_rate' ||
-      key === 'long_tail_ms' ||
-      key === 'tcp_cut_rate' ||
-      key === 'bandwidth_kbps'
-    ) {
+      if (!Number.isFinite(n) || !Number.isInteger(n) || !Number.isSafeInteger(n)) return null;
+      if (key === 'seed') {
+        cfg.seed = n;
+      } else {
+        if (n < -86400000 || n > 86400000) return null;
+        cfg.clock_skew_ms = n;
+      }
+    } else if (key === 'status_rate' || key === 'utf8_split_rate' || key === 'long_tail_rate' || key === 'tcp_cut_rate') {
       const n = Number(unquote);
-      if (!Number.isFinite(n)) return null;
+      if (!Number.isFinite(n) || n < 0 || n > 1) return null;
+      (cfg as unknown as Record<string, number>)[key] = n;
+    } else if (key === 'jitter_ms' || key === 'long_tail_ms' || key === 'bandwidth_kbps') {
+      const n = Number(unquote);
+      if (!Number.isFinite(n) || n < 0) return null;
       (cfg as unknown as Record<string, number>)[key] = n;
     }
   }
   if (!sawAny) return null;
-  if (codes.length > 0) cfg.status_codes = codes;
+  if (sawStatusCodes) {
+    if (codes.length === 0) return null;
+    cfg.status_codes = codes;
+  }
   return cfg;
 }
 

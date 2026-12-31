@@ -22,6 +22,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"wiretwin/internal/codec"
 	"wiretwin/internal/diff"
@@ -179,6 +180,7 @@ type Proxy struct {
 	reqCount     atomic.Int64
 	mirrorSeq    atomic.Int64
 
+	noiseMu     sync.Mutex
 	mu          sync.RWMutex
 	startedAt   time.Time
 	summary     Summary
@@ -417,6 +419,8 @@ func joinTarget(base *url.URL, path, query string) string {
 	return u.String()
 }
 
+const maxForwardRequestBody = 64 << 20
+
 var hopHeaders = map[string]bool{
 	"connection": true, "proxy-connection": true, "keep-alive": true, "proxy-authenticate": true,
 	"proxy-authorization": true, "te": true, "trailer": true, "transfer-encoding": true,
@@ -425,9 +429,14 @@ var hopHeaders = map[string]bool{
 
 func (p *Proxy) forward(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
-	body, err := io.ReadAll(r.Body)
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxForwardRequestBody))
 	_ = r.Body.Close()
 	if err != nil {
+		var maxErr *http.MaxBytesError
+		if errors.As(err, &maxErr) {
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{"error": "request_too_large", "message": "request body exceeds 64MB limit"})
+			return
+		}
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "request_read_failed", "message": err.Error()})
 		return
 	}
@@ -680,7 +689,7 @@ func (p *Proxy) process(job mirrorJob) {
 	findings := comparePair(job, respB.StatusCode, model.HeadersFromHTTP(respB.Header), bodyB, noise, p.cfg.Epsilon)
 	active, masked := 0, 0
 	for i := range findings {
-		findings[i].ID = fmt.Sprintf("shadow-%d", job.id)
+		findings[i].ID = fmt.Sprintf("shadow-%d-%d", job.id, i+1)
 		if findings[i].NoiseClassified {
 			masked++
 		} else {
@@ -776,17 +785,21 @@ func (p *Proxy) appendRecordLocked(rec Record) {
 }
 
 func (p *Proxy) updateNoise(job mirrorJob, status int, headers model.Headers, bodyB []byte) (*infer.NoiseModel, []model.NoiseField) {
+	p.noiseMu.Lock()
+	defer p.noiseMu.Unlock()
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	if len(p.samples) < 400 {
 		p.samples = append(p.samples, sampleResp{
 			method: job.method, template: job.template, path: job.path,
 			contentType: job.primary.contentType, status: job.primary.status, headers: job.primary.headers, body: append([]byte(nil), job.primary.body...),
 		})
 	}
+	samples := append([]sampleResp(nil), p.samples...)
+	rules := append([]model.NoiseRule(nil), p.cfg.Rules...)
+	p.mu.Unlock()
 	var exs []*model.Exchange
 	bodies := map[int64][]byte{}
-	for i, s := range p.samples {
+	for i, s := range samples {
 		ct := s.contentType
 		if ct == "" {
 			ct = "application/json"
@@ -799,12 +812,15 @@ func (p *Proxy) updateNoise(job mirrorJob, status int, headers model.Headers, bo
 		exs = append(exs, ex)
 		bodies[ex.ID] = s.body
 	}
-	base := infer.ClassifyNoise(exs, bodies, p.cfg.Rules)
-	nm := base.WithRules(p.cfg.Rules)
+	base := infer.ClassifyNoise(exs, bodies, rules)
+	nm := base.WithRules(rules)
+	fields := append([]model.NoiseField(nil), base.Fields...)
+	p.mu.Lock()
 	p.noise = &nm
-	p.noiseFields = base.Fields
-	p.lastNoiseAt = len(p.samples)
-	return p.noise, p.noiseFields
+	p.noiseFields = fields
+	p.lastNoiseAt = len(samples)
+	p.mu.Unlock()
+	return &nm, fields
 }
 
 func comparePair(job mirrorJob, statusB int, headersB model.Headers, bodyB []byte, noise *infer.NoiseModel, epsilon float64) []Finding {
@@ -898,15 +914,31 @@ func isBinaryBytes(b []byte, ct string) bool {
 	if len(b) == 0 {
 		return false
 	}
-	if codec.IsBinary(ct) {
+	if mt := codec.MediaType(ct); mt != "" && codec.IsBinary(mt) {
 		return true
 	}
 	return !json.Valid(b) && !isTextLike(b)
 }
 
 func isTextLike(b []byte) bool {
-	for _, c := range b {
-		if c == 0 {
+	if len(b) == 0 {
+		return true
+	}
+	limit := len(b)
+	if limit > 4096 {
+		limit = 4096
+	}
+	sample := b[:limit]
+	if limit < len(b) {
+		for i := 0; i < 3 && len(sample) > 0 && !utf8.Valid(sample); i++ {
+			sample = sample[:len(sample)-1]
+		}
+	}
+	if !utf8.Valid(sample) {
+		return false
+	}
+	for _, c := range sample {
+		if c == 0 || c == 0x7f || (c < 0x20 && c != '\t' && c != '\n' && c != '\r') {
 			return false
 		}
 	}

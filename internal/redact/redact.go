@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math"
 	"mime"
 	"net/url"
@@ -273,6 +274,9 @@ func (r *Redactor) RedactJWT(tok string) string {
 	if err := dec.Decode(&payload); err != nil {
 		return r.Token(tok)
 	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
+		return r.Token(tok)
+	}
 	red, ok := payload.(map[string]any)
 	if !ok {
 		return r.Token(tok)
@@ -426,6 +430,9 @@ func (r *Redactor) RedactJSON(data []byte) ([]byte, bool) {
 	if err := dec.Decode(&v); err != nil {
 		return data, false
 	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
+		return data, false
+	}
 	red := r.RedactJSONValue(v)
 	out, err := json.Marshal(red)
 	if err != nil {
@@ -539,7 +546,7 @@ func (r *Redactor) RedactQuery(raw string) string {
 	}
 	vals, err := url.ParseQuery(raw)
 	if err != nil {
-		return raw
+		return r.redactRawQuery(raw)
 	}
 	for k, vv := range vals {
 		for i, v := range vv {
@@ -553,6 +560,49 @@ func (r *Redactor) RedactQuery(raw string) string {
 	return vals.Encode()
 }
 
+func (r *Redactor) redactRawQuery(raw string) string {
+	var b strings.Builder
+	start := 0
+	for i := 0; i <= len(raw); i++ {
+		if i == len(raw) || raw[i] == '&' || raw[i] == ';' {
+			if i > start {
+				b.WriteString(r.redactRawQueryPart(raw[start:i]))
+			}
+			if i < len(raw) {
+				b.WriteByte(raw[i])
+			}
+			start = i + 1
+		}
+	}
+	return b.String()
+}
+
+func (r *Redactor) redactRawQueryPart(part string) string {
+	keyRaw, valRaw, hasEq := strings.Cut(part, "=")
+	key, err := url.QueryUnescape(keyRaw)
+	if err != nil {
+		key = keyRaw
+	}
+	if isSensitiveQueryKey(key) {
+		if !hasEq {
+			return part
+		}
+		return keyRaw + "=" + r.Token(valRaw)
+	}
+	if !hasEq {
+		return r.RedactText(part)
+	}
+	val, err := url.QueryUnescape(valRaw)
+	if err != nil {
+		val = valRaw
+	}
+	red := r.RedactText(val)
+	if red == val {
+		return part
+	}
+	return keyRaw + "=" + red
+}
+
 func (r *Redactor) RedactBody(contentType string, body []byte) []byte {
 	if r == nil || r.mode == ModeOff || len(body) == 0 {
 		return body
@@ -562,6 +612,17 @@ func (r *Redactor) RedactBody(contentType string, body []byte) []byte {
 		mt = strings.ToLower(strings.TrimSpace(strings.Split(contentType, ";")[0]))
 	}
 	switch {
+	case mt == "":
+		trimmed := bytes.TrimSpace(body)
+		if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
+			if out, ok := r.RedactJSON(body); ok {
+				return out
+			}
+		}
+		if isTextBody(body) {
+			return []byte(r.RedactText(string(body)))
+		}
+		return body
 	case mt == "application/json" || strings.HasSuffix(mt, "+json"):
 		if out, ok := r.RedactJSON(body); ok {
 			return out
@@ -625,6 +686,18 @@ func (r *Redactor) RedactSSE(body []byte) []byte {
 }
 
 func isValidUTF8(b []byte) bool { return utf8.Valid(b) }
+
+func isTextBody(b []byte) bool {
+	if !utf8.Valid(b) {
+		return false
+	}
+	for _, c := range b {
+		if c == 0x7f || (c < 0x20 && c != '\t' && c != '\n' && c != '\r') {
+			return false
+		}
+	}
+	return true
+}
 
 func (r *Redactor) RedactFrame(kind string, raw []byte) []byte {
 	if r == nil || r.mode == ModeOff || len(raw) == 0 {

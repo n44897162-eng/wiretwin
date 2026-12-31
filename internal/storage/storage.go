@@ -26,11 +26,12 @@ const BlobChunkSize = 512 * 1024
 var ErrNotFound = errors.New("not found")
 
 type Store struct {
-	db   *sql.DB
-	path string
-	mu   sync.Mutex
-	enc  *zstd.Encoder
-	dec  *zstd.Decoder
+	db      *sql.DB
+	path    string
+	mu      sync.Mutex
+	writeMu sync.Mutex
+	enc     *zstd.Encoder
+	dec     *zstd.Decoder
 }
 
 func Open(path string) (*Store, error) {
@@ -205,7 +206,7 @@ func (s *Store) GetSession(id string) (*model.Session, error) {
 
 func (s *Store) LatestSession() (*model.Session, error) {
 	var id string
-	err := s.db.QueryRow(`SELECT id FROM sessions ORDER BY created_at DESC LIMIT 1`).Scan(&id)
+	err := s.db.QueryRow(`SELECT id FROM sessions ORDER BY created_at DESC, rowid DESC LIMIT 1`).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -216,7 +217,7 @@ func (s *Store) LatestSession() (*model.Session, error) {
 }
 
 func (s *Store) ListSessions() ([]model.Session, error) {
-	rows, err := s.db.Query(`SELECT id,name,source,created_at,updated_at,meta_json FROM sessions ORDER BY created_at DESC`)
+	rows, err := s.db.Query(`SELECT id,name,source,created_at,updated_at,meta_json FROM sessions ORDER BY created_at DESC, rowid DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -516,6 +517,8 @@ func scanExchange(sc rowScanner, withFrameCount bool) (*model.Exchange, error) {
 }
 
 func (s *Store) CreateExchange(ex *model.Exchange) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err

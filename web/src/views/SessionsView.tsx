@@ -67,6 +67,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   const [dragOver, setDragOver] = useState(false);
   const [harBusy, setHarBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const openingRef = useRef(false);
+  const uploadInFlightRef = useRef(false);
 
   const loadSessions = useCallback(async () => {
     setSessionsLoading(true);
@@ -132,11 +134,12 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
   }, [exchanges, prefillId]);
 
   const openSession = async (path: string) => {
-    if (opening) return;
+    if (openingRef.current) return;
     if (record.running) {
       notify(t("录制进行中，请先停止录制再切换会话"), 'error');
       return;
     }
+    openingRef.current = true;
     setOpening(path);
     try {
       await apiPost('/api/session/open', { path });
@@ -146,6 +149,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     } catch (err) {
       notify(t("切换会话失败：") + (err instanceof Error ? err.message : String(err)), 'error');
     } finally {
+      openingRef.current = false;
       setOpening(null);
     }
   };
@@ -184,7 +188,9 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
         await Promise.all([loadSessions(), loadMocks()]);
       }
     } catch (err) {
-      notify(t("停止录制失败：") + (err instanceof Error ? err.message : String(err)), 'error');
+      const msg = err instanceof Error ? err.message : String(err);
+      setRecError(msg);
+      notify(t("停止录制失败：") + msg, 'error');
     } finally {
       setRecBusy(false);
     }
@@ -225,18 +231,41 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     }
   };
 
+  const resetFileInput = () => {
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
   const uploadFile = async (file: File) => {
+    if (uploadInFlightRef.current) return;
     if (record.running) {
       notify(t("录制进行中，请先停止录制再导入会话"), 'error');
-      if (fileRef.current) fileRef.current.value = '';
+      resetFileInput();
       return;
     }
-    if (/\.wt$/i.test(file.name)) {
-      await uploadWT(file);
-    } else if (/\.(har|json)$/i.test(file.name)) {
-      await uploadHAR(file);
-    } else {
+    const isWT = /\.wt$/i.test(file.name);
+    const isHAR = /\.(har|json)$/i.test(file.name);
+    if (!isWT && !isHAR) {
       notify(t("仅支持导入 .har 或 .wt 文件"), 'error');
+      resetFileInput();
+      return;
+    }
+    if (isHAR && file.size > 64 * 1024 * 1024) {
+      notify(t("HAR 文件不能超过 64MB"), 'error');
+      resetFileInput();
+      return;
+    }
+    if (isWT && file.size > 256 * 1024 * 1024) {
+      notify(t("会话文件不能超过 256MB"), 'error');
+      resetFileInput();
+      return;
+    }
+    uploadInFlightRef.current = true;
+    try {
+      if (isWT) await uploadWT(file);
+      else await uploadHAR(file);
+    } finally {
+      uploadInFlightRef.current = false;
+      resetFileInput();
     }
   };
 
@@ -391,7 +420,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
           <div className="panel-head">
             <div>
               <h3>{t("当前会话")}</h3>
-              <span className="panel-sub">{sessionInfo?.session.name || t("加载中…")} · {sessionInfo?.analysis_summary.exchange_count ?? 0} exchanges · {sessionInfo?.analysis_summary.endpoint_count ?? 0} endpoints</span>
+              <span className="panel-sub">{sessionInfo?.session.name || t("加载中…")} · {t("{0} 个交换 · {1} 个端点", [sessionInfo?.analysis_summary.exchange_count ?? 0, sessionInfo?.analysis_summary.endpoint_count ?? 0])}</span>
             </div>
             <Badge tone="info">{sessionInfo?.session.source || '—'}</Badge>
           </div>
@@ -461,6 +490,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                 <div><span className="muted small">{t("错误")}</span><b>{String(record.stats?.errors ?? 0)}</b></div>
               </div>
               <p className="muted small">{t("把测试流量指向该代理地址（支持 HTTP/1.1、HTTP/2 h2c、SSE、WebSocket、gRPC），完成后点击停止并打开会话。")}</p>
+              {(recError || record.error) && <div className="form-error">{recError || record.error}</div>}
               <button className="btn btn-primary" disabled={recBusy} onClick={() => { void stopRecording(); }}>
                 {recBusy ? t("正在停止…") : t("停止录制并打开会话")}
               </button>
@@ -492,7 +522,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
               <button className="btn btn-primary" disabled={recBusy} onClick={() => { void startRecording(); }}>
                 {recBusy ? t("正在启动…") : t("开始录制")}
               </button>
-              <p className="muted small">{t("Studio 内录制代理仅监听 loopback（127.0.0.1 / localhost / ::1）；需要远程录制时请使用 ")}<span className="mono">wiretwin record --listen &lt;addr&gt; --auth-token &lt;token&gt;</span>。</p>
+              <p className="muted small">{t("Studio 内录制代理仅监听 loopback（127.0.0.1 / localhost / ::1）；需要远程录制时请使用 ")}<span className="mono">wiretwin record --listen &lt;addr&gt; --auth-token &lt;token&gt;</span>{t("。")}</p>
               {(recError || record.error) && <div className="form-error">{recError || record.error}</div>}
             </div>
           )}
@@ -505,15 +535,18 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
           </div>
           <div
             className={`har-drop ${dragOver ? 'drag-over' : ''} ${harBusy ? 'busy' : ''} ${record.running ? 'disabled' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); if (!record.running) setDragOver(true); }}
+            aria-busy={harBusy}
+            onDragOver={(e) => { e.preventDefault(); if (!record.running && !harBusy) setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => {
               e.preventDefault();
               setDragOver(false);
+              if (harBusy) return;
               const f = e.dataTransfer.files?.[0];
               if (f) void uploadFile(f);
             }}
             onClick={() => {
+              if (harBusy) { notify(t("正在上传 / 导入，请稍候…"), 'info'); return; }
               if (record.running) { notify(t("录制进行中，请先停止录制再导入会话"), 'error'); return; }
               fileRef.current?.click();
             }}
@@ -521,6 +554,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
             tabIndex={0}
             onKeyDown={(e) => {
               if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              if (harBusy) { notify(t("正在上传 / 导入，请稍候…"), 'info'); return; }
               if (record.running) { notify(t("录制进行中，请先停止录制再导入会话"), 'error'); return; }
               fileRef.current?.click();
             }}
@@ -563,7 +598,7 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
                       <Badge tone={m.enabled ? 'ok' : 'neutral'}>{m.method}</Badge>
                       <span className="mono">{m.path}</span>
                       <span className="mono muted">→ {m.status}</span>
-                      {!!m.delay_ms && <span className="muted tiny">delay {m.delay_ms}ms</span>}
+                      {!!m.delay_ms && <span className="muted tiny">{t("延迟 {0} ms", [m.delay_ms])}</span>}
                     </div>
                     <div className="mono muted tiny mock-row-body">{m.body ? m.body.replace(/\s+/g, ' ').slice(0, 120) : t("（空响应体）")}</div>
                   </div>

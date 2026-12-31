@@ -27,7 +27,13 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
   const [targetA, setTargetA] = useState(diff?.targets.a || sessionInfo?.targets.a || '');
   const [targetB, setTargetB] = useState(diff?.targets.b || sessionInfo?.targets.b || '');
   const [rounds, setRounds] = useState(diff?.rounds || sessionInfo?.rounds || 10);
-  const [mode, setMode] = useState<DiffMode>(() => (localStorage.getItem('wt.diffMode') === 'unified' ? 'unified' : 'split'));
+  const [mode, setMode] = useState<DiffMode>(() => {
+    try {
+      return localStorage.getItem('wt.diffMode') === 'unified' ? 'unified' : 'split';
+    } catch {
+      return 'split';
+    }
+  });
   const [breakingOnly, setBreakingOnly] = useState(false);
   const [showMasked, setShowMasked] = useState(false);
   const [latencyOnly, setLatencyOnly] = useState(false);
@@ -47,7 +53,11 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
   }, [diff?.targets.a, diff?.targets.b, diff?.rounds]);
 
   useEffect(() => {
-    localStorage.setItem('wt.diffMode', mode);
+    try {
+      localStorage.setItem('wt.diffMode', mode);
+    } catch {
+      /* ignore */
+    }
   }, [mode]);
 
   const result = diff?.result || null;
@@ -145,6 +155,10 @@ export function DiffView({ diff, sessionInfo, loading, error, busy, selectedFind
 
   const submitRun = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!Number.isInteger(rounds) || rounds < 1 || rounds > 50) {
+      notify?.(t("轮数需为 1–50 的整数"), 'error');
+      return;
+    }
     await onRunDiff(targetA.trim(), targetB.trim(), rounds);
   };
 

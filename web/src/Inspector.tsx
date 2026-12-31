@@ -176,7 +176,7 @@ function BodySection({ title, body, headers, contentType, trailers }: { title: s
       {body.text ? (
         body.kind === 'json' ? <JsonCode text={body.text} /> : <pre className="raw-pre mono">{body.text}</pre>
       ) : (
-        <div className="muted small">（{body.kind === 'empty' ? t("空请求/响应体") : t("二进制内容，Hex 视图可查看字节")}）</div>
+        <div className="muted small">{t("（{0}）", [body.kind === 'empty' ? t("空请求/响应体") : t("二进制内容，Hex 视图可查看字节")])}</div>
       )}
       {body.sha256 && <div className="kv-line"><span>SHA-256</span><code>{body.sha256}</code></div>}
       <div className="section-label">{title === t("请求体") ? t("请求头") : t("响应头")}</div>
@@ -218,7 +218,7 @@ function FramesSection({ detail, hideHeartbeat, onToggleHeartbeat }: { detail: E
             <span className="mono muted">{fmtBytes(f.data_size)}</span>
             <span className="mono muted">{(f.offset_us / 1000).toFixed(2)} ms</span>
           </div>
-          <pre className="insp-frame-text mono">{f.text ? f.text.slice(0, 400) : '（binary）'}</pre>
+          <pre className="insp-frame-text mono">{f.text ? f.text.slice(0, 400) : t("（二进制）")}</pre>
         </div>
       ))}
       {shown.length === 0 && <div className="muted small">{t("全部帧均为心跳帧，已折叠。")}</div>}
@@ -277,7 +277,7 @@ function buildCodeSnippet(detail: ExchangeDetail, format: 'curl' | 'fetch' | 'py
   if (format === 'fetch') {
     return `const res = await fetch(${JSON.stringify(url)}, {\n  method: ${JSON.stringify(method)},\n  headers: ${JSON.stringify(headerObj, null, 2).replace(/\n/g, '\n  ')},\n${body ? `  body: ${JSON.stringify(body)},\n` : ''}});\nconst data = await res.json();\nconsole.log(res.status, data);`;
   }
-  const pyHeaders = JSON.stringify(headerObj, null, 2).replace(/true/g, 'True').replace(/false/g, 'False');
+  const pyHeaders = JSON.stringify(headerObj, null, 2);
   const call = `requests.request(\n    ${JSON.stringify(method)},\n    ${JSON.stringify(url)},\n    headers=${pyHeaders.replace(/\n/g, '\n    ')},\n${body ? `    data=${JSON.stringify(body)},\n` : ''})`;
   if (format === 'python') {
     return `import requests\n\nresp = ${call}\nprint(resp.status_code)\nprint(resp.text)`;

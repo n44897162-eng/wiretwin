@@ -114,6 +114,7 @@ type Studio struct {
 	trendDB    string
 	trend      *trendState
 
+	importMu    sync.Mutex
 	mocksMu     sync.RWMutex
 	mocksSaveMu sync.Mutex
 	mocks       []model.MockRule
@@ -313,7 +314,7 @@ func (s *Studio) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(p, "/api/") {
 		switch p {
-		case "/api/session/open", "/api/import/har", "/api/import/wt", "/api/record/start", "/api/record/stop":
+		case "/api/session/open", "/api/import/har", "/api/import/wt", "/api/record/start", "/api/record/stop", "/api/sessions", "/api/mocks":
 			s.handleAPI(w, r)
 			return
 		}
@@ -489,6 +490,10 @@ func (s *Studio) handleDiffRun(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if body.Rounds < 0 || body.Rounds > 50 {
+		writeErr(w, http.StatusBadRequest, "rounds must be between 1 and 50")
+		return
+	}
 	s.diffMu.Lock()
 	if body.TargetA != "" {
 		s.targetA = strings.TrimSpace(body.TargetA)
@@ -605,7 +610,9 @@ func (s *Studio) handleNoise(w http.ResponseWriter, r *http.Request) {
 
 	s.diffMu.Lock()
 	if s.diffRes != nil {
-		diff.Recompute(s.diffRes, rules)
+		next := cloneDiffResult(s.diffRes)
+		diff.Recompute(next, rules)
+		s.diffRes = next
 	}
 	s.diffMu.Unlock()
 	s.log("info", "noise", fmt.Sprintf("rule %s on %s → %d active regressions, %d masked", body.Action, body.Path, s.diffActiveCount(), s.diffMaskedCount()))
@@ -727,6 +734,7 @@ type frameDetail struct {
 	Text      string         `json:"text"`
 	Hex       string         `json:"hex"`
 	Base64    string         `json:"base64,omitempty"`
+	Truncated bool           `json:"truncated,omitempty"`
 	Meta      map[string]any `json:"meta,omitempty"`
 }
 
@@ -829,7 +837,12 @@ func (s *Studio) handleExchangeDetail(w http.ResponseWriter, r *http.Request, id
 		if len(payload) == 0 && f.Text != "" {
 			payload = []byte(f.Text)
 		}
-		fd.Hex = hex.EncodeToString(payload)
+		hexPayload := payload
+		if len(hexPayload) > 64*1024 {
+			hexPayload = hexPayload[:64*1024]
+			fd.Truncated = true
+		}
+		fd.Hex = hex.EncodeToString(hexPayload)
 		fd.Text = strings.ToValidUTF8(string(payload), "\uFFFD")
 		if len(payload) <= 64*1024 {
 			fd.Base64 = base64.StdEncoding.EncodeToString(payload)
@@ -1013,7 +1026,12 @@ func (s *Studio) handleOverview(w http.ResponseWriter, r *http.Request) {
 	for k, v := range protoCounts {
 		protocols = append(protocols, kv{k, v})
 	}
-	sort.Slice(protocols, func(i, j int) bool { return protocols[i].Value > protocols[j].Value })
+	sort.Slice(protocols, func(i, j int) bool {
+		if protocols[i].Value != protocols[j].Value {
+			return protocols[i].Value > protocols[j].Value
+		}
+		return protocols[i].Name < protocols[j].Name
+	})
 	p50, p95, p99 := percentile(durs, 50), percentile(durs, 95), percentile(durs, 99)
 	type epBar struct {
 		Endpoint string  `json:"endpoint"`
@@ -1039,6 +1057,7 @@ func (s *Studio) handleOverview(w http.ResponseWriter, r *http.Request) {
 	var anomalies []diff.Finding
 	var diffSummary any
 	var diffAvailable bool
+	diffRegressions, diffMasked := 0, 0
 	if s.diffRes != nil {
 		anomalies = append(anomalies, s.diffRes.Findings...)
 		sort.SliceStable(anomalies, func(i, j int) bool {
@@ -1052,6 +1071,8 @@ func (s *Studio) handleOverview(w http.ResponseWriter, r *http.Request) {
 		}
 		diffSummary = s.diffRes.Summary
 		diffAvailable = true
+		diffRegressions = len(s.diffRes.Findings)
+		diffMasked = len(s.diffRes.Masked)
 	}
 	health := 100
 	if s.diffRes != nil {
@@ -1076,7 +1097,7 @@ func (s *Studio) handleOverview(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"kpis": map[string]any{
 			"requests": len(exchanges), "endpoints": len(a.Endpoints), "causal_edges": len(a.Edges), "health_score": health,
-			"regressions": s.diffActiveCount(), "noise_masked": s.diffMaskedCount(),
+			"regressions": diffRegressions, "noise_masked": diffMasked,
 		},
 		"sparkline": sparkline, "protocols": protocols,
 		"latency": map[string]any{
@@ -1228,12 +1249,13 @@ func (s *Studio) handleChaosUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Studio) handleTelemetryWS(w http.ResponseWriter, r *http.Request) {
-	up := websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+	up := websocket.Upgrader{}
 	conn, err := up.Upgrade(w, r, nil)
 	if err != nil {
 		return
 	}
 	defer conn.Close()
+	conn.SetReadLimit(1024)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)

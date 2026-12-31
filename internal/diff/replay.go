@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"sort"
@@ -17,6 +19,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"golang.org/x/net/http2"
 
 	"wiretwin/internal/codec"
 	"wiretwin/internal/grpcproto"
@@ -363,6 +366,24 @@ func joinTargetURL(base *url.URL, ex *model.Exchange, mapper *sideMapper) (strin
 	return u.String(), nil
 }
 
+const maxReplayBodyBytes = 64 << 20
+
+func h2cHTTPClient() *http.Client {
+	tr := &http2.Transport{
+		AllowHTTP:         true,
+		DisableCompression: true,
+		DialTLSContext: func(ctx context.Context, network, addr string, cfg *tls.Config) (net.Conn, error) {
+			return (&net.Dialer{Timeout: 10 * time.Second}).DialContext(ctx, network, addr)
+		},
+	}
+	return &http.Client{
+		Transport: tr,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+}
+
 func elapsedMs(start time.Time) float64 {
 	ms := float64(time.Since(start).Nanoseconds()) / 1e6
 	if ms <= 0 {
@@ -372,7 +393,7 @@ func elapsedMs(start time.Time) float64 {
 	return ms
 }
 
-func replayHTTP(ctx context.Context, client *http.Client, target *url.URL, ex *model.Exchange, reqBody []byte, mapper *sideMapper, extraHeaders model.Headers) httpSideResult {
+func replayHTTP(ctx context.Context, client *http.Client, h2cClient *http.Client, target *url.URL, ex *model.Exchange, reqBody []byte, mapper *sideMapper, extraHeaders model.Headers) httpSideResult {
 	var res httpSideResult
 	targetURL, err := joinTargetURL(target, ex, mapper)
 	if err != nil {
@@ -402,8 +423,15 @@ func replayHTTP(ctx context.Context, client *http.Client, target *url.URL, ex *m
 	if len(mappedBody) > 0 && req.Header.Get("Content-Type") == "" && ex.RequestContentType != "" {
 		req.Header.Set("Content-Type", ex.RequestContentType)
 	}
+	if ex.Protocol == model.ProtoGRPC && req.Header.Get("Te") == "" {
+		req.Header.Set("Te", "trailers")
+	}
+	reqClient := client
+	if ex.Protocol == model.ProtoGRPC && target.Scheme == "http" && h2cClient != nil {
+		reqClient = h2cClient
+	}
 	start := time.Now()
-	resp, err := client.Do(req)
+	resp, err := reqClient.Do(req)
 	if err != nil {
 		res.Err = err.Error()
 		res.DurationMs = elapsedMs(start)
@@ -424,6 +452,10 @@ func replayHTTP(ctx context.Context, client *http.Client, target *url.URL, ex *m
 			if first {
 				first = false
 				res.TTFTMs = elapsedMs(start)
+			}
+			if out.Len()+n > maxReplayBodyBytes {
+				res.Err = fmt.Sprintf("response body exceeds %d bytes", maxReplayBodyBytes)
+				break
 			}
 			out.Write(buf[:n])
 		}
@@ -1287,8 +1319,10 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 	targetB, _ := ValidateTarget(opts.TargetB)
 	clientA := httpClient(opts.Timeout)
 	clientB := httpClient(opts.Timeout)
+	h2cClient := h2cHTTPClient()
 	defer clientA.CloseIdleConnections()
 	defer clientB.CloseIdleConnections()
+	defer h2cClient.CloseIdleConnections()
 
 	runHook := func(kind, command string, round int) error {
 		if strings.TrimSpace(command) == "" {
@@ -1311,14 +1345,14 @@ func Run(store *storage.Store, sessionID string, opts Options) (*Result, error) 
 		for _, run := range httpRuns {
 			doA := func() {
 				ctx, cancel := context.WithTimeout(context.Background(), opts.Timeout)
-				res := replayHTTP(ctx, clientA, targetA, run.ex, run.reqBody, mA, opts.ExtraHeaders)
+				res := replayHTTP(ctx, clientA, h2cClient, targetA, run.ex, run.reqBody, mA, opts.ExtraHeaders)
 				cancel()
 				mA.learn(run.ex, respBodies[run.ex.ID], res)
 				run.aRounds = append(run.aRounds, res)
 			}
 			doB := func() {
 				ctx, cancel := context.WithTimeout(context.Background(), opts.Timeout)
-				res := replayHTTP(ctx, clientB, targetB, run.ex, run.reqBody, mB, opts.ExtraHeaders)
+				res := replayHTTP(ctx, clientB, h2cClient, targetB, run.ex, run.reqBody, mB, opts.ExtraHeaders)
 				cancel()
 				mB.learn(run.ex, respBodies[run.ex.ID], res)
 				run.bRounds = append(run.bRounds, res)

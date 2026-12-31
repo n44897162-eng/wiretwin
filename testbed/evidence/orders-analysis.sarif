@@ -3,8 +3,8 @@
   "runs": [
     {
       "properties": {
-        "generated_at": "2026-12-30T14:35:04Z",
-        "session_id": "sess_0badc4e3ddc6a6a2",
+        "generated_at": "2026-12-31T02:18:35Z",
+        "session_id": "sess_2a64e50c5d2cf2b3",
         "stats": {
           "exchange_count": 15,
           "endpoint_count": 6,
@@ -13,8 +13,8 @@
           "transition_count": 14,
           "cycle_count": 1,
           "noise_field_count": 14,
-          "avg_latency_ms": 0.8714606,
-          "p95_latency_ms": 2.9649299999999985
+          "avg_latency_ms": 1.0437468666666667,
+          "p95_latency_ms": 3.021329999999999
         }
       },
       "results": [

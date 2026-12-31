@@ -5,9 +5,9 @@
       "properties": {
         "exit_code": 1,
         "health_score": 0,
-        "noise_masked": 11,
-        "regressions": 14,
-        "session_id": "sess_d6a7abd97c48fc5c"
+        "noise_masked": 17,
+        "regressions": 20,
+        "session_id": "sess_958e24180af05fc8"
       },
       "results": [
         {
@@ -20,7 +20,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -44,7 +44,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -68,7 +68,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -92,7 +92,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -116,7 +116,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -140,7 +140,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -164,7 +164,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -188,7 +188,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/GetApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/GetApproval"
                 }
               }
             }
@@ -212,7 +212,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/CreateApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/CreateApproval"
                 }
               }
             }
@@ -236,7 +236,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/CreateApproval"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/CreateApproval"
                 }
               }
             }
@@ -260,7 +260,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -284,7 +284,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -308,7 +308,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -332,7 +332,7 @@
             {
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "wiretwin://sess_d6a7abd97c48fc5c/POST%20/approval.ApprovalService/WatchApprovals"
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/WatchApprovals"
                 }
               }
             }
@@ -344,6 +344,150 @@
             "exchange_seq": 6,
             "latency": false,
             "path": "$.grpc.frames[1].decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.grpc.frames[0].amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/Chat"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 7,
+            "latency": false,
+            "path": "$.grpc.frames[0].amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.grpc.frames[0].decision: value changed: APPROVED → REJECTED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/Chat"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "APPROVED",
+            "b": "REJECTED",
+            "breaking": true,
+            "exchange_seq": 7,
+            "latency": false,
+            "path": "$.grpc.frames[0].decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.grpc.frames[1].amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/Chat"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 7,
+            "latency": false,
+            "path": "$.grpc.frames[1].amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.grpc.frames[1].decision: value changed: APPROVED → REJECTED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/Chat"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "APPROVED",
+            "b": "REJECTED",
+            "breaking": true,
+            "exchange_seq": 7,
+            "latency": false,
+            "path": "$.grpc.frames[1].decision"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.grpc.frames[2].amount: numeric value changed: 12.5 → 13.5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/Chat"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": 12.5,
+            "b": 13.5,
+            "breaking": true,
+            "exchange_seq": 7,
+            "latency": false,
+            "path": "$.grpc.frames[2].amount"
+          }
+        },
+        {
+          "ruleId": "VALUE_CHANGE",
+          "level": "error",
+          "message": {
+            "text": "[VALUE CHANGE] $.grpc.frames[2].decision: value changed: APPROVED → REJECTED"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "wiretwin://sess_958e24180af05fc8/POST%20/approval.ApprovalService/Chat"
+                }
+              }
+            }
+          ],
+          "properties": {
+            "a": "APPROVED",
+            "b": "REJECTED",
+            "breaking": true,
+            "exchange_seq": 7,
+            "latency": false,
+            "path": "$.grpc.frames[2].decision"
           }
         }
       ],

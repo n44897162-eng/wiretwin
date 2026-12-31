@@ -11,9 +11,9 @@ servers:
     url: http://127.0.0.1:8080
 x-wiretwin:
   endpoints: 1
-  generated_at: "2026-12-30T14:35:19Z"
+  generated_at: "2026-12-31T02:18:49Z"
   graphql_operations: 0
-  session_id: sess_79c6641e3c9d7a4e
+  session_id: sess_467f2ad032ceff54
   websockets:
     - messages: 1
       method: GET

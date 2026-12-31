@@ -764,7 +764,7 @@ function GrpcPanel({ detail }: { detail: ExchangeDetail }) {
     return (
       <div className="grpc-panel grpc-empty">
         <div className="grpc-head"><Badge tone="warn">{t("gRPC · 未加载 Protobuf Schema")}</Badge><span className="mono muted small">{g.method}</span></div>
-        <p className="muted">{t("启动 Studio 时传入 ")}<span className="mono">--proto &lt;file.proto&gt;</span>、<span className="mono">--proto-dir &lt;dir&gt;</span> {t(" 或 ")}<span className="mono">--grpc-reflect &lt;target&gt;</span>{t("，即可将 length-prefixed Protobuf 帧解码为字段级 JSON 并参与语义差分与噪声屏蔽。")}</p>
+        <p className="muted">{t("启动 Studio 时传入 ")}<span className="mono">--proto &lt;file.proto&gt;</span>{t("、")}<span className="mono">--proto-dir &lt;dir&gt;</span> {t(" 或 ")}<span className="mono">--grpc-reflect &lt;target&gt;</span>{t("，即可将 length-prefixed Protobuf 帧解码为字段级 JSON 并参与语义差分与噪声屏蔽。")}</p>
       </div>
     );
   }
@@ -809,7 +809,7 @@ function GrpcPanel({ detail }: { detail: ExchangeDetail }) {
       </div>
       {(g.request_frames || []).length > 0 && (
         <div className="grpc-frames">
-          <div className="section-label">{t("请求帧（C→S · ")}{g.request_frames?.length || 0}）</div>
+          <div className="section-label">{t("请求帧（C→S · {0}）", [g.request_frames?.length || 0])}</div>
           <div className="grpc-frame-list">
             {(g.request_frames || []).map((f) => (
               <div key={`req-${f.index}`} className={`grpc-frame ${f.error ? 'error' : ''}`}>
@@ -917,6 +917,7 @@ function HexPanel({ frames, curFrame, frameIdx, fallback, isWs }: { frames: Fram
             {bytes.length} {t(" 字节 · ")}{multiCount} {t(" 个非 ASCII 字节")}</span>
         </div>
         <div className="hex-head-right">
+          {(curFrame?.truncated || (!curFrame && fallback.truncated)) && <Badge tone="warn">{t("已截断")}</Badge>}
           {valid ? <Badge tone="ok">{t("UTF-8 合法")}</Badge> : <Badge tone="bad">{t("非法 UTF-8 字节边界")}</Badge>}
           {frames.length > 1 && (
             <label className="hex-toggle">

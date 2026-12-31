@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiGet } from '../api';
 import { Badge, Donut, EmptyState, ErrorPanel, Sparkline, ViewSkeleton } from '../components';
 import { IconActivity, IconChaos, IconCheck, IconDiff, IconExport, IconGraph, IconHelp, IconPause, IconPlay, IconRefresh, IconTraffic } from '../icons';
@@ -44,17 +44,24 @@ export function OverviewView(props: Props) {
   };
   const [trendsErr, setTrendsErr] = useState<string | null>(null);
   const [trendNonce, setTrendNonce] = useState(0);
+  const trendsSeq = useRef(0);
   const loadTrends = useCallback(async () => {
+    const seq = ++trendsSeq.current;
     try {
-      const t = await apiGet<TrendsPayload>('/api/trends');
-      setTrends(t);
+      const data = await apiGet<TrendsPayload>('/api/trends');
+      if (seq !== trendsSeq.current) return;
+      setTrends(data);
       setTrendsErr(null);
     } catch (err) {
+      if (seq !== trendsSeq.current) return;
       setTrendsErr(err instanceof Error ? err.message : String(err));
     }
   }, []);
   useEffect(() => {
     void loadTrends();
+    return () => {
+      trendsSeq.current++;
+    };
   }, [loadTrends, overview?.session.id, overview?.kpis.health_score, trendNonce]);
   if (loading && !overview) return <ViewSkeleton />;
   if (error && !overview) return <ErrorPanel message={error} onRetry={onRetry} />;
@@ -274,7 +281,7 @@ export function OverviewView(props: Props) {
             <EmptyState
               icon={<IconCheck size={22} />}
               title={overview.diff_available ? t("未发现活跃回归") : t("等待差分回归")}
-              description={overview.diff_available ? t("当前基线 A 与候选 B 的所有活跃差异均已处理，健康分 ") + k.health_score + '。' : t("配置 v1 / v2 目标后发起差分，回归告警将实时显示在这里。")}
+              description={overview.diff_available ? t("当前基线 A 与候选 B 的所有活跃差异均已处理，健康分 {0}。", [k.health_score]) : t("配置 v1 / v2 目标后发起差分，回归告警将实时显示在这里。")}
               action={
                 !overview.diff_available ? (
                   <button className="btn" onClick={() => onNavigate('diff')}>
@@ -377,7 +384,11 @@ export function OverviewView(props: Props) {
                   <div><span>{t("回归变化")}</span><b className={trends.check.delta_regressions > 0 ? 'trend-down' : trends.check.delta_regressions < 0 ? 'trend-up' : ''}>{trends.check.delta_regressions > 0 ? '+' : ''}{trends.check.delta_regressions}</b></div>
                   <div><span>{t("连续退化")}</span><b>{trends.check.consecutive_degradations} / {trends.check.window}</b></div>
                 </div>
-                <div className={`trend-verdict ${trends.check.degraded ? 'bad' : 'ok'}`}>{trends.check.message}</div>
+                <div className={`trend-verdict ${trends.check.degraded ? 'bad' : 'ok'}`}>
+                  {trends.check.degraded
+                    ? t("检测到连续退化：{0} 次 >= 窗口 {1}", [trends.check.consecutive_degradations, trends.check.window])
+                    : t("基线稳定：连续退化 {0} 次 < 窗口 {1}", [trends.check.consecutive_degradations, trends.check.window])}
+                </div>
               </div>
               <div className="trend-table-wrap">
                 <table className="trend-table">

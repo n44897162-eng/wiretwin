@@ -172,6 +172,7 @@ export interface FrameDetail {
   text: string;
   hex: string;
   base64?: string;
+  truncated?: boolean;
   meta?: Record<string, unknown>;
 }
 

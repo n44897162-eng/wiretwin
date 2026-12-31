@@ -54,9 +54,10 @@ type sessionEntry struct {
 }
 
 const (
-	maxHARUploadBytes   int64 = 64 << 20
-	maxWTUploadBytes    int64 = 256 << 20
-	uploadOverheadBytes int64 = 1 << 20
+	maxHARUploadBytes    int64 = 64 << 20
+	maxWTUploadBytes     int64 = 256 << 20
+	uploadOverheadBytes  int64 = 1 << 20
+	multipartMemoryBytes int64 = 8 << 20
 )
 
 var (
@@ -283,15 +284,6 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 	if st.IsDir() {
 		return nil, errors.New("session path is a directory")
 	}
-	// Wait for any in-flight diff to finish before swapping the store.
-	s.stopReplay()
-	s.diffMu.Lock()
-	s.diffRes = nil
-	s.diffStatus = "idle"
-	s.diffErr = ""
-	s.diffLastRun = time.Time{}
-	s.diffMu.Unlock()
-
 	newStore, err := storage.Open(abs)
 	if err != nil {
 		return nil, fmt.Errorf("open session: %w", err)
@@ -331,6 +323,14 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 		s.log("warn", "mock", "load mock templates failed: "+mockErr.Error())
 		mocks = []model.MockRule{}
 	}
+	// Wait for any in-flight diff and replay to finish before swapping the store.
+	s.stopReplay()
+	s.diffMu.Lock()
+	s.diffRes = nil
+	s.diffStatus = "idle"
+	s.diffErr = ""
+	s.diffLastRun = time.Time{}
+	s.diffMu.Unlock()
 	if s.currentOwned && s.store != nil {
 		s.ownedStores = append(s.ownedStores, s.store)
 	}
@@ -364,6 +364,8 @@ func (s *Studio) openSessionLocked(newPath string) (*model.Session, error) {
 }
 
 func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
 	if s.recordingActive() {
 		writeErr(w, http.StatusConflict, errRecordingActive.Error())
 		return
@@ -374,7 +376,7 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 	var cleanupTmp func()
 	if strings.HasPrefix(ct, "multipart/form-data") {
 		r.Body = http.MaxBytesReader(w, r.Body, maxHARUploadBytes+uploadOverheadBytes)
-		if err := r.ParseMultipartForm(maxHARUploadBytes); err != nil {
+		if err := r.ParseMultipartForm(multipartMemoryBytes); err != nil {
 			var maxErr *http.MaxBytesError
 			if errors.As(err, &maxErr) {
 				writeErr(w, http.StatusRequestEntityTooLarge, "HAR upload exceeds 64MB limit")
@@ -440,6 +442,7 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 	}
 	st, err := storage.Open(outPath)
 	if err != nil {
+		removeSessionFiles(outPath)
 		writeErr(w, http.StatusInternalServerError, "open imported session: "+err.Error())
 		return
 	}
@@ -491,6 +494,8 @@ func (s *Studio) handleRecordStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
 	var body struct {
 		Name     string `json:"name"`
 		Upstream string `json:"upstream"`
@@ -568,6 +573,7 @@ func (s *Studio) handleRecordStart(w http.ResponseWriter, r *http.Request) {
 	sess, err := st.CreateSession(name, "studio-record")
 	if err != nil {
 		_ = st.Close()
+		removeSessionFiles(outPath)
 		s.recordMu.Unlock()
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
@@ -687,6 +693,8 @@ func (s *Studio) handleMocksGet(w http.ResponseWriter, r *http.Request) {
 func (s *Studio) handleMocksSave(w http.ResponseWriter, r *http.Request) {
 	s.mocksSaveMu.Lock()
 	defer s.mocksSaveMu.Unlock()
+	s.stateMu.RLock()
+	defer s.stateMu.RUnlock()
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 8<<20))
 	if err != nil {
 		writeErr(w, http.StatusBadRequest, "read body failed")
@@ -715,9 +723,7 @@ func (s *Studio) handleMocksSave(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	s.stateMu.RLock()
 	sessionID := s.sessionID
-	s.stateMu.RUnlock()
 	for i := range normalized {
 		normalized[i].SessionID = sessionID
 	}

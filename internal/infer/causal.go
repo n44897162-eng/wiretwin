@@ -158,13 +158,7 @@ func decodeJWTPayload(token string) (any, bool) {
 	if err != nil {
 		return nil, false
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	var v any
-	if err := dec.Decode(&v); err != nil {
-		return nil, false
-	}
-	return v, true
+	return decodeJSONUseNumber(raw)
 }
 
 func tryDecodeBase64(s string) ([]byte, bool) {
@@ -270,10 +264,7 @@ func extractStringOccs(s, path, key string, fromID bool, depth int, out *[]value
 	if decoded, ok := tryDecodeBase64(s); ok {
 		trimmed := bytes.TrimSpace(decoded)
 		if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
-			dec := json.NewDecoder(bytes.NewReader(trimmed))
-			dec.UseNumber()
-			var v any
-			if err := dec.Decode(&v); err == nil {
+			if v, ok := decodeJSONUseNumber(trimmed); ok {
 				var tmp []valueOcc
 				extractJSONOccs(v, path+"|base64:$", "", false, depth+1, &tmp)
 				for _, o := range tmp {
@@ -349,10 +340,7 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 			if ev.Data == "" || strings.TrimSpace(ev.Data) == "[DONE]" {
 				continue
 			}
-			dec := json.NewDecoder(strings.NewReader(ev.Data))
-			dec.UseNumber()
-			var v any
-			if err := dec.Decode(&v); err == nil {
+			if v, ok := decodeJSONUseNumber([]byte(ev.Data)); ok {
 				extractJSONOccs(v, fmt.Sprintf("$.sse[%d]", idx), "", false, 0, out)
 			}
 			idx++
@@ -364,10 +352,7 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 			if fr.Direction != model.DirS2C || fr.Kind != model.FrameText {
 				continue
 			}
-			dec := json.NewDecoder(strings.NewReader(fr.Text))
-			dec.UseNumber()
-			var v any
-			if err := dec.Decode(&v); err == nil {
+			if v, ok := decodeJSONUseNumber([]byte(fr.Text)); ok {
 				extractJSONOccs(v, fmt.Sprintf("$.ws[%d]", i), "", false, 0, out)
 			}
 		}
@@ -378,10 +363,7 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 	}
 	trimmed := bytes.TrimSpace(body)
 	if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
-		dec := json.NewDecoder(bytes.NewReader(trimmed))
-		dec.UseNumber()
-		var v any
-		if err := dec.Decode(&v); err == nil {
+		if v, ok := decodeJSONUseNumber(trimmed); ok {
 			extractJSONOccs(v, "$", "", false, 0, out)
 			return
 		}
@@ -461,10 +443,7 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 	trimmed := bytes.TrimSpace(body)
 	ct := strings.ToLower(strings.TrimSpace(strings.Split(ex.RequestContentType, ";")[0]))
 	if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
-		dec := json.NewDecoder(bytes.NewReader(trimmed))
-		dec.UseNumber()
-		var v any
-		if err := dec.Decode(&v); err == nil {
+		if v, ok := decodeJSONUseNumber(trimmed); ok {
 			var tmp []valueOcc
 			extractJSONOccs(v, "$", "", false, 0, &tmp)
 			for _, o := range tmp {

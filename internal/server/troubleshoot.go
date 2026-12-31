@@ -334,7 +334,9 @@ func (s *Studio) handleExportRepro(w http.ResponseWriter, r *http.Request) {
 	allEx, _ := s.store.ListExchanges(s.sessionID)
 	tm := s.templateMap()
 	selectedIDs := map[int64]bool{}
+	causalEdges := 0
 	if analysis != nil {
+		causalEdges = len(analysis.Edges)
 		for _, ep := range analysis.Endpoints {
 			for _, id := range ep.ExchangeIDs {
 				selectedIDs[id] = true
@@ -365,11 +367,11 @@ func (s *Studio) handleExportRepro(w http.ResponseWriter, r *http.Request) {
 	manifest := map[string]any{
 		"generated_at": time.Now().UTC().Format(time.RFC3339), "session_id": s.sessionID, "session_name": s.session.Name,
 		"source_exchange_ids": req.IDs, "with_causal": withCausal, "exchange_count": count,
-		"causal_edges": len(analysis.Edges), "exchanges": manifestEx,
+		"causal_edges": causalEdges, "exchanges": manifestEx,
 	}
 	mb, _ := json.MarshalIndent(manifest, "", "  ")
 	readme := fmt.Sprintf("# WireTwin minimal reproduction bundle\n\n- Session: %s (`%s`)\n- Selected exchanges: %d\n- Causal closure: %v\n- Causal edges: %d\n- Generated: %s\n\n## Exchanges\n\n%s\n\n## Reproduce\n\n```bash\nwiretwin analyze repro.wt --json\nwiretwin replay repro.wt --listen 127.0.0.1:8081\nwiretwin diff repro.wt --target-a http://127.0.0.1:8081 --target-b http://127.0.0.1:8082 --report diff.md\n```\n\nOpen `repro.wt` in WireTwin Studio (`wiretwin ui repro.wt`) to inspect the full trace.\n",
-		s.session.Name, s.session.ID, count, withCausal, len(analysis.Edges), time.Now().UTC().Format(time.RFC3339), strings.Join(lines, "\n"))
+		s.session.Name, s.session.ID, count, withCausal, causalEdges, time.Now().UTC().Format(time.RFC3339), strings.Join(lines, "\n"))
 	filtered := make([]diff.Finding, 0)
 	if res := s.diffResult(); res != nil {
 		for _, f := range res.Findings {
@@ -403,7 +405,34 @@ func (s *Studio) handleExportRepro(w http.ResponseWriter, r *http.Request) {
 func (s *Studio) diffResult() *diff.Result {
 	s.diffMu.RLock()
 	defer s.diffMu.RUnlock()
-	return s.diffRes
+	return cloneDiffResult(s.diffRes)
+}
+
+func cloneDiffResult(res *diff.Result) *diff.Result {
+	if res == nil {
+		return nil
+	}
+	out := *res
+	out.Comparisons = make([]diff.Comparison, len(res.Comparisons))
+	for i, c := range res.Comparisons {
+		cp := c
+		cp.SamplesDurationA = append([]float64(nil), c.SamplesDurationA...)
+		cp.SamplesDurationB = append([]float64(nil), c.SamplesDurationB...)
+		cp.SamplesTTFTA = append([]float64(nil), c.SamplesTTFTA...)
+		cp.SamplesTTFTB = append([]float64(nil), c.SamplesTTFTB...)
+		cp.NoisePaths = append([]string(nil), c.NoisePaths...)
+		cp.Findings = append([]diff.Finding(nil), c.Findings...)
+		out.Comparisons[i] = cp
+	}
+	out.AllFindings = append([]diff.Finding(nil), res.AllFindings...)
+	out.Findings = append([]diff.Finding(nil), res.Findings...)
+	out.Masked = append([]diff.Finding(nil), res.Masked...)
+	out.Latency = append([]diff.LatencyStat(nil), res.Latency...)
+	out.NoiseFields = append([]model.NoiseField(nil), res.NoiseFields...)
+	out.NoiseHeaders = append([]string(nil), res.NoiseHeaders...)
+	out.Rules = append([]model.NoiseRule(nil), res.Rules...)
+	out.Notes = append([]string(nil), res.Notes...)
+	return &out
 }
 
 func previewSnippet(s string) string {
@@ -435,6 +464,8 @@ func replayMocksYAML(mocks []model.MockRule) ([]byte, error) {
 }
 
 func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
 	if s.recordingActive() {
 		writeErr(w, http.StatusConflict, errRecordingActive.Error())
 		return
@@ -445,7 +476,7 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxWTUploadBytes+uploadOverheadBytes)
-	if err := r.ParseMultipartForm(maxWTUploadBytes); err != nil {
+	if err := r.ParseMultipartForm(multipartMemoryBytes); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
 			writeErr(w, http.StatusRequestEntityTooLarge, ".wt upload exceeds 256MB limit")
@@ -482,7 +513,7 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 	}
 	if _, err := copyLimited(f, file, maxWTUploadBytes); err != nil {
 		f.Close()
-		os.Remove(tmpPath)
+		removeSessionFiles(tmpPath)
 		if errors.Is(err, errUploadTooLarge) {
 			writeErr(w, http.StatusRequestEntityTooLarge, ".wt upload exceeds 256MB limit")
 			return
@@ -493,22 +524,23 @@ func (s *Studio) handleImportWT(w http.ResponseWriter, r *http.Request) {
 	_ = f.Close()
 	check, err := storage.Open(tmpPath)
 	if err != nil {
-		os.Remove(tmpPath)
+		removeSessionFiles(tmpPath)
 		writeErr(w, http.StatusBadRequest, "invalid .wt session: "+err.Error())
 		return
 	}
 	_, serr := check.LatestSession()
 	_ = check.Close()
 	if serr != nil {
-		os.Remove(tmpPath)
+		removeSessionFiles(tmpPath)
 		writeErr(w, http.StatusBadRequest, "invalid .wt session: "+serr.Error())
 		return
 	}
 	if err := os.Rename(tmpPath, outPath); err != nil {
-		os.Remove(tmpPath)
+		removeSessionFiles(tmpPath)
 		writeErr(w, http.StatusInternalServerError, "save upload: "+err.Error())
 		return
 	}
+	removeSessionFiles(tmpPath)
 	opened, oerr := s.switchSession(outPath)
 	if oerr != nil {
 		removeSessionFiles(outPath)

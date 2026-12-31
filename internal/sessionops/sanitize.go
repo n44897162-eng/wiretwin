@@ -5,11 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"gopkg.in/yaml.v3"
 
@@ -385,16 +387,22 @@ func (s *Sanitizer) Body(data []byte, contentType, contentEncoding string) []byt
 	if len(data) == 0 {
 		return data
 	}
+	mt := codec.MediaType(contentType)
+	if mt != "" && codec.IsBinary(mt) {
+		return data
+	}
 	enc := strings.TrimSpace(contentEncoding)
+	encoded := enc != "" && !strings.EqualFold(enc, "identity")
 	raw := data
-	if enc != "" && !strings.EqualFold(enc, "identity") {
-		if dec, err := codec.Decode(data, enc); err == nil {
-			raw = dec
+	if encoded {
+		dec, err := codec.Decode(data, enc)
+		if err != nil {
+			return data
 		}
+		raw = dec
 	}
 	out := raw
-	mt := codec.MediaType(contentType)
-	isJSON := mt == "application/json" || strings.HasSuffix(mt, "+json") || looksLikeJSON(raw)
+	isJSON := codec.IsJSON(contentType) || looksLikeJSON(raw)
 	if isJSON {
 		if v, ok := decodeJSONValue(raw); ok {
 			v = s.JSONValue(v)
@@ -410,10 +418,15 @@ func (s *Sanitizer) Body(data []byte, contentType, contentEncoding string) []byt
 	} else if codec.IsTextual(contentType) || contentType == "" || isTextBytes(raw) {
 		out = []byte(s.Text(string(raw)))
 	}
-	if enc != "" && !strings.EqualFold(enc, "identity") && !bytes.Equal(out, raw) {
-		if re, err := codec.Encode(out, enc); err == nil {
-			out = re
+	if encoded {
+		if bytes.Equal(out, raw) {
+			return data
 		}
+		re, err := codec.Encode(out, enc)
+		if err != nil {
+			return data
+		}
+		return re
 	}
 	return out
 }
@@ -423,6 +436,9 @@ func decodeJSONValue(b []byte) (any, bool) {
 	dec.UseNumber()
 	var v any
 	if err := dec.Decode(&v); err != nil {
+		return nil, false
+	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
 		return nil, false
 	}
 	return v, true
@@ -438,11 +454,20 @@ func isTextBytes(b []byte) bool {
 		return true
 	}
 	limit := len(b)
-	if limit > 512 {
-		limit = 512
+	if limit > 4096 {
+		limit = 4096
 	}
-	for _, c := range b[:limit] {
-		if c == 0 {
+	sample := b[:limit]
+	if limit < len(b) {
+		for i := 0; i < 3 && len(sample) > 0 && !utf8.Valid(sample); i++ {
+			sample = sample[:len(sample)-1]
+		}
+	}
+	if !utf8.Valid(sample) {
+		return false
+	}
+	for _, c := range sample {
+		if c == 0 || c == 0x7f || (c < 0x20 && c != '\t' && c != '\n' && c != '\r') {
 			return false
 		}
 	}
@@ -528,17 +553,22 @@ func Sanitize(src *storage.Store, srcSessionID string, dst *storage.Store, name 
 	for _, ex := range exchanges {
 		err := CopyExchange(src, dst, dstSess.ID, ex, func(data *ExchangeData) error {
 			d := data.Ex
+			reqEnc := d.RequestHeaders.Get("Content-Encoding")
+			respEnc := d.ResponseHeaders.Get("Content-Encoding")
 			d.RequestHeaders = sanitizeHeaders(san, d.RequestHeaders)
 			d.ResponseHeaders = sanitizeHeaders(san, d.ResponseHeaders)
 			d.Trailers = sanitizeHeaders(san, d.Trailers)
+			d.Host = san.Text(d.Host)
+			d.Path = san.Text(d.Path)
+			d.Template = san.Text(d.Template)
+			d.GraphQLOp = san.Text(d.GraphQLOp)
+			d.SessionKey = san.Text(d.SessionKey)
 			d.Query = san.Text(d.Query)
 			d.URL = san.Text(d.URL)
 			d.RequestPreview = san.Text(d.RequestPreview)
 			d.ResponsePreview = san.Text(d.ResponsePreview)
 			d.Error = san.Text(d.Error)
 			d.Meta = sanitizeMeta(san, d.Meta)
-			reqEnc := d.RequestHeaders.Get("Content-Encoding")
-			respEnc := d.ResponseHeaders.Get("Content-Encoding")
 			data.ReqBody = san.Body(data.ReqBody, d.RequestContentType, reqEnc)
 			data.RespBody = san.Body(data.RespBody, d.ResponseContentType, respEnc)
 			for i := range data.Frames {
@@ -571,7 +601,10 @@ func Sanitize(src *storage.Store, srcSessionID string, dst *storage.Store, name 
 	if err != nil {
 		return nil, nil, err
 	}
-	_, _ = infer.AnalyzeAndSave(dst, dstSess.ID, nil)
+	copyNoiseRules(src, srcSessionID, dst, dstSess.ID)
+	if _, err := infer.AnalyzeAndSave(dst, dstSess.ID, nil); err != nil {
+		return nil, nil, err
+	}
 	report := &SanitizeReport{
 		SessionID: dstSess.ID, Name: dstSess.Name, Exchanges: count,
 		Rules:  map[string]int{"regex": len(san.regex), "jsonpath": len(san.jsonpaths)},
@@ -642,6 +675,11 @@ func Audit(src *storage.Store, sessionID string) (*LeakReport, error) {
 				report.scan(ex, "trailer:"+k, v, seen)
 			}
 		}
+		report.scan(ex, "path", ex.Path, seen)
+		report.scan(ex, "template", ex.Template, seen)
+		report.scan(ex, "host", ex.Host, seen)
+		report.scan(ex, "graphql_op", ex.GraphQLOp, seen)
+		report.scan(ex, "session_key", ex.SessionKey, seen)
 		report.scan(ex, "query", ex.Query, seen)
 		report.scan(ex, "url", ex.URL, seen)
 		report.scan(ex, "request_preview", ex.RequestPreview, seen)
@@ -651,7 +689,7 @@ func Audit(src *storage.Store, sessionID string) (*LeakReport, error) {
 				if dec, derr := codec.Decode(b, ex.RequestHeaders.Get("Content-Encoding")); derr == nil {
 					b = dec
 				}
-				if codec.IsTextual(ex.RequestContentType) || ex.RequestContentType == "" || isTextBytes(b) {
+				if shouldScanBody(ex.RequestContentType, b) {
 					report.scan(ex, "request_body", string(b), seen)
 				}
 			}
@@ -661,7 +699,7 @@ func Audit(src *storage.Store, sessionID string) (*LeakReport, error) {
 				if dec, derr := codec.Decode(b, ex.ResponseHeaders.Get("Content-Encoding")); derr == nil {
 					b = dec
 				}
-				if codec.IsTextual(ex.ResponseContentType) || ex.ResponseContentType == "" || isTextBytes(b) {
+				if shouldScanBody(ex.ResponseContentType, b) {
 					report.scan(ex, "response_body", string(b), seen)
 				}
 			}
@@ -691,6 +729,14 @@ func Audit(src *storage.Store, sessionID string) (*LeakReport, error) {
 		return report.Findings[i].Type < report.Findings[j].Type
 	})
 	return report, nil
+}
+
+func shouldScanBody(contentType string, b []byte) bool {
+	mt := codec.MediaType(contentType)
+	if mt != "" && codec.IsBinary(mt) {
+		return false
+	}
+	return codec.IsTextual(contentType) || mt == "" || isTextBytes(b)
 }
 
 var ErrNoRules = errors.New("no sanitize rules provided (use --regex, --jsonpath, --rules or --redact-leaks)")

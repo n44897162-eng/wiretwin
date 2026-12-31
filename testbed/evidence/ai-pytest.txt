@@ -1,4 +1,4 @@
 $ WIRETWIN_BASE_URL=http://127.0.0.1:19121 python -m pytest -q -p no:cacheprovider
 
 ....                                                                     [100%]
-4 passed in 0.20s
+4 passed in 0.19s

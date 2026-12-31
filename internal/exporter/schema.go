@@ -2,6 +2,7 @@ package exporter
 
 import (
 	"encoding/json"
+	"io"
 	"math"
 	"regexp"
 	"sort"
@@ -148,11 +149,15 @@ func (a *schemaAcc) render(path string, volatile func(string) bool) map[string]a
 		switch t {
 		case "string":
 			if a.strCount > 0 {
+				formats := make([]string, 0, len(a.formatCounts))
 				for f, c := range a.formatCounts {
 					if c == a.strCount {
-						branch["format"] = f
-						break
+						formats = append(formats, f)
 					}
+				}
+				if len(formats) > 0 {
+					sort.Strings(formats)
+					branch["format"] = formats[0]
 				}
 			}
 			isVol := volatile != nil && volatile(path)
@@ -225,6 +230,9 @@ func decodeJSONValue(data []byte) (any, bool) {
 	dec.UseNumber()
 	var v any
 	if err := dec.Decode(&v); err != nil {
+		return nil, false
+	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
 		return nil, false
 	}
 	return v, true

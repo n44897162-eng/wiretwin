@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"wiretwin/internal/diff"
 	"wiretwin/internal/infer"
 	"wiretwin/internal/model"
 	"wiretwin/internal/storage"
@@ -534,7 +535,7 @@ func TestStudioConcurrentSessionReadsAndSwitch(t *testing.T) {
 				return
 			default:
 			}
-			for _, u := range []string{ts.URL + "/api/session", ts.URL + "/api/telemetry", ts.URL + "/api/health"} {
+			for _, u := range []string{ts.URL + "/api/session", ts.URL + "/api/telemetry", ts.URL + "/api/health", ts.URL + "/api/sessions", ts.URL + "/api/mocks"} {
 				resp, err := client.Get(u)
 				if err == nil {
 					_, _ = io.Copy(io.Discard, resp.Body)
@@ -545,6 +546,14 @@ func TestStudioConcurrentSessionReadsAndSwitch(t *testing.T) {
 			if err == nil {
 				_, _ = io.Copy(io.Discard, resp.Body)
 				_ = resp.Body.Close()
+			}
+			putReq, err := http.NewRequest(http.MethodPut, ts.URL+"/api/mocks", strings.NewReader(`{"mocks":[]}`))
+			if err == nil {
+				putReq.Header.Set("Content-Type", "application/json")
+				if resp, err := client.Do(putReq); err == nil {
+					_, _ = io.Copy(io.Discard, resp.Body)
+					_ = resp.Body.Close()
+				}
 			}
 		}
 	}()
@@ -582,5 +591,95 @@ func TestStudioRejectsInvalidDiffAndTrendParams(t *testing.T) {
 	code, out := apiJSON(t, "GET", ts.URL+"/api/trends?window=2x", nil)
 	if code != http.StatusBadRequest {
 		t.Fatalf("trends window=2x should be 400, got %d %v", code, out)
+	}
+	for _, rounds := range []int{999, -1} {
+		code, out = apiJSON(t, "POST", ts.URL+"/api/diff/run", map[string]any{"target_a": "http://127.0.0.1:1", "target_b": "http://127.0.0.1:1", "rounds": rounds})
+		if code != http.StatusBadRequest || !strings.Contains(out["error"].(string), "rounds") {
+			t.Fatalf("rounds=%d should be 400 rounds error, got %d %v", rounds, code, out)
+		}
+	}
+}
+
+func TestStudioNoiseSnapshotIsolation(t *testing.T) {
+	dir := t.TempDir()
+	cur := makeSessionFile(t, dir, "noise-snapshot.wt", "Noise", []struct{ method, path, resp string }{
+		{"GET", "/api/items", `{"id":"1","price":10}`},
+	})
+	studio, ts := openStudioHTTP(t, cur, true)
+	finding := diff.Finding{
+		ID: "f1", ExchangeSeq: 1, ExchangeID: 1, Method: "GET", RequestPath: "/api/items", Template: "GET /api/items",
+		Category: diff.CatValueChange, Path: "$.price", Message: "value changed", A: 10, B: 20, Breaking: true,
+	}
+	published := &diff.Result{
+		GeneratedAt: "2026-01-01T00:00:00Z", SessionID: studio.SessionID(), SessionName: "Noise", Rounds: 1,
+		Summary:      diff.Summary{TotalExchanges: 1, Regressions: 1, Breaking: 1, HealthScore: 90, Rounds: 1, PValue: 0.05},
+		AllFindings:  []diff.Finding{finding},
+		Findings:     []diff.Finding{finding},
+		Masked:       []diff.Finding{},
+		NoiseFields:  []model.NoiseField{},
+		NoiseHeaders: []string{},
+	}
+	studio.diffMu.Lock()
+	studio.diffRes = published
+	studio.diffMu.Unlock()
+
+	code, out := apiJSON(t, "POST", ts.URL+"/api/noise", map[string]any{"path": "$.price", "action": "ignore"})
+	if code != http.StatusOK {
+		t.Fatalf("ignore noise code=%d %v", code, out)
+	}
+	if len(published.Masked) != 0 || len(published.Findings) != 1 || published.Summary.NoiseMasked != 0 {
+		t.Fatalf("published diff snapshot was mutated in place: masked=%d findings=%d summary=%+v", len(published.Masked), len(published.Findings), published.Summary)
+	}
+
+	stop := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := 0; i < 2; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			client := &http.Client{Timeout: 5 * time.Second}
+			for {
+				select {
+				case <-stop:
+					return
+				default:
+				}
+				resp, err := client.Get(ts.URL + "/api/diff")
+				if err == nil {
+					_, _ = io.Copy(io.Discard, resp.Body)
+					_ = resp.Body.Close()
+				}
+			}
+		}()
+	}
+	for i := 0; i < 12; i++ {
+		action := "ignore"
+		if i%2 == 1 {
+			action = "auto"
+		}
+		code, out = apiJSON(t, "POST", ts.URL+"/api/noise", map[string]any{"path": "$.price", "action": action})
+		if code != http.StatusOK {
+			close(stop)
+			wg.Wait()
+			t.Fatalf("noise %s code=%d %v", action, code, out)
+		}
+	}
+	close(stop)
+	wg.Wait()
+	if len(published.Masked) != 0 || len(published.Findings) != 1 || published.Summary.NoiseMasked != 0 {
+		t.Fatalf("published diff snapshot was mutated during concurrent noise updates: masked=%d findings=%d summary=%+v", len(published.Masked), len(published.Findings), published.Summary)
+	}
+	code, out = apiJSON(t, "POST", ts.URL+"/api/noise", map[string]any{"path": "$.price", "action": "auto"})
+	if code != http.StatusOK {
+		t.Fatalf("restore noise code=%d %v", code, out)
+	}
+	code, diffOut := apiJSON(t, "GET", ts.URL+"/api/diff", nil)
+	if code != http.StatusOK {
+		t.Fatalf("get diff code=%d %v", code, diffOut)
+	}
+	result, _ := diffOut["result"].(map[string]any)
+	summary, _ := result["summary"].(map[string]any)
+	if summary["noise_masked"].(float64) != 0 || len(result["findings"].([]any)) != 1 {
+		t.Fatalf("auto should restore active finding, got %v", summary)
 	}
 }

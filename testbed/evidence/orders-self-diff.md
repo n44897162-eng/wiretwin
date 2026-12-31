@@ -1,10 +1,10 @@
 # WireTwin Semantic Regression Report
 
-- **Session**: `orders` (sess_0badc4e3ddc6a6a2)
+- **Session**: `orders` (sess_2a64e50c5d2cf2b3)
 - **Target A (baseline)**: `http://127.0.0.1:19114`
 - **Target B (candidate)**: `http://127.0.0.1:19115`
 - **Rounds**: 10 · **Latency threshold**: 20.0 ms · **TTFT threshold**: 20.0 ms · **p < 0.05**
-- **Generated**: 2026-12-30T14:35:14Z
+- **Generated**: 2026-12-31T02:18:45Z
 
 ## Regression Summary
 
@@ -22,7 +22,7 @@
 | Tool call schema drifts | 0 |
 | Finish reason changes | 0 |
 | Token inflations | 0 |
-| Noise-classified differences masked | 120 |
+| Noise-classified differences masked | 111 |
 | CI exit code | `0` |
 
 ## Active Regressions
@@ -33,101 +33,101 @@ No active regressions detected. All semantic checks passed.
 
 | Badge | Exchange | Field / Scope | A | B |
 | :--- | :--- | :--- | :--- | :--- |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798641313748` | `1798641313752` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"c6e570c8-5aab-4cea-842b-8ec1504b4ad1"` | `"3a452284-6401-42e0-ace5-b25e45feeb6f"` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-30T14:35:13.7489275Z"` | `"2026-12-30T14:35:13.7526136Z"` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"fc3e294b-36ca-4422-af56-eeb66209973f"` | `"61453c46-c439-4872-baf1-249b0dd5f27f"` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"a97db4a9-e09a-4b5e-b535-6dab3885d7d6\""]` | `["\"33cfdd3d-e947-4c00-916e-9974c74739cd\""]` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["36f35319-41f8-43b2-b285-3058e76f06b7"]` | `["be166040-c5b3-4f4c-9c2d-d842142f34a8"]` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:X-Runtime` | `["0.45"]` | `["0.15"]` |
-| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["68eac1fe-d9f3-4d9b-b35d-9103bb03851f"]` | `["7fbfe611-8156-4f1a-9290-e3b431a2e544"]` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798641313755` | `1798641313758` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"e24d0a0c-27f1-49c2-bb0f-32b8b592eb09"` | `"497986c7-e801-4c6d-8015-aeec90cbc713"` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-30T14:35:13.7556462Z"` | `"2026-12-30T14:35:13.7581935Z"` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"c0c9df99-5814-45bb-999d-3eaa3939ca09"` | `"ad1afbee-27f5-4208-95da-3cbbfed28883"` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"1d0aac67-cfb4-4ab4-96f8-7f6a4c3f3c74\""]` | `["\"430432f7-cc22-4a9f-88d4-1de8bfb18857\""]` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["a6d6f569-decc-4d89-86d5-1b7e5c89220e"]` | `["2b1649d1-98e0-403c-a319-6b8635241724"]` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:X-Runtime` | `["0.35"]` | `["0.45"]` |
-| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["8c08a678-022c-4722-983f-6edd75816667"]` | `["84d24005-7fde-4bca-a1ed-05089f80c39d"]` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798641313760` | `1798641313763` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"f9d9000b-0aa0-4e9a-9440-e587b697d745"` | `"bfde256e-c088-49c0-8d5e-df78beeab4eb"` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-30T14:35:13.7607418Z"` | `"2026-12-30T14:35:13.7637805Z"` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"54a6d3e8-849e-44e5-b51a-03daaba79ed7"` | `"507e766d-5f5a-4fd0-b813-6df6db55f268"` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"2e2c1fec-c8f0-48b0-9336-c1097c070a51\""]` | `["\"279213c6-9cff-4466-88ee-678da56137f6\""]` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["df045352-7847-4d69-bfde-197c703adaaa"]` | `["edab7cc4-1953-4082-a2a6-62f4b0231227"]` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:X-Runtime` | `["0.35"]` | `["0.25"]` |
-| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["02f07429-2010-4441-ac84-0944a25c61b7"]` | `["6b16afb5-c1ff-42e8-a6b6-88cab1e7c98e"]` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798641313766` | `1798641313769` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"5e2d538a-bce8-4096-9e07-08174fa1bc65"` | `"f8160cc1-42c4-45d3-b800-5246de394e33"` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-30T14:35:13.7667584Z"` | `"2026-12-30T14:35:13.769298Z"` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"da557962-4a37-4c67-b6a3-164f06c67a75"` | `"d517889d-a71c-4ca3-96f6-826d4f03912b"` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"6ac9b8ad-83d8-40a6-9e1f-f7ac7daa4bae\""]` | `["\"dfa2b931-0091-4cea-bc6b-7be830c81ce0\""]` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["0fd598b5-2cd4-4cc8-a032-81d3533b8f48"]` | `["c783f6b2-376b-44ba-8137-c19ddfe2eda2"]` |
-| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["0467dfb3-bec4-42af-9753-39540f4eeef8"]` | `["6a900ead-6a58-4c1f-9d39-4637149cb3f6"]` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.created_at` | `"2026-12-30T14:35:13.769298Z"` | `"2026-12-30T14:35:13.7704074Z"` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.epoch_ms` | `1798641313769` | `1798641313770` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.request_id` | `"f11f41b0-a1f9-4723-99b2-d609c6fcf6e1"` | `"d3ab24f5-08ab-4911-98fe-b7e8e3a28db5"` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.timestamp` | `"2026-12-30T14:35:13.769298Z"` | `"2026-12-30T14:35:13.7704074Z"` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.trace_id` | `"442343d7-8cc0-4baa-a944-8ffb90ff863b"` | `"dc29ccec-ba0f-456a-ba1e-42fe9b04c5a4"` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.updated_at` | `"2026-12-30T14:35:13.769298Z"` | `"2026-12-30T14:35:13.7704074Z"` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:Etag` | `["\"c3507b0f-4ffe-4cef-904a-66c082de612c\""]` | `["\"e8751dfe-f5c3-4c73-ab93-d60388fb631f\""]` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:X-Request-Id` | `["24806360-7b20-40eb-9720-9d1017dacf62"]` | `["e567b938-1cb3-404b-99cf-d9b2422f50e5"]` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:X-Runtime` | `["0.15"]` | `["0.35"]` |
-| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:X-Trace-Id` | `["d70bbd76-4330-433b-aa21-59e0dc41e867"]` | `["ed09f69c-6391-4056-b00b-e6fefeeedb63"]` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.created_at` | `"2026-12-30T14:35:13.769298Z"` | `"2026-12-30T14:35:13.7704074Z"` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.meta.request_id` | `"327a71f8-0929-4207-b633-ddab6ff60fdb"` | `"85c46801-3140-40c4-8e6d-a86a0d09a23e"` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.meta.trace_id` | `"c25119e5-ef37-4e83-83e3-1149ff59ca75"` | `"bef0bf73-fffd-463e-8724-c36f47c8f00d"` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.updated_at` | `"2026-12-30T14:35:13.769298Z"` | `"2026-12-30T14:35:13.7704074Z"` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `header:Etag` | `["\"e7c92c68-16be-4bd2-8681-0c16bafb0e25\""]` | `["\"2e2b2e78-ebab-4743-9ea0-753708b9d4ae\""]` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `header:X-Request-Id` | `["6f595565-89b2-4c3f-b8a4-f98116c074a8"]` | `["20baea46-e364-45a7-93cd-bd9c976532ac"]` |
-| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `header:X-Trace-Id` | `["646be5bd-f935-4d3d-8460-16a08fb9e53b"]` | `["8a0c2240-cca6-449d-85c2-f8c8384d3658"]` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.created_at` | `"2026-12-30T14:35:13.769298Z"` | `"2026-12-30T14:35:13.7704074Z"` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.meta.request_id` | `"e401b06a-60d0-4c8e-b908-ddaef3fed77f"` | `"47d796f2-e7a8-42f0-a603-96ecd1a708a8"` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.meta.timestamp` | `"2026-12-30T14:35:13.7714354Z"` | `"2026-12-30T14:35:13.7719458Z"` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.meta.trace_id` | `"ac71e6a0-33e9-44d1-a3d5-84891c3dcc81"` | `"677b2bce-f933-4931-9eab-becb3862294b"` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.paid_at` | `"2026-12-30T14:35:13.7714354Z"` | `"2026-12-30T14:35:13.7719458Z"` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.updated_at` | `"2026-12-30T14:35:13.7714354Z"` | `"2026-12-30T14:35:13.7719458Z"` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `header:Etag` | `["\"f2551c7f-c99d-455a-af10-16f7c5902f5e\""]` | `["\"6b3a1303-7d4b-4284-afe5-03107108c31a\""]` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `header:X-Request-Id` | `["9c4152b7-ca0c-436e-9f09-60f67ea1a629"]` | `["97778255-cec9-4bed-bcc2-6595aa1a302f"]` |
-| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `header:X-Trace-Id` | `["bcddaa22-009b-46f6-9854-eada2fd19a12"]` | `["70a5d1fe-398d-4aeb-b370-b3d801de7c49"]` |
-| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.created_at` | `"2026-12-30T14:35:13.7719458Z"` | `"2026-12-30T14:35:13.7724582Z"` |
-| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.meta.epoch_ms` | `1798641313771` | `1798641313772` |
-| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.meta.request_id` | `"929dbf75-ccd6-41a3-9166-e2f89e7a3943"` | `"311bd076-ce37-4a9f-aa80-d81421a91b1a"` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798683524800` | `1798683524803` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"543db710-0723-4b24-8e90-56f80499d291"` | `"d660ddc2-7dfc-41da-9ae2-c94f1c8376de"` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-31T02:18:44.8007643Z"` | `"2026-12-31T02:18:44.8038639Z"` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"056c600f-7287-4378-9f3e-ed438354ede4"` | `"a0d1960f-8cfc-4ed0-a101-c8cf41f5def8"` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"ad2e2645-7579-4d38-8863-c706c42be828\""]` | `["\"57f20416-bffa-4d2a-8629-68c632d0f122\""]` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["315d4e0a-d7f1-4736-bbe1-778f67502a2a"]` | `["6f1839fc-3d03-488d-8f71-5248f8b2f25f"]` |
+| `[NOISE MASKED]` | #1 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["f3738ad1-b3b4-423f-84e7-9239cce6d3a5"]` | `["ec58fdfd-dd1f-42de-b009-6505c12f3c14"]` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798683524806` | `1798683524809` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"74459025-50c5-4850-ab60-453a9d0a04ae"` | `"f3fd9031-4714-461a-ad61-62fa050268d7"` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-31T02:18:44.8066335Z"` | `"2026-12-31T02:18:44.8092294Z"` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"e15e7cbe-b624-4c47-b1b7-25bb658da1b4"` | `"75aeb3de-abca-4078-8bb7-6e198319bd8e"` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"b81acd78-4c2d-455d-ad6d-a7939fcf551e\""]` | `["\"9850d625-63db-48e1-8773-b56ec9a22685\""]` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["45ab1f17-4d97-4de9-bd26-6b6fe56beba5"]` | `["46062281-77a6-4688-b984-b2ced6c82e9c"]` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:X-Runtime` | `["0.45"]` | `["0.35"]` |
+| `[NOISE MASKED]` | #2 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["23d33e8d-75ba-449e-87aa-76377a49a4f1"]` | `["28dcc70b-a8f4-43c0-aeae-572203652c89"]` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798683524811` | `1798683524814` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"157a776b-231c-4d2e-84e8-a4972050a1d4"` | `"8e16e91f-1f4e-4716-8f47-1ae5cbaddc8a"` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-31T02:18:44.8117419Z"` | `"2026-12-31T02:18:44.8142623Z"` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"c6a407bf-5e92-476c-9e5e-d46a9b9fa9f2"` | `"073e1251-30a9-48eb-abae-f1e39c98a1ed"` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"ce33b397-70a1-4ffd-b3f9-23aa3c289041\""]` | `["\"b177afa8-6c12-4fe5-88d6-2d88243e20b6\""]` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["2e1d2571-97dc-4cf1-86a6-89ccd8d86642"]` | `["5d07913e-11c3-4657-bfe6-1e1c9f4adfcd"]` |
+| `[NOISE MASKED]` | #3 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["2dcb73fe-c2a5-4714-8de8-fd9f1cb8ee7e"]` | `["7db27a7e-a64b-43f9-8c6c-29a4e1aec1c7"]` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.epoch_ms` | `1798683524816` | `1798683524819` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.request_id` | `"3c2f7c9a-f0f0-435c-8dd5-305139551ad8"` | `"5cb90860-b653-4edd-b031-1aa52c6e188f"` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.timestamp` | `"2026-12-31T02:18:44.8167702Z"` | `"2026-12-31T02:18:44.8190421Z"` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `$.meta.trace_id` | `"16dcbe2b-c509-444f-8c94-633ecea52698"` | `"decaaa9a-f2cb-466e-831d-8e04bf9be524"` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:Etag` | `["\"82d4aa84-ab05-4376-9f13-a58e53a576f3\""]` | `["\"f9a920f5-c963-4463-8b7a-6cee817824fe\""]` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:X-Request-Id` | `["b8ea547d-f33a-4bb8-96a1-99ae77964e81"]` | `["806fa016-cb55-4ef3-bedb-592787c50ff4"]` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:X-Runtime` | `["0.35"]` | `["0.25"]` |
+| `[NOISE MASKED]` | #4 `GET /api/v1/products/prod_tail` | `header:X-Trace-Id` | `["8f0a147d-687c-46ab-a21a-d305da0617a4"]` | `["3521c5a3-7a8a-4272-a28a-7c097203e0d7"]` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.created_at` | `"2026-12-31T02:18:44.8196065Z"` | `"2026-12-31T02:18:44.8206735Z"` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.epoch_ms` | `1798683524819` | `1798683524820` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.request_id` | `"aae44ef2-cbbc-413d-87f2-605a0528dfeb"` | `"e070925b-fb6f-4d0b-bf88-74a8916710fa"` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.timestamp` | `"2026-12-31T02:18:44.8196065Z"` | `"2026-12-31T02:18:44.8206735Z"` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.meta.trace_id` | `"4e2b8921-801f-409e-9d51-e9154d299d39"` | `"78cc40db-64f0-4fc5-b1b1-9d0d152ff95f"` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `$.updated_at` | `"2026-12-31T02:18:44.8196065Z"` | `"2026-12-31T02:18:44.8206735Z"` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:Etag` | `["\"0e5bc66f-4f80-4620-a6e9-03f424aa9f22\""]` | `["\"c8b9ad0c-1c7b-48f6-b423-679ebddf97e4\""]` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:X-Request-Id` | `["2aaedaae-1e56-4da1-adfb-e27657030300"]` | `["360895a8-eff3-433a-acb6-1e26c23930a5"]` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:X-Runtime` | `["0.25"]` | `["0.45"]` |
+| `[NOISE MASKED]` | #5 `POST /api/v1/orders` | `header:X-Trace-Id` | `["65390f70-86b1-4261-bf06-fbca1fc8680c"]` | `["01d85fef-873f-4cd1-a62c-bdf934ebd056"]` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.created_at` | `"2026-12-31T02:18:44.8196065Z"` | `"2026-12-31T02:18:44.8206735Z"` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.meta.request_id` | `"604870b0-7692-47c0-b6a3-6c2787e19d19"` | `"d145aca3-b825-40e8-8e6e-b669e5134649"` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.meta.trace_id` | `"c37e53d8-d22a-44cc-aca4-82d12baf39bc"` | `"2248745d-2795-4286-905c-07e83f57c412"` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `$.updated_at` | `"2026-12-31T02:18:44.8196065Z"` | `"2026-12-31T02:18:44.8206735Z"` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `header:Etag` | `["\"2a88fc9e-c683-4a3e-bc99-693fce664756\""]` | `["\"7452d206-046f-4b8b-93e1-27fae0747e8e\""]` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `header:X-Request-Id` | `["950fe01b-c3a9-4aad-90e9-3de6de1fa4eb"]` | `["3702516f-7eda-4db1-b40b-9d2278a46367"]` |
+| `[NOISE MASKED]` | #6 `GET /api/v1/orders/ord_1001` | `header:X-Trace-Id` | `["3362f620-8fc9-4ac0-b607-2858adf63d09"]` | `["b2dd5b2f-73a9-4f52-bbef-8bb2f4be97e8"]` |
+| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.created_at` | `"2026-12-31T02:18:44.8196065Z"` | `"2026-12-31T02:18:44.8206735Z"` |
+| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.meta.request_id` | `"35843166-1fd8-4231-ae3b-1b06eb51ddf8"` | `"702ac8e2-5ad4-468d-aa76-f0d6c46c5db2"` |
+| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `$.meta.trace_id` | `"207fe187-d27d-4156-a5e5-4309aa6b21eb"` | `"bf8068bd-5840-434b-a5cc-957ffb9e2d76"` |
+| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `header:Etag` | `["\"33166dc8-b761-4392-8d70-879457d088dd\""]` | `["\"9c4bcc0e-8b42-4f5d-9152-d91127eab26a\""]` |
+| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `header:X-Request-Id` | `["a74eb026-eea4-47a3-a942-8608e91da605"]` | `["d75bce89-35f9-461c-b887-722413721e62"]` |
+| `[NOISE MASKED]` | #7 `POST /api/v1/orders/ord_1001/pay` | `header:X-Trace-Id` | `["9c5ee928-3e22-4c03-bc12-7904a499edf6"]` | `["6feab011-67b6-4a9d-ac6e-d3c0c026acce"]` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.created_at` | `"2026-12-31T02:18:44.8217198Z"` | `"2026-12-31T02:18:44.8222428Z"` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.meta.epoch_ms` | `1798683524821` | `1798683524822` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.meta.request_id` | `"b22bfa4e-eea5-4b3b-8e6f-08c7474b9b8c"` | `"9d181cd3-0200-40a7-bd6f-2515220d4893"` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.meta.timestamp` | `"2026-12-31T02:18:44.8217198Z"` | `"2026-12-31T02:18:44.8222428Z"` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.meta.trace_id` | `"850de2e5-c7e8-4ea1-af5a-465dba50c778"` | `"38beda4c-deb9-46da-bb16-ec0ca60135c2"` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `$.updated_at` | `"2026-12-31T02:18:44.8217198Z"` | `"2026-12-31T02:18:44.8222428Z"` |
+| `[NOISE MASKED]` | #8 `POST /api/v1/orders` | `header:Etag` | `["\"e5b52d6c-7e54-456f-a01b-8941393f610a\""]` | `["\"f37af45b-3aa2-4ef4-90d5-48380d226efe\""]` |
 
-_60 additional masked differences omitted._
+_51 additional masked differences omitted._
 
 ## Latency Significance (Mann-Whitney U)
 
 | Kind | Scope | Endpoint | nA/nB | P50 A→B (ms) | P95 A→B (ms) | ΔP95 | U | p-value | Significant |
 | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- |
-| latency | concrete | `GET /api/v1/orders/ord_1001` | 10/10 | 0.00 → 0.00 | 0.52 → 0.51 | -0.00 | 41.0 | 0.45088 | no |
-| latency | concrete | `GET /api/v1/orders/ord_1002` | 10/10 | 0.00 → 0.00 | 0.52 → 0.58 | +0.06 | 48.0 | 0.87115 | no |
-| latency | concrete | `POST /api/v1/orders/ord_1001/pay` | 10/10 | 0.00 → 0.00 | 0.51 → 0.59 | +0.08 | 42.0 | 0.45620 | no |
-| latency | concrete | `POST /api/v1/orders/ord_1002/cancel` | 10/10 | 0.00 → 0.00 | 0.57 → 0.52 | -0.05 | 42.0 | 0.48457 | no |
-| latency | concrete | `POST /api/v1/orders/ord_1002/pay` | 10/10 | 0.00 → 0.00 | 0.52 → 0.58 | +0.06 | 41.0 | 0.42826 | no |
-| latency | template | `GET /api/v1/orders` | 10/10 | 0.51 → 0.51 | 0.53 → 0.57 | +0.04 | 39.5 | 0.44608 | no |
-| latency | template | `GET /api/v1/orders/{id_1}` | 20/20 | 0.00 → 0.00 | 0.52 → 0.52 | +0.01 | 189.0 | 0.71813 | no |
-| latency | template | `GET /api/v1/products/prod_tail` | 40/40 | 2.55 → 2.55 | 3.04 → 3.04 | +0.01 | 771.0 | 0.78390 | no |
-| latency | template | `POST /api/v1/orders` | 50/50 | 0.00 → 0.00 | 0.54 → 0.56 | +0.02 | 1129.0 | 0.32939 | no |
-| latency | template | `POST /api/v1/orders/{id_1}/cancel` | 10/10 | 0.00 → 0.00 | 0.57 → 0.52 | -0.05 | 42.0 | 0.48457 | no |
-| latency | template | `POST /api/v1/orders/{id_1}/pay` | 20/20 | 0.00 → 0.00 | 0.52 → 0.63 | +0.11 | 199.0 | 0.98629 | no |
+| latency | concrete | `GET /api/v1/orders/ord_1001` | 10/10 | 0.00 → 0.00 | 0.52 → 0.52 | +0.00 | 46.0 | 0.75622 | no |
+| latency | concrete | `GET /api/v1/orders/ord_1002` | 10/10 | 0.00 → 0.00 | 0.52 → 0.52 | +0.01 | 41.0 | 0.42826 | no |
+| latency | concrete | `POST /api/v1/orders/ord_1001/pay` | 10/10 | 0.26 → 0.00 | 0.52 → 0.52 | -0.00 | 39.5 | 0.39309 | no |
+| latency | concrete | `POST /api/v1/orders/ord_1002/cancel` | 10/10 | 0.00 → 0.00 | 0.51 → 0.54 | +0.02 | 38.0 | 0.28382 | no |
+| latency | concrete | `POST /api/v1/orders/ord_1002/pay` | 10/10 | 0.00 → 0.00 | 0.52 → 0.52 | +0.00 | 48.0 | 0.87115 | no |
+| latency | template | `GET /api/v1/orders` | 10/10 | 0.26 → 0.00 | 0.51 → 0.52 | +0.00 | 49.0 | 0.96694 | no |
+| latency | template | `GET /api/v1/orders/{id_1}` | 20/20 | 0.00 → 0.00 | 0.52 → 0.53 | +0.00 | 192.0 | 0.80742 | no |
+| latency | template | `GET /api/v1/products/prod_tail` | 40/40 | 2.54 → 2.53 | 2.96 → 2.64 | -0.32 | 646.0 | 0.13966 | no |
+| latency | template | `POST /api/v1/orders` | 50/50 | 0.00 → 0.00 | 0.54 → 0.53 | -0.01 | 1246.0 | 0.97675 | no |
+| latency | template | `POST /api/v1/orders/{id_1}/cancel` | 10/10 | 0.00 → 0.00 | 0.51 → 0.54 | +0.02 | 38.0 | 0.28382 | no |
+| latency | template | `POST /api/v1/orders/{id_1}/pay` | 20/20 | 0.00 → 0.00 | 0.52 → 0.52 | -0.00 | 181.5 | 0.54805 | no |
 
 ## Classified Noise Fields
 
 - `$.cancelled_at` — volatile key name (regex/keyword, confidence 0.95, samples=10, distinct=10)
-- `$.created_at` — volatile key name (regex/keyword, confidence 0.95, samples=90, distinct=48)
+- `$.created_at` — volatile key name (regex/keyword, confidence 0.95, samples=90, distinct=50)
 - `$.items[*].cancelled_at` — volatile key name (regex/keyword, confidence 0.95, samples=55, distinct=10)
-- `$.items[*].created_at` — volatile key name (regex/keyword, confidence 0.95, samples=275, distinct=48)
-- `$.items[*].meta.created_at` — volatile key name (regex/keyword, confidence 0.95, samples=275, distinct=48)
+- `$.items[*].created_at` — volatile key name (regex/keyword, confidence 0.95, samples=275, distinct=50)
+- `$.items[*].meta.created_at` — volatile key name (regex/keyword, confidence 0.95, samples=275, distinct=50)
 - `$.items[*].paid_at` — volatile key name (regex/keyword, confidence 0.95, samples=55, distinct=10)
-- `$.items[*].updated_at` — volatile key name (regex/keyword, confidence 0.95, samples=275, distinct=48)
-- `$.meta.epoch_ms` — unix timestamp pattern (regex/keyword, confidence 0.95, samples=150, distinct=99)
+- `$.items[*].updated_at` — volatile key name (regex/keyword, confidence 0.95, samples=275, distinct=50)
+- `$.meta.epoch_ms` — unix timestamp pattern (regex/keyword, confidence 0.95, samples=150, distinct=100)
 - `$.meta.request_id` — volatile key name (regex/keyword, confidence 0.95, samples=150, distinct=150)
-- `$.meta.timestamp` — volatile key name (regex/keyword, confidence 0.95, samples=150, distinct=134)
+- `$.meta.timestamp` — volatile key name (regex/keyword, confidence 0.95, samples=150, distinct=133)
 - `$.meta.trace_id` — volatile key name (regex/keyword, confidence 0.95, samples=150, distinct=150)
 - `$.next_cursor` — volatile key name (regex/keyword, confidence 0.95, samples=10, distinct=1)
 - `$.paid_at` — volatile key name (regex/keyword, confidence 0.95, samples=10, distinct=10)
-- `$.updated_at` — volatile key name (regex/keyword, confidence 0.95, samples=90, distinct=67)
+- `$.updated_at` — volatile key name (regex/keyword, confidence 0.95, samples=90, distinct=69)
 
 Dynamic headers: `date`, `etag`, `x-request-id`, `x-runtime`, `x-trace-id`
 

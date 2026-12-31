@@ -183,7 +183,7 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
                 <div className="seed-control">
                   <label htmlFor="chaos-seed">Seed</label>
                   <input id="chaos-seed" className="mono seed-input" type="number" value={cfg.seed} onChange={(e) => patch({ seed: Math.trunc(Number(e.target.value) || 0) })} />
-                  <button className={`icon-btn ${seedLocked ? 'locked' : ''}`} title={seedLocked ? t("Seed 已锁定（解锁后可随机）") : t("Seed 未锁定")} onClick={() => setSeedLocked((v) => !v)}>
+                  <button type="button" className={`icon-btn ${seedLocked ? 'locked' : ''}`} title={seedLocked ? t("Seed 已锁定（解锁后可随机）") : t("Seed 未锁定")} aria-label={seedLocked ? t("Seed 已锁定（解锁后可随机）") : t("Seed 未锁定")} aria-pressed={seedLocked} onClick={() => setSeedLocked((v) => !v)}>
                     {seedLocked ? <IconLock size={15} /> : <IconUnlock size={15} />}
                   </button>
                   <button className="btn btn-sm btn-ghost" onClick={randomizeSeed} disabled={seedLocked} title={seedLocked ? t("先解锁 Seed") : t("生成随机 Seed")}>{t("随机")}</button>
@@ -338,7 +338,7 @@ export function ChaosView({ replay, chaos, telemetry, telemetryLive, busy, sessi
                           <td><StatusBadge status={r.status} error={r.error} /></td>
                           <td className="num mono">{fmtMs(r.duration_ms)}</td>
                           <td>{r.faults && r.faults.length > 0 ? r.faults.map((f) => <Badge key={f} tone="latency">{f}</Badge>) : <span className="muted">—</span>}</td>
-                          <td>{r.fallback ? <Badge tone="info">{r.fallback}</Badge> : <span className="muted">recorded</span>}</td>
+                          <td>{r.fallback ? <Badge tone="info">{r.fallback}</Badge> : <span className="muted">{t("录制")}</span>}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -363,6 +363,7 @@ function SliderField({ label, hint, value, min, max, step, format, onChange }: {
         <input
           className="slider-num mono"
           type="number"
+          aria-label={label}
           value={value}
           min={min}
           max={max}
@@ -432,7 +433,7 @@ function FaultBar({ snap, total }: { snap: TelemetrySnapshot; total: number }) {
     { key: '2xx', label: '2xx', value: snap.status_2xx, cls: 'fb-2xx' },
     { key: '4xx', label: '4xx', value: snap.status_4xx, cls: 'fb-4xx' },
     { key: '5xx', label: '5xx', value: snap.status_5xx, cls: 'fb-5xx' },
-    { key: 'other', label: 'other', value: snap.status_other, cls: 'fb-other' },
+    { key: 'other', label: t("其他"), value: snap.status_other, cls: 'fb-other' },
   ];
   return (
     <div className="fault-bar-wrap">
