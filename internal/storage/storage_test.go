@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"testing"
 
 	"github.com/n44897162-eng/wiretwin/internal/model"
@@ -261,5 +263,56 @@ func TestPutBlobReader100MBMemoryBounded(t *testing.T) {
 	}
 	if integrity, err := st.IntegrityCheck(); err != nil || integrity != "ok" {
 		t.Fatalf("integrity: %q %v", integrity, err)
+	}
+}
+
+func TestStoreCloseConcurrentWritesNoPanic(t *testing.T) {
+	st, err := Open(filepath.Join(t.TempDir(), "concurrent-close.wt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess, err := st.CreateSession("concurrent", "unit")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	ready := make(chan struct{})
+	var readyOnce sync.Once
+	for g := 0; g < 6; g++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			for i := 0; i < 40; i++ {
+				h, err := st.PutBlobBytes([]byte(`{"ok":true}`))
+				if err != nil {
+					if errors.Is(err, ErrClosed) {
+						return
+					}
+					t.Errorf("PutBlobBytes unexpected error: %v", err)
+					return
+				}
+				readyOnce.Do(func() { close(ready) })
+				ex := &model.Exchange{
+					SessionID: sess.ID, Method: "GET", Path: "/ping", Protocol: model.ProtoHTTP, Status: 200,
+					ResponseBodyHash: h, ResponseBodySize: 11,
+				}
+				if err := st.CreateExchange(ex); err != nil {
+					if errors.Is(err, ErrClosed) {
+						return
+					}
+					t.Errorf("CreateExchange unexpected error: %v", err)
+					return
+				}
+			}
+		}(g)
+	}
+	<-ready
+	// Close the store while writers are active; must not panic or hit SQLITE_BUSY.
+	if err := st.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	wg.Wait()
+	if _, err := st.PutBlobBytes([]byte("after")); !errors.Is(err, ErrClosed) {
+		t.Fatalf("expected ErrClosed after Close, got %v", err)
 	}
 }
