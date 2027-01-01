@@ -214,6 +214,23 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     }
   };
 
+  const uploadPostman = async (file: File) => {
+    setHarBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      await apiUpload('/api/import/postman', fd);
+      notify(t("Postman 集合已导入并打开：{0}", [file.name]), 'ok');
+      await onSessionChanged();
+      await Promise.all([loadSessions(), loadMocks()]);
+    } catch (err) {
+      notify(t("导入 Postman 集合失败：") + (err instanceof Error ? err.message : String(err)), 'error');
+    } finally {
+      setHarBusy(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
   const uploadWT = async (file: File) => {
     setHarBusy(true);
     try {
@@ -261,8 +278,23 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
     }
     uploadInFlightRef.current = true;
     try {
-      if (isWT) await uploadWT(file);
-      else await uploadHAR(file);
+      if (isWT) {
+        await uploadWT(file);
+      } else {
+        let isPostman = /postman/i.test(file.name);
+        if (!isPostman && /\.json$/i.test(file.name) && file.size < 16 * 1024 * 1024) {
+          try {
+            const head = await file.slice(0, 4096).text();
+            if (head.includes('getpostman.com') || (head.includes('"item"') && !head.includes('"log"'))) {
+              isPostman = true;
+            }
+          } catch {
+            /* fallback to HAR */
+          }
+        }
+        if (isPostman) await uploadPostman(file);
+        else await uploadHAR(file);
+      }
     } finally {
       uploadInFlightRef.current = false;
       resetFileInput();
@@ -513,8 +545,8 @@ export function SessionsView({ sessionInfo, exchanges, onSessionChanged, notify 
 
           <div className="panel-head compact">
             <div>
-              <h3>{t("导入 HAR / 上传 .wt")}</h3>
-              <span className="panel-sub">{t("拖入 .har 或 .wt 文件，自动解析并打开新会话。")}</span>
+              <h3>{t("导入 HAR / Postman / 上传 .wt")}</h3>
+              <span className="panel-sub">{t("拖入 .har、Postman Collection (.json) 或 .wt 文件，自动解析并打开新会话。")}</span>
             </div>
           </div>
           <div

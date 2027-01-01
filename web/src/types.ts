@@ -1,4 +1,4 @@
-export type ViewKey = 'overview' | 'endpoints' | 'graph' | 'traffic' | 'diff' | 'chaos' | 'sessions';
+export type ViewKey = 'overview' | 'endpoints' | 'graph' | 'traffic' | 'diff' | 'shadow' | 'chaos' | 'sessions';
 export type Theme = 'dark' | 'light';
 
 export interface Session {
@@ -190,6 +190,8 @@ export interface GrpcFrameDecoded {
   index: number;
   direction?: string;
   compressed: boolean;
+  trailer?: boolean;
+  trailers?: Record<string, string>;
   length: number;
   message?: unknown;
   error?: string;
@@ -214,6 +216,27 @@ export interface LLMUsage {
   reasoning_tokens?: number;
 }
 
+export interface LLMCostEstimate {
+  model?: string;
+  input_usd: number;
+  output_usd: number;
+  cache_read_usd?: number;
+  cache_write_usd?: number;
+  total_usd: number;
+  estimated: boolean;
+  matched_rule?: string;
+}
+
+export interface LLMPromptInfo {
+  model?: string;
+  system_prompt?: string;
+  user_prompt?: string;
+  message_count?: number;
+  tool_count?: number;
+  temperature?: number;
+  max_tokens?: number;
+}
+
 export interface LLMDetail {
   detected: boolean;
   provider: string;
@@ -225,6 +248,9 @@ export interface LLMDetail {
   tool_calls?: LLMToolCall[];
   finish_reason?: string;
   usage: LLMUsage;
+  cost?: LLMCostEstimate;
+  prompt?: LLMPromptInfo;
+  instructions?: string;
   event_count: number;
   ttft_ms?: number;
   duration_ms?: number;
@@ -603,4 +629,98 @@ export interface ReplaySendResponse {
   live: { status: number; headers: Record<string, string[]>; size: number; duration_ms: number; body?: string; body_base64?: string };
   findings: DiffFinding[];
   side_by_side?: { a: unknown; b: unknown; a_json: boolean; b_json: boolean };
+}
+
+export interface ShadowSummary {
+  requests_forwarded: number;
+  mirrored: number;
+  compared: number;
+  skipped_unsafe: number;
+  skipped_sampled: number;
+  dropped: number;
+  mirror_errors: number;
+  mismatches: number;
+  active_findings: number;
+  noise_masked: number;
+  breaking_findings: number;
+  mirror_writes: boolean;
+}
+
+export interface ShadowFinding {
+  id: string;
+  time: number;
+  method: string;
+  path: string;
+  template: string;
+  category: string;
+  field_path: string;
+  message: string;
+  a?: unknown;
+  b?: unknown;
+  breaking: boolean;
+  noise_classified: boolean;
+  status_a: number;
+  status_b: number;
+}
+
+export interface ShadowEndpointStat {
+  method: string;
+  template: string;
+  mirrored: number;
+  mismatches: number;
+  errors: number;
+  avg_latency_a_ms: number;
+  avg_latency_b_ms: number;
+  avg_delta_ms: number;
+  last_status_a: number;
+  last_status_b: number;
+}
+
+export interface ShadowRecord {
+  id: number;
+  time: number;
+  method: string;
+  path: string;
+  template: string;
+  status_a: number;
+  status_b: number;
+  latency_a_ms: number;
+  latency_b_ms: number;
+  latency_delta_ms: number;
+  bytes_a: number;
+  bytes_b: number;
+  findings: number;
+  noise_masked: number;
+  error?: string;
+  skipped?: string;
+}
+
+export interface ShadowSnapshot {
+  generated_at: string;
+  started_at: string;
+  primary_url: string;
+  candidate_url: string;
+  summary: ShadowSummary;
+  endpoints?: ShadowEndpointStat[];
+  findings?: ShadowFinding[];
+  recent?: ShadowRecord[];
+  max_inflight: number;
+  max_queue: number;
+  drop_policy: string;
+}
+
+export interface ShadowStatus {
+  running: boolean;
+  url?: string;
+  listen?: string;
+  primary_url?: string;
+  candidate_url?: string;
+  mirror_writes?: boolean;
+  sample_rate?: number;
+  max_inflight?: number;
+  max_queue?: number;
+  drop_policy?: string;
+  started_at?: number;
+  error?: string;
+  snapshot?: ShadowSnapshot;
 }

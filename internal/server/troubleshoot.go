@@ -17,14 +17,14 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"wiretwin/internal/diff"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/llm"
-	"wiretwin/internal/model"
-	"wiretwin/internal/replay"
-	"wiretwin/internal/sessionops"
-	"wiretwin/internal/storage"
-	"wiretwin/internal/trend"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/llm"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/replay"
+	"github.com/n44897162-eng/wiretwin/internal/sessionops"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/trend"
 )
 
 type trendState struct {
@@ -115,6 +115,8 @@ func (s *Studio) llmDetail(ex *model.Exchange) map[string]any {
 	if !parsed.Detected {
 		return nil
 	}
+	reqBody, _ := infer.DecodeExchangeBody(s.store, ex, true)
+	llm.Enrich(&parsed, reqBody, s.llmPricing)
 	raw, _ := json.Marshal(parsed)
 	out := map[string]any{}
 	_ = json.Unmarshal(raw, &out)

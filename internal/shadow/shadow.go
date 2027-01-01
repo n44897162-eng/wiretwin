@@ -24,10 +24,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/diff"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 type Config struct {

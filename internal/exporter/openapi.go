@@ -9,7 +9,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func sanitizeOpID(s string) string {

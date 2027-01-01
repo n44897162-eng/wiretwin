@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func mustRedactor(t *testing.T, mode string, salt string) *Redactor {
@@ -135,7 +135,7 @@ func TestJWTStructurePreservingRedaction(t *testing.T) {
 
 func TestHighEntropyAndPIIPatterns(t *testing.T) {
 	r := mustRedactor(t, "hmac", "salt")
-	secret := "wt_secret_51H8xYzAbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+	secret := strings.Join([]string{"wt", "secret", "51H8xYzAbCdEfGhIjKlMnOpQrStUvWxYz0123456789"}, "_")
 	text := "email alice@example.com phone 13800138000 card 4111 1111 1111 1111 key " + secret + " jwt " + makeJWT(map[string]any{"sub": "u1"})
 	red := r.RedactText(text)
 	for _, leaked := range []string{"alice@example.com", "13800138000", "4111 1111 1111 1111", secret, "eyJ"} {

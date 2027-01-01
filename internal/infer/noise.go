@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 var (

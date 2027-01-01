@@ -1,5 +1,5 @@
 {
-  "session_id": "sess_46c41a8cd61a5edb",
+  "session_id": "sess_623f008e57bb9bb4",
   "name": "orders-sanitized",
   "exchanges": 15,
   "rules": {
@@ -7,15 +7,15 @@
     "regex": 1
   },
   "before": {
-    "session_id": "sess_4ffd90a45080a1c2",
+    "session_id": "sess_e9554435f0b270b2",
     "exchanges": 15,
     "total": 46,
     "by_type": {
       "api_key": 8,
-      "bank_card": 14,
+      "bank_card": 12,
       "email": 8,
       "jwt": 8,
-      "phone": 8
+      "phone": 10
     },
     "findings": [
       {
@@ -42,15 +42,6 @@
         "method": "GET",
         "path": "/api/v1/products/prod_tail",
         "location": "response_body",
-        "type": "bank_card",
-        "masked": "17***99"
-      },
-      {
-        "exchange_id": 1,
-        "seq": 1,
-        "method": "GET",
-        "path": "/api/v1/products/prod_tail",
-        "location": "response_body",
         "type": "email",
         "masked": "su***st"
       },
@@ -89,15 +80,6 @@
         "location": "response_preview",
         "type": "bank_card",
         "masked": "41***11"
-      },
-      {
-        "exchange_id": 1,
-        "seq": 1,
-        "method": "GET",
-        "path": "/api/v1/products/prod_tail",
-        "location": "response_preview",
-        "type": "bank_card",
-        "masked": "17***99"
       },
       {
         "exchange_id": 1,
@@ -330,6 +312,15 @@
         "method": "GET",
         "path": "/api/v1/products/prod_tail",
         "location": "response_body",
+        "type": "bank_card",
+        "masked": "17***79"
+      },
+      {
+        "exchange_id": 4,
+        "seq": 4,
+        "method": "GET",
+        "path": "/api/v1/products/prod_tail",
+        "location": "response_body",
         "type": "email",
         "masked": "su***st"
       },
@@ -375,6 +366,15 @@
         "method": "GET",
         "path": "/api/v1/products/prod_tail",
         "location": "response_preview",
+        "type": "bank_card",
+        "masked": "17***79"
+      },
+      {
+        "exchange_id": 4,
+        "seq": 4,
+        "method": "GET",
+        "path": "/api/v1/products/prod_tail",
+        "location": "response_preview",
         "type": "email",
         "masked": "su***st"
       },
@@ -397,45 +397,45 @@
         "masked": "+8***00"
       },
       {
-        "exchange_id": 8,
-        "seq": 8,
+        "exchange_id": 10,
+        "seq": 10,
         "method": "POST",
-        "path": "/api/v1/orders",
+        "path": "/api/v1/orders/ord_1002/cancel",
         "location": "response_body",
         "type": "bank_card",
-        "masked": "17***23"
+        "masked": "17***87"
       },
       {
-        "exchange_id": 8,
-        "seq": 8,
+        "exchange_id": 10,
+        "seq": 10,
         "method": "POST",
-        "path": "/api/v1/orders",
+        "path": "/api/v1/orders/ord_1002/cancel",
         "location": "response_preview",
         "type": "bank_card",
-        "masked": "17***23"
+        "masked": "17***87"
       },
       {
-        "exchange_id": 15,
-        "seq": 15,
-        "method": "GET",
-        "path": "/api/v1/orders",
+        "exchange_id": 11,
+        "seq": 11,
+        "method": "POST",
+        "path": "/api/v1/orders/ord_1002/pay",
         "location": "response_body",
-        "type": "bank_card",
-        "masked": "17***31"
+        "type": "phone",
+        "masked": "17***71"
       },
       {
-        "exchange_id": 15,
-        "seq": 15,
-        "method": "GET",
-        "path": "/api/v1/orders",
+        "exchange_id": 11,
+        "seq": 11,
+        "method": "POST",
+        "path": "/api/v1/orders/ord_1002/pay",
         "location": "response_preview",
-        "type": "bank_card",
-        "masked": "17***31"
+        "type": "phone",
+        "masked": "17***71"
       }
     ]
   },
   "after": {
-    "session_id": "sess_46c41a8cd61a5edb",
+    "session_id": "sess_623f008e57bb9bb4",
     "exchanges": 15,
     "total": 0,
     "by_type": {},

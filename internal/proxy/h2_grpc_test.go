@@ -21,9 +21,9 @@ import (
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
-	"wiretwin/internal/model"
-	"wiretwin/internal/redact"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/redact"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 func newTestRecorderWithOpts(t *testing.T, upstreamURL string, opts ...RecorderOption) (*storage.Store, *model.Session, *Recorder) {

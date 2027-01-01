@@ -26,16 +26,17 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/codec"
-	"wiretwin/internal/diff"
-	"wiretwin/internal/exporter"
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/netguard"
-	"wiretwin/internal/replay"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/exporter"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/llm"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/netguard"
+	"github.com/n44897162-eng/wiretwin/internal/replay"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type Options struct {
@@ -56,6 +57,8 @@ type Options struct {
 	ReflectURL         string
 	AuthToken          string
 	TrendDB            string
+	SkipInitialDiff    bool
+	LLMPricing         llm.PriceTable
 }
 
 type LogEntry struct {
@@ -113,6 +116,7 @@ type Studio struct {
 	authToken  string
 	trendDB    string
 	trend      *trendState
+	llmPricing llm.PriceTable
 
 	importMu    sync.Mutex
 	mocksMu     sync.RWMutex
@@ -122,6 +126,9 @@ type Studio struct {
 
 	recordMu  sync.Mutex
 	record    *recordState
+
+	shadowMu  sync.Mutex
+	shadow    *shadowState
 
 	analysisMu sync.RWMutex
 	analysis   *model.Analysis
@@ -229,6 +236,7 @@ func New(store *storage.Store, opts Options) (*Studio, error) {
 		reflectURL: opts.ReflectURL, mockFileOption: opts.MockFile,
 		sessionDirs: append([]string(nil), opts.SessionDirs...),
 		mocks: mocks, mockFile: mockFile, authToken: strings.TrimSpace(opts.AuthToken), trendDB: strings.TrimSpace(opts.TrendDB),
+		llmPricing: opts.LLMPricing,
 	}
 	if ts, terr := openTrend(opts.TrendDB); terr != nil {
 		return nil, fmt.Errorf("open trend db: %w", terr)
@@ -246,12 +254,25 @@ func New(store *storage.Store, opts Options) (*Studio, error) {
 			s.log("warn", "replay", "embedded replay failed to start: "+err.Error())
 		}
 	}
-	if s.targetA != "" && s.targetB != "" {
+	if s.targetA != "" && s.targetB != "" && !opts.SkipInitialDiff {
 		if err := s.runDiff(); err != nil {
 			s.log("error", "diff", "initial diff failed: "+err.Error())
 		}
 	}
 	return s, nil
+}
+
+// SetPrecomputedDiff seeds the Studio diff view with an already-computed diff result.
+func (s *Studio) SetPrecomputedDiff(res *diff.Result) {
+	if res == nil {
+		return
+	}
+	s.diffMu.Lock()
+	s.diffRes = res
+	s.diffStatus = "done"
+	s.diffErr = ""
+	s.diffLastRun = time.Now()
+	s.diffMu.Unlock()
 }
 
 func (s *Studio) log(level, source, msg string) {
@@ -261,6 +282,7 @@ func (s *Studio) log(level, source, msg string) {
 }
 
 func (s *Studio) Close() {
+	s.stopShadow()
 	s.stopRecording()
 	s.stopReplay()
 	s.stateMu.Lock()
@@ -367,7 +389,7 @@ func (s *Studio) serveHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(p, "/api/") {
 		switch p {
-		case "/api/session/open", "/api/import/har", "/api/import/wt", "/api/record/start", "/api/record/stop", "/api/record/status", "/api/sessions", "/api/mocks":
+		case "/api/session/open", "/api/import/har", "/api/import/postman", "/api/import/wt", "/api/record/start", "/api/record/stop", "/api/record/status", "/api/shadow/status", "/api/shadow/start", "/api/shadow/stop", "/api/shadow/report", "/api/sessions", "/api/mocks":
 			s.handleAPI(w, r)
 			return
 		}
@@ -392,6 +414,8 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		s.handleSessionOpen(w, r)
 	case p == "/api/import/har" && r.Method == http.MethodPost:
 		s.handleImportHAR(w, r)
+	case p == "/api/import/postman" && r.Method == http.MethodPost:
+		s.handleImportPostman(w, r)
 	case p == "/api/import/wt" && r.Method == http.MethodPost:
 		s.handleImportWT(w, r)
 	case p == "/api/record/status" && r.Method == http.MethodGet:
@@ -400,6 +424,14 @@ func (s *Studio) handleAPI(w http.ResponseWriter, r *http.Request) {
 		s.handleRecordStart(w, r)
 	case p == "/api/record/stop" && r.Method == http.MethodPost:
 		s.handleRecordStop(w, r)
+	case p == "/api/shadow/status" && r.Method == http.MethodGet:
+		s.handleShadowStatus(w, r)
+	case p == "/api/shadow/start" && r.Method == http.MethodPost:
+		s.handleShadowStart(w, r)
+	case p == "/api/shadow/stop" && r.Method == http.MethodPost:
+		s.handleShadowStop(w, r)
+	case p == "/api/shadow/report" && r.Method == http.MethodGet:
+		s.handleShadowReport(w, r)
 	case p == "/api/mocks" && r.Method == http.MethodGet:
 		s.handleMocksGet(w, r)
 	case p == "/api/mocks" && (r.Method == http.MethodPost || r.Method == http.MethodPut):

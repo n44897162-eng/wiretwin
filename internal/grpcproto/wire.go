@@ -838,12 +838,38 @@ func toFloat64(v any) (float64, error) {
 type Frame struct {
 	Index      int
 	Compressed bool
+	Trailer    bool
+	Trailers   map[string]string
 	Length     int
 	Payload    []byte
 	Raw        []byte
 }
 
 func SplitFrames(body []byte) ([]Frame, error) {
+	frames, err := splitBinaryFrames(body)
+	if err != nil && len(frames) == 0 && looksLikeBase64GRPCWeb(body) {
+		if decoded, berr := DecodeGRPCWebText(body); berr == nil && len(decoded) > 0 {
+			if wf, werr := splitBinaryFrames(decoded); werr == nil && len(wf) > 0 {
+				return wf, nil
+			}
+		}
+	}
+	return frames, err
+}
+
+// SplitFramesWithContentType decodes gRPC, gRPC-Web binary, or gRPC-Web-text frames.
+func SplitFramesWithContentType(body []byte, contentType string) ([]Frame, error) {
+	if IsGRPCWebText(contentType) {
+		decoded, err := DecodeGRPCWebText(body)
+		if err != nil {
+			return nil, err
+		}
+		return splitBinaryFrames(decoded)
+	}
+	return SplitFrames(body)
+}
+
+func splitBinaryFrames(body []byte) ([]Frame, error) {
 	var out []Frame
 	pos := 0
 	for pos < len(body) {
@@ -860,7 +886,8 @@ func SplitFrames(body []byte) ([]Frame, error) {
 		}
 		raw := append([]byte(nil), body[pos:pos+5+length]...)
 		payload := append([]byte(nil), body[pos+5:pos+5+length]...)
-		compressed := flag&1 != 0
+		isTrailer := flag&0x80 != 0
+		compressed := flag&0x01 != 0
 		if compressed {
 			dec, err := gunzip(payload)
 			if err != nil {
@@ -868,7 +895,11 @@ func SplitFrames(body []byte) ([]Frame, error) {
 			}
 			payload = dec
 		}
-		out = append(out, Frame{Index: len(out), Compressed: compressed, Length: length, Payload: payload, Raw: raw})
+		fr := Frame{Index: len(out), Compressed: compressed, Trailer: isTrailer, Length: length, Payload: payload, Raw: raw}
+		if isTrailer {
+			fr.Trailers = parseGRPCWebTrailers(payload)
+		}
+		out = append(out, fr)
 		pos += 5 + length
 	}
 	return out, nil
@@ -895,14 +926,16 @@ func JoinFrames(payloads [][]byte) []byte {
 	return out
 }
 
-// DecodedFrame is the JSON-facing representation of a gRPC frame.
+// DecodedFrame is the JSON-facing representation of a gRPC / gRPC-Web frame.
 type DecodedFrame struct {
-	Index      int    `json:"index"`
-	Direction  string `json:"direction,omitempty"`
-	Compressed bool   `json:"compressed"`
-	Length     int    `json:"length"`
-	Message    any    `json:"message,omitempty"`
-	Error      string `json:"error,omitempty"`
+	Index      int               `json:"index"`
+	Direction  string            `json:"direction,omitempty"`
+	Compressed bool              `json:"compressed"`
+	Trailer    bool              `json:"trailer,omitempty"`
+	Trailers   map[string]string `json:"trailers,omitempty"`
+	Length     int               `json:"length"`
+	Message    any               `json:"message,omitempty"`
+	Error      string            `json:"error,omitempty"`
 }
 
 // DecodeBody decodes all gRPC frames in a request or response body using the schema method.
@@ -928,7 +961,11 @@ func DecodeBody(schema *Schema, methodPath, direction string, body []byte) (any,
 	out := make([]DecodedFrame, 0, len(frames))
 	var messages []any
 	for _, f := range frames {
-		df := DecodedFrame{Index: f.Index, Direction: direction, Compressed: f.Compressed, Length: f.Length}
+		df := DecodedFrame{Index: f.Index, Direction: direction, Compressed: f.Compressed, Trailer: f.Trailer, Trailers: f.Trailers, Length: f.Length}
+		if f.Trailer {
+			out = append(out, df)
+			continue
+		}
 		decoded, derr := DecodeMessage(msg, f.Payload)
 		if derr != nil {
 			df.Error = derr.Error()

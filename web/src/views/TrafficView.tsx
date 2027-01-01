@@ -655,8 +655,20 @@ function LLMSemanticPanel({ llm }: { llm: LLMDetail }) {
         <div><span>{t("总 Token")}</span><b>{u.total_tokens ?? 0}</b></div>
         {(!!u.cache_read_tokens || !!u.cache_write_tokens) && <div><span>{t("缓存 Token")}</span><b>{(u.cache_read_tokens || 0) + (u.cache_write_tokens || 0)}</b></div>}
         {!!u.reasoning_tokens && <div><span>{t("推理 Token")}</span><b>{u.reasoning_tokens}</b></div>}
+        {llm.cost?.estimated && (
+          <div title={`in: $${llm.cost.input_usd.toFixed(6)} · out: $${llm.cost.output_usd.toFixed(6)} (${llm.cost.matched_rule || llm.model})`}>
+            <span>{t("估算费用")}</span>
+            <b>${llm.cost.total_usd < 0.01 ? llm.cost.total_usd.toFixed(5) : llm.cost.total_usd.toFixed(4)}</b>
+          </div>
+        )}
         <div><span>{t("SSE 事件")}</span><b>{llm.event_count ?? 0}</b></div>
       </div>
+      {llm.prompt?.system_prompt && (
+        <details className="llm-thinking llm-prompt-box">
+          <summary>{t("System Prompt / 请求提示词")} ({llm.prompt.message_count || 0} msgs · {llm.prompt.tool_count || 0} tools)</summary>
+          <pre className="raw-pre mono">{llm.prompt.system_prompt}</pre>
+        </details>
+      )}
       <div className="llm-tracks">
         <div className="llm-track">
           <div className="semantic-head">
@@ -834,9 +846,9 @@ function GrpcPanel({ detail }: { detail: ExchangeDetail }) {
                   <span className="mono">frame #{f.index + 1}</span>
                   <span className="mono muted">{f.length} bytes</span>
                   {f.compressed && <Badge tone="warn">gzip</Badge>}
-                  {f.error ? <Badge tone="bad">decode error</Badge> : <Badge tone="ok">decoded</Badge>}
+                  {f.trailer ? <Badge tone="info">gRPC-Web trailer</Badge> : f.error ? <Badge tone="bad">decode error</Badge> : <Badge tone="ok">decoded</Badge>}
                 </div>
-                {f.error ? <div className="form-error">{f.error}</div> : <JsonCode text={JSON.stringify(f.message, null, 2)} />}
+                {f.trailer ? <JsonCode text={JSON.stringify(f.trailers || {}, null, 2)} /> : f.error ? <div className="form-error">{f.error}</div> : <JsonCode text={JSON.stringify(f.message, null, 2)} />}
               </div>
             ))}
           </div>

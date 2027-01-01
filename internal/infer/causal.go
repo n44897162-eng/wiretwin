@@ -13,7 +13,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 type valueOcc struct {

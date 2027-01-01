@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T04:55:19.443Z",
+  "generated_at": "2027-01-01T04:19:59.774Z",
   "bases": {
     "orders": "http://127.0.0.1:19158",
     "ai": "http://127.0.0.1:19159",
@@ -49,7 +49,7 @@
       "rows": 1,
       "sparkline": 1,
       "verdict": "基线稳定：连续退化 0 次 < 窗口 5",
-      "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-6Z3Gi6\\ui-trend.wtdb基线稳定 · 连续退化 0/5  刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5基线稳定：连续退化 0 次 < 窗口 5#时间健康分回归破坏性LLM 漂移目标 A → B#12026/12/"
+      "text_sample": "基线趋势（SQLite 历史）1 条历史基线 · 连续退化检测窗口 5 · C:\\Users\\Lenovo\\AppData\\Local\\Temp\\wiretwin-verify-hdbIuF\\ui-trend.wtdb基线稳定 · 连续退化 0/5  刷新趋势健康分走势最新健康分0/100健康分变化0回归变化0连续退化0 / 5基线稳定：连续退化 0 次 < 窗口 5#时间健康分回归破坏性LLM 漂移目标 A → B#12027/1/1"
     },
     "endpoint_rows": 6,
     "traffic_exchange_items": 15,
@@ -100,7 +100,7 @@
           "action": "ignore",
           "reason": "Web Studio override",
           "source": "studio",
-          "created_at": 1798692932643
+          "created_at": 1798777213526
         }
       ],
       "after_strong": {
@@ -111,7 +111,7 @@
             "action": "strong",
             "reason": "Web Studio override",
             "source": "studio",
-            "created_at": 1798692933911
+            "created_at": 1798777214792
           }
         ]
       },
@@ -135,7 +135,7 @@
     "theme_light_attr": "light",
     "embedded_replay": {
       "running": true,
-      "url": "http://127.0.0.1:4229"
+      "url": "http://127.0.0.1:23163"
     },
     "chaos": {
       "layout": 1,
@@ -174,7 +174,7 @@
     },
     "ai_stream": {
       "llm_head": "LLM 语义分轨gpt-wiretwinopenaichat_completionsstreamingfinish: stop",
-      "llm_metrics": "TTFT9.8 msTPOT—总耗时30.4 ms输入 Token0输出 Token0总 Token0SSE 事件7",
+      "llm_metrics": "TTFT7.5 msTPOT—总耗时28.9 ms输入 Token0输出 Token0总 Token0SSE 事件7",
       "content": "你好，世界！WireTwin 流式网关工作正常。",
       "sse_events": 0,
       "play_label": "暂停",
@@ -206,7 +206,7 @@
       "exchange_items": 7,
       "chat": {
         "head": "LLM 语义分轨gpt-4o-miniopenaichat_completionsstreamingfinish: tool_calls",
-        "metrics": "TTFT1.2 msTPOT0.05 ms/tok总耗时1.2 ms输入 Token120输出 Token24总 Token144SSE 事件7",
+        "metrics": "TTFT1.3 msTPOT0.05 ms/tok总耗时1.3 ms输入 Token120输出 Token24总 Token144估算费用$0.00003SSE 事件7",
         "thinking": "展开 / 折叠思考链内容The user asks about weather; call the weather tool.",
         "content": "I will check the weather.",
         "tool_cards": 1,

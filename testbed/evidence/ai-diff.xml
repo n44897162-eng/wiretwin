@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites name="WireTwin Regression" tests="6" failures="5" errors="0" time="0">
   <testsuite name="http://127.0.0.1:19108 vs http://127.0.0.1:19109" tests="6" failures="5" errors="0" skipped="0">
-    <properties><property name="session" value="sess_ab31d3fd652c148a"/><property name="rounds" value="10"/><property name="health_score" value="48"/></properties>
-    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #1)" time="0.0838">
+    <properties><property name="session" value="sess_2d8d18da0d778cfc"/><property name="rounds" value="10"/><property name="health_score" value="48"/></properties>
+    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #1)" time="0.0846">
       <failure message="recombined SSE logical text differs" type="VALUE_CHANGE">[VALUE CHANGE] $.content: recombined SSE logical text differs (A=&#34;你好，世界！WireTwin 流式网关工作正常。&#34;, B=&#34;你好，世界！WireTwin 流式网关已降级。&#34;)</failure>
     </testcase>
-    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #2)" time="0.0805"/>
-    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #3)" time="0.0805">
+    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #2)" time="0.0809"/>
+    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #3)" time="0.0811">
       <failure message="recombined SSE logical text differs" type="VALUE_CHANGE">[VALUE CHANGE] $.content: recombined SSE logical text differs (A=&#34;中文多字节边界测试成功。&#34;, B=&#34;中文多字节��测试成功。&#34;)&#xA;[UTF-8 CORRUPTION] stream:utf8: invalid UTF-8 bytes at SSE chunk boundary (B) (A=&#34;valid UTF-8&#34;, B=&#34;invalid UTF-8 byte sequence&#34;)</failure>
     </testcase>
-    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #4)" time="0.0805">
+    <testcase classname="semantic" name="POST /v1/chat/completions (exchange #4)" time="0.0812">
       <failure message="SSE terminator `data: [DONE]` missing in B" type="SCHEMA_BREAK">[SCHEMA BREAK] stream:done: SSE terminator `data: [DONE]` missing in B (A=true, B=false)</failure>
     </testcase>
     <testcase classname="latency" name="latency template POST /v1/chat/completions" time="0">
-      <failure message="P95 latency increased by +56.38ms (A 27.90ms → B 84.28ms, p=0.00000, n=40/40)" type="LATENCY_INCREASE">P95 latency increased by +56.38ms (A 27.90ms → B 84.28ms, p=0.00000, n=40/40)</failure>
+      <failure message="P95 latency increased by +56.68ms (A 28.18ms → B 84.86ms, p=0.00000, n=40/40)" type="LATENCY_INCREASE">P95 latency increased by +56.68ms (A 28.18ms → B 84.86ms, p=0.00000, n=40/40)</failure>
     </testcase>
     <testcase classname="latency" name="ttft template POST /v1/chat/completions" time="0">
-      <failure message="P95 ttft increased by +60.36ms (A 7.16ms → B 67.52ms, p=0.00000, n=40/40)" type="TTFT_INCREASE">P95 ttft increased by +60.36ms (A 7.16ms → B 67.52ms, p=0.00000, n=40/40)</failure>
+      <failure message="P95 ttft increased by +60.72ms (A 6.75ms → B 67.47ms, p=0.00000, n=40/40)" type="TTFT_INCREASE">P95 ttft increased by +60.72ms (A 6.75ms → B 67.47ms, p=0.00000, n=40/40)</failure>
     </testcase>
   </testsuite>
 </testsuites>

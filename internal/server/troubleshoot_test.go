@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
-	"wiretwin/internal/trend"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/trend"
 )
 
 func TestStudioLLMDetailAndMocksExport(t *testing.T) {

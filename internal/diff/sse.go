@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"wiretwin/internal/infer"
-	"wiretwin/internal/proxy"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/proxy"
 )
 
 type sseCompareResult struct {

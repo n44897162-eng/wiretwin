@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 type k6Step struct {

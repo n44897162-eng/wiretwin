@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"strings"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 type URLSample struct {

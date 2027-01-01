@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_131c4103ff5c9907",
-  "generated_at": "2026-12-31T04:55:00Z",
+  "session_id": "sess_42a3a551a9bcd576",
+  "generated_at": "2027-01-01T04:19:40Z",
   "endpoints": [
     {
       "key": "POST /mcp#mcp:initialize",
@@ -20,8 +20,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.5173,
-      "p95_duration_ms": 0.5173,
+      "avg_duration_ms": 0.5102,
+      "p95_duration_ms": 0.5102,
       "error_count": 0
     },
     {
@@ -64,8 +64,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.000001,
-      "p95_duration_ms": 0.000001,
+      "avg_duration_ms": 0.5132,
+      "p95_duration_ms": 0.5132,
       "error_count": 0
     },
     {
@@ -86,8 +86,8 @@
       "content_types": [
         "text/event-stream"
       ],
-      "avg_duration_ms": 0.000001,
-      "p95_duration_ms": 0.000001,
+      "avg_duration_ms": 0.5111,
+      "p95_duration_ms": 0.5111,
       "error_count": 0
     },
     {
@@ -110,8 +110,8 @@
         "application/json",
         "text/event-stream"
       ],
-      "avg_duration_ms": 0.5919005,
-      "p95_duration_ms": 1.1246100499999998,
+      "avg_duration_ms": 0.6404005,
+      "p95_duration_ms": 1.2167600499999998,
       "error_count": 0
     },
     {
@@ -132,8 +132,8 @@
       "content_types": [
         "application/json"
       ],
-      "avg_duration_ms": 0.000001,
-      "p95_duration_ms": 0.000001,
+      "avg_duration_ms": 0.5136,
+      "p95_duration_ms": 0.5136,
       "error_count": 0
     }
   ],
@@ -450,7 +450,7 @@
     "transition_count": 5,
     "cycle_count": 0,
     "noise_field_count": 0,
-    "avg_latency_ms": 0.243015,
-    "p95_latency_ms": 0.9838499999999996
+    "avg_latency_ms": 0.4755574285714286,
+    "p95_latency_ms": 1.0506399999999994
   }
 }

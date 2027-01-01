@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"testing"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func TestStoreLifecycleAndIntegrity(t *testing.T) {

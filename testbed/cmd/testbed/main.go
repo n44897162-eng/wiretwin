@@ -33,7 +33,7 @@ import (
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
-	"wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
 )
 
 //go:embed approval.proto

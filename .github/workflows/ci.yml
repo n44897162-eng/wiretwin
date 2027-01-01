@@ -47,9 +47,14 @@ jobs:
         shell: bash
         run: |
           mkdir -p bin
-          go build -trimpath -o bin/wiretwin ./cmd/wiretwin
-          go build -trimpath -o bin/testbed ./testbed/cmd/testbed
-          go build -trimpath -o bin/loadgen ./testbed/loadgen
+          ext=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then ext=".exe"; fi
+          go build -trimpath -o "bin/wiretwin${ext}" ./cmd/wiretwin
+          go build -trimpath -o "bin/testbed${ext}" ./testbed/cmd/testbed
+          go build -trimpath -o "bin/loadgen${ext}" ./testbed/loadgen
+
+      - name: Go vet
+        run: go vet ./...
 
       - name: Unit and integration tests
         run: go test ./... -count=1
@@ -113,3 +118,24 @@ jobs:
           suffix=""
           if [ "$GOOS" = "windows" ]; then suffix=".exe"; fi
           go build -trimpath -o "wiretwin-${GOOS}-${GOARCH}${suffix}" ./cmd/wiretwin
+
+  docker-check:
+    name: Docker build verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: wiretwin:ci
+          build-args: |
+            VERSION=ci
+            COMMIT=${{ github.sha }}
+      - name: Smoke test container
+        run: |
+          docker run --rm wiretwin:ci version
+          docker run --rm wiretwin:ci --help >/dev/null

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-31T04:55:00Z",
-  "session_id": "sess_131c4103ff5c9907",
+  "generated_at": "2027-01-01T04:19:40Z",
+  "session_id": "sess_42a3a551a9bcd576",
   "session_name": "llm",
   "target_a": "http://127.0.0.1:19135",
   "target_b": "http://127.0.0.1:19136",
@@ -11,8 +11,8 @@
   "epsilon": 1e-9,
   "summary": {
     "total_exchanges": 7,
-    "regressions": 24,
-    "breaking": 24,
+    "regressions": 27,
+    "breaking": 27,
     "value_changes": 10,
     "type_drifts": 0,
     "schema_breaks": 0,
@@ -25,7 +25,8 @@
     "tool_call_drifts": 5,
     "finish_reason_changes": 3,
     "token_inflations": 6,
-    "noise_masked": 17,
+    "cost_inflations": 3,
+    "noise_masked": 18,
     "noise_fields": 4,
     "health_score": 0,
     "exit_code": 1,
@@ -104,29 +105,29 @@
       "has_stream": true,
       "stream_done_a": true,
       "stream_done_b": true,
-      "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.514,
-      "median_ttft_a_ms": 0.001,
-      "median_ttft_b_ms": 0.512,
+      "median_duration_a_ms": 0.512,
+      "median_duration_b_ms": 0.001,
+      "median_ttft_a_ms": 0.512,
+      "median_ttft_b_ms": 0.001,
       "samples_duration_a_ms": [
-        3.643,
-        0.001,
-        0.001
+        3.595,
+        0.51,
+        0.512
       ],
       "samples_duration_b_ms": [
-        0.514,
-        0.515,
-        0.512
-      ],
-      "samples_ttft_a_ms": [
-        3.643,
+        0.51,
         0.001,
         0.001
       ],
-      "samples_ttft_b_ms": [
-        0.514,
+      "samples_ttft_a_ms": [
+        3.082,
         0.001,
         0.512
+      ],
+      "samples_ttft_b_ms": [
+        0.51,
+        0.001,
+        0.001
       ]
     },
     {
@@ -204,13 +205,13 @@
       "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.001,
+        0.581,
         0.001,
         0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.514,
+        0.001,
         0.001
       ],
       "noise_paths": [
@@ -290,20 +291,21 @@
         }
       },
       "median_duration_a_ms": 0.001,
-      "median_duration_b_ms": 0.001,
+      "median_duration_b_ms": 0.518,
       "samples_duration_a_ms": [
+        0.53,
         0.001,
-        0.512,
         0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.001,
-        0.511
+        0.518,
+        0.575
       ],
       "noise_paths": [
         "header:Etag",
         "header:X-Request-Id",
+        "header:X-Runtime",
         "header:X-Trace-Id"
       ]
     },
@@ -349,12 +351,12 @@
           }
         }
       },
-      "median_duration_a_ms": 0.001,
+      "median_duration_a_ms": 0.514,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.525,
+        0.514,
         0.001,
-        0.001
+        0.515
       ],
       "samples_duration_b_ms": [
         0.001,
@@ -477,24 +479,24 @@
       "median_ttft_a_ms": 0.001,
       "median_ttft_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.511,
+        0.001,
         0.001,
         0.001
       ],
       "samples_duration_b_ms": [
         0.001,
         0.001,
-        0.001
+        0.513
       ],
       "samples_ttft_a_ms": [
-        0.511,
+        0.001,
         0.001,
         0.001
       ],
       "samples_ttft_b_ms": [
         0.001,
         0.001,
-        0.001
+        0.513
       ]
     },
     {
@@ -535,11 +537,11 @@
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
         0.001,
-        0.001,
+        0.514,
         0.001
       ],
       "samples_duration_b_ms": [
-        0.513,
+        0.518,
         0.001,
         0.001
       ],
@@ -584,17 +586,17 @@
           ]
         }
       },
-      "median_duration_a_ms": 0.517,
+      "median_duration_a_ms": 0.001,
       "median_duration_b_ms": 0.001,
       "samples_duration_a_ms": [
-        0.517,
+        0.516,
         0.001,
-        0.55
+        0.001
       ],
       "samples_duration_b_ms": [
         0.001,
-        0.507,
-        0.001
+        0.001,
+        0.537
       ],
       "noise_paths": [
         "header:Etag",
@@ -732,6 +734,27 @@
       "source": "llm"
     },
     {
+      "id": "f_603e971122f8772e",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "COST_INFLATION",
+      "badge": "[COST INFLATION]",
+      "path": "llm.cost.total_usd",
+      "message": "estimated LLM cost increased by 51.9% (A $0.000032 → B $0.000049, threshold 20.0%)",
+      "a": 0.0000324,
+      "b": 0.0000492,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
       "id": "f_9860204c2c38a4cc",
       "exchange_seq": 1,
       "exchange_id": 1,
@@ -766,10 +789,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"5808d__wt_id_4__02-__wt_id_3__cf0-__wt_id_4__ee__wt_id_1__-a9__wt_id_4__8-a2__wt_id_1__27c7e6d68\""
+        "\"8b7a__wt_id_1__7fa-5c09-__wt_id_4__2f6-9087-7e9e0__wt_id_4__7d__wt_id_1____wt_id_1__2__wt_id_4__\""
       ],
       "b": [
-        "\"cf5bb__wt_id_3__65-72__wt_id_1__a-__wt_id_4__79e-b__wt_id_3__96-068007__wt_id_1__f__wt_id_1____wt_id_1__e__wt_id_3__\""
+        "\"c9a68__wt_id_1__c9-c__wt_id_3____wt_id_1__9-__wt_id_4__2d5-aac__wt_id_3__-f8c80__wt_id_4__88__wt_id_1__800\""
       ],
       "breaking": true,
       "latency": false,
@@ -791,10 +814,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "95__wt_id_3__2c5c0-0e5__wt_id_1__-__wt_id_4__69__wt_id_3__-8058-c9__wt_id_3__6b__wt_id_4__7d7__wt_id_4__bd"
+        "__wt_id_3__fc__wt_id_1____wt_id_1__2e2-f050-__wt_id_4____wt_id_4__2__wt_id_1__-ae8__wt_id_3__-fb7__wt_id_4__dba0d6__wt_id_1____wt_id_3__"
       ],
       "b": [
-        "80b__wt_id_4__7__wt_id_4__d9-a8__wt_id_4__9-__wt_id_4__885-9b__wt_id_3__0-7__wt_id_4__af92a78__wt_id_3__0d"
+        "__wt_id_3__ccf957f-__wt_id_1____wt_id_3__e__wt_id_4__-__wt_id_4__ff__wt_id_4__-90d8-5ae__wt_id_1__2__wt_id_4__fdcfc9"
       ],
       "breaking": true,
       "latency": false,
@@ -816,10 +839,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "fb__wt_id_1__972af-795d-__wt_id_4__59__wt_id_4__-b__wt_id_4____wt_id_1__2-56b0c22__wt_id_1__8b77"
+        "dbcc2a0__wt_id_3__-68f0-__wt_id_4__2a2-a978-7bc7a__wt_id_1____wt_id_3__0c__wt_id_1__02"
       ],
       "b": [
-        "906fdd28-b079-__wt_id_4__b7d-8__wt_id_1__a9-d9ceb__wt_id_3__d969bf"
+        "__wt_id_3__89ab__wt_id_4__e__wt_id_4__-dd7__wt_id_1__-__wt_id_4__8__wt_id_3__0-bf8b-b908fcf5c896"
       ],
       "breaking": true,
       "latency": false,
@@ -1017,6 +1040,27 @@
       "source": "llm"
     },
     {
+      "id": "f_3362e4d74482d6d0",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "COST_INFLATION",
+      "badge": "[COST INFLATION]",
+      "path": "llm.cost.total_usd",
+      "message": "estimated LLM cost increased by 51.9% (A $0.000032 → B $0.000049, threshold 20.0%)",
+      "a": 0.0000324,
+      "b": 0.0000492,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
       "id": "f_91201113a2596210",
       "exchange_seq": 2,
       "exchange_id": 2,
@@ -1051,10 +1095,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"f6b9c77d-826__wt_id_4__-__wt_id_4____wt_id_4__59-9dd__wt_id_4__-8df9cf60ef6e\""
+        "\"cf6d8556-c0d8-__wt_id_4__90__wt_id_1__-a__wt_id_3__e5-__wt_id_1__e7__wt_id_4__cfd__wt_id_3__7__wt_id_4__9__wt_id_3__\""
       ],
       "b": [
-        "\"e08d__wt_id_3__b65-8da6-__wt_id_4____wt_id_1__6f-b__wt_id_3__ba-c272__wt_id_1____wt_id_3__faeecd\""
+        "\"88e5a0d__wt_id_4__-08d9-__wt_id_4____wt_id_3__0f-8908-27667b8ea2b6\""
       ],
       "breaking": true,
       "latency": false,
@@ -1076,10 +1120,35 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "2a8ffd__wt_id_3__8-b__wt_id_3__29-__wt_id_4__be2-8ac8-97728__wt_id_3__6d__wt_id_3__a__wt_id_1__9"
+        "__wt_id_1__f7c8__wt_id_4__f7-b__wt_id_3____wt_id_3____wt_id_1__-__wt_id_4____wt_id_1__fd-9a66-c6e5daa__wt_id_4__2c__wt_id_3__0"
       ],
       "b": [
-        "e50fd262-9__wt_id_4__ca-__wt_id_4__7cd-97f__wt_id_4__-__wt_id_3__5698d__wt_id_1____wt_id_4__0f25"
+        "7850c70e-__wt_id_3____wt_id_4__72-__wt_id_4____wt_id_3__e__wt_id_4__-bb__wt_id_1__8-f__wt_id_4____wt_id_1__59e5b8__wt_id_3____wt_id_3____wt_id_1__"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_fa27b82c7176335c",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[HEADER CHANGE]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.25"
+      ],
+      "b": [
+        "0.__wt_id_3__5"
       ],
       "breaking": true,
       "latency": false,
@@ -1101,10 +1170,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "aeb697__wt_id_1__5-0__wt_id_4__2a-__wt_id_4__e8b-8989-__wt_id_3__8__wt_id_4__b7b5e28__wt_id_3__e"
+        "b7__wt_id_1__f2672-6__wt_id_3__a9-__wt_id_4__cd__wt_id_3__-aacc-09869f2a0757"
       ],
       "b": [
-        "9508__wt_id_1__78b-d6bb-__wt_id_4____wt_id_3__77-990e-828a8d2__wt_id_3__f5__wt_id_1__d"
+        "2ca2__wt_id_3__ac2-f567-__wt_id_4__ce9-af0a-52__wt_id_1____wt_id_4____wt_id_3__e6c8b__wt_id_4__a"
       ],
       "breaking": true,
       "latency": false,
@@ -1239,6 +1308,27 @@
       "source": "llm"
     },
     {
+      "id": "f_d3a68981bb34447d",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "COST_INFLATION",
+      "badge": "[COST INFLATION]",
+      "path": "llm.cost.total_usd",
+      "message": "estimated LLM cost increased by 63.1% (A $0.000333 → B $0.000543, threshold 20.0%)",
+      "a": 0.000333,
+      "b": 0.000543,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
       "id": "f_0f3273dc42a83928",
       "exchange_seq": 3,
       "exchange_id": 3,
@@ -1273,10 +1363,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"c__wt_id_1____wt_id_4__025b5-69__wt_id_3__9-__wt_id_4____wt_id_3__ce-9c5b-0fe692f692__wt_id_1__5\""
+        "\"70d__wt_id_4____wt_id_1__662-d8a6-__wt_id_4__a8d-bfd__wt_id_4__-e08ed8060c6__wt_id_4__\""
       ],
       "b": [
-        "\"75b__wt_id_4____wt_id_3__c2d-__wt_id_1__22__wt_id_1__-__wt_id_4____wt_id_1__8__wt_id_3__-ad5a-7ae6ec__wt_id_1__df__wt_id_3__e6\""
+        "\"__wt_id_1__572dcf__wt_id_1__-20ba-__wt_id_4____wt_id_4__cc-9__wt_id_1__da-__wt_id_1____wt_id_4____wt_id_3__c7d6a7b0a\""
       ],
       "breaking": true,
       "latency": false,
@@ -1298,10 +1388,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "0f8c8780-a82b-__wt_id_4__c2__wt_id_4__-b05a-eb8__wt_id_1__722762af"
+        "e__wt_id_4__d89597-87b7-__wt_id_4__f__wt_id_4____wt_id_3__-8b26-7c__wt_id_4__f8d5ecc07"
       ],
       "b": [
-        "25f8bd22-7820-__wt_id_4____wt_id_4__b__wt_id_1__-8__wt_id_3__52-2e5e2d69987b"
+        "__wt_id_4__fa0__wt_id_4____wt_id_4____wt_id_3__e-__wt_id_1__96e-__wt_id_4__97c-98fd-b0d__wt_id_3__9f__wt_id_1__77__wt_id_1__f2"
       ],
       "breaking": true,
       "latency": false,
@@ -1323,10 +1413,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "__wt_id_1__7d5__wt_id_1__206-6276-__wt_id_4__ef7-a665-62c8__wt_id_1____wt_id_1____wt_id_1____wt_id_4____wt_id_4__85a"
+        "2__wt_id_3____wt_id_3__2b5__wt_id_3____wt_id_3__-d9__wt_id_1__7-__wt_id_4__05c-86b9-02ce96b9__wt_id_3__bc0"
       ],
       "b": [
-        "__wt_id_1__66af80a-5__wt_id_1____wt_id_4__9-__wt_id_4__800-9__wt_id_4__9f-d78__wt_id_3__9d2fe9__wt_id_4__2"
+        "f696__wt_id_3____wt_id_3__7f-a7__wt_id_4__a-__wt_id_4__faf-82cb-6e__wt_id_4__5a6e__wt_id_3__5ed6"
       ],
       "breaking": true,
       "latency": false,
@@ -1348,10 +1438,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"__wt_id_1__9__wt_id_3__e5f66-7__wt_id_4__0c-__wt_id_4____wt_id_1__b0-aec0-__wt_id_1__a8__wt_id_4____wt_id_1____wt_id_3____wt_id_3__a8f8c\""
+        "\"7d9c__wt_id_4__bad-0806-__wt_id_4__6b7-b559-__wt_id_4__e__wt_id_4__be5fd26bb\""
       ],
       "b": [
-        "\"bc8__wt_id_1__f5d8-0__wt_id_4__b7-__wt_id_4____wt_id_4__2__wt_id_4__-88__wt_id_4__2-58efd__wt_id_1____wt_id_1__e75c__wt_id_3__\""
+        "\"__wt_id_1__aed9270-785f-__wt_id_4____wt_id_3__a8-bc__wt_id_1__7-8__wt_id_1__cfe9da5c77\""
       ],
       "breaking": true,
       "latency": false,
@@ -1373,10 +1463,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "f89__wt_id_4__2c07-5da__wt_id_1__-__wt_id_4__a9c-8e6__wt_id_1__-6febdb2058__wt_id_4__a"
+        "2f9__wt_id_1__855b-6__wt_id_3__02-__wt_id_4____wt_id_1____wt_id_4____wt_id_4__-ae0a-c6__wt_id_3____wt_id_4____wt_id_3__f00__wt_id_4__c__wt_id_1____wt_id_3__"
       ],
       "b": [
-        "d0e9f5a2-c7__wt_id_3__e-__wt_id_4__e__wt_id_4__c-87c0-25f__wt_id_3__0cf8990e"
+        "a__wt_id_1__f__wt_id_3__5abb-2b5__wt_id_1__-__wt_id_4__fd2-97fa-6dc59beb7e__wt_id_3____wt_id_1__"
       ],
       "breaking": true,
       "latency": false,
@@ -1401,7 +1491,7 @@
         "0.__wt_id_3__5"
       ],
       "b": [
-        "0.25"
+        "0.__wt_id_4__5"
       ],
       "breaking": true,
       "latency": false,
@@ -1423,10 +1513,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "__wt_id_3__5cbf5__wt_id_4__7-__wt_id_1__9bd-__wt_id_4__800-a6f9-a0255756__wt_id_1____wt_id_4____wt_id_1__7"
+        "5e__wt_id_4__5__wt_id_3__850-9__wt_id_1__b2-__wt_id_4__9e__wt_id_1__-a505-b6b267c9f__wt_id_3__59"
       ],
       "b": [
-        "bcf__wt_id_4__79__wt_id_1__f-b6__wt_id_1__c-__wt_id_4__c22-9c2f-72b28__wt_id_4__96ef__wt_id_3__6"
+        "00__wt_id_3__20979-0__wt_id_4__5e-__wt_id_4__e0__wt_id_3__-8976-c__wt_id_4__60__wt_id_3__8f55c6d"
       ],
       "breaking": true,
       "latency": false,
@@ -1448,10 +1538,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"__wt_id_4__e6__wt_id_3__e5a2-b__wt_id_4__b9-__wt_id_4__6ac-96__wt_id_3____wt_id_1__-5a8a__wt_id_4____wt_id_1__52fead\""
+        "\"d__wt_id_1__bff09f-cc5__wt_id_4__-__wt_id_4____wt_id_4__ed-a__wt_id_3__e0-b__wt_id_1__98682908__wt_id_3__0\""
       ],
       "b": [
-        "\"06e__wt_id_1__9__wt_id_1__8c-d__wt_id_3__27-__wt_id_4__7ae-909__wt_id_4__-a2defa__wt_id_3__68b8__wt_id_1__\""
+        "\"cdc__wt_id_4__02__wt_id_3__5-__wt_id_1____wt_id_3____wt_id_1__0-__wt_id_4__57f-8__wt_id_3__7__wt_id_1__-__wt_id_1____wt_id_1__dd68d78__wt_id_3__5b\""
       ],
       "breaking": true,
       "latency": false,
@@ -1473,10 +1563,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "8ecaa__wt_id_1____wt_id_1____wt_id_4__-a__wt_id_1__b5-__wt_id_4____wt_id_3__e7-9022-6ed07a__wt_id_4__00__wt_id_3__c2"
+        "c__wt_id_3____wt_id_1__5ec__wt_id_4__b-200__wt_id_4__-__wt_id_4__a8e-a__wt_id_4____wt_id_3__e-cdb79cd89652"
       ],
       "b": [
-        "9__wt_id_3__809__wt_id_1__0a-7__wt_id_4____wt_id_4____wt_id_3__-__wt_id_4__5__wt_id_4__e-860d-b8ec7a9e7bab"
+        "a__wt_id_1____wt_id_4__6b290-0b__wt_id_1____wt_id_4__-__wt_id_4__67__wt_id_4__-8__wt_id_1__e0-889__wt_id_1__cdd2f66b"
       ],
       "breaking": true,
       "latency": false,
@@ -1498,10 +1588,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.__wt_id_3__5"
+        "0.__wt_id_4__5"
       ],
       "b": [
-        "0.__wt_id_1__5"
+        "0.25"
       ],
       "breaking": true,
       "latency": false,
@@ -1523,10 +1613,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "9f56__wt_id_3__a6f-7a7e-__wt_id_4__5ae-9d05-05__wt_id_3____wt_id_4__0988__wt_id_1__f__wt_id_1__f"
+        "da9__wt_id_3__2__wt_id_3__cc-9f8__wt_id_4__-__wt_id_4__6ac-8b__wt_id_3__5-__wt_id_3__2b68b5ee95d"
       ],
       "b": [
-        "2fcbc62c-__wt_id_4__bb8-__wt_id_4__fbe-8a89-c6ab__wt_id_4__758b690"
+        "fa__wt_id_3____wt_id_4__699__wt_id_3__-__wt_id_1__0__wt_id_1____wt_id_4__-__wt_id_4__db0-9562-0527adfff5__wt_id_3__9"
       ],
       "breaking": true,
       "latency": false,
@@ -1577,6 +1667,27 @@
       "noise_classified": false,
       "severity": "high",
       "source": "semantic"
+    },
+    {
+      "id": "f_603e971122f8772e",
+      "exchange_seq": 1,
+      "exchange_id": 1,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "sse",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":true}",
+      "category": "COST_INFLATION",
+      "badge": "[COST INFLATION]",
+      "path": "llm.cost.total_usd",
+      "message": "estimated LLM cost increased by 51.9% (A $0.000032 → B $0.000049, threshold 20.0%)",
+      "a": 0.0000324,
+      "b": 0.0000492,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
     },
     {
       "id": "f_f19c4ed101310800",
@@ -1789,6 +1900,27 @@
       "source": "semantic"
     },
     {
+      "id": "f_3362e4d74482d6d0",
+      "exchange_seq": 2,
+      "exchange_id": 2,
+      "method": "POST",
+      "request_path": "/v1/chat/completions",
+      "template": "/v1/chat/completions",
+      "protocol": "http",
+      "request_preview": "{\"messages\":[{\"content\":\"weather in Shanghai?\",\"role\":\"user\"}],\"model\":\"gpt-4o-mini\",\"stream\":false}",
+      "category": "COST_INFLATION",
+      "badge": "[COST INFLATION]",
+      "path": "llm.cost.total_usd",
+      "message": "estimated LLM cost increased by 51.9% (A $0.000032 → B $0.000049, threshold 20.0%)",
+      "a": 0.0000324,
+      "b": 0.0000492,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
       "id": "f_660aa2b12ecc36d4",
       "exchange_seq": 2,
       "exchange_id": 2,
@@ -1957,6 +2089,27 @@
       "source": "semantic"
     },
     {
+      "id": "f_d3a68981bb34447d",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "COST_INFLATION",
+      "badge": "[COST INFLATION]",
+      "path": "llm.cost.total_usd",
+      "message": "estimated LLM cost increased by 63.1% (A $0.000333 → B $0.000543, threshold 20.0%)",
+      "a": 0.000333,
+      "b": 0.000543,
+      "breaking": true,
+      "latency": false,
+      "noise_classified": false,
+      "severity": "high",
+      "source": "llm"
+    },
+    {
       "id": "f_87a19b847bff7a4e",
       "exchange_seq": 3,
       "exchange_id": 3,
@@ -2056,10 +2209,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"5808d__wt_id_4__02-__wt_id_3__cf0-__wt_id_4__ee__wt_id_1__-a9__wt_id_4__8-a2__wt_id_1__27c7e6d68\""
+        "\"8b7a__wt_id_1__7fa-5c09-__wt_id_4__2f6-9087-7e9e0__wt_id_4__7d__wt_id_1____wt_id_1__2__wt_id_4__\""
       ],
       "b": [
-        "\"cf5bb__wt_id_3__65-72__wt_id_1__a-__wt_id_4__79e-b__wt_id_3__96-068007__wt_id_1__f__wt_id_1____wt_id_1__e__wt_id_3__\""
+        "\"c9a68__wt_id_1__c9-c__wt_id_3____wt_id_1__9-__wt_id_4__2d5-aac__wt_id_3__-f8c80__wt_id_4__88__wt_id_1__800\""
       ],
       "breaking": true,
       "latency": false,
@@ -2081,10 +2234,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "95__wt_id_3__2c5c0-0e5__wt_id_1__-__wt_id_4__69__wt_id_3__-8058-c9__wt_id_3__6b__wt_id_4__7d7__wt_id_4__bd"
+        "__wt_id_3__fc__wt_id_1____wt_id_1__2e2-f050-__wt_id_4____wt_id_4__2__wt_id_1__-ae8__wt_id_3__-fb7__wt_id_4__dba0d6__wt_id_1____wt_id_3__"
       ],
       "b": [
-        "80b__wt_id_4__7__wt_id_4__d9-a8__wt_id_4__9-__wt_id_4__885-9b__wt_id_3__0-7__wt_id_4__af92a78__wt_id_3__0d"
+        "__wt_id_3__ccf957f-__wt_id_1____wt_id_3__e__wt_id_4__-__wt_id_4__ff__wt_id_4__-90d8-5ae__wt_id_1__2__wt_id_4__fdcfc9"
       ],
       "breaking": true,
       "latency": false,
@@ -2106,10 +2259,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "fb__wt_id_1__972af-795d-__wt_id_4__59__wt_id_4__-b__wt_id_4____wt_id_1__2-56b0c22__wt_id_1__8b77"
+        "dbcc2a0__wt_id_3__-68f0-__wt_id_4__2a2-a978-7bc7a__wt_id_1____wt_id_3__0c__wt_id_1__02"
       ],
       "b": [
-        "906fdd28-b079-__wt_id_4__b7d-8__wt_id_1__a9-d9ceb__wt_id_3__d969bf"
+        "__wt_id_3__89ab__wt_id_4__e__wt_id_4__-dd7__wt_id_1__-__wt_id_4__8__wt_id_3__0-bf8b-b908fcf5c896"
       ],
       "breaking": true,
       "latency": false,
@@ -2131,10 +2284,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"f6b9c77d-826__wt_id_4__-__wt_id_4____wt_id_4__59-9dd__wt_id_4__-8df9cf60ef6e\""
+        "\"cf6d8556-c0d8-__wt_id_4__90__wt_id_1__-a__wt_id_3__e5-__wt_id_1__e7__wt_id_4__cfd__wt_id_3__7__wt_id_4__9__wt_id_3__\""
       ],
       "b": [
-        "\"e08d__wt_id_3__b65-8da6-__wt_id_4____wt_id_1__6f-b__wt_id_3__ba-c272__wt_id_1____wt_id_3__faeecd\""
+        "\"88e5a0d__wt_id_4__-08d9-__wt_id_4____wt_id_3__0f-8908-27667b8ea2b6\""
       ],
       "breaking": true,
       "latency": false,
@@ -2156,10 +2309,35 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "2a8ffd__wt_id_3__8-b__wt_id_3__29-__wt_id_4__be2-8ac8-97728__wt_id_3__6d__wt_id_3__a__wt_id_1__9"
+        "__wt_id_1__f7c8__wt_id_4__f7-b__wt_id_3____wt_id_3____wt_id_1__-__wt_id_4____wt_id_1__fd-9a66-c6e5daa__wt_id_4__2c__wt_id_3__0"
       ],
       "b": [
-        "e50fd262-9__wt_id_4__ca-__wt_id_4__7cd-97f__wt_id_4__-__wt_id_3__5698d__wt_id_1____wt_id_4__0f25"
+        "7850c70e-__wt_id_3____wt_id_4__72-__wt_id_4____wt_id_3__e__wt_id_4__-bb__wt_id_1__8-f__wt_id_4____wt_id_1__59e5b8__wt_id_3____wt_id_3____wt_id_1__"
+      ],
+      "breaking": true,
+      "latency": false,
+      "noise_classified": true,
+      "severity": "high",
+      "source": "semantic"
+    },
+    {
+      "id": "f_fa27b82c7176335c",
+      "exchange_seq": 3,
+      "exchange_id": 3,
+      "method": "POST",
+      "request_path": "/v1/messages",
+      "template": "/v1/messages",
+      "protocol": "http",
+      "request_preview": "{\"max_tokens\":128,\"messages\":[{\"content\":\"hi\",\"role\":\"user\"}],\"model\":\"claude-3-7-sonnet\"}",
+      "category": "HEADER_CHANGE",
+      "badge": "[NOISE MASKED]",
+      "path": "header:X-Runtime",
+      "message": "header X-Runtime changed (noise-classified)",
+      "a": [
+        "0.25"
+      ],
+      "b": [
+        "0.__wt_id_3__5"
       ],
       "breaking": true,
       "latency": false,
@@ -2181,10 +2359,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "aeb697__wt_id_1__5-0__wt_id_4__2a-__wt_id_4__e8b-8989-__wt_id_3__8__wt_id_4__b7b5e28__wt_id_3__e"
+        "b7__wt_id_1__f2672-6__wt_id_3__a9-__wt_id_4__cd__wt_id_3__-aacc-09869f2a0757"
       ],
       "b": [
-        "9508__wt_id_1__78b-d6bb-__wt_id_4____wt_id_3__77-990e-828a8d2__wt_id_3__f5__wt_id_1__d"
+        "2ca2__wt_id_3__ac2-f567-__wt_id_4__ce9-af0a-52__wt_id_1____wt_id_4____wt_id_3__e6c8b__wt_id_4__a"
       ],
       "breaking": true,
       "latency": false,
@@ -2206,10 +2384,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"c__wt_id_1____wt_id_4__025b5-69__wt_id_3__9-__wt_id_4____wt_id_3__ce-9c5b-0fe692f692__wt_id_1__5\""
+        "\"70d__wt_id_4____wt_id_1__662-d8a6-__wt_id_4__a8d-bfd__wt_id_4__-e08ed8060c6__wt_id_4__\""
       ],
       "b": [
-        "\"75b__wt_id_4____wt_id_3__c2d-__wt_id_1__22__wt_id_1__-__wt_id_4____wt_id_1__8__wt_id_3__-ad5a-7ae6ec__wt_id_1__df__wt_id_3__e6\""
+        "\"__wt_id_1__572dcf__wt_id_1__-20ba-__wt_id_4____wt_id_4__cc-9__wt_id_1__da-__wt_id_1____wt_id_4____wt_id_3__c7d6a7b0a\""
       ],
       "breaking": true,
       "latency": false,
@@ -2231,10 +2409,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "0f8c8780-a82b-__wt_id_4__c2__wt_id_4__-b05a-eb8__wt_id_1__722762af"
+        "e__wt_id_4__d89597-87b7-__wt_id_4__f__wt_id_4____wt_id_3__-8b26-7c__wt_id_4__f8d5ecc07"
       ],
       "b": [
-        "25f8bd22-7820-__wt_id_4____wt_id_4__b__wt_id_1__-8__wt_id_3__52-2e5e2d69987b"
+        "__wt_id_4__fa0__wt_id_4____wt_id_4____wt_id_3__e-__wt_id_1__96e-__wt_id_4__97c-98fd-b0d__wt_id_3__9f__wt_id_1__77__wt_id_1__f2"
       ],
       "breaking": true,
       "latency": false,
@@ -2256,10 +2434,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "__wt_id_1__7d5__wt_id_1__206-6276-__wt_id_4__ef7-a665-62c8__wt_id_1____wt_id_1____wt_id_1____wt_id_4____wt_id_4__85a"
+        "2__wt_id_3____wt_id_3__2b5__wt_id_3____wt_id_3__-d9__wt_id_1__7-__wt_id_4__05c-86b9-02ce96b9__wt_id_3__bc0"
       ],
       "b": [
-        "__wt_id_1__66af80a-5__wt_id_1____wt_id_4__9-__wt_id_4__800-9__wt_id_4__9f-d78__wt_id_3__9d2fe9__wt_id_4__2"
+        "f696__wt_id_3____wt_id_3__7f-a7__wt_id_4__a-__wt_id_4__faf-82cb-6e__wt_id_4__5a6e__wt_id_3__5ed6"
       ],
       "breaking": true,
       "latency": false,
@@ -2281,10 +2459,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"__wt_id_1__9__wt_id_3__e5f66-7__wt_id_4__0c-__wt_id_4____wt_id_1__b0-aec0-__wt_id_1__a8__wt_id_4____wt_id_1____wt_id_3____wt_id_3__a8f8c\""
+        "\"7d9c__wt_id_4__bad-0806-__wt_id_4__6b7-b559-__wt_id_4__e__wt_id_4__be5fd26bb\""
       ],
       "b": [
-        "\"bc8__wt_id_1__f5d8-0__wt_id_4__b7-__wt_id_4____wt_id_4__2__wt_id_4__-88__wt_id_4__2-58efd__wt_id_1____wt_id_1__e75c__wt_id_3__\""
+        "\"__wt_id_1__aed9270-785f-__wt_id_4____wt_id_3__a8-bc__wt_id_1__7-8__wt_id_1__cfe9da5c77\""
       ],
       "breaking": true,
       "latency": false,
@@ -2306,10 +2484,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "f89__wt_id_4__2c07-5da__wt_id_1__-__wt_id_4__a9c-8e6__wt_id_1__-6febdb2058__wt_id_4__a"
+        "2f9__wt_id_1__855b-6__wt_id_3__02-__wt_id_4____wt_id_1____wt_id_4____wt_id_4__-ae0a-c6__wt_id_3____wt_id_4____wt_id_3__f00__wt_id_4__c__wt_id_1____wt_id_3__"
       ],
       "b": [
-        "d0e9f5a2-c7__wt_id_3__e-__wt_id_4__e__wt_id_4__c-87c0-25f__wt_id_3__0cf8990e"
+        "a__wt_id_1__f__wt_id_3__5abb-2b5__wt_id_1__-__wt_id_4__fd2-97fa-6dc59beb7e__wt_id_3____wt_id_1__"
       ],
       "breaking": true,
       "latency": false,
@@ -2334,7 +2512,7 @@
         "0.__wt_id_3__5"
       ],
       "b": [
-        "0.25"
+        "0.__wt_id_4__5"
       ],
       "breaking": true,
       "latency": false,
@@ -2356,10 +2534,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "__wt_id_3__5cbf5__wt_id_4__7-__wt_id_1__9bd-__wt_id_4__800-a6f9-a0255756__wt_id_1____wt_id_4____wt_id_1__7"
+        "5e__wt_id_4__5__wt_id_3__850-9__wt_id_1__b2-__wt_id_4__9e__wt_id_1__-a505-b6b267c9f__wt_id_3__59"
       ],
       "b": [
-        "bcf__wt_id_4__79__wt_id_1__f-b6__wt_id_1__c-__wt_id_4__c22-9c2f-72b28__wt_id_4__96ef__wt_id_3__6"
+        "00__wt_id_3__20979-0__wt_id_4__5e-__wt_id_4__e0__wt_id_3__-8976-c__wt_id_4__60__wt_id_3__8f55c6d"
       ],
       "breaking": true,
       "latency": false,
@@ -2381,10 +2559,10 @@
       "path": "header:Etag",
       "message": "header Etag changed (noise-classified)",
       "a": [
-        "\"__wt_id_4__e6__wt_id_3__e5a2-b__wt_id_4__b9-__wt_id_4__6ac-96__wt_id_3____wt_id_1__-5a8a__wt_id_4____wt_id_1__52fead\""
+        "\"d__wt_id_1__bff09f-cc5__wt_id_4__-__wt_id_4____wt_id_4__ed-a__wt_id_3__e0-b__wt_id_1__98682908__wt_id_3__0\""
       ],
       "b": [
-        "\"06e__wt_id_1__9__wt_id_1__8c-d__wt_id_3__27-__wt_id_4__7ae-909__wt_id_4__-a2defa__wt_id_3__68b8__wt_id_1__\""
+        "\"cdc__wt_id_4__02__wt_id_3__5-__wt_id_1____wt_id_3____wt_id_1__0-__wt_id_4__57f-8__wt_id_3__7__wt_id_1__-__wt_id_1____wt_id_1__dd68d78__wt_id_3__5b\""
       ],
       "breaking": true,
       "latency": false,
@@ -2406,10 +2584,10 @@
       "path": "header:X-Request-Id",
       "message": "header X-Request-Id changed (noise-classified)",
       "a": [
-        "8ecaa__wt_id_1____wt_id_1____wt_id_4__-a__wt_id_1__b5-__wt_id_4____wt_id_3__e7-9022-6ed07a__wt_id_4__00__wt_id_3__c2"
+        "c__wt_id_3____wt_id_1__5ec__wt_id_4__b-200__wt_id_4__-__wt_id_4__a8e-a__wt_id_4____wt_id_3__e-cdb79cd89652"
       ],
       "b": [
-        "9__wt_id_3__809__wt_id_1__0a-7__wt_id_4____wt_id_4____wt_id_3__-__wt_id_4__5__wt_id_4__e-860d-b8ec7a9e7bab"
+        "a__wt_id_1____wt_id_4__6b290-0b__wt_id_1____wt_id_4__-__wt_id_4__67__wt_id_4__-8__wt_id_1__e0-889__wt_id_1__cdd2f66b"
       ],
       "breaking": true,
       "latency": false,
@@ -2431,10 +2609,10 @@
       "path": "header:X-Runtime",
       "message": "header X-Runtime changed (noise-classified)",
       "a": [
-        "0.__wt_id_3__5"
+        "0.__wt_id_4__5"
       ],
       "b": [
-        "0.__wt_id_1__5"
+        "0.25"
       ],
       "breaking": true,
       "latency": false,
@@ -2456,10 +2634,10 @@
       "path": "header:X-Trace-Id",
       "message": "header X-Trace-Id changed (noise-classified)",
       "a": [
-        "9f56__wt_id_3__a6f-7a7e-__wt_id_4__5ae-9d05-05__wt_id_3____wt_id_4__0988__wt_id_1__f__wt_id_1__f"
+        "da9__wt_id_3__2__wt_id_3__cc-9f8__wt_id_4__-__wt_id_4__6ac-8b__wt_id_3__5-__wt_id_3__2b68b5ee95d"
       ],
       "b": [
-        "2fcbc62c-__wt_id_4__bb8-__wt_id_4__fbe-8a89-c6ab__wt_id_4__758b690"
+        "fa__wt_id_3____wt_id_4__699__wt_id_3__-__wt_id_1__0__wt_id_1____wt_id_4__-__wt_id_4__db0-9562-0527adfff5__wt_id_3__9"
       ],
       "breaking": true,
       "latency": false,
@@ -2480,11 +2658,11 @@
       "n_b": 12,
       "p50_a_ms": 0.001,
       "p50_b_ms": 0.001,
-      "p95_a_ms": 0.536,
-      "p95_b_ms": 0.509,
-      "delta_p95_ms": -0.027,
-      "u": 57,
-      "p_value": 0.271122916523288,
+      "p95_a_ms": 0.515,
+      "p95_b_ms": 0.527,
+      "delta_p95_ms": 0.011,
+      "u": 68,
+      "p_value": 0.8013754489569156,
       "significant": false,
       "threshold_ms": 20
     },
@@ -2497,13 +2675,13 @@
       "path": "/v1/chat/completions",
       "n_a": 6,
       "n_b": 6,
-      "p50_a_ms": 0.001,
-      "p50_b_ms": 0.513,
-      "p95_a_ms": 2.732,
-      "p95_b_ms": 0.515,
-      "delta_p95_ms": -2.218,
-      "u": 11,
-      "p_value": 0.24578548520722965,
+      "p50_a_ms": 0.511,
+      "p50_b_ms": 0.001,
+      "p95_a_ms": 2.841,
+      "p95_b_ms": 0.383,
+      "delta_p95_ms": -2.458,
+      "u": 8,
+      "p_value": 0.08982335956120745,
       "significant": false,
       "threshold_ms": 20
     }

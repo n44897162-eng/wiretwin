@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func gzipBytes(t *testing.T, data []byte) []byte {

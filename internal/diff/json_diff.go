@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 type findingContext struct {

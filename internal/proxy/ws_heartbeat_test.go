@@ -3,7 +3,7 @@ package proxy
 import (
 	"testing"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func TestMarkWSHeartbeats(t *testing.T) {

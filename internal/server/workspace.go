@@ -15,15 +15,15 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/netguard"
-	"wiretwin/internal/proxy"
-	"wiretwin/internal/redact"
-	"wiretwin/internal/replay"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/netguard"
+	"github.com/n44897162-eng/wiretwin/internal/proxy"
+	"github.com/n44897162-eng/wiretwin/internal/redact"
+	"github.com/n44897162-eng/wiretwin/internal/replay"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type recordState struct {
@@ -477,6 +477,122 @@ func (s *Studio) handleImportHAR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.log("info", "import", fmt.Sprintf("imported HAR %q into %s", name, outPath))
+	writeJSON(w, http.StatusOK, map[string]any{"status": "imported", "session": opened, "session_path": outPath, "replay": s.replayInfo()})
+}
+
+func (s *Studio) handleImportPostman(w http.ResponseWriter, r *http.Request) {
+	s.importMu.Lock()
+	defer s.importMu.Unlock()
+	if s.recordingActive() {
+		writeErr(w, http.StatusConflict, errRecordingActive.Error())
+		return
+	}
+	ct := strings.ToLower(r.Header.Get("Content-Type"))
+	var pmPath string
+	var name string
+	var cleanupTmp func()
+	if strings.HasPrefix(ct, "multipart/form-data") {
+		r.Body = http.MaxBytesReader(w, r.Body, maxHARUploadBytes+uploadOverheadBytes)
+		if err := r.ParseMultipartForm(multipartMemoryBytes); err != nil {
+			var maxErr *http.MaxBytesError
+			if errors.As(err, &maxErr) {
+				writeErr(w, http.StatusRequestEntityTooLarge, "Postman collection upload exceeds 64MB limit")
+				return
+			}
+			writeErr(w, http.StatusBadRequest, "invalid multipart upload: "+err.Error())
+			return
+		}
+		defer r.MultipartForm.RemoveAll()
+		file, hdr, err := r.FormFile("file")
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, "multipart field 'file' is required")
+			return
+		}
+		defer file.Close()
+		tmp, err := os.CreateTemp("", "wiretwin-postman-*.json")
+		if err != nil {
+			writeErr(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		if _, err := copyLimited(tmp, file, maxHARUploadBytes); err != nil {
+			tmp.Close()
+			os.Remove(tmp.Name())
+			if errors.Is(err, errUploadTooLarge) {
+				writeErr(w, http.StatusRequestEntityTooLarge, "Postman collection upload exceeds 64MB limit")
+				return
+			}
+			writeErr(w, http.StatusBadRequest, "read upload: "+err.Error())
+			return
+		}
+		tmp.Close()
+		pmPath = tmp.Name()
+		cleanupTmp = func() { _ = os.Remove(pmPath) }
+		name = strings.TrimSuffix(filepath.Base(hdr.Filename), filepath.Ext(hdr.Filename))
+		if v := r.FormValue("name"); strings.TrimSpace(v) != "" {
+			name = strings.TrimSpace(v)
+		}
+	} else {
+		var body struct {
+			Path string `json:"path"`
+			Name string `json:"name"`
+		}
+		if err := decodeJSONRequest(r, 1<<20, &body); err != nil {
+			if errors.Is(err, errRequestBodyTooLarge) {
+				writeBodyError(w, err, "")
+				return
+			}
+			writeErr(w, http.StatusBadRequest, "provide a multipart Postman collection or JSON {\"path\": \"collection.json\"}")
+			return
+		}
+		if strings.TrimSpace(body.Path) == "" {
+			writeErr(w, http.StatusBadRequest, "provide a multipart Postman collection or JSON {\"path\": \"collection.json\"}")
+			return
+		}
+		pmPath = body.Path
+		name = body.Name
+	}
+	if cleanupTmp != nil {
+		defer cleanupTmp()
+	}
+	baseDir := filepath.Dir(s.sessionPathSnapshot())
+	if baseDir == "" || baseDir == "." {
+		baseDir, _ = os.Getwd()
+	}
+	if name == "" {
+		name = "postman-import"
+	}
+	outPath := filepath.Join(baseDir, sanitizeFileStem(name)+".wt")
+	if _, err := os.Stat(outPath); err == nil {
+		outPath = filepath.Join(baseDir, fmt.Sprintf("%s-%d.wt", sanitizeFileStem(name), time.Now().UnixMilli()))
+	}
+	st, err := storage.Open(outPath)
+	if err != nil {
+		removeSessionFiles(outPath)
+		writeErr(w, http.StatusInternalServerError, "open imported session: "+err.Error())
+		return
+	}
+	red, _ := redact.New("mask", nil)
+	sess, err := proxy.ImportPostman(st, pmPath, red, name)
+	if err == nil {
+		_, err = infer.AnalyzeAndSaveWithOptions(st, sess.ID, nil, infer.AnalyzeOptions{})
+	}
+	_ = st.Close()
+	if err != nil {
+		removeSessionFiles(outPath)
+		writeErr(w, http.StatusBadRequest, "import Postman: "+err.Error())
+		return
+	}
+	opened, oerr := s.switchSession(outPath)
+	if oerr != nil {
+		removeSessionFiles(outPath)
+		status := http.StatusInternalServerError
+		if errors.Is(oerr, errRecordingActive) {
+			status = http.StatusConflict
+		}
+		writeErr(w, status, oerr.Error())
+		return
+	}
+	s.log("info", "import", fmt.Sprintf("imported Postman collection %q into %s", name, outPath))
 	writeJSON(w, http.StatusOK, map[string]any{"status": "imported", "session": opened, "session_path": outPath, "replay": s.replayInfo()})
 }
 

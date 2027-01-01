@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/model"
-	"wiretwin/internal/redact"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/redact"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type harFile struct {

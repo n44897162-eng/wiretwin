@@ -18,11 +18,11 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/model"
-	"wiretwin/internal/proxy"
-	"wiretwin/internal/reqopt"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/proxy"
+	"github.com/n44897162-eng/wiretwin/internal/reqopt"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type RPSPoint struct {

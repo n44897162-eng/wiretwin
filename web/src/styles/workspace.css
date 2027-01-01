@@ -357,10 +357,40 @@
   margin-bottom: 6px;
   flex-wrap: wrap;
 }
+.shadow-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.shadow-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shadow-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.llm-prompt-box {
+  margin-bottom: 10px;
+}
 @media (max-width: 1100px) {
   .sessions-grid,
   .mock-layout,
-  .grpc-grid {
+  .grpc-grid,
+  .shadow-kpi-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .mock-list {

@@ -17,8 +17,8 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type diffFixture struct {

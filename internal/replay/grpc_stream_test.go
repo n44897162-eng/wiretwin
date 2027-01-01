@@ -16,9 +16,9 @@ import (
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 func testGRPCFrame(payload string) []byte {

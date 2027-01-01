@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"wiretwin/internal/redact"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/redact"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 func TestParseByteSizeRejectsInvalidValues(t *testing.T) {

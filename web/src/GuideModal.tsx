@@ -1,5 +1,5 @@
 import { Badge, Modal } from './components';
-import { IconChaos, IconCheck, IconCommand, IconDiff, IconEndpoints, IconExport, IconGraph, IconHelp, IconOverview, IconTerminal, IconTraffic } from './icons';
+import { IconActivity, IconChaos, IconCheck, IconCommand, IconDiff, IconEndpoints, IconExport, IconGraph, IconHelp, IconOverview, IconTerminal, IconTraffic } from './icons';
 import type { ViewKey } from './types';
 import { t } from './i18n';
 
@@ -42,6 +42,11 @@ const viewCards = (): { key: ViewKey; icon: JSX.Element; title: string; what: st
     start: t("填写两个目标地址后点击「发起差分」；对噪声字段可标记 ignore/strong，规则可导出 YAML。"),
   },
   {
+    key: 'shadow', icon: <IconActivity size={18} />, title: t("实时影子差分"),
+    what: t("在 Studio 内启动本机回环影子代理，同步转发主流量至 Primary 并异步镜像至 Candidate 做语义对比，支持采样、背压丢弃与报告导出。"),
+    start: t("填写 Primary 与 Candidate 地址并启动，即可实时观测活跃差异流与各端点延迟变化。"),
+  },
+  {
     key: 'chaos', icon: <IconChaos size={18} />, title: t("混沌与遥测"),
     what: t("通过表单或 YAML 注入 429/5xx、UTF-8 拆包、TCP 截断、长尾延迟、带宽限制与时钟偏移，并实时观察 RPS、状态码与故障计数。"),
     start: t("启动内嵌回放后向回放地址发请求，或运行导出的 pytest/k6；修改配置后点击应用即可热更新。"),
@@ -75,7 +80,7 @@ export function GuideModal({ onClose, onNavigate }: Props) {
       </div>
 
       <div className="guide-section-head">
-        <h3>{t("七个视图分别做什么")}</h3>
+        <h3>{t("八个视图分别做什么")}</h3>
         <span className="muted small">{t("点击卡片直接前往对应视图")}</span>
       </div>
       <div className="guide-grid">

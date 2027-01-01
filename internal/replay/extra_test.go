@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func TestNormalizeMocksRejectsInvalidHeaders(t *testing.T) {

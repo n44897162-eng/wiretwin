@@ -11,10 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/llm"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type Options struct {
@@ -35,6 +36,8 @@ type Options struct {
 	HookTimeout        time.Duration
 	ProtoSchema        *grpcproto.Schema
 	TokenThresholdPct  float64
+	CostThresholdPct   float64
+	LLMPricing         llm.PriceTable
 }
 
 const (
@@ -56,6 +59,8 @@ const (
 	CatToolCallDrift  = "TOOL_CALL_SCHEMA_DRIFT"
 	CatFinishReason   = "FINISH_REASON_CHANGE"
 	CatTokenInflation = "TOKEN_INFLATION"
+	CatCostInflation  = "COST_INFLATION"
+	CatPromptDrift    = "PROMPT_DRIFT"
 )
 
 type Finding struct {
@@ -143,10 +148,12 @@ type Summary struct {
 	EncodingCorruptions int    `json:"encoding_corruptions"`
 	LatencyRegressions int     `json:"latency_regressions"`
 	TTFTRegressions    int     `json:"ttft_regressions"`
-	ToolCallDrifts     int     `json:"tool_call_drifts"`
-	FinishReasonChanges int    `json:"finish_reason_changes"`
-	TokenInflations    int     `json:"token_inflations"`
-	NoiseMasked        int     `json:"noise_masked"`
+	ToolCallDrifts      int     `json:"tool_call_drifts"`
+	FinishReasonChanges int     `json:"finish_reason_changes"`
+	TokenInflations     int     `json:"token_inflations"`
+	CostInflations      int     `json:"cost_inflations,omitempty"`
+	PromptDrifts        int     `json:"prompt_drifts,omitempty"`
+	NoiseMasked         int     `json:"noise_masked"`
 	NoiseFields        int     `json:"noise_fields"`
 	HealthScore        int     `json:"health_score"`
 	ExitCode           int     `json:"exit_code"`
@@ -217,6 +224,10 @@ func badgeFor(category string) string {
 		return "[FINISH REASON]"
 	case CatTokenInflation:
 		return "[TOKEN INFLATION]"
+	case CatCostInflation:
+		return "[COST INFLATION]"
+	case CatPromptDrift:
+		return "[PROMPT DRIFT]"
 	}
 	return "[" + strings.ReplaceAll(category, "_", " ") + "]"
 }
@@ -292,6 +303,9 @@ func normalizeOptions(opts Options) (Options, error) {
 	if opts.TokenThresholdPct <= 0 {
 		opts.TokenThresholdPct = 20
 	}
+	if opts.CostThresholdPct <= 0 {
+		opts.CostThresholdPct = 20
+	}
 	if opts.ExtraHeaders != nil {
 		opts.ExtraHeaders = opts.ExtraHeaders.Clone()
 	}
@@ -366,6 +380,10 @@ func Recompute(res *Result, rules []model.NoiseRule) {
 			sum.FinishReasonChanges++
 		case CatTokenInflation:
 			sum.TokenInflations++
+		case CatCostInflation:
+			sum.CostInflations++
+		case CatPromptDrift:
+			sum.PromptDrifts++
 		}
 		if f.Breaking {
 			sum.Breaking++
@@ -391,7 +409,7 @@ func Recompute(res *Result, rules []model.NoiseRule) {
 			}
 		case CatLatency, CatTTFT:
 			score -= 8
-		case CatToolCallDrift, CatFinishReason, CatTokenInflation:
+		case CatToolCallDrift, CatFinishReason, CatTokenInflation, CatCostInflation, CatPromptDrift:
 			score -= 10
 		case CatHeaderChange:
 			score -= 5

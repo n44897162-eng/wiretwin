@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 const testApprovalProto = `syntax = "proto3";

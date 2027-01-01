@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func formatVal(v any) string {

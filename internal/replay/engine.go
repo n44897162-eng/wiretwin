@@ -17,10 +17,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/proxy"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/proxy"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type Response struct {

@@ -20,6 +20,7 @@ const FORMATS = [
   { id: 'openapi', label: 'OpenAPI 3.1', desc: "端点契约、Schema 推断与示例响应" },
   { id: 'pytest', label: 'pytest', desc: "有状态端到端回归脚本（含 WS/SSE 断言）" },
   { id: 'k6', label: 'k6', desc: "负载与混沌压测脚本" },
+  { id: 'postman', label: 'Postman v2.1', desc: "Postman Collection v2.1（含变量、请求与示例响应）" },
   { id: 'rules', label: 'Rules YAML', desc: ".wiretwin-rules.yaml 噪声规则覆写，可直接接入 CI" },
 ];
 

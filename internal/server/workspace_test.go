@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"wiretwin/internal/diff"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 func makeSessionFile(t *testing.T, dir, file, name string, exs []struct{ method, path, resp string }) string {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 // MCPInfo describes a JSON-RPC 2.0 MCP request detected in an exchange.

@@ -1,10 +1,10 @@
 # WireTwin Semantic Regression Report
 
-- **Session**: `collab` (sess_95295fc7fa88b9be)
+- **Session**: `collab` (sess_6321a51ec02e2ddd)
 - **Target A (baseline)**: `http://127.0.0.1:19110`
 - **Target B (candidate)**: `http://127.0.0.1:19111`
 - **Rounds**: 10 · **Latency threshold**: 20.0 ms · **TTFT threshold**: 20.0 ms · **p < 0.05**
-- **Generated**: 2026-12-31T04:54:47Z
+- **Generated**: 2027-01-01T04:19:28Z
 
 ## Regression Summary
 
@@ -33,21 +33,21 @@
 | `[SCHEMA BREAK]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].seq` | `2` | `∅` | field missing in B |
 | `[WS CLOSE CODE]` | #1 `GET /ws/rooms/room-1` | `ws:close_code` | `1000` | `1011` | WebSocket close code changed: 1000 → 1011 |
 | `[BINARY TRUNCATION]` | #1 `GET /ws/rooms/room-1` | `ws:messages[3]` | `{"magic":"binary","sha256":"8de6c103bb52be65748961ab25b5ab79a47d97b7be9a04159402f6e4d8bdbc32","size":153}` | `{"magic":"binary","sha256":"9ac6b841deddaff91958a2c2dac3ebd13977f525ce5b553a6c10949e3e37ca16","size":137}` | binary WebSocket frame truncated: 153 → 137 bytes |
-| `[SCHEMA BREAK]` | #1 `GET /ws/rooms/room-1` | `ws:messages[5]` | `{"json":{"from":"alice","nonce":"a5972d66-9091-4a96-af55-133842f75ab1","room":"room-1","seq":3,"server_time":"2026-12-31T04:54:47.8758676Z","text":"after-explode","ts":1798692887875,"type":"chat"},"sha256":"ed873e06e943d…` | `∅` | WebSocket server frame missing in B (connection closed early) |
+| `[SCHEMA BREAK]` | #1 `GET /ws/rooms/room-1` | `ws:messages[5]` | `{"json":{"from":"alice","nonce":"77a23aab-9a0c-4063-a8c9-4cf5b6550aa9","room":"room-1","seq":3,"server_time":"2027-01-01T04:19:28.0492401Z","text":"after-explode","ts":1798777168049,"type":"chat"},"sha256":"3b45d64212f05…` | `∅` | WebSocket server frame missing in B (connection closed early) |
 
 ## Noise-Masked Differences (Not Regressions)
 
 | Badge | Exchange | Field / Scope | A | B |
 | :--- | :--- | :--- | :--- | :--- |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[0].nonce` | `"373c428d-fcf4-4e53-bb7c-3962d0fa8e8e"` | `"616f6f3b-b13d-4b47-90c5-aa3c9f46b6ba"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[0].server_time` | `"2026-12-31T04:54:47.8662879Z"` | `"2026-12-31T04:54:47.8795299Z"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[1].nonce` | `"0a8d8020-1038-4690-a1ef-91cb46ddd2e1"` | `"36820106-f3e4-4d25-bb36-878c21bd5de9"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[1].server_time` | `"2026-12-31T04:54:47.8662879Z"` | `"2026-12-31T04:54:47.8795299Z"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].nonce` | `"4c1093f5-fe1f-47c9-8cf7-d28e894a6d9c"` | `"1c036f7f-5b06-4bdb-82ed-e2773f9462b3"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].server_time` | `"2026-12-31T04:54:47.8688603Z"` | `"2026-12-31T04:54:47.8821268Z"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].ts` | `1798692887868` | `1798692887882` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[4].nonce` | `"351f640f-6d46-4d73-9169-7417a5a101e8"` | `"17e625d4-b80a-466a-a256-2872f1b2babe"` |
-| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[4].server_time` | `"2026-12-31T04:54:47.8732247Z"` | `"2026-12-31T04:54:47.8873191Z"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[0].nonce` | `"3c8d8528-308d-4203-9f7b-02e507e8c2c7"` | `"79d18873-3f87-429b-b607-94439c620973"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[0].server_time` | `"2027-01-01T04:19:28.0385694Z"` | `"2027-01-01T04:19:28.0523104Z"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[1].nonce` | `"ba6c9282-764a-4a0f-a4fa-2b9d2fa5f59f"` | `"ebf69097-a94b-4f82-a7d4-d5dfa82b2016"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[1].server_time` | `"2027-01-01T04:19:28.0390808Z"` | `"2027-01-01T04:19:28.0523104Z"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].nonce` | `"712acfc8-a3c3-472b-97da-632959b12337"` | `"1d678908-5903-4b3b-9b19-84eee725784e"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].server_time` | `"2027-01-01T04:19:28.0416052Z"` | `"2027-01-01T04:19:28.0548367Z"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[2].ts` | `1798777168041` | `1798777168054` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[4].nonce` | `"e5b49e90-25e7-40cb-bede-2822cd79a7b0"` | `"bf3a63bf-1e7c-4f64-91f7-04cc1517d6f2"` |
+| `[NOISE MASKED]` | #1 `GET /ws/rooms/room-1` | `$.ws[4].server_time` | `"2027-01-01T04:19:28.0466876Z"` | `"2027-01-01T04:19:28.0600578Z"` |
 
 ## Latency Significance (Mann-Whitney U)
 

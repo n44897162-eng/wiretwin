@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 const maxAnalyzeBody = 8 << 20

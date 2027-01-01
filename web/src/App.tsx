@@ -20,6 +20,7 @@ import { DiffView } from './views/DiffView';
 import { EndpointsView } from './views/EndpointsView';
 import { GraphView } from './views/GraphView';
 import { OverviewView } from './views/OverviewView';
+import { ShadowView } from './views/ShadowView';
 import { TrafficView } from './views/TrafficView';
 import { SessionsView } from './views/SessionsView';
 import { useStudioData } from './state/useStudioData';
@@ -34,6 +35,7 @@ const VIEWS: { key: ViewKey; label: string; short: string; icon: (p: { size?: nu
   { key: 'graph', label: "因果图谱", short: "图谱", icon: IconGraph },
   { key: 'traffic', label: "瀑布流与流", short: "流量", icon: IconTraffic },
   { key: 'diff', label: "语义差分", short: "差分", icon: IconDiff },
+  { key: 'shadow', label: "实时影子差分", short: "影子", icon: IconActivity },
   { key: 'chaos', label: "混沌与遥测", short: "混沌", icon: IconChaos },
   { key: 'sessions', label: "会话、录制与 Mock", short: "会话", icon: IconTerminal },
 ];
@@ -539,6 +541,7 @@ export default function App() {
       { id: 'export-openapi', section: t("操作"), label: t("导出 OpenAPI 3.1 契约"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('openapi') },
       { id: 'export-pytest', section: t("操作"), label: t("导出 pytest 回归脚本"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('pytest') },
       { id: 'export-k6', section: t("操作"), label: t("导出 k6 压测脚本"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('k6') },
+      { id: 'export-postman', section: t("操作"), label: t("导出 Postman v2.1"), hint: 'Export', icon: <IconExport size={15} />, run: () => openExport('postman') },
       { id: 'sessions', section: t("操作"), label: t("打开会话 / 录制 / Mock 工作台"), hint: 'Workspace', icon: <IconTerminal size={15} />, run: () => setView('sessions') },
       { id: 'run-diff', section: t("操作"), label: t("发起差分回归"), hint: 'Diff', icon: <IconDiff size={15} />, run: () => { setView('diff'); void runDiff(); } },
       { id: 'replay', section: t("操作"), label: replayInfo?.running ? t("停止内嵌回放") : t("启动内嵌回放"), hint: 'Replay', icon: <IconActivity size={15} />, run: () => { void replayAction(replayInfo?.running ? 'stop' : 'start'); } },
@@ -638,6 +641,8 @@ export default function App() {
             notify={notify}
           />
         );
+      case 'shadow':
+        return <ShadowView sessionInfo={sessionInfo} notify={notify} />;
       case 'sessions':
         return (
           <SessionsView

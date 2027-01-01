@@ -30,21 +30,24 @@ type Usage struct {
 }
 
 type Parsed struct {
-	Provider     string     `json:"provider"`
-	Protocol     string     `json:"protocol"`
-	Model        string     `json:"model,omitempty"`
-	Streaming    bool       `json:"streaming"`
-	Thinking     string     `json:"thinking,omitempty"`
-	Content      string     `json:"content,omitempty"`
-	ToolCalls    []ToolCall `json:"tool_calls,omitempty"`
-	FinishReason string     `json:"finish_reason,omitempty"`
-	Usage        Usage      `json:"usage"`
-	EventCount   int        `json:"event_count"`
-	TTFTMs       float64    `json:"ttft_ms,omitempty"`
-	DurationMs   float64    `json:"duration_ms,omitempty"`
-	TPOTMs       float64    `json:"tpot_ms,omitempty"`
-	Detected     bool       `json:"detected"`
-	Error        string     `json:"error,omitempty"`
+	Provider     string        `json:"provider"`
+	Protocol     string        `json:"protocol"`
+	Model        string        `json:"model,omitempty"`
+	Streaming    bool          `json:"streaming"`
+	Thinking     string        `json:"thinking,omitempty"`
+	Content      string        `json:"content,omitempty"`
+	ToolCalls    []ToolCall    `json:"tool_calls,omitempty"`
+	FinishReason string        `json:"finish_reason,omitempty"`
+	Usage        Usage         `json:"usage"`
+	Cost         *CostEstimate `json:"cost,omitempty"`
+	Prompt       *PromptInfo   `json:"prompt,omitempty"`
+	Instructions string        `json:"instructions,omitempty"`
+	EventCount   int           `json:"event_count"`
+	TTFTMs       float64       `json:"ttft_ms,omitempty"`
+	DurationMs   float64       `json:"duration_ms,omitempty"`
+	TPOTMs       float64       `json:"tpot_ms,omitempty"`
+	Detected     bool          `json:"detected"`
+	Error        string        `json:"error,omitempty"`
 }
 
 func (p Parsed) OutputTokens() int {
@@ -560,6 +563,9 @@ func (p *parser) handleResponsesEvent(typ string, obj map[string]any) {
 func (p *parser) applyOpenAIResponses(obj map[string]any, final bool) {
 	if m := str(obj["model"]); m != "" {
 		p.out.Model = m
+	}
+	if inst := str(obj["instructions"]); inst != "" {
+		p.out.Instructions = inst
 	}
 	if u := asMap(obj["usage"]); u != nil {
 		if v := num(u["input_tokens"]); v > 0 {

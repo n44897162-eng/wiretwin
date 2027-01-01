@@ -24,25 +24,30 @@ import (
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/h2c"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/diff"
-	"wiretwin/internal/exporter"
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/netguard"
-	"wiretwin/internal/proxy"
-	"wiretwin/internal/redact"
-	"wiretwin/internal/replay"
-	"wiretwin/internal/reqopt"
-	"wiretwin/internal/server"
-	"wiretwin/internal/sessionops"
-	"wiretwin/internal/shadow"
-	"wiretwin/internal/storage"
-	"wiretwin/internal/trend"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/exporter"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/netguard"
+	"github.com/n44897162-eng/wiretwin/internal/notify"
+	"github.com/n44897162-eng/wiretwin/internal/proxy"
+	"github.com/n44897162-eng/wiretwin/internal/redact"
+	"github.com/n44897162-eng/wiretwin/internal/replay"
+	"github.com/n44897162-eng/wiretwin/internal/reqopt"
+	"github.com/n44897162-eng/wiretwin/internal/server"
+	"github.com/n44897162-eng/wiretwin/internal/sessionops"
+	"github.com/n44897162-eng/wiretwin/internal/shadow"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/trend"
 )
 
-const version = "1.0.0"
+var (
+	version   = "1.0.0"
+	commit    = "none"
+	buildDate = "unknown"
+)
 
 type exitErr struct {
 	Code   int
@@ -70,8 +75,11 @@ Commands:
   slice                 Extract selected exchanges (with optional causal closure) into a new session
   sanitize              Apply custom regex/JSONPath redaction rules and audit secrets/PII leaks
   merge                 Merge multiple sessions chronologically into one session
-  export                Generate OpenAPI 3.1, pytest, k6 or noise-rules YAML artifacts
+  export                Generate OpenAPI 3.1, pytest, k6, Postman or noise-rules YAML artifacts
   ui                    Launch the embedded offline Web Studio
+  demo                  Launch a zero-setup interactive demo (record → analyze → diff → Studio)
+  mcp                   Start the built-in stdio MCP server for AI agents
+  completion            Generate shell completion scripts (bash, zsh, powershell, fish)
   version               Print version
 
 Run "wiretwin <command> --help" for command-specific flags.
@@ -84,6 +92,7 @@ const recordHelp = `Usage: wiretwin record --out <session.wt> [flags]
   --out <session.wt>     Output session database (SQLite WAL + Zstd CAS)
   --redact <mode>        hmac (default) | mask | off
   --import-har <file>    Import a HAR 1.2 file instead of proxying
+  --import-postman <file>  Import a Postman Collection v2.1 JSON file instead of proxying
   --name <name>          Session name
   --ca-dir <dir>         MITM CA directory (default ~/.wiretwin/ca)
   --salt-file <file>     HMAC salt file (default ~/.wiretwin/redact.salt)
@@ -95,6 +104,7 @@ const recordHelp = `Usage: wiretwin record --out <session.wt> [flags]
 `
 
 const analyzeHelp = `Usage: wiretwin analyze <session.wt> [flags]
+  --config <file>        Project config YAML (default: auto-discover wiretwin.yaml)
   --rules <file>         Noise rule overrides (.wiretwin-rules.yaml)
   --json                 Print machine-readable JSON
   --junit <file>         Write JUnit analysis report
@@ -106,6 +116,7 @@ const analyzeHelp = `Usage: wiretwin analyze <session.wt> [flags]
 `
 
 const replayHelp = `Usage: wiretwin replay <session.wt> --listen <addr> [flags]
+  --config <file>        Project config YAML (default: auto-discover wiretwin.yaml)
   --listen <addr>        Listen address (default 127.0.0.1:8081)
   --chaos <file>         Chaos YAML configuration
   --seed <int>           Deterministic chaos seed (overrides chaos file; default 42)
@@ -121,6 +132,7 @@ const replayHelp = `Usage: wiretwin replay <session.wt> --listen <addr> [flags]
 `
 
 const diffHelp = `Usage: wiretwin diff <session.wt> --target-a <url> --target-b <url> --report <out> [flags]
+  --config <file>        Project config YAML (default: auto-discover wiretwin.yaml)
   --target-a <url>       Baseline target URL
   --target-b <url>       Candidate target URL
   --report <file>        Report output path ("-" for stdout)
@@ -130,6 +142,8 @@ const diffHelp = `Usage: wiretwin diff <session.wt> --target-a <url> --target-b 
   --latency-threshold-ms <ms>  P95 latency delta threshold (default 20)
   --ttft-threshold-ms <ms>     P95 TTFT delta threshold (default 20)
   --token-threshold-pct <pct>  Token usage inflation threshold percent (default 20)
+  --cost-threshold-pct <pct>   Estimated LLM cost inflation threshold percent (default 20)
+  --pricing <file>             Custom LLM model pricing YAML/JSON file
   --epsilon <float>      Float tolerance for JSON diff (default 1e-9)
   --timeout <duration>   Per-request timeout (default 15s)
   --header <h>           Extra request header "Name: Value" (repeatable; overrides recorded headers)
@@ -141,20 +155,26 @@ const diffHelp = `Usage: wiretwin diff <session.wt> --target-a <url> --target-b 
   --proto <file>         Protobuf .proto file for gRPC semantic diff (repeatable)
   --proto-dir <dir>      Directory containing .proto files (repeatable)
   --grpc-reflect <url>   Fetch Protobuf descriptors via gRPC Server Reflection (h2c/TLS)
+  --notify-webhook <url> Webhook URL to notify on regressions (SSRF-guarded)
+  --webhook-format <fmt> Webhook format: json (default) | slack
+  --notify-always        Send webhook even when no regressions occur
+  --allow-private-webhook  Allow loopback/private IP webhook URLs
   --json                 Also print JSON result to stdout
   --junit <file>         Write JUnit report
   --sarif <file>         Write SARIF 2.1.0 report
   --session <id>         Session id inside the database (default: latest)
 `
 
-const exportHelp = `Usage: wiretwin export <session.wt> --format openapi|pytest|k6|rules --out <dir> [flags]
-  --format <fmt>         openapi | pytest | k6 | rules
+const exportHelp = `Usage: wiretwin export <session.wt> --format openapi|pytest|k6|postman|rules --out <dir> [flags]
+  --config <file>        Project config YAML (default: auto-discover wiretwin.yaml)
+  --format <fmt>         openapi | pytest | k6 | postman | rules
   --out <dir>            Output directory
   --rules <file>         Noise rule overrides (.wiretwin-rules.yaml)
   --session <id>         Session id inside the database (default: latest)
 `
 
 const uiHelp = `Usage: wiretwin ui <session.wt> --listen <addr> [flags]
+  --config <file>        Project config YAML (default: auto-discover wiretwin.yaml)
   --listen <addr>        Listen address (default 127.0.0.1:8090)
   --open                 Open the Studio in the default browser
   --target-a <url>       Baseline target URL for Diff Studio
@@ -172,6 +192,7 @@ const uiHelp = `Usage: wiretwin ui <session.wt> --listen <addr> [flags]
   --auth-token <token>   Require Bearer/header token on API/WS endpoints
   --allow-insecure-remote  Allow non-loopback listen without auth token
   --trend-db <file>      Baseline history SQLite database
+  --pricing <file>       Custom LLM model pricing YAML/JSON file
   --session <id>         Session id inside the database (default: latest)
 `
 
@@ -243,6 +264,10 @@ baseline check flags:
   --db <file>            Trend SQLite database
   --window <n>           Consecutive degrading runs required to fail (default 5)
   --report <file>        Optional current diff JSON report to evaluate without recording
+  --notify-webhook <url> Webhook URL to notify when baseline degrades
+  --webhook-format <fmt> Webhook format: json (default) | slack
+  --notify-always        Send webhook even when baseline is OK
+  --allow-private-webhook  Allow loopback/private IP webhook URLs
   --json                 Print machine-readable result
 
 Exit codes: 0 = baseline OK, 1 = consecutive degradation detected, 2 = configuration/runtime error.
@@ -288,6 +313,12 @@ func run(args []string) int {
 				fmt.Print(exportHelp)
 			case "ui":
 				fmt.Print(uiHelp)
+			case "demo":
+				fmt.Print(demoHelp)
+			case "mcp":
+				fmt.Print(mcpHelp)
+			case "completion":
+				fmt.Print(completionHelp)
 			case "ca":
 				fmt.Print(caHelp)
 			default:
@@ -301,7 +332,11 @@ func run(args []string) int {
 	var err error
 	switch cmd {
 	case "version", "--version":
-		fmt.Printf("wiretwin %s (%s/%s)\n", version, runtime.GOOS, runtime.GOARCH)
+		if commit != "" && commit != "none" {
+			fmt.Printf("wiretwin %s (%s/%s, commit %s, built %s)\n", version, runtime.GOOS, runtime.GOARCH, commit, buildDate)
+		} else {
+			fmt.Printf("wiretwin %s (%s/%s)\n", version, runtime.GOOS, runtime.GOARCH)
+		}
 		return 0
 	case "ca":
 		err = cmdCA(args[1:])
@@ -327,6 +362,12 @@ func run(args []string) int {
 		err = cmdExport(args[1:])
 	case "ui":
 		err = cmdUI(args[1:])
+	case "demo":
+		err = cmdDemo(args[1:])
+	case "mcp":
+		err = cmdMCP(args[1:])
+	case "completion":
+		err = cmdCompletion(args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "wiretwin: unknown command %q\n\n%s", cmd, rootHelp)
 		return 2
@@ -469,6 +510,7 @@ func cmdRecord(args []string) error {
 	out := fs.String("out", "", "output session path")
 	redactMode := fs.String("redact", "hmac", "hmac|mask|off")
 	importHAR := fs.String("import-har", "", "HAR file to import")
+	importPostman := fs.String("import-postman", "", "Postman Collection v2.1 JSON file to import")
 	name := fs.String("name", "", "session name")
 	caDir := fs.String("ca-dir", "", "MITM CA directory")
 	saltFile := fs.String("salt-file", "", "HMAC salt file")
@@ -501,6 +543,38 @@ func cmdRecord(args []string) error {
 	}
 	_, outStatErr := os.Stat(*out)
 	outExisted := outStatErr == nil
+
+	if *importHAR != "" && *importPostman != "" {
+		return &exitErr{Code: 2, Msg: "wiretwin record: --import-har and --import-postman are mutually exclusive"}
+	}
+	if *importPostman != "" {
+		if _, statErr := os.Stat(*importPostman); statErr != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("import Postman: %v", statErr)}
+		}
+		st, err := storage.Open(*out)
+		if err != nil {
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("open output session: %v", err)}
+		}
+		defer st.Close()
+		sess, err := proxy.ImportPostman(st, *importPostman, red, *name)
+		if err != nil {
+			_ = st.Close()
+			if !outExisted {
+				removeStoreFiles(*out)
+			}
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("import Postman: %v", err)}
+		}
+		a, aerr := infer.AnalyzeAndSave(st, sess.ID, nil)
+		if aerr != nil {
+			_ = st.Close()
+			if !outExisted {
+				removeStoreFiles(*out)
+			}
+			return &exitErr{Code: 2, Msg: fmt.Sprintf("analyze imported session: %v", aerr)}
+		}
+		fmt.Printf("Imported Postman collection into session %s (%d exchanges, %d endpoints, %d causal edges)\n  session: %s\n", sess.ID, a.Stats.ExchangeCount, a.Stats.EndpointCount, a.Stats.EdgeCount, *out)
+		return nil
+	}
 
 	if *importHAR != "" {
 		if _, statErr := os.Stat(*importHAR); statErr != nil {
@@ -658,6 +732,7 @@ func loadProtoSchema(sessionPath string, protoFiles, protoDirs []string, reflect
 
 func cmdAnalyze(args []string) error {
 	fs := pflag.NewFlagSet("analyze", pflag.ContinueOnError)
+	cfgFile := fs.String("config", "", "project config yaml (default: auto-discover wiretwin.yaml)")
 	rulesFile := fs.String("rules", "", "rules yaml")
 	jsonOut := fs.Bool("json", false, "json output")
 	junit := fs.String("junit", "", "junit report")
@@ -669,6 +744,25 @@ func cmdAnalyze(args []string) error {
 	pos, err := parseFlags(fs, args, analyzeHelp)
 	if err != nil {
 		return err
+	}
+	pcfg, err := loadProjectConfig(*cfgFile)
+	if err != nil {
+		return err
+	}
+	if !fs.Changed("rules") && pcfg.Rules != "" {
+		*rulesFile = pcfg.Rules
+	}
+	if !fs.Changed("proto") && len(pcfg.Proto) > 0 {
+		*protoFiles = pcfg.Proto
+	}
+	if !fs.Changed("proto-dir") && len(pcfg.ProtoDirs) > 0 {
+		*protoDirs = pcfg.ProtoDirs
+	}
+	if !fs.Changed("grpc-reflect") && pcfg.GRPCReflect != "" {
+		*grpcReflect = pcfg.GRPCReflect
+	}
+	if len(pos) < 1 && pcfg.Session != "" {
+		pos = []string{pcfg.Session}
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin analyze: <session.wt> is required\n\n" + analyzeHelp}
@@ -734,6 +828,7 @@ func cmdAnalyze(args []string) error {
 
 func cmdReplay(args []string) error {
 	fs := pflag.NewFlagSet("replay", pflag.ContinueOnError)
+	cfgFile := fs.String("config", "", "project config yaml (default: auto-discover wiretwin.yaml)")
 	listen := fs.String("listen", "127.0.0.1:8081", "listen address")
 	chaosFile := fs.String("chaos", "", "chaos yaml")
 	seed := fs.Int64("seed", 42, "chaos seed")
@@ -749,6 +844,28 @@ func cmdReplay(args []string) error {
 	pos, err := parseFlags(fs, args, replayHelp)
 	if err != nil {
 		return err
+	}
+	pcfg, err := loadProjectConfig(*cfgFile)
+	if err != nil {
+		return err
+	}
+	if !fs.Changed("header") && len(pcfg.Headers) > 0 {
+		*headerFlags = pcfg.Headers
+	}
+	if !fs.Changed("auth-hook") && pcfg.AuthHook != "" {
+		*authHook = pcfg.AuthHook
+	}
+	if !fs.Changed("safe-only") && pcfg.SafeOnly {
+		*safeOnly = true
+	}
+	if !fs.Changed("allow-path") && len(pcfg.AllowPaths) > 0 {
+		*allowPaths = pcfg.AllowPaths
+	}
+	if !fs.Changed("mock-file") && pcfg.MockFile != "" {
+		*mockFile = pcfg.MockFile
+	}
+	if len(pos) < 1 && pcfg.Session != "" {
+		pos = []string{pcfg.Session}
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin replay: <session.wt> is required\n\n" + replayHelp}
@@ -849,6 +966,7 @@ func inferFormat(report, explicit string) (string, error) {
 
 func cmdDiff(args []string) error {
 	fs := pflag.NewFlagSet("diff", pflag.ContinueOnError)
+	cfgFile := fs.String("config", "", "project config yaml (default: auto-discover wiretwin.yaml)")
 	targetA := fs.String("target-a", "", "baseline target")
 	targetB := fs.String("target-b", "", "candidate target")
 	report := fs.String("report", "", "report path")
@@ -861,6 +979,8 @@ func cmdDiff(args []string) error {
 	latTh := fs.Float64("latency-threshold-ms", 20, "p95 latency threshold ms")
 	ttftTh := fs.Float64("ttft-threshold-ms", 20, "p95 ttft threshold ms")
 	tokenTh := fs.Float64("token-threshold-pct", 20, "token usage inflation threshold percent")
+	costTh := fs.Float64("cost-threshold-pct", 20, "estimated LLM cost inflation threshold percent")
+	pricingFile := fs.String("pricing", "", "custom LLM pricing YAML/JSON file")
 	epsilon := fs.Float64("epsilon", 1e-9, "float epsilon")
 	timeout := fs.Duration("timeout", 15*time.Second, "request timeout")
 	headerFlags := fs.StringArray("header", nil, "extra request header")
@@ -872,10 +992,72 @@ func cmdDiff(args []string) error {
 	protoFiles := fs.StringArray("proto", nil, "protobuf .proto file (repeatable)")
 	protoDirs := fs.StringArray("proto-dir", nil, "directory of .proto files (repeatable)")
 	grpcReflect := fs.String("grpc-reflect", "", "gRPC server reflection target URL")
+	notifyWebhook := fs.String("notify-webhook", "", "webhook URL to notify on regression")
+	webhookFormat := fs.String("webhook-format", "", "webhook payload format: json|slack")
+	notifyAlways := fs.Bool("notify-always", false, "send webhook notification even when no regressions occur")
+	allowPrivateWebhook := fs.Bool("allow-private-webhook", false, "allow loopback/private IP webhook URLs")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, diffHelp)
 	if err != nil {
 		return err
+	}
+	pcfg, err := loadProjectConfig(*cfgFile)
+	if err != nil {
+		return err
+	}
+	if !fs.Changed("target-a") && pcfg.TargetA != "" {
+		*targetA = pcfg.TargetA
+	}
+	if !fs.Changed("target-b") && pcfg.TargetB != "" {
+		*targetB = pcfg.TargetB
+	}
+	if !fs.Changed("rules") && pcfg.Rules != "" {
+		*rulesFile = pcfg.Rules
+	}
+	if !fs.Changed("rounds") && pcfg.Rounds > 0 {
+		*rounds = pcfg.Rounds
+	}
+	if !fs.Changed("latency-threshold-ms") && pcfg.LatencyThresholdMs > 0 {
+		*latTh = pcfg.LatencyThresholdMs
+	}
+	if !fs.Changed("ttft-threshold-ms") && pcfg.TTFTThresholdMs > 0 {
+		*ttftTh = pcfg.TTFTThresholdMs
+	}
+	if !fs.Changed("token-threshold-pct") && pcfg.TokenThresholdPct > 0 {
+		*tokenTh = pcfg.TokenThresholdPct
+	}
+	if !fs.Changed("cost-threshold-pct") && pcfg.CostThresholdPct > 0 {
+		*costTh = pcfg.CostThresholdPct
+	}
+	if !fs.Changed("header") && len(pcfg.Headers) > 0 {
+		*headerFlags = pcfg.Headers
+	}
+	if !fs.Changed("auth-hook") && pcfg.AuthHook != "" {
+		*authHook = pcfg.AuthHook
+	}
+	if !fs.Changed("safe-only") && pcfg.SafeOnly {
+		*safeOnly = true
+	}
+	if !fs.Changed("allow-path") && len(pcfg.AllowPaths) > 0 {
+		*allowPaths = pcfg.AllowPaths
+	}
+	if !fs.Changed("proto") && len(pcfg.Proto) > 0 {
+		*protoFiles = pcfg.Proto
+	}
+	if !fs.Changed("proto-dir") && len(pcfg.ProtoDirs) > 0 {
+		*protoDirs = pcfg.ProtoDirs
+	}
+	if !fs.Changed("grpc-reflect") && pcfg.GRPCReflect != "" {
+		*grpcReflect = pcfg.GRPCReflect
+	}
+	if !fs.Changed("notify-webhook") && pcfg.NotifyWebhook != "" {
+		*notifyWebhook = pcfg.NotifyWebhook
+	}
+	if !fs.Changed("webhook-format") && pcfg.WebhookFormat != "" {
+		*webhookFormat = pcfg.WebhookFormat
+	}
+	if len(pos) < 1 && pcfg.Session != "" {
+		pos = []string{pcfg.Session}
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin diff: <session.wt> is required\n\n" + diffHelp}
@@ -914,9 +1096,14 @@ func cmdDiff(args []string) error {
 	if err != nil {
 		return err
 	}
+	pricing, err := resolveLLMPricing(*pricingFile, pcfg)
+	if err != nil {
+		return err
+	}
 	res, err := diff.Run(st, sess.ID, diff.Options{
 		SessionID: sess.ID, TargetA: *targetA, TargetB: *targetB, Rounds: *rounds,
-		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, TokenThresholdPct: *tokenTh, Epsilon: *epsilon, Timeout: *timeout, Rules: rules,
+		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, TokenThresholdPct: *tokenTh, CostThresholdPct: *costTh, LLMPricing: pricing,
+		Epsilon: *epsilon, Timeout: *timeout, Rules: rules,
 		ExtraHeaders: extraHeaders, SafeOnly: *safeOnly, AllowPaths: *allowPaths,
 		BeforeRound: *beforeRound, AfterRound: *afterRound, ProtoSchema: schema,
 	})
@@ -964,6 +1151,18 @@ func cmdDiff(args []string) error {
 		fmt.Printf("WireTwin semantic diff · session %s\n  targets: %s → %s · rounds=%d\n  regressions=%d (breaking=%d, type_drifts=%d, schema_breaks=%d, value_changes=%d, latency=%d, ttft=%d)\n  noise_masked=%d · health=%d/100 · exit_code=%d\n  report: %s (%s)\n", sess.Name, *targetA, *targetB, res.Rounds, s.Regressions, s.Breaking, s.TypeDrifts, s.SchemaBreaks, s.ValueChanges, s.LatencyRegressions, s.TTFTRegressions, s.NoiseMasked, s.HealthScore, s.ExitCode, *report, fmtName)
 		for _, f := range res.Findings {
 			fmt.Printf("  %s #%d %s %s — %s\n", f.Badge, f.ExchangeSeq, f.Method, f.Path, f.Message)
+		}
+	}
+	if strings.TrimSpace(*notifyWebhook) != "" && (res.Summary.Regressions > 0 || *notifyAlways) {
+		nctx, ncancel := context.WithTimeout(context.Background(), 15*time.Second)
+		nerr := notify.Send(nctx, notify.Options{
+			URL:          *notifyWebhook,
+			Format:       *webhookFormat,
+			AllowPrivate: *allowPrivateWebhook,
+		}, notify.EventFromDiff(res))
+		ncancel()
+		if nerr != nil {
+			fmt.Fprintf(os.Stderr, "wiretwin diff: webhook notification failed: %v\n", nerr)
 		}
 	}
 	if res.Summary.Regressions > 0 {
@@ -1100,6 +1299,10 @@ func cmdBaseline(args []string) error {
 	window := fs.Int("window", 5, "consecutive degrading runs to fail")
 	limit := fs.Int("limit", 20, "number of runs to list")
 	asJSON := fs.Bool("json", false, "print JSON")
+	notifyWebhook := fs.String("notify-webhook", "", "webhook URL to notify when baseline degrades")
+	webhookFormat := fs.String("webhook-format", "", "webhook payload format: json|slack")
+	notifyAlways := fs.Bool("notify-always", false, "send webhook even when baseline is OK")
+	allowPrivateWebhook := fs.Bool("allow-private-webhook", false, "allow loopback/private IP webhook URLs")
 	if _, err := parseFlags(fs, args[1:], baselineHelp); err != nil {
 		return err
 	}
@@ -1188,6 +1391,18 @@ func cmdBaseline(args []string) error {
 		} else {
 			fmt.Printf("Baseline check: %s\n  runs=%d · consecutive_degradations=%d · window=%d · latest_health=%d · delta_health=%+d · delta_regressions=%+d\n",
 				res.Message, res.Runs, res.Consecutive, res.Window, res.LatestHealth, res.DeltaHealth, res.DeltaRegress)
+		}
+		if strings.TrimSpace(*notifyWebhook) != "" && (res.Degraded || *notifyAlways) {
+			nctx, ncancel := context.WithTimeout(context.Background(), 15*time.Second)
+			nerr := notify.Send(nctx, notify.Options{
+				URL:          *notifyWebhook,
+				Format:       *webhookFormat,
+				AllowPrivate: *allowPrivateWebhook,
+			}, notify.EventFromBaseline(res))
+			ncancel()
+			if nerr != nil {
+				fmt.Fprintf(os.Stderr, "wiretwin baseline: webhook notification failed: %v\n", nerr)
+			}
 		}
 		if res.Degraded {
 			return &exitErr{Code: 1, Msg: "baseline check failed: " + res.Message}
@@ -1485,13 +1700,24 @@ func cmdMerge(args []string) error {
 
 func cmdExport(args []string) error {
 	fs := pflag.NewFlagSet("export", pflag.ContinueOnError)
-	format := fs.String("format", "", "openapi|pytest|k6|rules")
+	cfgFile := fs.String("config", "", "project config yaml (default: auto-discover wiretwin.yaml)")
+	format := fs.String("format", "", "openapi|pytest|k6|rules|postman")
 	outDir := fs.String("out", "", "output dir")
 	rulesFile := fs.String("rules", "", "rules yaml")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, exportHelp)
 	if err != nil {
 		return err
+	}
+	pcfg, err := loadProjectConfig(*cfgFile)
+	if err != nil {
+		return err
+	}
+	if !fs.Changed("rules") && pcfg.Rules != "" {
+		*rulesFile = pcfg.Rules
+	}
+	if len(pos) < 1 && pcfg.Session != "" {
+		pos = []string{pcfg.Session}
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin export: <session.wt> is required\n\n" + exportHelp}
@@ -1539,6 +1765,7 @@ func cmdExport(args []string) error {
 
 func cmdUI(args []string) error {
 	fs := pflag.NewFlagSet("ui", pflag.ContinueOnError)
+	cfgFile := fs.String("config", "", "project config yaml (default: auto-discover wiretwin.yaml)")
 	listen := fs.String("listen", "127.0.0.1:8090", "listen address")
 	open := fs.Bool("open", false, "open browser")
 	targetA := fs.String("target-a", "", "baseline target")
@@ -1556,10 +1783,54 @@ func cmdUI(args []string) error {
 	authToken := fs.String("auth-token", "", "require Bearer/header token on API/WS endpoints")
 	allowInsecure := fs.Bool("allow-insecure-remote", false, "allow non-loopback listen without auth token")
 	trendDB := fs.String("trend-db", "", "baseline history SQLite database")
+	pricingFile := fs.String("pricing", "", "custom LLM pricing YAML/JSON file")
 	sessionID := fs.String("session", "", "session id")
 	pos, err := parseFlags(fs, args, uiHelp)
 	if err != nil {
 		return err
+	}
+	pcfg, err := loadProjectConfig(*cfgFile)
+	if err != nil {
+		return err
+	}
+	if !fs.Changed("target-a") && pcfg.TargetA != "" {
+		*targetA = pcfg.TargetA
+	}
+	if !fs.Changed("target-b") && pcfg.TargetB != "" {
+		*targetB = pcfg.TargetB
+	}
+	if !fs.Changed("rounds") && pcfg.Rounds > 0 {
+		*rounds = pcfg.Rounds
+	}
+	if !fs.Changed("rules") && pcfg.Rules != "" {
+		*rulesFile = pcfg.Rules
+	}
+	if !fs.Changed("latency-threshold-ms") && pcfg.LatencyThresholdMs > 0 {
+		*latTh = pcfg.LatencyThresholdMs
+	}
+	if !fs.Changed("ttft-threshold-ms") && pcfg.TTFTThresholdMs > 0 {
+		*ttftTh = pcfg.TTFTThresholdMs
+	}
+	if !fs.Changed("proto") && len(pcfg.Proto) > 0 {
+		*protoFiles = pcfg.Proto
+	}
+	if !fs.Changed("proto-dir") && len(pcfg.ProtoDirs) > 0 {
+		*protoDirs = pcfg.ProtoDirs
+	}
+	if !fs.Changed("grpc-reflect") && pcfg.GRPCReflect != "" {
+		*grpcReflect = pcfg.GRPCReflect
+	}
+	if !fs.Changed("mock-file") && pcfg.MockFile != "" {
+		*mockFile = pcfg.MockFile
+	}
+	if !fs.Changed("session-dir") && len(pcfg.SessionDirs) > 0 {
+		*sessionDirs = pcfg.SessionDirs
+	}
+	if !fs.Changed("trend-db") && pcfg.TrendDB != "" {
+		*trendDB = pcfg.TrendDB
+	}
+	if len(pos) < 1 && pcfg.Session != "" {
+		pos = []string{pcfg.Session}
 	}
 	if len(pos) < 1 {
 		return &exitErr{Code: 2, Msg: "wiretwin ui: <session.wt> is required\n\n" + uiHelp}
@@ -1587,12 +1858,16 @@ func cmdUI(args []string) error {
 	if err != nil {
 		return err
 	}
+	pricing, err := resolveLLMPricing(*pricingFile, pcfg)
+	if err != nil {
+		return err
+	}
 	studio, err := server.New(st, server.Options{
 		SessionID: sess.ID, TargetA: *targetA, TargetB: *targetB, Rounds: *rounds, Rules: rules,
 		LatencyThresholdMs: *latTh, TTFTThresholdMs: *ttftTh, NoReplay: *noReplay, ProtoSchema: schema,
 		SessionPath: pos[0], MockFile: *mockFile, SessionDirs: *sessionDirs,
 		ProtoFiles: *protoFiles, ProtoDirs: *protoDirs, ReflectURL: *grpcReflect,
-		AuthToken: *authToken, TrendDB: *trendDB,
+		AuthToken: *authToken, TrendDB: *trendDB, LLMPricing: pricing,
 	})
 	if err != nil {
 		return &exitErr{Code: 2, Msg: fmt.Sprintf("start studio: %v", err)}

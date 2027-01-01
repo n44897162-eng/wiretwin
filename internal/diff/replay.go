@@ -21,12 +21,12 @@ import (
 	"github.com/gorilla/websocket"
 	"golang.org/x/net/http2"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/grpcproto"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/reqopt"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/grpcproto"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/reqopt"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type sideMapper struct {

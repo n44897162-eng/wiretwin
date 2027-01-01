@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 const MaxWSFramePayload = 64 * 1024 * 1024

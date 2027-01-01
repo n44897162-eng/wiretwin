@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type ExchangeData struct {

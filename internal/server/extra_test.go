@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"wiretwin/internal/diff"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func TestFrameDetailTruncatesHexOnly(t *testing.T) {

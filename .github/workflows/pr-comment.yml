@@ -32,15 +32,29 @@ jobs:
           CGO_ENABLED=0 go build -trimpath -o bin/wiretwin ./cmd/wiretwin
           CGO_ENABLED=0 go build -trimpath -o bin/testbed ./testbed/cmd/testbed
 
-      - name: Start v1/v2 targets and run semantic diff
+      - name: Verify self-diff gate (v1 vs v1) and demo regression diff (v1 vs v2)
         id: diff
         run: |
-          ./bin/testbed --service orders --variant v1 --listen 127.0.0.1:18101 >/tmp/v1.log 2>&1 &
+          ./bin/testbed --service orders --variant v1 --listen 127.0.0.1:18101 >/tmp/v1a.log 2>&1 &
+          ./bin/testbed --service orders --variant v1 --listen 127.0.0.1:18103 >/tmp/v1b.log 2>&1 &
           ./bin/testbed --service orders --variant v2 --listen 127.0.0.1:18102 >/tmp/v2.log 2>&1 &
           for i in $(seq 1 40); do
-            if curl -sf http://127.0.0.1:18101/health >/dev/null && curl -sf http://127.0.0.1:18102/health >/dev/null; then break; fi
+            if curl -sf http://127.0.0.1:18101/health >/dev/null && \
+               curl -sf http://127.0.0.1:18103/health >/dev/null && \
+               curl -sf http://127.0.0.1:18102/health >/dev/null; then break; fi
             sleep 0.25
           done
+
+          # 1) Zero false-positive gate: identical v1 vs v1 must exit 0.
+          ./bin/wiretwin diff testbed/evidence/orders.wt \
+            --target-a http://127.0.0.1:18101 \
+            --target-b http://127.0.0.1:18103 \
+            --rounds 3 \
+            --format pr-comment \
+            --report pr-self-comment.md
+          test -s pr-self-comment.md
+
+          # 2) Regression detection verification: v1 vs v2 must exit 1 and emit PR comment.
           set +e
           ./bin/wiretwin diff testbed/evidence/orders.wt \
             --target-a http://127.0.0.1:18101 \
@@ -50,8 +64,12 @@ jobs:
             --report pr-comment.md
           code=$?
           set -e
-          echo "exit_code=${code}" >> "$GITHUB_OUTPUT"
+          echo "demo_exit_code=${code}" >> "$GITHUB_OUTPUT"
           test -s pr-comment.md
+          if [ "${code}" -ne 1 ]; then
+            echo "Expected v1 vs v2 demo diff to detect regressions (exit 1), got ${code}"
+            exit 1
+          fi
 
       - name: Post sticky PR comment
         if: always() && github.event_name == 'pull_request'
@@ -60,16 +78,12 @@ jobs:
           header: wiretwin-semantic-diff
           path: pr-comment.md
 
-      - name: Upload diff report artifact
+      - name: Upload diff report artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: wiretwin-pr-comment
-          path: pr-comment.md
+          path: |
+            pr-comment.md
+            pr-self-comment.md
           if-no-files-found: warn
-
-      - name: Enforce regression gate
-        if: steps.diff.outputs.exit_code != '0'
-        run: |
-          echo "WireTwin semantic diff detected regressions (exit ${{ steps.diff.outputs.exit_code }})"
-          exit 1

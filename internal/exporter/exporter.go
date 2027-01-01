@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/diff"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/diff"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 type EndpointSamples struct {
@@ -241,8 +241,14 @@ func GenerateFiles(store *storage.Store, sessionID string, analysis *model.Analy
 			return nil, err
 		}
 		return map[string]string{".wiretwin-rules.yaml": y}, nil
+	case "postman":
+		j, err := GeneratePostman(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]string{"postman_collection.json": j}, nil
 	}
-	return nil, fmt.Errorf("unsupported export format %q (want openapi, pytest, k6 or rules)", format)
+	return nil, fmt.Errorf("unsupported export format %q (want openapi, pytest, k6, rules or postman)", format)
 }
 
 func WriteFiles(files map[string]string, outDir string) ([]string, error) {

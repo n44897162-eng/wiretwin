@@ -5,7 +5,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func TestFilterWSHeartbeats(t *testing.T) {

@@ -1,4 +1,4 @@
-module wiretwin
+module github.com/n44897162-eng/wiretwin
 
 go 1.27.5
 

@@ -5,10 +5,10 @@ import (
 	"sort"
 	"strings"
 
-	"wiretwin/internal/codec"
-	"wiretwin/internal/infer"
-	"wiretwin/internal/llm"
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/codec"
+	"github.com/n44897162-eng/wiretwin/internal/infer"
+	"github.com/n44897162-eng/wiretwin/internal/llm"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func parseLLMSide(ex *model.Exchange, body []byte, ct string, durationMs, ttftMs float64) llm.Parsed {
@@ -91,6 +91,31 @@ func compareLLM(ctx findingContext, resA, resB httpSideResult, nm *infer.NoiseMo
 			msg := fmt.Sprintf("output token usage increased by %.1f%% (A %d → B %d, threshold %.1f%%)", pct, ta, tb, opts.TokenThresholdPct)
 			add(makeFindingFor(ctx, CatTokenInflation, "llm.usage.output_tokens", msg, ta, tb, true))
 		}
+	}
+
+	// Estimated USD cost inflation.
+	costA := llm.EstimateCost(pa.Model, pa.Usage, opts.LLMPricing)
+	costB := llm.EstimateCost(pb.Model, pb.Usage, opts.LLMPricing)
+	if costA.Estimated && costB.Estimated && costA.TotalUSD > 0 {
+		pct := (costB.TotalUSD - costA.TotalUSD) / costA.TotalUSD * 100
+		costTh := opts.CostThresholdPct
+		if costTh <= 0 {
+			costTh = 20
+		}
+		if pct >= costTh {
+			msg := fmt.Sprintf("estimated LLM cost increased by %.1f%% (A $%.6f → B $%.6f, threshold %.1f%%)", pct, costA.TotalUSD, costB.TotalUSD, costTh)
+			add(makeFindingFor(ctx, CatCostInflation, "llm.cost.total_usd", msg, costA.TotalUSD, costB.TotalUSD, true))
+		}
+	}
+
+	// Echoed system instructions / model drift between baseline and candidate.
+	if pa.Instructions != pb.Instructions && (pa.Instructions != "" || pb.Instructions != "") {
+		msg := "echoed system instructions changed between baseline and candidate"
+		add(makeFindingFor(ctx, CatPromptDrift, "llm.prompt.instructions", msg, truncatePreview(pa.Instructions), truncatePreview(pb.Instructions), true))
+	}
+	if pa.Model != pb.Model && pa.Model != "" && pb.Model != "" {
+		msg := fmt.Sprintf("LLM model changed: %s → %s", pa.Model, pb.Model)
+		add(makeFindingFor(ctx, CatPromptDrift, "llm.model", msg, pa.Model, pb.Model, false))
 	}
 	return out
 }

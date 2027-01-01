@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/model"
 )
 
 func FuzzClusterPaths(f *testing.F) {

@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"wiretwin/internal/chaos"
-	"wiretwin/internal/model"
-	"wiretwin/internal/storage"
+	"github.com/n44897162-eng/wiretwin/internal/chaos"
+	"github.com/n44897162-eng/wiretwin/internal/model"
+	"github.com/n44897162-eng/wiretwin/internal/storage"
 )
 
 func benchFixture(tb testing.TB) (*storage.Store, *model.Session) {

@@ -1,6 +1,6 @@
 {
-  "session_id": "sess_95295fc7fa88b9be",
-  "generated_at": "2026-12-31T04:54:40Z",
+  "session_id": "sess_6321a51ec02e2ddd",
+  "generated_at": "2027-01-01T04:19:20Z",
   "endpoints": [
     {
       "key": "GET /ws/rooms/{id_1}",
@@ -14,8 +14,8 @@
       "status_codes": [
         101
       ],
-      "avg_duration_ms": 54.1365,
-      "p95_duration_ms": 54.1365,
+      "avg_duration_ms": 41.6188,
+      "p95_duration_ms": 41.6188,
       "error_count": 0
     }
   ],
@@ -52,7 +52,7 @@
     "transition_count": 0,
     "cycle_count": 0,
     "noise_field_count": 0,
-    "avg_latency_ms": 54.1365,
-    "p95_latency_ms": 54.1365
+    "avg_latency_ms": 41.6188,
+    "p95_latency_ms": 41.6188
   }
 }
