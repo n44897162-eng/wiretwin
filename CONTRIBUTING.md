@@ -4,7 +4,7 @@ Thanks for your interest in contributing to WireTwin!
 
 ## Prerequisites
 
-- **Go** 1.26+ (1.27.5 recommended; see `go.mod`)
+- **Go** 1.27+ (1.27.5 recommended; see `go.mod`)
 - **Node.js** 20+ (22 recommended for Web Studio builds)
 - **Python** 3.9+ with `pytest` (optional, for running exported pytest contract suites)
 - **C compiler** (`gcc` / MinGW-w64 on Windows) only if running `go test -race`

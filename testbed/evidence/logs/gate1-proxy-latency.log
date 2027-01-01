@@ -1,5 +1,0 @@
-=== RUN   TestProxyConcurrentRequestsAndLatency
-    proxy_test.go:499: proxy overhead: direct P99=1.506ms proxied P99=1.506ms extra=0.000ms
---- PASS: TestProxyConcurrentRequestsAndLatency (0.10s)
-PASS
-ok  	wiretwin/internal/proxy	0.262s

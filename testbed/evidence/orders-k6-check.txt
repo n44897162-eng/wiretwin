@@ -1,2 +1,0 @@
-$ node --check testbed/evidence/exports/orders/wiretwin_load_test.js (via orders-k6-check.mjs)
-exit=0

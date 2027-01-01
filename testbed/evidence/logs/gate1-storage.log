@@ -1,7 +1,0 @@
-=== RUN   TestStoreLifecycleAndIntegrity
---- PASS: TestStoreLifecycleAndIntegrity (0.02s)
-=== RUN   TestPutBlobReader100MBMemoryBounded
-    storage_test.go:242: 100MB PutBlobReader heap delta after GC: 12.32 MB (hash=bd35b5298486)
---- PASS: TestPutBlobReader100MBMemoryBounded (2.14s)
-PASS
-ok  	wiretwin/internal/storage	3.095s

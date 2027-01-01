@@ -12,7 +12,6 @@
 单文件零运行时依赖二进制（Go 后端 + `go:embed` 内嵌离线 Web Studio），覆盖 HTTP/1.1、HTTP/2（h2c 与 TLS ALPN h2）、gRPC 与 gRPC-Web（`.proto` / Server Reflection / binary & base64 text / 双向流）、SSE、WebSocket（心跳折叠）、GraphQL 与 HTTPS MITM 录制、LLM/MCP 语义解析（含费用估算与 Prompt 漂移）、内置 stdio MCP Server（`wiretwin mcp`）、因果 FSM 推导、动态噪声屏蔽、确定性流式混沌、有状态回放、Live Shadow Diff（CLI 与 Studio 工作台，含背压/卡死隔离）、会话 slice/sanitize/merge、SQLite 趋势基线与 PR Comment / Webhook 告警、OpenAPI 3.1 / pytest / k6 / Postman v2.1 / 噪声规则 YAML 资产合成。
 
 - 端到端验证报告：[testbed/verification_report.md](testbed/verification_report.md)
-- 长程进度与门禁证据：[PROGRESS.md](PROGRESS.md)
 - 变更日志：[CHANGELOG.md](CHANGELOG.md)
 
 ## 30 秒快速体验
@@ -46,7 +45,7 @@ docker run --rm ghcr.io/n44897162-eng/wiretwin:latest version
 
 ### 方式四：源码构建
 
-环境要求：Go 1.26+、Node.js 20+。
+环境要求：Go 1.27+、Node.js 20+。
 
 ```bash
 git clone https://github.com/n44897162-eng/wiretwin.git

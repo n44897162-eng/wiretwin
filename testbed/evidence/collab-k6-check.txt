@@ -1,2 +1,0 @@
-$ node --check testbed/evidence/exports/collab/wiretwin_load_test.js (via collab-k6-check.mjs)
-exit=0
