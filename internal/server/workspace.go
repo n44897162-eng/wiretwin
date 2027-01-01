@@ -213,13 +213,26 @@ func (s *Studio) switchSession(newPath string) (*model.Session, error) {
 }
 
 func resolveSessionPath(p string) string {
-	if resolved, err := filepath.EvalSymlinks(p); err == nil {
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		abs = filepath.Clean(p)
+	}
+	if resolved, err := filepath.EvalSymlinks(abs); err == nil {
 		return resolved
 	}
-	if abs, err := filepath.Abs(p); err == nil {
-		return abs
+	var tail []string
+	cur := abs
+	for {
+		parent := filepath.Dir(cur)
+		if parent == cur {
+			return abs
+		}
+		tail = append([]string{filepath.Base(cur)}, tail...)
+		cur = parent
+		if resolved, err := filepath.EvalSymlinks(cur); err == nil {
+			return filepath.Join(append([]string{resolved}, tail...)...)
+		}
 	}
-	return filepath.Clean(p)
 }
 
 func (s *Studio) sessionSearchDirsLocked() []string {

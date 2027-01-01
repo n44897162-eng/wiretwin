@@ -370,13 +370,26 @@ func (s *Server) resolveAllowedOutput(raw string) (string, error) {
 }
 
 func resolveReal(p string) string {
-	if r, err := filepath.EvalSymlinks(p); err == nil {
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		abs = filepath.Clean(p)
+	}
+	if r, err := filepath.EvalSymlinks(abs); err == nil {
 		return r
 	}
-	if abs, err := filepath.Abs(p); err == nil {
-		return abs
+	var tail []string
+	cur := abs
+	for {
+		parent := filepath.Dir(cur)
+		if parent == cur {
+			return abs
+		}
+		tail = append([]string{filepath.Base(cur)}, tail...)
+		cur = parent
+		if r, err := filepath.EvalSymlinks(cur); err == nil {
+			return filepath.Join(append([]string{r}, tail...)...)
+		}
 	}
-	return filepath.Clean(p)
 }
 
 func pathWithinAllowed(target string, dirs []string) bool {
