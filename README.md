@@ -57,7 +57,7 @@ docker run --rm ghcr.io/n44897162-eng/wiretwin:latest version
 
 ### Build from Source
 
-Requires Go 1.26+ and Node.js 20+.
+Requires Go 1.27+ and Node.js 20+.
 
 ```bash
 git clone https://github.com/n44897162-eng/wiretwin.git
@@ -207,7 +207,7 @@ Browse all 30 verified screenshots in [docs/screenshots/](docs/screenshots/).
 
 ## Performance & Verification
 
-WireTwin is verified against 5 adversarial stateful testbed services (`orders`, `ai`, `collab`, `grpc`, `llm`) with 12 planted regressions plus full unit, `-race`, fuzz, and headless Playwright UI checks (see [testbed/verification_report.md](testbed/verification_report.md) and [PROGRESS.md](PROGRESS.md)):
+WireTwin is verified against 5 adversarial stateful testbed services (`orders`, `ai`, `collab`, `grpc`, `llm`) with 12 planted regressions plus full unit, `-race`, fuzz, and headless Playwright UI checks (see [testbed/verification_report.md](testbed/verification_report.md) and [CHANGELOG.md](CHANGELOG.md)):
 
 | Benchmark (`-benchmem`) | Baseline | Optimized | Speedup |
 | :--- | ---: | ---: | ---: |

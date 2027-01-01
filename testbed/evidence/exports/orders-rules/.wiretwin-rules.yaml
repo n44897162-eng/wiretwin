@@ -1,9 +1,0 @@
-rules:
-    - path: $.meta.request_id
-      action: ignore
-      reason: verify trace id noise
-      source: rules-file
-    - path: $.price
-      action: strong
-      reason: verify type drift must fail
-      source: rules-file

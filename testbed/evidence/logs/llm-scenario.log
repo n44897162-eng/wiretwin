@@ -1,8 +1,0 @@
-llm scenario (v1) OK: 7 exchanges
-  chat stream 200 tool=get_weather finish=tool_calls events=8
-  chat json 200 tool=get_weather finish=tool_calls
-  anthropic 200 stop_reason=end_turn
-  mcp initialize 200 protocol=2025-03-26
-  mcp tools/list 200 stream=true tools=2
-  mcp tools/call:get_weather 200
-  mcp tools/call:get_time 200

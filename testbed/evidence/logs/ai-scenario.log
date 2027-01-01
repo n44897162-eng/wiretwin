@@ -1,5 +1,0 @@
-ai scenario (v1) OK: 4 exchanges
-  chat "hello-normal" 200 events=8 done=true
-  chat "chunk-only" 200 events=8 done=true
-  chat "utf8-boundary" 200 events=8 done=true
-  chat "done-check" 200 events=8 done=true

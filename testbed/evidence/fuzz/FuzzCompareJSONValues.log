@@ -1,8 +1,0 @@
-fuzz: elapsed: 0s, gathering baseline coverage: 0/279 completed
-fuzz: elapsed: 1s, gathering baseline coverage: 279/279 completed, now fuzzing with 16 workers
-fuzz: elapsed: 3s, execs: 100557 (33517/sec), new interesting: 72 (total: 351)
-fuzz: elapsed: 6s, execs: 220953 (40132/sec), new interesting: 147 (total: 426)
-fuzz: elapsed: 9s, execs: 233149 (4065/sec), new interesting: 149 (total: 428)
-fuzz: elapsed: 10s, execs: 250000 (17510/sec), new interesting: 150 (total: 429)
-PASS
-ok  	wiretwin/internal/diff	10.279s

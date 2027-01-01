@@ -551,3 +551,49 @@ func TestFlow5CookieBase64AndNoise(t *testing.T) {
 		}
 	}
 }
+
+func TestCausalStopwordsDecoupledAndConfigurable(t *testing.T) {
+	ex1 := &model.Exchange{
+		ID: 1, Seq: 1, Method: "POST", Path: "/api/events", Template: "/api/events", Protocol: model.ProtoHTTP,
+		RequestHeaders:  model.Headers{},
+		ResponseHeaders: model.Headers{"Content-Type": {"application/json"}, "Location": {"/api/products/prod_101"}},
+		StartedAtNs:     1, SessionKey: "s1",
+	}
+	ex2 := &model.Exchange{
+		ID: 2, Seq: 2, Method: "POST", Path: "/api/actions", Template: "/api/actions", Protocol: model.ProtoHTTP,
+		RequestHeaders:  model.Headers{},
+		ResponseHeaders: model.Headers{"Content-Type": {"application/json"}},
+		StartedAtNs:     2, SessionKey: "s1",
+	}
+	respBodies := map[int64][]byte{
+		1: []byte(`{"id":"prod_101","kind":"snapshot","state":"presence","op":"explode","greeting":"welcome","tag":"custom_tok_42"}`),
+	}
+	reqBodies := map[int64][]byte{
+		2: []byte(`{"product_id":"prod_101","kind":"snapshot","state":"presence","op":"explode","greeting":"welcome","tag":"custom_tok_42"}`),
+	}
+	templates := map[int64]string{1: "/api/events", 2: "/api/actions"}
+
+	edges := BuildCausalEdges([]*model.Exchange{ex1, ex2}, reqBodies, respBodies, templates)
+	seen := map[string]bool{}
+	for _, e := range edges {
+		seen[e.SampleValue] = true
+	}
+	if !seen["prod_101"] || !seen["custom_tok_42"] {
+		t.Fatalf("expected real identifier edges, got %+v", edges)
+	}
+	for _, plainWord := range []string{"snapshot", "presence", "explode", "welcome", "products"} {
+		if seen[plainWord] {
+			t.Errorf("plain domain word %q should not form a causal edge: %+v", plainWord, edges)
+		}
+	}
+
+	// Custom ExtraStopwords should suppress caller-specified domain tokens.
+	filtered := BuildCausalEdgesWithOptions([]*model.Exchange{ex1, ex2}, reqBodies, respBodies, templates, CausalOptions{
+		ExtraStopwords: []string{"custom_tok_42"},
+	})
+	for _, e := range filtered {
+		if e.SampleValue == "custom_tok_42" {
+			t.Fatalf("expected ExtraStopwords to suppress custom_tok_42, got %+v", filtered)
+		}
+	}
+}

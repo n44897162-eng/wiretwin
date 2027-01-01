@@ -23,12 +23,16 @@ import (
 
 const BlobChunkSize = 512 * 1024
 
-var ErrNotFound = errors.New("not found")
+var (
+	ErrNotFound = errors.New("not found")
+	ErrClosed   = errors.New("store closed")
+)
 
 type Store struct {
 	db      *sql.DB
 	path    string
-	mu      sync.Mutex
+	mu      sync.RWMutex
+	closed  bool
 	writeMu sync.Mutex
 	enc     *zstd.Encoder
 	dec     *zstd.Decoder
@@ -47,7 +51,7 @@ func Open(path string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	db.SetMaxOpenConns(4)
+	db.SetMaxOpenConns(1)
 	if _, err := db.Exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=8000;`); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("init sqlite pragmas: %w", err)
@@ -72,7 +76,14 @@ func Open(path string) (*Store, error) {
 }
 
 func (s *Store) Path() string { return s.path }
-func (s *Store) DB() *sql.DB  { return s.db }
+func (s *Store) DB() *sql.DB {
+	if s == nil {
+		return nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.db
+}
 
 func (s *Store) migrate() error {
 	stmts := []string{
@@ -133,31 +144,49 @@ func randomID(prefix string, n int) string {
 }
 
 func (s *Store) Close() error {
-	if s == nil || s.db == nil {
+	if s == nil {
 		return nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.closed || s.db == nil {
+		return nil
+	}
+	s.closed = true
+	s.writeMu.Lock()
 	_, _ = s.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
+	err := s.db.Close()
+	s.db = nil
+	s.writeMu.Unlock()
 	if s.enc != nil {
 		s.enc.Close()
+		s.enc = nil
 	}
 	if s.dec != nil {
 		s.dec.Close()
+		s.dec = nil
 	}
-	err := s.db.Close()
-	s.db = nil
 	return err
 }
 
 func (s *Store) Checkpoint() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	_, err := s.db.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
 	return err
 }
 
 func (s *Store) IntegrityCheck() (string, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return "", ErrClosed
+	}
 	rows, err := s.db.Query(`PRAGMA integrity_check`)
 	if err != nil {
 		return "", err
@@ -178,6 +207,13 @@ func (s *Store) CreateSession(name, source string) (*model.Session, error) {
 	if name == "" {
 		name = "session"
 	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	now := time.Now().UnixMilli()
 	sess := &model.Session{ID: randomID("sess", 8), Name: name, Source: source, CreatedAt: now, UpdatedAt: now, Meta: map[string]any{}}
 	_, err := s.db.Exec(`INSERT INTO sessions(id,name,source,created_at,updated_at,meta_json) VALUES(?,?,?,?,?,?)`,
@@ -188,7 +224,7 @@ func (s *Store) CreateSession(name, source string) (*model.Session, error) {
 	return sess, nil
 }
 
-func (s *Store) GetSession(id string) (*model.Session, error) {
+func (s *Store) getSessionLocked(id string) (*model.Session, error) {
 	var sess model.Session
 	var meta string
 	err := s.db.QueryRow(`SELECT id,name,source,created_at,updated_at,meta_json FROM sessions WHERE id=?`, id).
@@ -204,7 +240,21 @@ func (s *Store) GetSession(id string) (*model.Session, error) {
 	return &sess, nil
 }
 
+func (s *Store) GetSession(id string) (*model.Session, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
+	return s.getSessionLocked(id)
+}
+
 func (s *Store) LatestSession() (*model.Session, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
 	var id string
 	err := s.db.QueryRow(`SELECT id FROM sessions ORDER BY created_at DESC, rowid DESC LIMIT 1`).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -213,10 +263,15 @@ func (s *Store) LatestSession() (*model.Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.GetSession(id)
+	return s.getSessionLocked(id)
 }
 
 func (s *Store) ListSessions() ([]model.Session, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
 	rows, err := s.db.Query(`SELECT id,name,source,created_at,updated_at,meta_json FROM sessions ORDER BY created_at DESC, rowid DESC`)
 	if err != nil {
 		return nil, err
@@ -241,11 +296,25 @@ func (s *Store) UpdateSessionMeta(id string, meta map[string]any) error {
 	if err != nil {
 		return err
 	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	_, err = s.db.Exec(`UPDATE sessions SET meta_json=?, updated_at=? WHERE id=?`, string(b), time.Now().UnixMilli(), id)
 	return err
 }
 
 func (s *Store) RenameSession(id, name string) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	_, err := s.db.Exec(`UPDATE sessions SET name=?, updated_at=? WHERE id=?`, name, time.Now().UnixMilli(), id)
 	return err
 }
@@ -275,7 +344,14 @@ func (s *Store) decompressChunk(codec string, data []byte, rawSize int) ([]byte,
 func (s *Store) PutBlobBytes(data []byte) (string, error) {
 	sum := sha256.Sum256(data)
 	hash := hex.EncodeToString(sum[:])
-	exists, err := s.BlobExists(hash)
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return "", ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	exists, err := s.blobExistsLocked(hash)
 	if err != nil {
 		return "", err
 	}
@@ -337,7 +413,14 @@ func (s *Store) PutBlobReader(r io.Reader) (string, int64, error) {
 		return "", 0, err
 	}
 	hash := hex.EncodeToString(h.Sum(nil))
-	exists, err := s.BlobExists(hash)
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return "", 0, ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	exists, err := s.blobExistsLocked(hash)
 	if err != nil {
 		return "", 0, err
 	}
@@ -384,7 +467,7 @@ func (s *Store) PutBlobReader(r io.Reader) (string, int64, error) {
 	return hash, n, nil
 }
 
-func (s *Store) BlobExists(hash string) (bool, error) {
+func (s *Store) blobExistsLocked(hash string) (bool, error) {
 	if hash == "" {
 		return false, nil
 	}
@@ -396,7 +479,24 @@ func (s *Store) BlobExists(hash string) (bool, error) {
 	return err == nil, err
 }
 
+func (s *Store) BlobExists(hash string) (bool, error) {
+	if hash == "" {
+		return false, nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return false, ErrClosed
+	}
+	return s.blobExistsLocked(hash)
+}
+
 func (s *Store) BlobSize(hash string) (int64, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return 0, ErrClosed
+	}
 	var size int64
 	err := s.db.QueryRow(`SELECT size FROM blobs WHERE hash=?`, hash).Scan(&size)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -408,6 +508,11 @@ func (s *Store) BlobSize(hash string) (int64, error) {
 func (s *Store) StreamBlob(hash string, w io.Writer) error {
 	if hash == "" {
 		return nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
 	}
 	rows, err := s.db.Query(`SELECT raw_size,codec,data FROM blob_chunks WHERE hash=? ORDER BY seq`, hash)
 	if err != nil {
@@ -458,6 +563,11 @@ func (s *Store) GetBlob(hash string) ([]byte, error) {
 func (s *Store) ReadBlobPrefix(hash string, max int) ([]byte, error) {
 	if hash == "" || max <= 0 {
 		return nil, nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
 	}
 	rows, err := s.db.Query(`SELECT raw_size,codec,data FROM blob_chunks WHERE hash=? ORDER BY seq`, hash)
 	if err != nil {
@@ -517,6 +627,11 @@ func scanExchange(sc rowScanner, withFrameCount bool) (*model.Exchange, error) {
 }
 
 func (s *Store) CreateExchange(ex *model.Exchange) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
 	s.writeMu.Lock()
 	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
@@ -570,6 +685,11 @@ func (s *Store) CreateExchange(ex *model.Exchange) error {
 }
 
 func (s *Store) GetExchange(id int64) (*model.Exchange, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
 	row := s.db.QueryRow(`SELECT `+exchangeCols+` FROM exchanges WHERE id=?`, id)
 	e, err := scanExchange(row, false)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -578,7 +698,7 @@ func (s *Store) GetExchange(id int64) (*model.Exchange, error) {
 	if err != nil {
 		return nil, err
 	}
-	frames, err := s.GetFrames(id)
+	frames, err := s.getFramesLocked(id)
 	if err != nil {
 		return nil, err
 	}
@@ -588,6 +708,11 @@ func (s *Store) GetExchange(id int64) (*model.Exchange, error) {
 }
 
 func (s *Store) ListExchanges(sessionID string) ([]*model.Exchange, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
 	rows, err := s.db.Query(`SELECT `+exchangeCols+`, (SELECT COUNT(*) FROM frames f WHERE f.exchange_id=exchanges.id) FROM exchanges WHERE session_id=? ORDER BY seq ASC`, sessionID)
 	if err != nil {
 		return nil, err
@@ -604,7 +729,7 @@ func (s *Store) ListExchanges(sessionID string) ([]*model.Exchange, error) {
 	return out, rows.Err()
 }
 
-func (s *Store) GetFrames(exchangeID int64) ([]model.Frame, error) {
+func (s *Store) getFramesLocked(exchangeID int64) ([]model.Frame, error) {
 	rows, err := s.db.Query(`SELECT id,exchange_id,seq,direction,kind,offset_us,data_hash,data_size,text,meta_json FROM frames WHERE exchange_id=? ORDER BY seq ASC`, exchangeID)
 	if err != nil {
 		return nil, err
@@ -624,7 +749,21 @@ func (s *Store) GetFrames(exchangeID int64) ([]model.Frame, error) {
 	return out, rows.Err()
 }
 
+func (s *Store) GetFrames(exchangeID int64) ([]model.Frame, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
+	return s.getFramesLocked(exchangeID)
+}
+
 func (s *Store) CountExchanges(sessionID string) (int, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return 0, ErrClosed
+	}
 	var n int
 	err := s.db.QueryRow(`SELECT COUNT(*) FROM exchanges WHERE session_id=?`, sessionID).Scan(&n)
 	return n, err
@@ -635,6 +774,13 @@ func (s *Store) SaveAnalysis(a *model.Analysis) error {
 	if err != nil {
 		return err
 	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	tx, err := s.db.Begin()
 	if err != nil {
 		return err
@@ -669,6 +815,11 @@ func (s *Store) SaveAnalysis(a *model.Analysis) error {
 }
 
 func (s *Store) GetAnalysis(sessionID string) (*model.Analysis, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
 	var raw string
 	err := s.db.QueryRow(`SELECT json FROM analyses WHERE session_id=?`, sessionID).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -685,6 +836,11 @@ func (s *Store) GetAnalysis(sessionID string) (*model.Analysis, error) {
 }
 
 func (s *Store) ListNoiseRules(sessionID string) ([]model.NoiseRule, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return nil, ErrClosed
+	}
 	rows, err := s.db.Query(`SELECT path,action,reason,source,created_at FROM noise_rules WHERE session_id=? ORDER BY path`, sessionID)
 	if err != nil {
 		return nil, err
@@ -711,6 +867,13 @@ func (s *Store) UpsertNoiseRule(r model.NoiseRule) error {
 	if r.CreatedAt == 0 {
 		r.CreatedAt = time.Now().UnixMilli()
 	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	_, err := s.db.Exec(`INSERT INTO noise_rules(session_id,path,action,reason,source,created_at) VALUES(?,?,?,?,?,?)
 		ON CONFLICT(session_id,path) DO UPDATE SET action=excluded.action, reason=excluded.reason, source=excluded.source, created_at=excluded.created_at`,
 		r.SessionID, r.Path, r.Action, r.Reason, r.Source, r.CreatedAt)
@@ -718,6 +881,13 @@ func (s *Store) UpsertNoiseRule(r model.NoiseRule) error {
 }
 
 func (s *Store) DeleteNoiseRule(sessionID, path string) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.closed || s.db == nil {
+		return ErrClosed
+	}
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	_, err := s.db.Exec(`DELETE FROM noise_rules WHERE session_id=? AND path=?`, sessionID, path)
 	return err
 }

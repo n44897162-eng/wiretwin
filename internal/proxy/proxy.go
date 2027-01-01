@@ -42,6 +42,13 @@ const (
 	decodeLimit   = 16 << 20
 )
 
+var copyBufPool = sync.Pool{
+	New: func() any {
+		b := make([]byte, 32*1024)
+		return &b
+	},
+}
+
 type spool struct {
 	mem     []byte
 	tmpPath string
@@ -991,7 +998,9 @@ func (r *Recorder) handleHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 
 	respSpool := newSpool()
-	buf := make([]byte, 32*1024)
+	bufPtr := copyBufPool.Get().(*[]byte)
+	buf := *bufPtr
+	defer copyBufPool.Put(bufPtr)
 	var firstByte time.Time
 	var parser *SSEParser
 	var grpcP *grpcParser

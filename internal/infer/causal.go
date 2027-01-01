@@ -43,14 +43,56 @@ var (
 	reB64Text = regexp.MustCompile(`^[A-Za-z0-9_\-+/=]{8,}$`)
 )
 
-var causalStopwords = map[string]bool{
-	"true": true, "false": true, "null": true, "created": true, "paid": true, "cancelled": true, "canceled": true,
-	"active": true, "archived": true, "ok": true, "success": true, "error": true, "pending": true, "completed": true,
-	"shipped": true, "delivered": true, "cny": true, "usd": true, "eur": true, "admin": true, "user": true,
-	"assistant": true, "system": true, "chat.completion.chunk": true, "chat.completion": true, "application/json": true,
-	"text/event-stream": true, "http": true, "https": true, "get": true, "post": true, "put": true, "delete": true,
-	"orders": true, "items": true, "products": true, "users": true, "rooms": true, "graphql": true, "cancel": true,
-	"pay": true, "snapshot": true, "explode": true, "join": true, "chat": true, "presence": true, "welcome": true,
+// CausalOptions configures optional behavior for causal value-provenance linking.
+type CausalOptions struct {
+	// ExtraStopwords lists optional domain-specific tokens (matched case-insensitively)
+	// to exclude from value-provenance matching.
+	ExtraStopwords []string
+}
+
+// protocolCausalStopwords contains protocol, serialization, HTTP, generic status,
+// role, and currency literals that frequently recur across unrelated exchanges
+// and must not be linked as causal identifiers. Domain-specific terms belong in
+// CausalOptions.ExtraStopwords rather than here.
+var protocolCausalStopwords = map[string]bool{
+	// JSON / boolean literals
+	"true": true, "false": true, "null": true,
+	// Generic API / lifecycle statuses
+	"ok": true, "success": true, "error": true, "failed": true,
+	"pending": true, "active": true, "inactive": true, "archived": true,
+	"created": true, "updated": true, "deleted": true, "completed": true,
+	"cancelled": true, "canceled": true, "ready": true, "running": true,
+	"done": true, "stop": true,
+	// Common auth / LLM message roles
+	"admin": true, "user": true, "assistant": true, "system": true, "tool": true, "developer": true,
+	// Standard ISO-4217 currency codes
+	"cny": true, "usd": true, "eur": true, "gbp": true, "jpy": true,
+	// HTTP methods, schemes, media types, and protocol discriminators
+	"http": true, "https": true,
+	"get": true, "post": true, "put": true, "patch": true, "delete": true, "head": true, "options": true,
+	"application/json": true, "text/event-stream": true, "text/plain": true, "application/octet-stream": true,
+	"graphql": true, "chat.completion.chunk": true, "chat.completion": true,
+}
+
+type causalExtractor struct {
+	extraStopwords map[string]bool
+}
+
+func newCausalExtractor(opts CausalOptions) causalExtractor {
+	var extra map[string]bool
+	if len(opts.ExtraStopwords) > 0 {
+		extra = make(map[string]bool, len(opts.ExtraStopwords))
+		for _, w := range opts.ExtraStopwords {
+			if lw := strings.ToLower(strings.TrimSpace(w)); lw != "" {
+				extra[lw] = true
+			}
+		}
+	}
+	return causalExtractor{extraStopwords: extra}
+}
+
+func (c causalExtractor) isStopword(low string) bool {
+	return protocolCausalStopwords[low] || c.extraStopwords[low]
 }
 
 var responseNoiseHeaders = map[string]bool{
@@ -111,13 +153,25 @@ func numberToString(v any) string {
 	return ""
 }
 
-func distinctiveValue(key, val string, fromID bool) bool {
+func isLowerAlpha(s string) bool {
+	if s == "" {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < 'a' || s[i] > 'z' {
+			return false
+		}
+	}
+	return true
+}
+
+func (c causalExtractor) distinctiveValue(key, val string, fromID bool) bool {
 	val = strings.TrimSpace(val)
 	if len(val) < 1 || len(val) > 512 {
 		return false
 	}
 	low := strings.ToLower(val)
-	if causalStopwords[low] {
+	if c.isStopword(low) {
 		return false
 	}
 	if strings.HasPrefix(val, "[REDACTED") || val == "[REDACTED]" {
@@ -140,7 +194,10 @@ func distinctiveValue(key, val string, fromID bool) bool {
 			return true
 		}
 	}
-	if len(val) >= 8 {
+	if len(val) >= 8 && !isLowerAlpha(val) {
+		return true
+	}
+	if len(val) >= 16 {
 		return true
 	}
 	if reUUID.MatchString(val) || reJWTAny.MatchString(val) || rePrefixedID.MatchString(val) {
@@ -189,7 +246,7 @@ func printableRatio(b []byte) float64 {
 	return float64(ok) / float64(len(b))
 }
 
-func extractJSONOccs(v any, path string, key string, fromID bool, depth int, out *[]valueOcc) {
+func (c causalExtractor) extractJSONOccs(v any, path string, key string, fromID bool, depth int, out *[]valueOcc) {
 	if depth > 8 {
 		return
 	}
@@ -204,14 +261,14 @@ func extractJSONOccs(v any, path string, key string, fromID bool, depth int, out
 			if noiseValueKey(k) {
 				continue
 			}
-			extractJSONOccs(x[k], path+"."+k, k, identifierKey(k), depth+1, out)
+			c.extractJSONOccs(x[k], path+"."+k, k, identifierKey(k), depth+1, out)
 		}
 	case []any:
 		for i, item := range x {
-			extractJSONOccs(item, fmt.Sprintf("%s[%d]", path, i), key, fromID, depth+1, out)
+			c.extractJSONOccs(item, fmt.Sprintf("%s[%d]", path, i), key, fromID, depth+1, out)
 		}
 	case string:
-		extractStringOccs(x, path, key, fromID, depth, out)
+		c.extractStringOccs(x, path, key, fromID, depth, out)
 	case json.Number:
 		s := numberToString(x)
 		if s == "" {
@@ -230,30 +287,30 @@ func extractJSONOccs(v any, path string, key string, fromID bool, depth int, out
 	}
 }
 
-func extractStringOccs(s, path, key string, fromID bool, depth int, out *[]valueOcc) {
+func (c causalExtractor) extractStringOccs(s, path, key string, fromID bool, depth int, out *[]valueOcc) {
 	if depth > 8 || s == "" {
 		return
 	}
 	// Embedded JWTs (including "Bearer <jwt>").
 	for _, m := range reJWTAny.FindAllString(s, -1) {
 		if pv, ok := decodeJWTPayload(m); ok {
-			extractJWTClaimOccs(pv, path+"|jwt:$", out)
+			c.extractJWTClaimOccs(pv, path+"|jwt:$", out)
 		}
 	}
-	if distinctiveValue(key, s, fromID) {
+	if c.distinctiveValue(key, s, fromID) {
 		*out = append(*out, valueOcc{Value: s, Path: path, Transform: "direct", Key: key})
 	}
 	// URL/path-like strings: index their dynamic-looking segments and query values.
 	if strings.HasPrefix(s, "/") || strings.Contains(s, "://") {
 		if u, err := url.Parse(s); err == nil {
 			for _, seg := range splitPath(u.Path) {
-				if distinctiveValue("", seg, true) {
+				if c.distinctiveValue("", seg, SegmentIsDynamic(seg)) {
 					*out = append(*out, valueOcc{Value: seg, Path: path, Transform: "direct", Key: key})
 				}
 			}
 			for _, vv := range u.Query() {
 				for _, qv := range vv {
-					if distinctiveValue("", qv, true) {
+					if c.distinctiveValue("", qv, true) {
 						*out = append(*out, valueOcc{Value: qv, Path: path, Transform: "direct", Key: key})
 					}
 				}
@@ -266,7 +323,7 @@ func extractStringOccs(s, path, key string, fromID bool, depth int, out *[]value
 		if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
 			if v, ok := decodeJSONUseNumber(trimmed); ok {
 				var tmp []valueOcc
-				extractJSONOccs(v, path+"|base64:$", "", false, depth+1, &tmp)
+				c.extractJSONOccs(v, path+"|base64:$", "", false, depth+1, &tmp)
 				for _, o := range tmp {
 					if o.Transform == "direct" {
 						o.Transform = "base64"
@@ -276,7 +333,7 @@ func extractStringOccs(s, path, key string, fromID bool, depth int, out *[]value
 			}
 		} else if utf8.Valid(decoded) {
 			for _, tok := range reTokenText.FindAllString(string(decoded), -1) {
-				if distinctiveValue("", tok, false) {
+				if c.distinctiveValue("", tok, false) {
 					*out = append(*out, valueOcc{Value: tok, Path: path + "|base64", Transform: "base64", Key: key})
 				}
 			}
@@ -295,7 +352,7 @@ func parseCookiePairs(header string) map[string]string {
 	return out
 }
 
-func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
+func (c causalExtractor) extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 	for k, vv := range ex.ResponseHeaders {
 		lk := strings.ToLower(k)
 		for _, v := range vv {
@@ -303,13 +360,13 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 			case "location":
 				if u, err := url.Parse(v); err == nil {
 					for _, seg := range splitPath(u.Path) {
-						if distinctiveValue("", seg, true) {
+						if c.distinctiveValue("", seg, SegmentIsDynamic(seg)) {
 							*out = append(*out, valueOcc{Value: seg, Path: "header:Location", Transform: "direct", Key: "Location"})
 						}
 					}
 					for _, vals := range u.Query() {
 						for _, qv := range vals {
-							if distinctiveValue("", qv, true) {
+							if c.distinctiveValue("", qv, true) {
 								*out = append(*out, valueOcc{Value: qv, Path: "header:Location", Transform: "direct", Key: "Location"})
 							}
 						}
@@ -318,14 +375,14 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 			case "set-cookie":
 				first := strings.SplitN(v, ";", 2)[0]
 				kv := strings.SplitN(strings.TrimSpace(first), "=", 2)
-				if len(kv) == 2 && distinctiveValue(kv[0], kv[1], true) {
+				if len(kv) == 2 && c.distinctiveValue(kv[0], kv[1], true) {
 					*out = append(*out, valueOcc{Value: kv[1], Path: "cookie:" + kv[0], Transform: "cookie", Key: kv[0]})
 				}
 			default:
 				if responseNoiseHeaders[lk] || strings.HasPrefix(lk, "access-control-") {
 					continue
 				}
-				if distinctiveValue("", v, false) {
+				if c.distinctiveValue("", v, false) {
 					*out = append(*out, valueOcc{Value: v, Path: "header:" + k, Transform: "direct", Key: k})
 				}
 			}
@@ -341,7 +398,7 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 				continue
 			}
 			if v, ok := decodeJSONUseNumber([]byte(ev.Data)); ok {
-				extractJSONOccs(v, fmt.Sprintf("$.sse[%d]", idx), "", false, 0, out)
+				c.extractJSONOccs(v, fmt.Sprintf("$.sse[%d]", idx), "", false, 0, out)
 			}
 			idx++
 		}
@@ -353,7 +410,7 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 				continue
 			}
 			if v, ok := decodeJSONUseNumber([]byte(fr.Text)); ok {
-				extractJSONOccs(v, fmt.Sprintf("$.ws[%d]", i), "", false, 0, out)
+				c.extractJSONOccs(v, fmt.Sprintf("$.ws[%d]", i), "", false, 0, out)
 			}
 		}
 		return
@@ -364,26 +421,26 @@ func extractResponseValues(ex *model.Exchange, body []byte, out *[]valueOcc) {
 	trimmed := bytes.TrimSpace(body)
 	if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
 		if v, ok := decodeJSONUseNumber(trimmed); ok {
-			extractJSONOccs(v, "$", "", false, 0, out)
+			c.extractJSONOccs(v, "$", "", false, 0, out)
 			return
 		}
 	}
 	if utf8.Valid(body) {
 		for _, tok := range reTokenText.FindAllString(string(body), -1) {
-			if distinctiveValue("", tok, false) {
+			if c.distinctiveValue("", tok, false) {
 				*out = append(*out, valueOcc{Value: tok, Path: "body", Transform: "direct"})
 			}
 		}
 	}
 }
 
-func extractRequestValues(ex *model.Exchange, body []byte, template string, out *[]valueOcc) {
+func (c causalExtractor) extractRequestValues(ex *model.Exchange, body []byte, template string, out *[]valueOcc) {
 	// Path parameters only: static route words are never causal targets.
 	tmplSegs := splitPath(template)
 	pathSegs := splitPath(ex.Path)
 	for i, seg := range pathSegs {
 		if i < len(tmplSegs) && strings.HasPrefix(tmplSegs[i], "{") {
-			if distinctiveValue("", seg, true) {
+			if c.distinctiveValue("", seg, true) {
 				*out = append(*out, valueOcc{Value: seg, Path: template, Location: "path", Transform: "direct", Key: strings.Trim(tmplSegs[i], "{}")})
 			}
 		}
@@ -397,7 +454,7 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 			sort.Strings(keys)
 			for _, k := range keys {
 				for _, v := range vals[k] {
-					if distinctiveValue(k, v, identifierKey(k)) {
+					if c.distinctiveValue(k, v, identifierKey(k)) {
 						*out = append(*out, valueOcc{Value: v, Path: "query:" + k, Location: "query", Transform: "direct", Key: k})
 					}
 				}
@@ -415,15 +472,15 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 				}
 				if reJWTAny.MatchString(cred) {
 					if pv, ok := decodeJWTPayload(cred); ok {
-						extractJWTClaimOccs(pv, "header:Authorization(jwt:$)", out)
+						c.extractJWTClaimOccs(pv, "header:Authorization(jwt:$)", out)
 					}
 				}
-				if distinctiveValue("authorization", cred, true) {
+				if c.distinctiveValue("authorization", cred, true) {
 					*out = append(*out, valueOcc{Value: cred, Path: "header:Authorization", Location: "header", Transform: "direct", Key: "Authorization"})
 				}
 			case "cookie":
 				for name, val := range parseCookiePairs(v) {
-					if distinctiveValue(name, val, true) {
+					if c.distinctiveValue(name, val, true) {
 						*out = append(*out, valueOcc{Value: val, Path: "cookie:" + name, Location: "cookie", Transform: "cookie", Key: name})
 					}
 				}
@@ -431,7 +488,7 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 				if responseNoiseHeaders[lk] || lk == "content-type" || lk == "content-length" || lk == "accept" || lk == "user-agent" || lk == "host" || lk == "accept-encoding" || strings.HasPrefix(lk, "sec-") {
 					continue
 				}
-				if distinctiveValue("", v, false) {
+				if c.distinctiveValue("", v, false) {
 					*out = append(*out, valueOcc{Value: v, Path: "header:" + k, Location: "header", Transform: "direct", Key: k})
 				}
 			}
@@ -445,7 +502,7 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 	if len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
 		if v, ok := decodeJSONUseNumber(trimmed); ok {
 			var tmp []valueOcc
-			extractJSONOccs(v, "$", "", false, 0, &tmp)
+			c.extractJSONOccs(v, "$", "", false, 0, &tmp)
 			for _, o := range tmp {
 				o.Path = "body:" + o.Path
 				o.Location = "body"
@@ -458,7 +515,7 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 		if vals, err := url.ParseQuery(string(trimmed)); err == nil {
 			for k, vv := range vals {
 				for _, v := range vv {
-					if distinctiveValue(k, v, identifierKey(k)) {
+					if c.distinctiveValue(k, v, identifierKey(k)) {
 						*out = append(*out, valueOcc{Value: v, Path: "body:" + k, Location: "body", Transform: "direct", Key: k})
 					}
 				}
@@ -468,14 +525,14 @@ func extractRequestValues(ex *model.Exchange, body []byte, template string, out 
 	}
 	if utf8.Valid(trimmed) {
 		for _, tok := range reTokenText.FindAllString(string(trimmed), -1) {
-			if distinctiveValue("", tok, false) {
+			if c.distinctiveValue("", tok, false) {
 				*out = append(*out, valueOcc{Value: tok, Path: "body", Location: "body", Transform: "direct"})
 			}
 		}
 	}
 }
 
-func extractJWTClaimOccs(v any, prefix string, out *[]valueOcc) {
+func (c causalExtractor) extractJWTClaimOccs(v any, prefix string, out *[]valueOcc) {
 	switch x := v.(type) {
 	case map[string]any:
 		keys := make([]string, 0, len(x))
@@ -487,14 +544,14 @@ func extractJWTClaimOccs(v any, prefix string, out *[]valueOcc) {
 			if noiseValueKey(k) || strings.EqualFold(k, "iss") || strings.EqualFold(k, "aud") || strings.EqualFold(k, "exp") || strings.EqualFold(k, "iat") || strings.EqualFold(k, "nbf") {
 				continue
 			}
-			extractJWTClaimOccs(x[k], prefix+"."+k, out)
+			c.extractJWTClaimOccs(x[k], prefix+"."+k, out)
 		}
 	case []any:
 		for i, item := range x {
-			extractJWTClaimOccs(item, fmt.Sprintf("%s[%d]", prefix, i), out)
+			c.extractJWTClaimOccs(item, fmt.Sprintf("%s[%d]", prefix, i), out)
 		}
 	case string:
-		if distinctiveValue("", x, false) {
+		if c.distinctiveValue("", x, false) {
 			*out = append(*out, valueOcc{Value: x, Path: prefix, Location: "header", Transform: "jwt"})
 		}
 	case json.Number:
@@ -507,6 +564,12 @@ func extractJWTClaimOccs(v any, prefix string, out *[]valueOcc) {
 
 // BuildCausalEdges builds value-provenance edges across chronologically ordered exchanges.
 func BuildCausalEdges(exchanges []*model.Exchange, reqBodies, respBodies map[int64][]byte, templates map[int64]string) []model.CausalEdge {
+	return BuildCausalEdgesWithOptions(exchanges, reqBodies, respBodies, templates, CausalOptions{})
+}
+
+// BuildCausalEdgesWithOptions builds value-provenance edges with optional custom stopword configuration.
+func BuildCausalEdgesWithOptions(exchanges []*model.Exchange, reqBodies, respBodies map[int64][]byte, templates map[int64]string, opts CausalOptions) []model.CausalEdge {
+	extractor := newCausalExtractor(opts)
 	ordered := append([]*model.Exchange(nil), exchanges...)
 	sort.SliceStable(ordered, func(i, j int) bool {
 		if ordered[i].StartedAtNs != ordered[j].StartedAtNs {
@@ -528,7 +591,7 @@ func BuildCausalEdges(exchanges []*model.Exchange, reqBodies, respBodies map[int
 			tmpl = ex.Path
 		}
 		var reqOccs []valueOcc
-		extractRequestValues(ex, reqBodies[ex.ID], tmpl, &reqOccs)
+		extractor.extractRequestValues(ex, reqBodies[ex.ID], tmpl, &reqOccs)
 
 		cookieVals := map[string]bool{}
 		for _, c := range ex.RequestHeaders.Values("Cookie") {
@@ -617,7 +680,7 @@ func BuildCausalEdges(exchanges []*model.Exchange, reqBodies, respBodies map[int
 
 		// Index this exchange's response values for future requests.
 		var respOccs []valueOcc
-		extractResponseValues(ex, respBodies[ex.ID], &respOccs)
+		extractor.extractResponseValues(ex, respBodies[ex.ID], &respOccs)
 		setCookies := map[string]bool{}
 		for _, c := range ex.ResponseHeaders.Values("Set-Cookie") {
 			first := strings.SplitN(c, ";", 2)[0]
