@@ -18,7 +18,7 @@ $Commit = if ($env:COMMIT) { $env:COMMIT } else {
   if ($c) { $c.Trim() } else { "none" }
 }
 $BuildDate = if ($env:BUILD_DATE) { $env:BUILD_DATE } else { (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") }
-$Ldflags = "-s -w -X main.version=$Ver -X main.commit=$Commit -X main.buildDate=$BuildDate"
+$Ldflags = "-X main.version=$Ver -X main.commit=$Commit -X main.buildDate=$BuildDate"
 
 New-Item -ItemType Directory -Force -Path bin | Out-Null
 $env:CGO_ENABLED = "0"
